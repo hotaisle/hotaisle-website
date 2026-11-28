@@ -1,6 +1,6 @@
 # Ghostty WASM
 
-`public/assets/terminal/ghostty-vt.wasm` is copied from `@wterm/ghostty` 0.6.0.
+`public/assets/terminal/ghostty-vt.wasm` is copied from `@wterm/ghostty` 0.6.1.
 This version retains the upstream fix for Ghostty style leakage across screens.
 
 The fix initializes cells without a style ID to Ghostty's default style:

@@ -339,11 +339,14 @@ async function collectEdits(
 	const editGroups = await Promise.all(
 		diags.map(async (diag): Promise<TextEdit[]> => {
 			try {
-				const actions = await client.request<CodeAction[]>('textDocument/codeAction', {
-					context: { diagnostics: [diag], only: ['quickfix'] },
-					range: diag.range,
-					textDocument: { uri },
-				});
+				const actions = await client.request<CodeAction[] | null>(
+					'textDocument/codeAction',
+					{
+						context: { diagnostics: [diag], only: ['quickfix'] },
+						range: diag.range,
+						textDocument: { uri },
+					}
+				);
 				const edits: TextEdit[] = [];
 				for (const action of actions ?? []) {
 					if (action.edit?.changes?.[uri]) {

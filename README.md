@@ -88,7 +88,7 @@ bun run preview
 
 Preview cannot run alongside `bun run dev` because both use port 4174.
 
-Cloudflare configuration lives in `cloudflare.config.ts`; `vite.config.ts` configures Worker bundling, static assets, and local HTTPS. The `cf` CLI and Cloudflare Vite v2 plugin are pinned to matching release candidates. CI uses Node.js 24.22.3 to meet the `cf` CLI's Node.js 24.22.0 minimum on the Node.js 24 LTS line. Worker development and builds invoke Vite directly so framework detection does not select Astro's separate static-site commands. Local Worker secrets continue to load from the ignored `.dev.vars` file. Generated deployment output and local state live in the ignored `.cloudflare` directory.
+Cloudflare configuration lives in `cloudflare.config.ts`; `vite.config.ts` configures Worker bundling, static assets, and local HTTPS. The `cf` CLI and Cloudflare Vite v2 plugin are pinned to matching release candidates. CI uses Node.js 24.22.3 to meet the `cf` CLI's Node.js 24.22.0 minimum on the Node.js 24 LTS line. Worker development and builds invoke Vite directly so framework detection does not select Astro's separate static-site commands. Declare Worker secrets in `cloudflare.config.ts` with `bindings.secret()`; set local values in the ignored `.dev.vars` file. Generated deployment output and local state live in the ignored `.cloudflare` directory.
 
 ### Realtime machine-status events
 

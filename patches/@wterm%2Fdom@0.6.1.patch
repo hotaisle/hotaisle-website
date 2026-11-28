@@ -1,5 +1,4 @@
 diff --git a/dist/renderer.js b/dist/renderer.js
-index 077910eeb3822f38089dd3ad6a9f345ef2a2a38a..9068b2d60e0310f78f120da9f5de512dde890ac9 100644
 --- a/dist/renderer.js
 +++ b/dist/renderer.js
 @@ -6,6 +6,7 @@ import { rectangleSelection } from "./rectangle-selection.js";
