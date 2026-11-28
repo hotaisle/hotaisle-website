@@ -2,15 +2,12 @@
 title: Maintenance Policy
 description: Procedures for scheduled and emergency maintenance.
 date: "2026-02-22"
+lastModified: "2026-02-22"
 ---
-
----
-
-Last modified: **February 22, 2026**
 
 _**Hot Aisle Maintenance and Notification Policy**_
 
-In our mission to provide reliable, resilient service while continuously adding new features and functionality to the Hot Aisle Cloud platform, we adhere to the following policy to manage our platform upgrade and maintenance programs. This policy regarding both planned and unplanned upgrade and maintenance programs form a part of the Hot Aisle [Terms of Service](/policies/terms-of-service/) (TOS).
+In our mission to provide reliable, resilient service while continuously adding new features and functionality to the Hot Aisle Cloud platform, we adhere to the following policy to manage our platform upgrade and maintenance programs. This policy regarding both planned and unplanned upgrade and maintenance programs form a part of the Hot Aisle [Terms of Service](/policies/terms-of-service) (TOS).
 
 To be clear, Hot Aisle may perform unplanned maintenance or service to the Hot Aisle Cloud platform, at any time, in its sole discretion, without notice to Hot Aisle users or public notifications. Circumstances that may require unplanned maintenance or service to the platform include, but are not limited to, service outages (internal or external) or identified issues or vulnerabilities that may put the platform service or our customers’ services and/or data at risk.
 

@@ -129,5 +129,13 @@ const [GTM_SCRIPT, THEME_SCRIPT] = await Promise.all([
 			</main>
 			<Footer />
 		</div>
+		{(ENABLE_WEBSOCKET || Astro.slots.has('notifications')) && (
+			<div aria-label="Notifications" class="ha-notification-stack" role="region">
+				<slot name="notifications" />
+				{ENABLE_WEBSOCKET && (
+					<div aria-hidden="true" class="ha-machine-home-signal-stack" id="ha-machine-status-signal"></div>
+				)}
+			</div>
+		)}
 	</body>
 </html>

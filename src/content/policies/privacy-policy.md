@@ -2,11 +2,8 @@
 title: Privacy Policy
 description: How Hot Aisle collects, uses, and protects personal information.
 date: "2026-02-05"
+lastModified: "2024-05-25"
 ---
-
----
-
-Last modified: **May 25th, 2024**
 
 This Privacy Policy describes how Hot Aisle ("Hot Aisle," "we," "our" or "us") collects, uses, and shares information in connection with a customer’s or user’s use of or access to our websites (“Sites”), platforms, applications, services, and solutions (collectively, the "Services"). When you access or use our Services or otherwise disclose information to Hot Aisle, we will handle your information in accordance with this Privacy Policy. By using any of our Services, you are agreeing to the terms of this Privacy Policy and Terms of Use.
 

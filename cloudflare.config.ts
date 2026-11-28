@@ -14,6 +14,7 @@ const config: CloudflareConfig = defineConfig({
 		entrypoint: './src/worker/index.ts',
 		env: {
 			ASSETS: bindings.assets(),
+			HOTAISLE_WEBSITE_SECRET: bindings.secret(),
 			IMAGES: bindings.images({}),
 			MACHINE_STATUS_HUB: bindings.durableObject({
 				exportName: 'MachineStatusHub',

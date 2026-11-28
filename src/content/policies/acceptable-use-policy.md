@@ -2,11 +2,8 @@
 title: Acceptable Use Policy
 description: Rules and prohibited activities for use of Hot Aisle services.
 date: "2026-11-24"
+lastModified: "2026-11-24"
 ---
-
----
-
-Last modified: **November 24th, 2026**
 
 This Acceptable Use Policy (this “AUP”) describes material and activities that are not allowed in connection with a Customer's use of Hot Aisle Services. This AUP is not exhaustive, and Hot Aisle reserves the right to take remedial action in connection with content or uses that Hot Aisle determines fall within the scope of this AUP, irrespective of whether the content or uses are specifically described below.
 

@@ -2,11 +2,8 @@
 title: Terms of Service
 description: Binding legal terms for use of the Hot Aisle cloud platform.
 date: "2026-02-05"
+lastModified: "2024-05-25"
 ---
-
----
-
-Last modified: **May 25th, 2024**
 
 This page contains Hot Aisle’s key Terms of Service and is a binding contract between Hot Aisle and the Customer as of the creation of the Customer’s account on the Hot Aisle Cloud Platform as a Covered Service, which also includes all of Hot Aisle’s websites, services, products and solutions (the “Hot Aisle Services”).
 
