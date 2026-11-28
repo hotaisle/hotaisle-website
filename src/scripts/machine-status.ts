@@ -46,13 +46,12 @@ export function initializeMachineStatusScript(config: MachineStatusScriptConfig)
 
 	const setup = () => {
 		const documentRoot = document;
-		const { body } = document;
-		if (!body) {
+		const homeSignalStack = documentRoot.querySelector(`#${HOME_SIGNAL_ID}`);
+		if (!(homeSignalStack instanceof HTMLDivElement)) {
 			return;
 		}
 
-		const liveRegion = ensureLiveRegion(documentRoot, body);
-		const homeSignalStack = ensureHomeSignalStack(documentRoot, body);
+		const liveRegion = ensureLiveRegion(documentRoot, documentRoot.body);
 
 		connect({
 			homeSignalStack,
@@ -149,21 +148,6 @@ export function initializeMachineStatusScript(config: MachineStatusScriptConfig)
 		body.append(liveRegion);
 
 		return liveRegion;
-	}
-
-	function ensureHomeSignalStack(documentRoot: Document, body: HTMLElement): HTMLDivElement {
-		const existingSignal = documentRoot.querySelector(`#${HOME_SIGNAL_ID}`);
-		if (existingSignal instanceof HTMLDivElement) {
-			return existingSignal;
-		}
-
-		const homeSignalStack = documentRoot.createElement('div');
-		homeSignalStack.className = 'ha-machine-home-signal-stack';
-		homeSignalStack.id = HOME_SIGNAL_ID;
-		homeSignalStack.setAttribute('aria-hidden', 'true');
-		body.append(homeSignalStack);
-
-		return homeSignalStack;
 	}
 
 	function parseMachineEvent(payload: unknown): MachineStatusEvent | null {

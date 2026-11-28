@@ -304,18 +304,28 @@ main
 	clip: rect(0, 0, 0, 0);
 }
 
-.ha-machine-home-signal-stack {
+.ha-notification-stack {
 	position: fixed;
-	top: 5.5rem;
-	right: 1rem;
+	inset-block: 5rem 1rem;
+	inset-inline-end: 1.5rem;
 	z-index: 80;
 	display: flex;
 	flex-direction: column;
-	gap: 0.85rem;
+	gap: 0.75rem;
 	align-items: flex-end;
-	width: min(28rem, calc(100vw - 1.5rem));
-	max-width: calc(100vw - 1.5rem);
+	inline-size: min(23rem, calc(100% - 2rem));
 	pointer-events: none;
+}
+
+.ha-machine-home-signal-stack {
+	display: flex;
+	flex-direction: column;
+	gap: inherit;
+	align-self: stretch;
+}
+
+.ha-machine-home-signal-stack:empty {
+	display: none;
 }
 
 .ha-machine-home-signal {
@@ -737,13 +747,15 @@ main
 }
 
 @media (max-width: 640px) {
-	.ha-machine-home-signal-stack {
-		top: auto;
-		right: 0.75rem;
-		bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
-		left: 0.75rem;
+	.ha-notification-stack {
+		inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+		inset-inline: 0.75rem;
 		gap: 0.55rem;
-		max-width: none;
+		inline-size: auto;
+	}
+
+	.ha-machine-home-signal-stack {
+		margin-block-start: auto;
 	}
 
 	.ha-machine-home-signal {
@@ -820,14 +832,6 @@ main
 }
 
 /* Realtime capacity signals follow the same thin-border briefing system as page content. */
-.ha-machine-home-signal-stack {
-	top: 5rem;
-	right: 1.5rem;
-	gap: 0.75rem;
-	width: min(23rem, calc(100vw - 2rem));
-	max-width: calc(100vw - 2rem);
-}
-
 .ha-machine-home-signal {
 	min-height: 0;
 	transform: translateY(12px);
@@ -1024,14 +1028,6 @@ main
 }
 
 @media (max-width: 640px) {
-	.ha-machine-home-signal-stack {
-		right: 0.75rem;
-		bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
-		left: 0.75rem;
-		width: auto;
-		max-width: none;
-	}
-
 	.ha-machine-home-signal__topline {
 		padding-right: 3rem;
 	}
@@ -1377,12 +1373,46 @@ img[data-image-modal="true"] {
 	color: var(--hot-orange);
 }
 
+.policy-layout {
+	/* Clear the sticky site header (4.5rem) with 1.5rem of breathing room. */
+	--policy-anchor-offset: 6rem;
+}
+
+@media (min-width: 64rem) {
+	.policy-sidebar {
+		position: sticky;
+		inset-block-start: var(--policy-anchor-offset);
+		display: flex;
+		flex-direction: column;
+		/* Also fit before the sidebar reaches its sticky position. */
+		max-block-size: calc(100dvb - var(--policy-anchor-offset) - 2.5rem);
+	}
+}
+
+.policy-sidebar:not([data-policy-contents-ready]) .policy-contents {
+	scroll-target-group: auto;
+}
+
+.policy-contents a {
+	padding-inline-start: 0.5rem;
+	border-inline-start: 2px solid transparent;
+}
+
+.policy-contents a[aria-current="location"],
+.policy-sidebar:not([data-policy-contents-ready])
+	.policy-contents
+	a:is(:target-current) {
+	color: var(--hot-orange-contrast);
+	border-inline-start-color: currentColor;
+}
+
 .policy-document {
 	font-size: 1.0625rem;
 	line-height: 1.8;
+	overflow-wrap: anywhere;
 }
 
-.policy-document > :first-child {
+.policy-document > div > :first-child {
 	margin-top: 0;
 }
 
@@ -1401,10 +1431,74 @@ img[data-image-modal="true"] {
 	border-top: 1px solid var(--border);
 }
 
+.policy-document > div > h2:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+
 .policy-document h3 {
 	font-size: 1.125rem;
 	font-weight: 650;
 	letter-spacing: 0;
+}
+
+.policy-document :is(h2, h3)[id] {
+	position: relative;
+	scroll-margin-block-start: var(--policy-anchor-offset);
+}
+
+.policy-document [data-policy-heading-current] {
+	color: var(--hot-orange-contrast);
+	text-decoration: underline;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.2em;
+}
+
+.policy-document .policy-heading-link {
+	font-weight: inherit;
+	color: inherit;
+	text-decoration: none;
+}
+
+.policy-document .policy-heading-marker {
+	position: absolute;
+	inset-inline-end: 100%;
+	min-inline-size: 1.5rem;
+	min-block-size: 1.5rem;
+	color: var(--hot-orange-contrast);
+	text-align: center;
+}
+
+.policy-heading-link:focus-visible {
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.policy-heading-marker {
+		opacity: 0;
+	}
+
+	.policy-document
+		:is(h2, h3):is(:hover, :focus-within)
+		.policy-heading-marker {
+		opacity: 1;
+	}
+}
+
+.policy-link-status {
+	max-inline-size: 100%;
+	padding: 0.75rem 1rem;
+	font-size: 0.9375rem;
+	font-weight: 650;
+	color: var(--primary-foreground);
+	background: var(--primary);
+	border-inline-start: 0.25rem solid var(--hot-orange-contrast);
+	box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+}
+
+.policy-link-status:empty {
+	position: absolute;
+	opacity: 0;
 }
 
 .policy-document :is(table, th, td) {

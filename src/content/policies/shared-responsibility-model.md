@@ -2,11 +2,8 @@
 title: Shared Responsibility Model
 description: Understanding the security breakdown between Hot Aisle and the client.
 date: "2026-02-05"
+lastModified: "2024-05-25"
 ---
-
----
-
-Last modified: **May 25th, 2024**
 
 ### What is a Shared Responsibility Model?
 

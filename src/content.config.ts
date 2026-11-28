@@ -47,6 +47,7 @@ const policies = defineCollection({
 	schema: z.object({
 		date: z.coerce.date().optional(),
 		description: z.string().optional(),
+		lastModified: z.iso.date(),
 		title: z.string(),
 	}),
 });

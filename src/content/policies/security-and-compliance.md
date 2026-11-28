@@ -2,11 +2,8 @@
 title: Security and Compliance
 description: Overview of our security measures and SOC 2 status.
 date: "2026-02-05"
+lastModified: "2024-05-25"
 ---
-
----
-
-Last modified: **May 25th, 2024**
 
 ## About Hot Aisle security
 

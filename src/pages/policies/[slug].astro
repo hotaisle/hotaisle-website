@@ -12,6 +12,8 @@ export async function getStaticPaths() {
 			page: {
 				contentHtml: entry.rendered?.html ?? '',
 				description: entry.data.description,
+				headings: entry.rendered?.metadata?.headings ?? [],
+				lastModified: entry.data.lastModified,
 				slug: entry.id,
 				title: entry.data.title,
 			},
@@ -25,4 +27,9 @@ const metadata = generateMetadata(page);
 
 <BaseLayout metadata={metadata}>
 	<Page page={page} />
+	<output class="policy-link-status" data-policy-link-status slot="notifications"></output>
 </BaseLayout>
+
+<script>
+	import '@/scripts/policy-contents.ts';
+</script>
