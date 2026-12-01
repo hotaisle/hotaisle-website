@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { ClientChannel, KeyboardInteractiveCallback } from 'ssh2';
 import { Client, utils } from 'ssh2';
+import { formatTerminalText } from '@/lib/terminal-output.ts';
 
 const ADMIN_HOST = 'admin.hotaisle.app';
 const ADMIN_PORT = 22;
@@ -102,7 +103,7 @@ function startSshSession(browserSocket: WebSocket): void {
 	let closed = false;
 
 	const sendOutput = (data: string): void => {
-		sendMessage(browserSocket, { data, type: 'output' });
+		sendMessage(browserSocket, { data: formatTerminalText(data), type: 'output' });
 	};
 
 	const close = (
