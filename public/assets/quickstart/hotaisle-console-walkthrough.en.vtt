@@ -1,68 +1,72 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:01.525
-[Background music]
+00:00:00.000 --> 00:00:03.000
+[Upbeat music]
 
 1
-00:00:01.525 --> 00:00:05.125
+00:00:01.525 --> 00:00:04.900
 Hello and welcome to Hot Aisle Console.
 
 2
-00:00:06.167 --> 00:00:08.467
-Sign in with your email.
+00:00:05.085 --> 00:00:07.627
+Let's take a tour of the console.
 
 3
-00:00:11.256 --> 00:00:14.031
-Approve the link in your browser.
+00:00:08.644 --> 00:00:10.230
+Sign in with your email.
 
 4
-00:00:15.325 --> 00:00:19.675
-Create your team. Keep its compute and members together.
+00:00:10.967 --> 00:00:14.348
+Open the email and approve the link in your browser.
 
 5
-00:00:20.408 --> 00:00:23.358
-Add credits whenever you need them.
+00:00:16.340 --> 00:00:20.415
+Create your team. Keep its compute and members together.
 
 6
-00:00:28.543 --> 00:00:34.718
-Set up automatic rebill with a balance trigger, a top-up amount, and a monthly cap.
+00:00:21.426 --> 00:00:24.076
+Add credits whenever you need them.
 
 7
-00:00:37.697 --> 00:00:43.497
-Pick two MI300X GPUs and the vLLM image.
+00:00:29.560 --> 00:00:35.832
+Enable autopay right in checkout with a balance trigger, top-up amount, and monthly cap.
 
 8
-00:00:43.798 --> 00:00:47.923
-Hold to launch. Status updates automatically.
+00:00:38.714 --> 00:00:44.189
+Pick two MI300X GPUs and the vLLM image.
 
 9
-00:00:48.883 --> 00:00:53.359
-Connect over SSH. Follow running time and cost.
+00:00:44.816 --> 00:00:48.666
+Hold to launch. Status updates automatically.
 
 10
-00:00:53.968 --> 00:00:56.968
-Hold to release it and stop billing.
+00:00:49.901 --> 00:00:54.101
+Connect over SSH. Follow running time and cost.
 
 11
-00:00:58.035 --> 00:01:00.935
-Review the run in machine history.
+00:00:54.985 --> 00:00:57.810
+Hold to release it and stop billing.
 
 12
-00:01:03.996 --> 00:01:06.946
-Team owners set member permissions.
+00:00:59.051 --> 00:01:02.223
+Review recent runs in machine history.
 
 13
-00:01:10.097 --> 00:01:15.797
-Create an API token. Give it SSH access to this team only.
+00:01:06.540 --> 00:01:09.265
+Team owners set member permissions.
 
 14
-00:01:19.783 --> 00:01:23.758
-Make the console yours. Choose light or dark.
+00:01:12.641 --> 00:01:18.166
+Create an API token. Give it SSH access to this team only.
 
 15
-00:01:24.984 --> 00:01:28.384
-Set a default image for your next machine.
+00:01:22.324 --> 00:01:25.899
+Make the console yours. Choose light or dark.
 
 16
-00:01:29.560 --> 00:01:34.260
-Hot Aisle Console, enterprise compute at your fingertips.
+00:01:27.526 --> 00:01:30.651
+Set a default image for your next machine.
+
+17
+00:01:32.103 --> 00:01:37.451
+AI builders, we brought bigger GPUs. You bring your biggest ideas.
