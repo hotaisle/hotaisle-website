@@ -31,11 +31,11 @@ The architecture we will deploy has three key goals:
 
 • **Performance** — run a large model efficiently using vLLM on GPU hardware
 
-• **Privacy** — keep the inference endpoint private and inaccessible from the public internet
+• **Privacy** — bind the inference API to the VM’s loopback address and reach it over SSH
 
 • **Compatibility** — expose a standard OpenAI-style API that works with existing tools
 
-Instead of opening inference ports publicly, we will access the model through an **SSH tunnel**, ensuring that all communication between your machine and the GPU server is encrypted and private.
+vLLM will listen on `127.0.0.1` on the VM, and an **SSH tunnel** will carry API requests from your machine. Leave TCP port 8000 closed to inbound traffic on the VM.
 
 By the end of this guide you will have a working system that looks and behaves like a private ChatGPT instance, but runs entirely on infrastructure you control. This same pattern is widely used in enterprise environments for secure AI development and can easily be extended with additional models, authentication layers, or retrieval pipelines.
 
@@ -69,7 +69,7 @@ In this setup:
 
 • The **chat interface** runs locally on your machine
 
-• The **SSH tunnel** keeps the inference endpoint private
+• The **loopback bind** limits where the API listens; the **SSH tunnel** encrypts requests to it
 
 This pattern is widely used for secure internal AI development environments.
 
@@ -153,15 +153,23 @@ The template used for this deployment launches **vLLM inside a Docker container*
 
 https://github.com/vmiss33/cloud-init-templates/blob/master/vllm-docker-qwen35-non-thinking.yaml
 
-When the VM boots, the template automatically installs Docker, starts the vLLM container, downloads the model, and launches the inference server. Once the VM finishes starting, the model is ready to accept requests on port **8000** through an OpenAI-compatible API endpoint.
+Before passing the template to cloud-init, make a local copy and insert this line immediately after `vllm serve Qwen/Qwen3.5-35B-A3B \` in the Docker command. Keep the remaining arguments:
+
+```sh
+  --host 127.0.0.1 \
+```
+
+The template uses Docker host networking, so this binds the API to the VM’s loopback interface. Creating an SSH tunnel does not change where an existing server listens. If you already deployed the template, recreate the vLLM container with the updated arguments.
+
+Once the model is ready, run `ss -ltn 'sport = :8000'` **on the VM**. Confirm the listener shows `127.0.0.1:8000` rather than a wildcard or any non-loopback address.
 
 ## Connect Open WebUI to Your Model on Hot Aisle
 
-After you have deployed your model on Hot Aisle, create a ssh tunnel to the Hot Aisle VM:
+On your local machine, open the SSH tunnel. Replace `x.x.x.x` with your Hot Aisle VM’s IP address:
 
-`ssh -N -L 8000:localhost:8000 hotaisle@x.x.x.x`
-
-where x.x.x.x is the IP of your Hot Aisle VM.
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8000:127.0.0.1:8000 hotaisle@x.x.x.x
+```
 
 To verify your model is running and your SSH tunnel is working, you can send a simple curl request
 
