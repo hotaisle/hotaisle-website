@@ -4,11 +4,13 @@ import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 
 const EXPANSION_STORY = '/blog/case-for-small-distributed-on-demand-ai-compute';
+const CUSTOMER_MAP = '/assets/investors/customer-footprint.svg';
+const CUSTOMER_REACH = { cities: 324, countries: 52 } as const;
 const OPERATING_PROOF = [
 	{ label: 'Not just revenue', value: 'Profitable' },
-	{ label: 'Paying customers', value: '450+' },
+	{ label: 'Paying customers', value: '500+' },
 	{ label: 'Building and operating', value: '3 years' },
-	{ label: 'Backlog of compute requests', value: '2,000+ MI355X' },
+	{ label: 'Backlog of compute requests', value: '3,000+ MI355X' },
 ] as const;
 
 const STORY_CHAPTERS = [
@@ -16,7 +18,7 @@ const STORY_CHAPTERS = [
 		id: 'customers',
 		paragraphs: [
 			'Our mission is to make powerful, reliable AI compute easy to access. We are obsessive about building what customers want to pay for. Their workloads, feedback, and willingness to come back guide what we build next.',
-			'That means removing friction at every step. Customers can fund an account, provision compute, and get to work without a sales process or a long-term contract. Three years of listening and delivering have built a profitable business, a broad customer base, and a queue for MI355X capacity.',
+			'Customers can fund an account, provision compute, and get to work without a sales process or a long-term contract.',
 		],
 		title: 'Build what customers choose.',
 	},
@@ -24,15 +26,15 @@ const STORY_CHAPTERS = [
 		id: 'operations',
 		paragraphs: [
 			'Reliability is earned in daily operation. We run the infrastructure, support the people using it, and turn what production teaches us into a better service. Enterprise hardware, direct support, and SOC 2 Type 2 compliance are part of that discipline.',
-			'We have spent three years automating the business: provisioning, networking, access, payments, usage tracking, billing, and returning capacity to inventory. Customers get a simpler experience, and a lean team can operate more infrastructure with fewer manual handoffs.',
+			'We automate provisioning, networking, access, payments, usage tracking, billing, and the return of capacity to inventory. Customers get a simpler experience, and a lean team can operate more infrastructure with fewer manual handoffs.',
 		],
 		title: 'Make reliability repeatable.',
 	},
 	{
 		id: 'expansion',
 		paragraphs: [
-			'We have designed the business to limit risk. Prepaid usage and demand spread across hundreds of customers reduce dependence on a handful of large contracts. Smaller deployments limit the capital exposed at any one site, while trusted infrastructure partners help us bring capacity online.',
-			'We operate from one location today. The next iteration adds MI355X capacity and expands through manageable clusters near available power and customer demand. Each deployment should prove its economics before we repeat it. Over time, that builds a distributed AI cloud with more choice in hardware, location, and control over where workloads run.',
+			`Customers in ${CUSTOMER_REACH.cities} cities across ${CUSTOMER_REACH.countries} countries have paid to use Hot Aisle. Our revenue comes from prepaid compute usage across hundreds of customers, not a handful of long-term contracts. That makes us less exposed when any one customer cuts back or leaves.`,
+			'We operate from one location today. The next iteration adds MI355X capacity near available power and customer demand. We deploy in smaller clusters to limit the capital at risk at any one site, and trusted infrastructure partners help us bring capacity online. Each deployment should prove its economics before we repeat it. Over time, that gives customers more choice in hardware, location, and control over where workloads run.',
 		],
 		title: 'Expand one proven deployment at a time.',
 	},
@@ -41,10 +43,86 @@ const STORY_CHAPTERS = [
 export function generateMetadata() {
 	return createPageMetadata({
 		description:
-			'Back the next chapter of Hot Aisle: a profitable AI compute business with 450+ paying customers, three years of execution, and demand waiting for MI355X capacity.',
+			'Hot Aisle is looking for a lead investor for its next round. We are profitable, with 500+ paying customers and demand for more AMD GPU capacity.',
 		path: '/investors',
 		title: 'Investors | Hot Aisle',
 	});
+}
+
+function CustomerFootprint() {
+	return (
+		<figure
+			className="border-border bg-muted/35 grid scroll-mt-24 items-center gap-5 border p-5 sm:p-8 lg:col-span-2 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8"
+			id="customer-footprint"
+		>
+			<figcaption>
+				<h3 className="text-2xl font-semibold">Where our customers are</h3>
+				<dl className="mt-5 flex gap-x-6 gap-y-3 lg:flex-col">
+					<div className="flex flex-col">
+						<dt className="text-muted-foreground text-sm">Countries</dt>
+						<dd className="order-first font-mono text-4xl">
+							{CUSTOMER_REACH.countries}
+						</dd>
+					</div>
+					<div className="flex flex-col">
+						<dt className="text-muted-foreground text-sm">Cities</dt>
+						<dd className="order-first font-mono text-4xl">{CUSTOMER_REACH.cities}</dd>
+					</div>
+				</dl>
+				<div className="text-muted-foreground mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm lg:flex-col">
+					<span className="flex items-center gap-2">
+						<span
+							aria-hidden="true"
+							className="bg-hot-orange-contrast size-2.5 rounded-full"
+						/>
+						City-level
+					</span>
+					<span className="flex items-center gap-2">
+						<span
+							aria-hidden="true"
+							className="border-hot-orange-contrast size-2.5 rounded-full border-2"
+						/>
+						Country-level only
+					</span>
+				</div>
+				<p className="text-muted-foreground mt-3 text-sm">
+					Based on payment billing address.
+				</p>
+			</figcaption>
+			<svg
+				className="h-auto w-full"
+				height={474}
+				role="img"
+				viewBox="0 0 906 474"
+				width={906}
+			>
+				<title>
+					World map of customer locations, concentrated in North America and Europe
+				</title>
+				<use
+					className="fill-hot-orange/5 stroke-hot-orange/25"
+					href={`${CUSTOMER_MAP}#globe`}
+				/>
+				<use
+					className="stroke-hot-orange/15 fill-none"
+					href={`${CUSTOMER_MAP}#graticule`}
+				/>
+				<use
+					className="fill-foreground/8 stroke-foreground/18"
+					href={`${CUSTOMER_MAP}#land`}
+				/>
+				<use className="stroke-foreground/15 fill-none" href={`${CUSTOMER_MAP}#borders`} />
+				<use
+					className="fill-background stroke-hot-orange-contrast stroke-2"
+					href={`${CUSTOMER_MAP}#country-markers`}
+				/>
+				<use
+					className="fill-hot-orange-contrast stroke-background"
+					href={`${CUSTOMER_MAP}#city-markers`}
+				/>
+			</svg>
+		</figure>
+	);
 }
 
 export default function InvestorsPage() {
@@ -57,21 +135,20 @@ export default function InvestorsPage() {
 							className="max-w-2xl text-5xl leading-[1.04] font-semibold sm:text-6xl lg:text-7xl"
 							id="investors-heading"
 						>
-							Back the next chapter of Hot Aisle.
+							Lead Hot Aisle&apos;s next round.
 						</h1>
 						<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-7">
-							We have built a profitable business by making reliable AI compute easier
-							to use. Now we are looking for people who share our mission and want to
-							help us expand. Compute infrastructure requires substantial capital, and
-							we need backing to secure leases supported by the earnings our business
-							already generates.
+							We&apos;re looking for a lead investor to help us expand our GPU compute
+							capacity. We&apos;ve built a profitable business by making reliable AI
+							compute easier to use. This round will help us secure equipment leases
+							and space, increasing our revenue substantially.
 						</p>
 						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
 							<AppLink
 								className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
 								href="/contact"
 							>
-								Start a conversation{' '}
+								Discuss leading the round{' '}
 								<ArrowRight aria-hidden="true" className="h-4 w-4" />
 							</AppLink>
 							<AppLink
@@ -129,7 +206,7 @@ export default function InvestorsPage() {
 				{STORY_CHAPTERS.map(({ id, title, paragraphs }) => (
 					<section
 						aria-labelledby={`${id}-heading`}
-						className="border-border grid gap-6 border-b py-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:py-12"
+						className="border-border grid gap-6 border-b py-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-8 lg:py-12"
 						key={id}
 					>
 						<div>
@@ -145,6 +222,7 @@ export default function InvestorsPage() {
 								<p key={paragraph}>{paragraph}</p>
 							))}
 						</div>
+						{id === 'expansion' && <CustomerFootprint />}
 					</section>
 				))}
 
@@ -176,26 +254,40 @@ export default function InvestorsPage() {
 						className="max-w-lg text-4xl font-semibold sm:text-5xl"
 						id="backing-heading"
 					>
-						Help us take the next step.
+						What we&apos;re looking for in a lead investor
 					</h2>
 					<div className="max-w-2xl">
 						<p className="text-muted-foreground text-lg leading-7">
-							We are looking for backing that helps us keep building: aligned capital,
-							equipment partnerships, and access to power and data-center space. We
-							bring a profitable operation, an automated platform, and customers ready
-							for more.
+							We chose a harder route: we built on AMD instead of NVIDIA, and we sell
+							compute on demand rather than relying on a few long-term contracts. That
+							gives customers room to start small, scale up when they need to, and
+							release capacity when the work is done.
 						</p>
 						<p className="text-muted-foreground mt-5 text-lg leading-7">
-							If you believe in accessible, reliable AI compute and want to back a
-							team that has spent three years executing, let&apos;s talk about what we
-							can build together.
+							That flexibility has helped us build a profitable business in a real and
+							growing niche. We have paying customers around the world and more demand
+							than we can serve today. We&apos;re ready to meet that demand. What we
+							need now is collateralized capital to expand.
+						</p>
+						<p className="text-muted-foreground mt-5 text-lg leading-7">
+							The same flexibility that attracts customers makes it harder to find a
+							lead. Investors in compute are used to seeing a few big customers commit
+							to multiyear contracts. Our customers pay for compute as they need it.
+							Many investors have told us they&apos;d join the round but aren&apos;t
+							in a position to lead it, so here we are, putting our hand out and
+							asking for help.
+						</p>
+						<p className="text-muted-foreground mt-5 text-lg leading-7">
+							For the right lead, the opportunity goes beyond one big exit. It&apos;s
+							a chance to come in early, help shape how people access AI compute, and
+							build a business that can stay profitable by serving that need for
+							decades to come.
 						</p>
 						<AppLink
 							className="bg-foreground text-background mt-7 inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
 							href="/contact"
 						>
-							Talk about the next chapter{' '}
-							<ArrowRight aria-hidden="true" className="h-4 w-4" />
+							I want to lead. <ArrowRight aria-hidden="true" className="h-4 w-4" />
 						</AppLink>
 					</div>
 				</div>
