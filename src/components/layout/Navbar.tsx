@@ -4,7 +4,6 @@ import {
 	Building,
 	Cpu,
 	DollarSign,
-	ExternalLink,
 	Handshake,
 	Info,
 	Landmark,
@@ -19,12 +18,7 @@ import {
 import { AppLink } from '@/components/AppLink.tsx';
 import { SearchControl } from '@/components/layout/SearchControl.tsx';
 import { ThemeToggle } from '@/components/ThemeToggle.tsx';
-import {
-	HEADER_CONTACT_LINK,
-	HEADER_CTA_LINK,
-	HEADER_RESERVE_ID_LINK,
-	PRIMARY_NAV_LINKS,
-} from '@/lib/navigation.ts';
+import { HEADER_CONTACT_LINK, HEADER_CTA_LINK, PRIMARY_NAV_LINKS } from '@/lib/navigation.ts';
 
 type NavMatchMode = 'exact' | 'section';
 
@@ -148,16 +142,6 @@ export function Navbar({ pathname }: NavbarProps) {
 						<ThemeToggle />
 
 						<AppLink
-							className="border-hot-orange/55 bg-hot-orange/8 text-hot-orange-contrast hover:border-hot-orange hover:bg-hot-orange/15 hidden min-h-9 items-center gap-1.5 border px-3 py-2 font-mono text-xs transition-colors lg:inline-flex"
-							href={HEADER_RESERVE_ID_LINK.href}
-							rel="noopener"
-							target="_blank"
-						>
-							{HEADER_RESERVE_ID_LINK.label}
-							<ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-						</AppLink>
-
-						<AppLink
 							className="ha-header-cta border-hot-orange bg-hot-orange hidden border px-4 py-2 font-mono text-xs text-white transition hover:opacity-85 lg:inline-flex"
 							href={HEADER_CTA_LINK.href}
 						>
@@ -226,16 +210,6 @@ export function Navbar({ pathname }: NavbarProps) {
 					</nav>
 
 					<div className="border-t p-4">
-						<AppLink
-							className="border-hot-orange/55 bg-hot-orange/8 text-hot-orange-contrast hover:border-hot-orange hover:bg-hot-orange/15 mb-3 flex w-full items-center justify-center gap-2 border px-4 py-3 font-semibold transition-colors"
-							data-mobile-nav-close
-							href={HEADER_RESERVE_ID_LINK.href}
-							rel="noopener"
-							target="_blank"
-						>
-							{HEADER_RESERVE_ID_LINK.label}
-							<ExternalLink aria-hidden="true" className="h-4 w-4" />
-						</AppLink>
 						<AppLink
 							className="bg-hot-orange flex w-full items-center justify-center rounded-lg px-4 py-3 font-semibold text-white transition hover:opacity-90"
 							data-mobile-nav-close
