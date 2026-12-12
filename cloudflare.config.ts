@@ -1,12 +1,16 @@
-import type { CloudflareConfig } from 'cf/config';
 import { bindings, defineConfig, exports } from 'cf/config';
 
-const config: CloudflareConfig = defineConfig({
+export default defineConfig(({ mode }) => ({
 	worker: {
 		assets: {
 			htmlHandling: 'drop-trailing-slash',
 			notFoundHandling: '404-page',
-			runWorkerFirst: ['/api/machine-status', '/api/terminal', '/api/ws'],
+			runWorkerFirst: [
+				'/api/investor-inquiry',
+				'/api/machine-status',
+				'/api/terminal',
+				'/api/ws',
+			],
 		},
 		compatibilityDate: '2026-07-26',
 		compatibilityFlags: ['nodejs_compat'],
@@ -16,6 +20,15 @@ const config: CloudflareConfig = defineConfig({
 			ASSETS: bindings.assets(),
 			HOTAISLE_WEBSITE_SECRET: bindings.secret(),
 			IMAGES: bindings.images({}),
+			INVESTOR_DEV_ORIGIN: mode === 'development' && bindings.text('https://localhost:4174'),
+			INVESTOR_EMAIL: bindings.sendEmail({
+				allowedDestinationAddresses: ['hello@hotaisle.ai'],
+				allowedSenderAddresses: ['support@hotaisle.app'],
+			}),
+			INVESTOR_RATE_LIMIT: bindings.rateLimit({
+				namespace: '391126103',
+				simple: { limit: 4, period: 60 },
+			}),
 			MACHINE_STATUS_HUB: bindings.durableObject({
 				exportName: 'MachineStatusHub',
 				worker: 'hotaisle-website',
@@ -33,6 +46,4 @@ const config: CloudflareConfig = defineConfig({
 			traces: { enabled: true },
 		},
 	},
-});
-
-export default config;
+}));

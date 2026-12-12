@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
+import { InvestorInquiry } from '@/components/InvestorInquiry.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 
@@ -146,7 +147,8 @@ export default function InvestorsPage() {
 						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
 							<AppLink
 								className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
-								href="/contact"
+								data-investor-cta="hero"
+								href="#investor-inquiry"
 							>
 								Discuss leading the round{' '}
 								<ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -278,15 +280,10 @@ export default function InvestorsPage() {
 							build a business that can stay profitable by serving that need for
 							decades to come.
 						</p>
-						<AppLink
-							className="bg-foreground text-background mt-7 inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
-							href="/contact"
-						>
-							I want to lead. <ArrowRight aria-hidden="true" className="h-4 w-4" />
-						</AppLink>
 					</div>
 				</div>
 			</section>
+			<InvestorInquiry />
 		</div>
 	);
 }
