@@ -206,7 +206,7 @@ export default function InvestorsPage() {
 				{STORY_CHAPTERS.map(({ id, title, paragraphs }) => (
 					<section
 						aria-labelledby={`${id}-heading`}
-						className="border-border grid gap-6 border-b py-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-8 lg:py-12"
+						className="border-border grid gap-6 border-b py-10 last:border-b-0 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-8 lg:py-12"
 						key={id}
 					>
 						<div>
@@ -221,28 +221,23 @@ export default function InvestorsPage() {
 							{paragraphs.map((paragraph) => (
 								<p key={paragraph}>{paragraph}</p>
 							))}
+							{id === 'expansion' && (
+								<p>
+									Jon Stevens explains the operating model, automation, and
+									discipline behind the expansion in{' '}
+									<AppLink
+										className="text-foreground hover:text-hot-orange-contrast underline decoration-current/35 underline-offset-4"
+										href={EXPANSION_STORY}
+									>
+										The Case for Small, Distributed, On-Demand AI Compute
+									</AppLink>
+									.
+								</p>
+							)}
 						</div>
 						{id === 'expansion' && <CustomerFootprint />}
 					</section>
 				))}
-
-				<aside
-					aria-labelledby="expansion-story-heading"
-					className="border-border bg-muted/35 my-10 border p-6 sm:p-8"
-				>
-					<h2 className="text-2xl font-medium sm:text-3xl" id="expansion-story-heading">
-						<AppLink
-							className="hover:text-hot-orange-contrast underline decoration-current/25 underline-offset-4"
-							href={EXPANSION_STORY}
-						>
-							The Case for Small, Distributed, On-Demand AI Compute
-						</AppLink>
-					</h2>
-					<p className="text-muted-foreground mt-3 max-w-3xl text-lg">
-						Jon Stevens on the operating model, automation, and discipline behind the
-						expansion.
-					</p>
-				</aside>
 			</div>
 
 			<section
