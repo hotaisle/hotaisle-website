@@ -1,4 +1,6 @@
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
+import type { InquiryBindings } from '@/worker/investor-inquiry.ts';
+import { handleInvestorInquiry } from '@/worker/investor-inquiry.ts';
 import { handleTerminalRequest } from '@/worker/terminal.ts';
 
 const BAD_REQUEST_STATUS = 400;
@@ -18,7 +20,7 @@ const MACHINE_STATUS_PATH = `${API_BASE_PATH}/machine-status`;
 const WEBSOCKET_PATH = `${API_BASE_PATH}/ws`;
 const TERMINAL_PATH = `${API_BASE_PATH}/terminal`;
 
-interface Env {
+interface Env extends InquiryBindings {
 	ASSETS: FetcherLike;
 	HOTAISLE_WEBSITE_SECRET?: string;
 	MACHINE_STATUS_HUB: DurableObjectNamespaceLike;
@@ -32,6 +34,10 @@ interface ExecutionContextLike {
 const worker = {
 	async fetch(request: Request, env?: Env, _ctx?: ExecutionContextLike): Promise<Response> {
 		const requestUrl = new URL(request.url);
+
+		if (requestUrl.pathname === '/api/investor-inquiry') {
+			return await handleInvestorInquiry(request, env);
+		}
 
 		if (requestUrl.pathname === MACHINE_STATUS_PATH) {
 			return await handleEventRequest(request, env);

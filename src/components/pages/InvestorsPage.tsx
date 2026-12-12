@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
+import { InvestorInquiry } from '@/components/InvestorInquiry.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 
@@ -146,7 +147,8 @@ export default function InvestorsPage() {
 						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
 							<AppLink
 								className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
-								href="/contact"
+								data-investor-cta="hero"
+								href="#investor-inquiry"
 							>
 								Discuss leading the round{' '}
 								<ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -206,7 +208,7 @@ export default function InvestorsPage() {
 				{STORY_CHAPTERS.map(({ id, title, paragraphs }) => (
 					<section
 						aria-labelledby={`${id}-heading`}
-						className="border-border grid gap-6 border-b py-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-8 lg:py-12"
+						className="border-border grid gap-6 border-b py-10 last:border-b-0 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-8 lg:py-12"
 						key={id}
 					>
 						<div>
@@ -221,28 +223,23 @@ export default function InvestorsPage() {
 							{paragraphs.map((paragraph) => (
 								<p key={paragraph}>{paragraph}</p>
 							))}
+							{id === 'expansion' && (
+								<p>
+									Jon Stevens explains the operating model, automation, and
+									discipline behind the expansion in{' '}
+									<AppLink
+										className="text-foreground hover:text-hot-orange-contrast underline decoration-current/35 underline-offset-4"
+										href={EXPANSION_STORY}
+									>
+										The Case for Small, Distributed, On-Demand AI Compute
+									</AppLink>
+									.
+								</p>
+							)}
 						</div>
 						{id === 'expansion' && <CustomerFootprint />}
 					</section>
 				))}
-
-				<aside
-					aria-labelledby="expansion-story-heading"
-					className="border-border bg-muted/35 my-10 border p-6 sm:p-8"
-				>
-					<h2 className="text-2xl font-medium sm:text-3xl" id="expansion-story-heading">
-						<AppLink
-							className="hover:text-hot-orange-contrast underline decoration-current/25 underline-offset-4"
-							href={EXPANSION_STORY}
-						>
-							The Case for Small, Distributed, On-Demand AI Compute
-						</AppLink>
-					</h2>
-					<p className="text-muted-foreground mt-3 max-w-3xl text-lg">
-						Jon Stevens on the operating model, automation, and discipline behind the
-						expansion.
-					</p>
-				</aside>
 			</div>
 
 			<section
@@ -283,15 +280,10 @@ export default function InvestorsPage() {
 							build a business that can stay profitable by serving that need for
 							decades to come.
 						</p>
-						<AppLink
-							className="bg-foreground text-background mt-7 inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
-							href="/contact"
-						>
-							I want to lead. <ArrowRight aria-hidden="true" className="h-4 w-4" />
-						</AppLink>
 					</div>
 				</div>
 			</section>
+			<InvestorInquiry />
 		</div>
 	);
 }
