@@ -87,6 +87,7 @@ export function InvestorInquiry() {
 							<label htmlFor="inquiry-email">
 								Your email
 								<input
+									aria-describedby="inquiry-email-help"
 									autoComplete="email"
 									className={CONTROL}
 									id="inquiry-email"
@@ -129,6 +130,10 @@ export function InvestorInquiry() {
 							</label>
 						</div>
 						<p className="text-muted-foreground my-5 text-sm leading-6">
+							<span className="block" id="inquiry-email-help">
+								A real person at Hot Aisle replies to every inquiry. We won’t send
+								you spam.
+							</span>
 							Hot Aisle will use these details to respond to your inquiry. Please
 							leave out confidential information.{' '}
 							<AppLink
