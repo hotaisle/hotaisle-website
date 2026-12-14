@@ -4,12 +4,28 @@ import { Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Navbar } from '@/components/layout/Navbar.tsx';
+import PricingPage, { generateMetadata } from '@/components/pages/PricingPage.tsx';
+import QuickStartPage from '@/components/pages/QuickStartPage.tsx';
+import { MI300X_BARE_METAL_PRICE, MI300X_BARE_METAL_TERMS } from '@/lib/pricing.ts';
 
 const CONSOLE = 'https://console.hotaisle.app';
 const QUICK_START = '/quick-start';
+const PAGE = renderToStaticMarkup(createElement(QuickStartPage));
 const navbar = (pathname: string) => renderToStaticMarkup(createElement(Navbar, { pathname }));
 
 describe('Quick Start console links', () => {
+	test('the whole-server offer and pricing page disclose the same price and reservation minimum', () => {
+		for (const text of [
+			PAGE,
+			renderToStaticMarkup(createElement(PricingPage)),
+			generateMetadata().description,
+		]) {
+			expect(text).toContain(MI300X_BARE_METAL_PRICE);
+			expect(text).toContain(MI300X_BARE_METAL_TERMS);
+			expect(text).toContain('8-hour minimum');
+		}
+	});
+
 	test.each([QUICK_START, '/quick-start/', '/quick-start/index.html'])(
 		'launches directly from both menus on %s',
 		async (path) => {

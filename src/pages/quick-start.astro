@@ -6,9 +6,21 @@ const metadata = generateMetadata();
 ---
 
 <BaseLayout metadata={metadata}>
+	<!-- Select the offer before the static page paints. Untagged and no-script visits keep the guide. -->
+	<script is:inline>
+		if (new URLSearchParams(location.search).get('utm_campaign') === 'mi300x_rentals') {
+			document.documentElement.setAttribute('data-mi300x-rental', '');
+		}
+	</script>
 	<Page />
+	<script>
+		import '@/scripts/embedded-terminal.ts';
+	</script>
 </BaseLayout>
 
-<script>
-	import '@/scripts/embedded-terminal.ts';
-</script>
+<style is:global>
+	html[data-mi300x-rental] [data-quick-start='general'],
+	html:not([data-mi300x-rental]) [data-quick-start='rental'] {
+		display: none;
+	}
+</style>
