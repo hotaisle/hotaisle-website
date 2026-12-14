@@ -1,0 +1,29 @@
+---
+import { CAMPAIGN_LABEL } from '@/lib/rental-campaign.ts';
+
+const sourcePattern = CAMPAIGN_LABEL.source;
+---
+
+<div class="border-accent-foreground/20 bg-accent border-b px-5 py-2.5 text-center" data-campaign-welcome hidden>
+	<p class="text-foreground text-sm wrap-anywhere">
+		<span aria-hidden="true" class="bg-accent-foreground mr-1.5 inline-block size-1.5 rounded-full align-middle"></span>
+		<strong class="font-semibold">Welcome to Hot Aisle.</strong>
+		<span class="text-accent-foreground" data-campaign-source></span>
+	</p>
+</div>
+<!-- Reveal before the rest of the page renders, without waiting for attribution or hydration. -->
+<script define:vars={{ sourcePattern }}>
+	const sources = new URLSearchParams(location.search).getAll('utm_source');
+	const source = sources[0]?.trim();
+	if (sources.some((value) => value.trim())) {
+		const banner = document.currentScript?.previousElementSibling;
+		const message = banner?.querySelector('[data-campaign-source]');
+		if (banner instanceof HTMLElement && message) {
+			if (sources.length === 1 && source && new RegExp(sourcePattern, 'u').test(source)) {
+				const label = /^(x|twitter)$/i.test(source) ? 'X' : source.charAt(0).toUpperCase() + source.slice(1);
+				message.replaceChildren(`Glad you found us through ${label}.`);
+			}
+			banner.hidden = false;
+		}
+	}
+</script>

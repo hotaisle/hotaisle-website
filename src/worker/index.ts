@@ -1,6 +1,8 @@
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
 import type { InquiryBindings } from '@/worker/investor-inquiry.ts';
 import { handleInvestorInquiry } from '@/worker/investor-inquiry.ts';
+import type { AttributionBindings } from '@/worker/rental-attribution.ts';
+import { handleRentalAttribution } from '@/worker/rental-attribution.ts';
 import { handleTerminalRequest } from '@/worker/terminal.ts';
 
 const BAD_REQUEST_STATUS = 400;
@@ -20,7 +22,7 @@ const MACHINE_STATUS_PATH = `${API_BASE_PATH}/machine-status`;
 const WEBSOCKET_PATH = `${API_BASE_PATH}/ws`;
 const TERMINAL_PATH = `${API_BASE_PATH}/terminal`;
 
-interface Env extends InquiryBindings {
+interface Env extends InquiryBindings, AttributionBindings {
 	ASSETS: FetcherLike;
 	HOTAISLE_WEBSITE_SECRET?: string;
 	MACHINE_STATUS_HUB: DurableObjectNamespaceLike;
@@ -35,6 +37,10 @@ const worker = {
 	async fetch(request: Request, env?: Env, _ctx?: ExecutionContextLike): Promise<Response> {
 		const requestUrl = new URL(request.url);
 
+		if (requestUrl.pathname === '/api/attribution') {
+			return await handleRentalAttribution(request, env);
+		}
+
 		if (requestUrl.pathname === '/api/investor-inquiry') {
 			return await handleInvestorInquiry(request, env);
 		}
@@ -48,7 +54,7 @@ const worker = {
 		}
 
 		if (requestUrl.pathname === TERMINAL_PATH) {
-			return handleTerminalRequest(request);
+			return handleTerminalRequest(request, env);
 		}
 
 		if (!env?.ASSETS) {

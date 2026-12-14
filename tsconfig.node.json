@@ -29,6 +29,9 @@
 		"src/scripts/video-modal*.ts",
 		"src/scripts/theme.ts",
 		"src/worker/**/*.test.ts",
+		"src/worker/rental-attribution.ts",
+		"src/worker/terminal.ts",
+		"src/worker/cloudflare-runtime.d.ts",
 		"src/env.d.ts"
 	]
 }
