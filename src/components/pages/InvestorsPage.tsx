@@ -7,6 +7,10 @@ import { createPageMetadata } from '@/lib/metadata.ts';
 const EXPANSION_STORY = '/blog/case-for-small-distributed-on-demand-ai-compute';
 const CUSTOMER_MAP = '/assets/investors/customer-footprint.svg';
 const CUSTOMER_REACH = { cities: 324, countries: 52 } as const;
+const INQUIRY_LINKS = [
+	{ href: '#investor-inquiry', label: 'Discuss leading the round' },
+	{ href: '#investor-introduction', label: 'Introduce an investor' },
+] as const;
 const OPERATING_PROOF = [
 	{ label: 'Building and operating Hot Aisle', value: '3 years' },
 	{ label: 'Cities with paying customers', value: CUSTOMER_REACH.cities },
@@ -144,23 +148,25 @@ export default function InvestorsPage() {
 							Aisle’s on-demand AMD GPU cloud. This round will help us lease more GPUs
 							and secure data center space.
 						</p>
-						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-							<AppLink
-								className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
-								data-investor-cta="hero"
-								href="#investor-inquiry"
-							>
-								Discuss leading the round{' '}
-								<ArrowRight aria-hidden="true" className="h-4 w-4" />
-							</AppLink>
-							<AppLink
-								className="hover:text-hot-orange-contrast inline-flex min-h-12 items-center gap-2 text-lg font-medium underline decoration-current/35 underline-offset-4"
-								href={EXPANSION_STORY}
-							>
-								Read our approach{' '}
-								<ArrowRight aria-hidden="true" className="h-4 w-4" />
-							</AppLink>
+						<div className="mt-6 grid max-w-xl gap-3 sm:grid-cols-2">
+							{INQUIRY_LINKS.map(({ href, label }) => (
+								<a
+									className="bg-foreground text-background focus-visible:outline-hot-orange-contrast inline-flex min-h-12 items-center justify-center gap-2 px-3 py-3 text-center font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4"
+									data-investor-cta="hero"
+									href={href}
+									key={href}
+								>
+									{label}
+									<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+								</a>
+							))}
 						</div>
+						<AppLink
+							className="hover:text-hot-orange-contrast mt-2 inline-flex min-h-12 items-center gap-2 font-medium underline decoration-current/35 underline-offset-4"
+							href={EXPANSION_STORY}
+						>
+							Read our approach <ArrowRight aria-hidden="true" className="size-4" />
+						</AppLink>
 					</div>
 					<figure className="mx-auto w-full max-w-3xl">
 						<OptimizedImage

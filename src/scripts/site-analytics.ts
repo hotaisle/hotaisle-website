@@ -7,11 +7,17 @@ type AnalyticsWindow = Window & {
 	gtag?: (command: 'event', name: SiteEvent['name'], metadata: Record<string, string>) => void;
 };
 
-type SiteEvent = {
-	name: 'quick_start_console_click';
-	placement: ConsolePlacement;
-	landing_variant: 'mi300x_rental' | 'general';
-};
+type SiteEvent =
+	| {
+			name: 'investor_cta_click' | 'investor_email_click' | 'investor_inquiry_submit';
+			placement: 'hero' | 'inquiry';
+			investor_intent: 'lead' | 'introduction';
+	  }
+	| {
+			name: 'quick_start_console_click';
+			placement: ConsolePlacement;
+			landing_variant: 'mi300x_rental' | 'general';
+	  };
 
 // Use the existing tag and consent settings. Only send the fixed categories above.
 export function trackSiteEvent(site: AnalyticsWindow, { name, ...metadata }: SiteEvent) {
