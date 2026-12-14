@@ -2,6 +2,7 @@ import { initializeBlogImageModalScript } from '@/scripts/blog-image-modal.ts';
 import { initializeCopyCommandScript } from '@/scripts/copy-command.ts';
 import { initializeMachineStatusScript } from '@/scripts/machine-status.ts';
 import { initializeMobileNavScript } from '@/scripts/mobile-nav.ts';
+import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
 import { initializeSearchScript } from '@/scripts/search.ts';
 import { initializeVideoModalScript } from '@/scripts/video-modal.ts';
 import { initializeWebMcpScript } from '@/scripts/webmcp.ts';
@@ -45,6 +46,7 @@ initializeVideoModalScript();
 initializeCopyCommandScript();
 initializeMobileNavScript();
 initializeWebMcpScript();
+void prepareRentalLinks(document);
 
 try {
 	const { apiBasePath, enableWebSocket, searchIndexUrl } = readClientConfig();
