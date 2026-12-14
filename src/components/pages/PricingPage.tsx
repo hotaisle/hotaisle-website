@@ -1,7 +1,11 @@
 import { Check } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
-import { MI300X_BARE_METAL_PRICE, MI300X_VM_PRICE } from '@/lib/pricing.ts';
+import {
+	MI300X_BARE_METAL_PRICE,
+	MI300X_BARE_METAL_TERMS,
+	MI300X_VM_PRICE,
+} from '@/lib/pricing.ts';
 
 const INCLUDED_CAPABILITIES = [
 	{
@@ -43,8 +47,7 @@ const INCLUDED_CAPABILITIES = [
 
 export function generateMetadata() {
 	return createPageMetadata({
-		description:
-			'Transparent AMD GPU pricing from Hot Aisle with $2.99 hourly MI300X VM billing and 8x MI300X bare-metal monthly terms.',
+		description: `AMD MI300X virtual machines from Hot Aisle cost ${MI300X_VM_PRICE}. Rent a dedicated server for ${MI300X_BARE_METAL_PRICE}. ${MI300X_BARE_METAL_TERMS}`,
 		path: '/pricing',
 		title: 'Pricing',
 	});
@@ -81,7 +84,7 @@ export default function PricingPage() {
 								{MI300X_BARE_METAL_PRICE}
 							</p>
 							<p className="text-muted-foreground mt-2 text-sm">
-								Dedicated full-node access, billed by the minute.
+								{MI300X_BARE_METAL_TERMS}
 							</p>
 						</div>
 					</div>
@@ -200,7 +203,7 @@ export default function PricingPage() {
 								{MI300X_BARE_METAL_PRICE}
 							</p>
 							<p className="text-muted-foreground text-sm md:min-h-14">
-								Dedicated full-node power for training and massive inference.
+								{MI300X_BARE_METAL_TERMS}
 							</p>
 						</div>
 						<ul className="mb-8 flex-1 space-y-4">

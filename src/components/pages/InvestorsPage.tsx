@@ -7,10 +7,13 @@ import { createPageMetadata } from '@/lib/metadata.ts';
 const EXPANSION_STORY = '/blog/case-for-small-distributed-on-demand-ai-compute';
 const CUSTOMER_MAP = '/assets/investors/customer-footprint.svg';
 const CUSTOMER_REACH = { cities: 324, countries: 52 } as const;
+const INQUIRY_LINKS = [
+	{ href: '#investor-inquiry', label: 'Discuss leading the round' },
+	{ href: '#investor-introduction', label: 'Introduce an investor' },
+] as const;
 const OPERATING_PROOF = [
-	{ label: 'Not just revenue', value: 'Profitable' },
-	{ label: 'Paying customers', value: '500+' },
-	{ label: 'Building and operating', value: '3 years' },
+	{ label: 'Building and operating Hot Aisle', value: '3 years' },
+	{ label: 'Cities with paying customers', value: CUSTOMER_REACH.cities },
 	{ label: 'Backlog of compute requests', value: '3,000+ MI355X' },
 ] as const;
 
@@ -43,8 +46,7 @@ const STORY_CHAPTERS = [
 
 export function generateMetadata() {
 	return createPageMetadata({
-		description:
-			'Hot Aisle is looking for a lead investor for its next round. We are profitable, with 500+ paying customers and demand for more AMD GPU capacity.',
+		description: `Hot Aisle runs a profitable AMD GPU cloud with 500+ paying customers in ${CUSTOMER_REACH.countries} countries. We’re looking for a lead investor to expand capacity.`,
 		path: '/investors',
 		title: 'Investors | Hot Aisle',
 	});
@@ -130,37 +132,41 @@ export default function InvestorsPage() {
 	return (
 		<div className="bg-background text-foreground">
 			<section aria-labelledby="investors-heading" className="border-border border-b">
-				<div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-8 lg:py-16">
+				<div className="mx-auto grid max-w-7xl gap-10 px-5 py-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-8 lg:py-16">
 					<div>
 						<h1
-							className="max-w-2xl text-5xl leading-[1.04] font-semibold sm:text-6xl lg:text-7xl"
+							className="max-w-2xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl xl:text-[3.25rem]"
 							id="investors-heading"
 						>
-							Lead Hot Aisle&apos;s next round.
+							<span className="block">500+ paying customers.</span>{' '}
+							<span className="block">{CUSTOMER_REACH.countries} countries.</span>{' '}
+							<span className="text-hot-orange-contrast">Profitable.</span>
 						</h1>
-						<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-7">
-							We&apos;re looking for a lead investor to help us expand our GPU compute
-							capacity. We&apos;ve built a profitable business by making reliable AI
-							compute easier to use. This round will help us secure equipment leases
-							and space, increasing our revenue substantially.
+						<p className="text-muted-foreground mt-5 max-w-xl text-lg leading-7">
+							We’re looking for a{' '}
+							<strong className="text-foreground">lead investor</strong> to expand Hot
+							Aisle’s on-demand AMD GPU cloud. This round will help us lease more GPUs
+							and secure data center space.
 						</p>
-						<div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-							<AppLink
-								className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 px-6 py-3 text-lg font-medium transition-opacity hover:opacity-80"
-								data-investor-cta="hero"
-								href="#investor-inquiry"
-							>
-								Discuss leading the round{' '}
-								<ArrowRight aria-hidden="true" className="h-4 w-4" />
-							</AppLink>
-							<AppLink
-								className="hover:text-hot-orange-contrast inline-flex min-h-12 items-center gap-2 text-lg font-medium underline decoration-current/35 underline-offset-4"
-								href={EXPANSION_STORY}
-							>
-								Read our approach{' '}
-								<ArrowRight aria-hidden="true" className="h-4 w-4" />
-							</AppLink>
+						<div className="mt-6 grid max-w-xl gap-3 sm:grid-cols-2">
+							{INQUIRY_LINKS.map(({ href, label }) => (
+								<a
+									className="bg-foreground text-background focus-visible:outline-hot-orange-contrast inline-flex min-h-12 items-center justify-center gap-2 px-3 py-3 text-center font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4"
+									data-investor-cta="hero"
+									href={href}
+									key={href}
+								>
+									{label}
+									<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+								</a>
+							))}
 						</div>
+						<AppLink
+							className="hover:text-hot-orange-contrast mt-2 inline-flex min-h-12 items-center gap-2 font-medium underline decoration-current/35 underline-offset-4"
+							href={EXPANSION_STORY}
+						>
+							Read our approach <ArrowRight aria-hidden="true" className="size-4" />
+						</AppLink>
 					</div>
 					<figure className="mx-auto w-full max-w-3xl">
 						<OptimizedImage
@@ -182,7 +188,7 @@ export default function InvestorsPage() {
 							width={1600}
 						/>
 						<figcaption className="border-border text-muted-foreground mt-3 border-t pt-3 font-mono text-lg leading-7">
-							The ambition: useful compute, in more places.
+							How regional GPU clusters could bring compute closer to customers.
 						</figcaption>
 					</figure>
 				</div>
@@ -192,12 +198,10 @@ export default function InvestorsPage() {
 				aria-label="Our operating track record"
 				className="border-border bg-muted/35 border-b"
 			>
-				<dl className="ha-inset-dividers ha-inset-dividers-sm-2 ha-inset-dividers-xl-4 mx-auto grid max-w-7xl sm:grid-cols-2 xl:grid-cols-4">
+				<dl className="ha-inset-dividers ha-inset-dividers-md-3 mx-auto grid max-w-7xl md:grid-cols-3">
 					{OPERATING_PROOF.map(({ label, value }) => (
 						<div className="flex flex-col gap-3 px-5 py-7 lg:px-8" key={label}>
-							<dt className="text-muted-foreground text-lg leading-7 whitespace-nowrap">
-								{label}
-							</dt>
+							<dt className="text-muted-foreground text-lg leading-7">{label}</dt>
 							<dd className="order-first font-mono text-3xl">{value}</dd>
 						</div>
 					))}

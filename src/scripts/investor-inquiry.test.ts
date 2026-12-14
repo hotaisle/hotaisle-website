@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { InvestorInquiry } from '@/components/InvestorInquiry.tsx';
+import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
 import { initializeInvestorInquiry } from '@/scripts/investor-inquiry.ts';
 import type { InquiryBindings } from '@/worker/investor-inquiry.ts';
 import { handleInvestorInquiry } from '@/worker/investor-inquiry.ts';
@@ -119,8 +119,8 @@ describe('Investor email endpoint', () => {
 	});
 });
 
-function createFixture() {
-	const window = new Window({ url: `${ORIGIN}/investors?${UTM}&unrelated=ignored` });
+function createFixture(hash = '') {
+	const window = new Window({ url: `${ORIGIN}/investors?${UTM}&unrelated=ignored${hash}` });
 	const { document } = window;
 	const { env, mail } = inbox();
 	const dataLayer: Record<string, unknown>[] = [];
@@ -135,10 +135,12 @@ function createFixture() {
 			return handleInvestorInquiry(request(body), env);
 		},
 	});
-	document.body.innerHTML = `<a data-investor-cta="hero" href="#investor-inquiry">Discuss</a>${renderToStaticMarkup(createElement(InvestorInquiry))}`;
+	document.body.innerHTML = renderToStaticMarkup(createElement(InvestorsPage));
 	const doc = document as unknown as Document;
 	// Stop navigation and mail clients while still testing the real click handlers.
-	doc.addEventListener('click', (event) => event.preventDefault());
+	for (const link of doc.querySelectorAll('a')) {
+		link.addEventListener('click', (event) => event.preventDefault());
+	}
 	initializeInvestorInquiry(doc);
 	initializeInvestorInquiry(doc);
 	const form = doc.querySelector('form');
@@ -146,8 +148,8 @@ function createFixture() {
 		throw new Error('Missing form');
 	}
 	for (const [key, value] of Object.entries({
-		...DETAILS,
-		intent: 'introduction',
+		name: DETAILS.name,
+		email: EMAIL,
 		note: 'Private text',
 		firm: 'Test firm',
 	})) {
@@ -188,7 +190,66 @@ function createFixture() {
 }
 
 describe('Investor contact measurement', () => {
-	test('distinguishes the hero CTA and email from an accepted introduction and ignores double submits', async () => {
+	test.each([
+		['', 'lead'],
+		['#investor-inquiry', 'lead'],
+		['#investor-introduction', 'introduction'],
+		['#unrelated', 'lead'],
+	])(
+		'preselects the right intent for direct visits to %s and lets the visitor switch',
+		async (hash, expected) => {
+			const f = createFixture(hash);
+			try {
+				const choices = f.form.querySelectorAll<HTMLInputElement>('input[name="intent"]');
+				const selected = () =>
+					[...choices].filter((choice) => choice.checked).map((choice) => choice.value);
+				expect(selected()).toEqual([expected]);
+				expect(f.dataLayer).toHaveLength(0);
+				for (const [id, value] of [
+					['investor-introduction', 'introduction'],
+					['investor-inquiry', 'lead'],
+				]) {
+					expect(f.doc.querySelector<HTMLElement>(`#${id}`)?.tabIndex).toBe(-1);
+					f.doc.querySelector<HTMLAnchorElement>(`a[href="#${id}"]`)?.click();
+					expect(selected()).toEqual([value]);
+					expect(f.form.querySelector<HTMLInputElement>('#inquiry-email')?.value).toBe(
+						EMAIL
+					);
+				}
+				expect(f.requests()).toBe(0);
+				const done = f.settled();
+				f.submit();
+				await done;
+				expect(f.mail[0].subject).toContain('leading the round');
+				expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'lead' });
+			} finally {
+				await f.close();
+			}
+		}
+	);
+	test('radio choices are exclusive and a manual change overrides the introduction link', async () => {
+		const f = createFixture('#investor-introduction');
+		try {
+			const choices = f.form.querySelectorAll<HTMLInputElement>(
+				'input[type="radio"][name="intent"]'
+			);
+			expect([...choices].map((choice) => choice.value)).toEqual(['lead', 'introduction']);
+			expect([...choices].map((choice) => choice.checked)).toEqual([false, true]);
+			choices[0].click();
+			expect([...choices].map((choice) => choice.checked)).toEqual([true, false]);
+			expect(f.requests()).toBe(0);
+			f.doc.querySelector<HTMLAnchorElement>('[data-investor-email]')?.click();
+			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'lead' });
+			const done = f.settled();
+			f.submit();
+			await done;
+			expect(f.mail[0].subject).toContain('leading the round');
+			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'lead' });
+		} finally {
+			await f.close();
+		}
+	});
+	test('distinguishes both hero links and email from an accepted introduction and ignores double submits', async () => {
 		const f = createFixture();
 		try {
 			for (const link of f.doc.querySelectorAll<HTMLElement>(
@@ -198,7 +259,13 @@ describe('Investor contact measurement', () => {
 			}
 			expect(f.dataLayer.map((command) => command[1])).toEqual([
 				'investor_cta_click',
+				'investor_cta_click',
 				'investor_email_click',
+			]);
+			expect(f.dataLayer.map((command) => command[2])).toMatchObject([
+				{ investor_intent: 'lead', placement: 'hero' },
+				{ investor_intent: 'introduction', placement: 'hero' },
+				{ investor_intent: 'introduction', placement: 'inquiry' },
 			]);
 			expect(f.form.hidden).toBe(false);
 			const done = f.settled();
@@ -212,9 +279,13 @@ describe('Investor contact measurement', () => {
 			expect(f.mail[0].text).toContain(EMAIL);
 			expect(f.mail[0].text).not.toContain('ignored');
 			expect(f.form.hidden).toBe(true);
-			expect(f.dataLayer).toHaveLength(3);
-			expect(f.dataLayer[2][1]).toBe('investor_inquiry_submit');
-			expect(f.dataLayer[2][2]).toEqual({ send_to: 'G-WK50QJ22FB', placement: 'inquiry' });
+			expect(f.dataLayer).toHaveLength(4);
+			expect(f.dataLayer[3][1]).toBe('investor_inquiry_submit');
+			expect(f.dataLayer[3][2]).toEqual({
+				send_to: 'G-WK50QJ22FB',
+				placement: 'inquiry',
+				investor_intent: 'introduction',
+			});
 			for (const personal of [EMAIL, 'Ada Example', 'Test firm', 'Private text']) {
 				expect(JSON.stringify(f.dataLayer)).not.toContain(personal);
 			}

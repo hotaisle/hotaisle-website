@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
+import { ConsoleLink } from '@/components/ConsoleLink.tsx';
 import CopyCommand from '@/components/CopyCommand.tsx';
 import { EmbeddedTerminal } from '@/components/EmbeddedTerminal.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
@@ -8,6 +9,7 @@ import { TerminalTyping } from '@/components/TerminalTyping.tsx';
 import { VideoPreview } from '@/components/VideoPreview.tsx';
 import { CONSOLE_WALKTHROUGH } from '@/lib/console-walkthrough.ts';
 import { createPageMetadata } from '@/lib/metadata.ts';
+import { MI300X_BARE_METAL_PRICE, MI300X_BARE_METAL_TERMS } from '@/lib/pricing.ts';
 
 const CONSOLE_SCREENSHOT = {
 	alt: 'Hot Aisle web console showing a running MI300X machine, its SSH command, GPU usage, and a server illustration',
@@ -31,8 +33,8 @@ const FIRST_LAUNCH_STEPS = [
 		title: 'Add credits',
 	},
 	{
-		description: 'Choose a GPU configuration and start your isolated compute.',
-		title: 'Launch an instance',
+		description: 'Launch a VM or choose the 8-GPU bare-metal server and hold to reserve it.',
+		title: 'Choose your GPUs',
 	},
 ] as const;
 
@@ -114,16 +116,64 @@ export default function QuickStartPage() {
 	return (
 		<div className="bg-background text-foreground">
 			<div className="container mx-auto max-w-6xl px-6">
-				<header className="border-border border-b pt-12 pb-8 md:pt-14 md:pb-10">
-					<div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
+				<header className="border-border border-b pt-8 pb-8 md:pt-14 md:pb-10">
+					<div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
 						<div>
+							<h1 className="text-foreground text-4xl font-black tracking-tighter sm:text-6xl xl:text-7xl">
+								<span data-quick-start="general">
+									From sign-in to isolated compute
+								</span>
+								<span data-quick-start="rental">8× AMD MI300X</span>
+							</h1>
+							<p
+								className="text-muted-foreground mt-5 max-w-xl text-lg leading-relaxed md:text-xl"
+								data-quick-start="general"
+							>
+								Sign in, add credits and launch your first GPU workload from your
+								browser or via SSH.
+							</p>
+							<div data-quick-start="rental">
+								<p className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+									1.5 TB of GPU memory
+								</p>
+								<p className="text-muted-foreground mt-5 text-lg">
+									Rent the whole Dell PowerEdge XE9680 on demand.
+								</p>
+								<p className="text-hot-orange-contrast mt-5 font-mono text-2xl font-bold sm:text-3xl">
+									{MI300X_BARE_METAL_PRICE}
+								</p>
+								<p className="text-muted-foreground mt-1">
+									{MI300X_BARE_METAL_TERMS}
+								</p>
+							</div>
+							<ConsoleLink
+								className="bg-foreground text-background focus-visible:outline-hot-orange-contrast mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 px-6 py-3 text-lg font-semibold transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto"
+								placement="hero"
+							>
+								<span data-quick-start="general">Open web console</span>
+								<span data-quick-start="rental">Launch your server</span>
+								<ArrowUpRight aria-hidden="true" size={20} />
+							</ConsoleLink>
+						</div>
+						<div className="mx-auto w-full max-w-md" data-quick-start="rental">
+							<img
+								alt="Dell PowerEdge XE9680 server"
+								className="h-auto w-full"
+								fetchPriority="high"
+								height={316}
+								loading="lazy"
+								src="/assets/compute/hero-compact.webp"
+								width={544}
+							/>
+						</div>
+						<div className="mx-auto w-full max-w-sm" data-quick-start="general">
 							<figure className="border-border relative max-w-sm overflow-hidden border bg-black">
 								<OptimizedImage
 									alt="3D pixel-art terminal workstation for provisioning cloud compute"
 									className="aspect-4/3 w-full object-cover"
 									fetchPriority="high"
 									height={1086}
-									loading="eager"
+									loading="lazy"
 									pictureClassName="hidden dark:block"
 									responsiveWidths={[480, 672, 800]}
 									sizes="(max-width: 640px) calc(100vw - 3rem), 384px"
@@ -136,7 +186,7 @@ export default function QuickStartPage() {
 									className="aspect-4/3 w-full object-cover"
 									fetchPriority="high"
 									height={1086}
-									loading="eager"
+									loading="lazy"
 									pictureClassName="dark:hidden"
 									responsiveWidths={[480, 672, 800]}
 									sizes="(max-width: 640px) calc(100vw - 3rem), 384px"
@@ -147,14 +197,6 @@ export default function QuickStartPage() {
 									<TerminalTyping />
 								</div>
 							</figure>
-						</div>
-						<div>
-							<h1 className="text-foreground max-w-3xl text-5xl font-black tracking-tighter md:text-7xl">
-								From sign-in to isolated compute
-							</h1>
-							<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
-								Self-service AMD GPU compute with no sales handoff in the way.
-							</p>
 						</div>
 					</div>
 
@@ -198,15 +240,13 @@ export default function QuickStartPage() {
 								Sign in to the Hot Aisle web console to create your team, add
 								credits, and launch and manage GPU machines from your browser.
 							</p>
-							<a
+							<ConsoleLink
 								className="text-hot-orange-contrast hover:text-foreground mt-6 inline-flex items-center gap-2 text-xl font-bold"
-								href="https://console.hotaisle.app"
-								rel="noopener"
-								target="_blank"
+								placement="web_guide"
 							>
 								Open console.hotaisle.app
 								<ArrowUpRight aria-hidden="true" size={24} />
-							</a>
+							</ConsoleLink>
 							<p className="text-muted-foreground mt-4 text-sm leading-relaxed">
 								The console is open source.{' '}
 								<a
