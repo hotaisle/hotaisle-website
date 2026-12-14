@@ -54,7 +54,7 @@ const worker = {
 		}
 
 		if (requestUrl.pathname === TERMINAL_PATH) {
-			return handleTerminalRequest(request);
+			return handleTerminalRequest(request, env);
 		}
 
 		if (!env?.ASSETS) {

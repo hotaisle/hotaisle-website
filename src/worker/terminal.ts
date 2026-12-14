@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import type { ClientChannel, KeyboardInteractiveCallback } from 'ssh2';
 import { Client, utils } from 'ssh2';
+import { VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 import { formatTerminalText } from '@/lib/terminal-output.ts';
+import type { AttributionBindings } from '@/worker/rental-attribution.ts';
 
 const ADMIN_HOST = 'admin.hotaisle.app';
 const ADMIN_PORT = 22;
@@ -43,12 +45,17 @@ interface ClientResizeMessage {
 	type: 'resize';
 }
 
+interface ClientAttributionMessage {
+	type: 'attribution';
+	visit: string;
+}
+
 interface GeneratedKeyPair {
 	private: string;
 	public: string;
 }
 
-type ClientMessage = ClientInputMessage | ClientResizeMessage;
+type ClientMessage = ClientInputMessage | ClientResizeMessage | ClientAttributionMessage;
 type AuthenticationInputResult = 'cancelled' | 'complete' | 'pending';
 
 const createSessionKeyPair = (): GeneratedKeyPair | null => {
@@ -60,7 +67,7 @@ const createSessionKeyPair = (): GeneratedKeyPair | null => {
 	});
 };
 
-export function handleTerminalRequest(request: Request): Response {
+export function handleTerminalRequest(request: Request, env?: AttributionBindings): Response {
 	if (request.method !== 'GET') {
 		return new Response('Method not allowed', {
 			headers: { allow: 'GET' },
@@ -82,7 +89,21 @@ export function handleTerminalRequest(request: Request): Response {
 	workerSocket.accept();
 
 	try {
-		startSshSession(workerSocket);
+		const allowed =
+			request.headers.get('Sec-GPC') !== '1' && request.headers.get('DNT') !== '1';
+		const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+		const limit = env?.ATTRIBUTION_LIMIT;
+		const queue = env?.ATTRIBUTION_QUEUE;
+		startSshSession(workerSocket, (kind, visit) => {
+			if (!(allowed && queue && limit)) {
+				return;
+			}
+			void (async () => {
+				if ((await limit.limit({ key: ip })).success) {
+					await queue.send({ v: 1, kind, visit, at: Date.now() });
+				}
+			})().catch(() => undefined);
+		});
 	} catch {
 		workerSocket.close(1011, 'Unable to start terminal session');
 	}
@@ -93,7 +114,38 @@ export function handleTerminalRequest(request: Request): Response {
 	});
 }
 
-function startSshSession(browserSocket: WebSocket): void {
+export function terminalMilestones(
+	report: (kind: 'web_terminal_opened' | 'web_terminal_ssh_ready', visit: string) => void
+) {
+	let visit: string | null = null;
+	let ready = false;
+	let readyReported = false;
+	return {
+		accept(candidate: string) {
+			if (visit) {
+				return;
+			}
+			visit = candidate;
+			report('web_terminal_opened', visit);
+			if (ready && !readyReported) {
+				readyReported = true;
+				report('web_terminal_ssh_ready', visit);
+			}
+		},
+		sshReady() {
+			ready = true;
+			if (visit && !readyReported) {
+				readyReported = true;
+				report('web_terminal_ssh_ready', visit);
+			}
+		},
+	};
+}
+
+function startSshSession(
+	browserSocket: WebSocket,
+	report: (kind: 'web_terminal_opened' | 'web_terminal_ssh_ready', visit: string) => void
+): void {
 	const sshClient = new Client();
 	const keyPair = createSessionKeyPair();
 	let authenticationState: AuthenticationState | null = null;
@@ -101,6 +153,7 @@ function startSshSession(browserSocket: WebSocket): void {
 	let columns = DEFAULT_COLUMNS;
 	let rows = DEFAULT_ROWS;
 	let closed = false;
+	const milestones = terminalMilestones(report);
 
 	const sendOutput = (data: string): void => {
 		sendMessage(browserSocket, { data: formatTerminalText(data), type: 'output' });
@@ -150,6 +203,10 @@ function startSshSession(browserSocket: WebSocket): void {
 	browserSocket.addEventListener('message', (event) => {
 		const message = parseClientMessage(event.data);
 		if (!message) {
+			return;
+		}
+		if (message.type === 'attribution') {
+			milestones.accept(message.visit);
 			return;
 		}
 
@@ -203,6 +260,7 @@ function startSshSession(browserSocket: WebSocket): void {
 	});
 
 	sshClient.on('ready', () => {
+		milestones.sshReady();
 		if (keyPair) {
 			sendMessage(browserSocket, {
 				privateKey: keyPair.private,
@@ -324,7 +382,7 @@ function clampDimension(value: number, minimum: number, maximum: number): number
 	return Math.min(Math.max(Math.trunc(value), minimum), maximum);
 }
 
-function parseClientMessage(value: unknown): ClientMessage | null {
+export function parseClientMessage(value: unknown): ClientMessage | null {
 	if (typeof value !== 'string' || value.length > MAX_INPUT_LENGTH) {
 		return null;
 	}
@@ -333,6 +391,15 @@ function parseClientMessage(value: unknown): ClientMessage | null {
 		const parsed: unknown = JSON.parse(value);
 		if (!parsed || typeof parsed !== 'object' || !('type' in parsed)) {
 			return null;
+		}
+
+		if (
+			parsed.type === 'attribution' &&
+			'visit' in parsed &&
+			typeof parsed.visit === 'string' &&
+			VISIT_PATTERN.test(parsed.visit)
+		) {
+			return { type: 'attribution', visit: parsed.visit };
 		}
 
 		if (

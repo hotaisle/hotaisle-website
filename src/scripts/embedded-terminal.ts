@@ -1,4 +1,5 @@
 import { GHOSTTY_WASM_PATH } from '@/lib/ghostty-wasm.ts';
+import { rentalVisit } from '@/scripts/rental-attribution.ts';
 
 const TERMINAL_SELECTOR = '[data-embedded-terminal]';
 const TERMINAL_VIEWPORT_SELECTOR = '.ha-embedded-terminal__viewport';
@@ -236,6 +237,17 @@ const initializeTerminal = async (container: HTMLElement): Promise<void> => {
 			socket.send(JSON.stringify({ cols, rows, type: 'resize' }));
 		}
 	};
+	const sendTerminalAttribution = (): void => {
+		try {
+			const visit = rentalVisit(window);
+			if (visit && socket?.readyState === WebSocket.OPEN) {
+				socket.send(JSON.stringify({ type: 'attribution', visit }));
+			}
+		} catch {
+			// Measurement must not interrupt the terminal.
+		}
+	};
+	window.addEventListener('hotaisle:attribution-ready', sendTerminalAttribution);
 
 	const sendTerminalInput = (data: string): void => {
 		if (socket?.readyState === WebSocket.OPEN) {
@@ -407,6 +419,7 @@ const initializeTerminal = async (container: HTMLElement): Promise<void> => {
 			}
 			status.textContent = 'Connected';
 			container.dataset.state = 'connected';
+			sendTerminalAttribution();
 			sendTerminalResize(terminal.cols, terminal.rows);
 			terminal.focus();
 		});
@@ -499,6 +512,7 @@ const initializeTerminal = async (container: HTMLElement): Promise<void> => {
 			const activeSocket = socket;
 			socket = null;
 			activeSocket?.close();
+			window.removeEventListener('hotaisle:attribution-ready', sendTerminalAttribution);
 			screen.removeEventListener('paste', handleTerminalPaste, { capture: true });
 			screen.removeEventListener('pointerdown', startTerminalSelection);
 			screen.ownerDocument.removeEventListener('pointerup', finishTerminalSelection);
