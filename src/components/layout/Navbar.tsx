@@ -16,6 +16,7 @@ import {
 	Zap,
 } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
+import { ConsoleLink } from '@/components/ConsoleLink.tsx';
 import { SearchControl } from '@/components/layout/SearchControl.tsx';
 import { ThemeToggle } from '@/components/ThemeToggle.tsx';
 import { HEADER_CONTACT_LINK, HEADER_CTA_LINK, PRIMARY_NAV_LINKS } from '@/lib/navigation.ts';
@@ -79,8 +80,33 @@ function isNavItemActive(currentPath: string, href: string, matchMode: NavMatchM
 	return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
 }
 
+function LaunchLink({ onQuickStart, mobile = false }: { onQuickStart: boolean; mobile?: boolean }) {
+	const className = mobile
+		? 'bg-hot-orange flex w-full items-center justify-center rounded-lg px-4 py-3 font-semibold text-white transition hover:opacity-90'
+		: 'ha-header-cta border-hot-orange bg-hot-orange hidden border px-4 py-2 font-mono text-xs text-white transition hover:opacity-85 lg:inline-flex';
+
+	if (onQuickStart) {
+		return (
+			<ConsoleLink className={className} placement={mobile ? 'mobile_menu' : 'header'}>
+				{HEADER_CTA_LINK.label}
+			</ConsoleLink>
+		);
+	}
+
+	return (
+		<AppLink
+			className={className}
+			data-mobile-nav-close={mobile || undefined}
+			href={HEADER_CTA_LINK.href}
+		>
+			{mobile ? 'Quick Start' : HEADER_CTA_LINK.label}
+		</AppLink>
+	);
+}
+
 export function Navbar({ pathname }: NavbarProps) {
 	const currentPath = normalizePathname(pathname);
+	const onQuickStart = currentPath === HEADER_CTA_LINK.href;
 	const getNavLinkProps = (href: string, matchMode: NavMatchMode = SECTION_MATCH_MODE) => {
 		const isActive = isNavItemActive(currentPath, href, matchMode);
 
@@ -141,12 +167,7 @@ export function Navbar({ pathname }: NavbarProps) {
 
 						<ThemeToggle />
 
-						<AppLink
-							className="ha-header-cta border-hot-orange bg-hot-orange hidden border px-4 py-2 font-mono text-xs text-white transition hover:opacity-85 lg:inline-flex"
-							href={HEADER_CTA_LINK.href}
-						>
-							{HEADER_CTA_LINK.label}
-						</AppLink>
+						<LaunchLink onQuickStart={onQuickStart} />
 
 						{/* Mobile hamburger */}
 						<button
@@ -210,13 +231,7 @@ export function Navbar({ pathname }: NavbarProps) {
 					</nav>
 
 					<div className="border-t p-4">
-						<AppLink
-							className="bg-hot-orange flex w-full items-center justify-center rounded-lg px-4 py-3 font-semibold text-white transition hover:opacity-90"
-							data-mobile-nav-close
-							href="/quick-start"
-						>
-							Quick Start
-						</AppLink>
+						<LaunchLink mobile onQuickStart={onQuickStart} />
 						<div className="mt-3 flex items-center justify-between">
 							<AppLink
 								className="ha-nav-link text-muted-foreground hover:text-foreground flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors"

@@ -3,6 +3,9 @@ export interface NavigationLink {
 	label: string;
 }
 
+export const CONSOLE_PLACEMENTS = ['header', 'mobile_menu', 'hero', 'web_guide'] as const;
+export type ConsolePlacement = (typeof CONSOLE_PLACEMENTS)[number];
+
 export const PRIMARY_NAV_LINKS: NavigationLink[] = [
 	{ href: '/quick-start', label: 'Quick Start' },
 	{ href: '/pricing', label: 'Pricing' },
