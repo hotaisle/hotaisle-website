@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => ({
 			htmlHandling: 'drop-trailing-slash',
 			notFoundHandling: '404-page',
 			runWorkerFirst: [
+				'/api/attribution',
 				'/api/investor-inquiry',
 				'/api/machine-status',
 				'/api/terminal',
@@ -18,6 +19,11 @@ export default defineConfig(({ mode }) => ({
 		entrypoint: './src/worker/index.ts',
 		env: {
 			ASSETS: bindings.assets(),
+			ATTRIBUTION_QUEUE: bindings.queue({ name: 'hotos-attribution' }),
+			ATTRIBUTION_LIMIT: bindings.rateLimit({
+				namespace: '391126104',
+				simple: { limit: 60, period: 60 },
+			}),
 			HOTAISLE_WEBSITE_SECRET: bindings.secret(),
 			IMAGES: bindings.images({}),
 			INVESTOR_DEV_ORIGIN: mode === 'development' && bindings.text('https://localhost:4174'),
