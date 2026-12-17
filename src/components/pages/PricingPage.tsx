@@ -219,7 +219,7 @@ export default function PricingPage() {
 							</li>
 							<li className="text-muted-foreground flex items-start">
 								<Check className="mr-3 h-5 w-5 shrink-0 text-green-400" />
-								<span>64 or 102 CPU Cores</span>
+								<span>64 or 104 CPU Cores</span>
 							</li>
 							<li className="text-muted-foreground flex items-start">
 								<Check className="mr-3 h-5 w-5 shrink-0 text-green-400" />
