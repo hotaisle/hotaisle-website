@@ -1,3 +1,4 @@
+import { investorCampaign } from '@/lib/investor-campaign.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 
 const ENDPOINT = '/api/attribution';
@@ -5,9 +6,11 @@ const CONSOLE = 'https://console.hotaisle.app';
 const SITE_ORIGINS = ['https://hotaisle.xyz', 'https://www.hotaisle.xyz'];
 const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"])`;
 const VISIT_KEY = 'hotaisle:rental-visit';
+const INVESTOR_KEY = 'hotaisle:investor-campaign';
 
 function forgetCampaign(site: Window) {
 	site.localStorage.removeItem(VISIT_KEY);
+	site.localStorage.removeItem(INVESTOR_KEY);
 	site.sessionStorage.removeItem(VISIT_KEY);
 }
 
@@ -50,6 +53,21 @@ export function rentalVisit(site: Window): string | null {
 	return null;
 }
 
+export function inquiryCampaign(site: Window) {
+	try {
+		if (!canMeasure(site)) {
+			return null;
+		}
+		const params = new URLSearchParams(site.location.search);
+		if (params.has('utm_source')) {
+			return rentalCampaign(params) ? investorCampaign(Object.fromEntries(params)) : null;
+		}
+		return investorCampaign(JSON.parse(site.localStorage.getItem(INVESTOR_KEY) ?? 'null'));
+	} catch {
+		return null;
+	}
+}
+
 function optedOut(site: Window) {
 	try {
 		const nav = site.navigator as Navigator & { globalPrivacyControl?: boolean };
@@ -82,6 +100,10 @@ async function startRentalVisit(site: Window & typeof globalThis, params: URLSea
 	const campaign = rentalCampaign(params);
 	if (!(campaign && canMeasure(site))) {
 		return;
+	}
+	const investor = investorCampaign(Object.fromEntries(params));
+	if (investor) {
+		site.localStorage.setItem(INVESTOR_KEY, JSON.stringify(investor));
 	}
 	// Only the latest landing may finish a handoff, including across tabs.
 	const marker = `pending:${site.crypto.randomUUID()}`;
