@@ -5,23 +5,49 @@ const CONSOLE = 'https://console.hotaisle.app';
 const SITE_ORIGINS = ['https://hotaisle.xyz', 'https://www.hotaisle.xyz'];
 const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"])`;
 const VISIT_KEY = 'hotaisle:rental-visit';
-const REF_LIFETIME = 2 * 60 * 60 * 1000;
+
+function forgetCampaign(site: Window) {
+	site.localStorage.removeItem(VISIT_KEY);
+	site.sessionStorage.removeItem(VISIT_KEY);
+}
+
+function canMeasure(site: Window) {
+	if (optedOut(site)) {
+		forgetCampaign(site);
+		return false;
+	}
+	return true;
+}
 
 export function rentalVisit(site: Window): string | null {
 	try {
-		const stored = site.sessionStorage.getItem(VISIT_KEY);
-		if (!stored) {
+		if (!canMeasure(site)) {
 			return null;
 		}
-		const [visit, expires] = stored.split(':', 2);
-		if (visit && VISIT_PATTERN.test(visit) && Date.now() < Number(expires) && !optedOut(site)) {
-			return visit;
+		const stored = site.localStorage.getItem(VISIT_KEY);
+		const legacy = site.sessionStorage.getItem(VISIT_KEY);
+		if (legacy) {
+			site.sessionStorage.removeItem(VISIT_KEY);
 		}
-		site.sessionStorage.removeItem(VISIT_KEY);
-		return null;
+		if (stored !== null) {
+			return VISIT_PATTERN.test(stored) ? stored : null;
+		}
+		if (legacy) {
+			const [visit, expires] = legacy.split(':');
+			if (
+				visit &&
+				VISIT_PATTERN.test(visit) &&
+				Number.isSafeInteger(Number(expires)) &&
+				Number(expires) > Date.now()
+			) {
+				site.localStorage.setItem(VISIT_KEY, visit);
+				return visit;
+			}
+		}
 	} catch {
-		return null;
+		// Storage is optional.
 	}
+	return null;
 }
 
 function optedOut(site: Window) {
@@ -52,30 +78,42 @@ async function post(site: Window, data: URLSearchParams) {
 
 async function startRentalVisit(site: Window & typeof globalThis, params: URLSearchParams) {
 	// A new tagged landing supersedes the previous campaign, even if its labels are rejected.
-	site.sessionStorage.removeItem(VISIT_KEY);
+	forgetCampaign(site);
 	const campaign = rentalCampaign(params);
-	if (!campaign || optedOut(site)) {
+	if (!(campaign && canMeasure(site))) {
 		return;
 	}
-	const expires = Date.now() + REF_LIFETIME;
-	const response = await post(
-		site,
-		new URLSearchParams({
-			kind: 'landing_view',
-			utm_campaign: campaign.campaign,
-			utm_source: campaign.source,
-			utm_medium: campaign.medium,
-			utm_content: campaign.creative,
-			utm_term: campaign.term,
-		})
-	);
-	if (!response.ok) {
-		return;
-	}
-	const visit = await response.text();
-	if (VISIT_PATTERN.test(visit) && !optedOut(site)) {
-		site.sessionStorage.setItem(VISIT_KEY, `${visit}:${expires}`);
-		site.dispatchEvent(new site.Event('hotaisle:attribution-ready'));
+	// Only the latest landing may finish a handoff, including across tabs.
+	const marker = `pending:${site.crypto.randomUUID()}`;
+	site.localStorage.setItem(VISIT_KEY, marker);
+	try {
+		const response = await post(
+			site,
+			new URLSearchParams({
+				kind: 'landing_view',
+				utm_campaign: campaign.campaign,
+				utm_source: campaign.source,
+				utm_medium: campaign.medium,
+				utm_content: campaign.creative,
+				utm_term: campaign.term,
+			})
+		);
+		if (!response.ok) {
+			return;
+		}
+		const visit = await response.text();
+		if (
+			VISIT_PATTERN.test(visit) &&
+			canMeasure(site) &&
+			site.localStorage.getItem(VISIT_KEY) === marker
+		) {
+			site.localStorage.setItem(VISIT_KEY, visit);
+			site.dispatchEvent(new site.Event('hotaisle:attribution-ready'));
+		}
+	} finally {
+		if (site.localStorage.getItem(VISIT_KEY) === marker) {
+			site.localStorage.removeItem(VISIT_KEY);
+		}
 	}
 }
 
@@ -117,7 +155,7 @@ function attachRentalHandoff(doc: Document, site: Window) {
 	}
 }
 
-// Untagged navigation in the same tab keeps the visit; the public Console link always works without it.
+// Direct returns keep the last tagged visit. The public Console link always works without it.
 export async function prepareRentalLinks(doc: Document) {
 	const site = doc.defaultView;
 	if (!(site && SITE_ORIGINS.includes(site.location.origin))) {

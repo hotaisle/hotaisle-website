@@ -24,11 +24,11 @@ function stubAttribution(page: Window, calls: URLSearchParams[]) {
 	});
 }
 
-function copyTabSession(from: Window, to: Window) {
-	for (let index = 0; index < from.sessionStorage.length; index += 1) {
-		const key = from.sessionStorage.key(index);
+function copyPersistentStorage(from: Window, to: Window) {
+	for (let index = 0; index < from.localStorage.length; index += 1) {
+		const key = from.localStorage.key(index);
 		if (key !== null) {
-			to.sessionStorage.setItem(key, from.sessionStorage.getItem(key) ?? '');
+			to.localStorage.setItem(key, from.localStorage.getItem(key) ?? '');
 		}
 	}
 }
@@ -110,7 +110,8 @@ describe('rental handoff', () => {
 	const cases = [
 		['/quick-start', 5000, true],
 		['/blog/introducing-hotaisle-console', 5000, true],
-		['/quick-start', 2 * 60 * 60 * 1000, false],
+		['/quick-start', 2 * 60 * 60 * 1000, true],
+		['/quick-start', 5 * 365 * 86_400_000, true],
 		['/quick-start?utm_source=%3Ctag%3E', 5000, false],
 	] as const;
 
@@ -124,7 +125,7 @@ describe('rental handoff', () => {
 			setSystemTime(now);
 			stubAttribution(homepage, calls);
 			await prepareRentalLinks(homepage.document as unknown as Document);
-			copyTabSession(homepage, next);
+			copyPersistentStorage(homepage, next);
 			setSystemTime(now + elapsed);
 			stubAttribution(next, calls);
 			const { document: page } = next;
@@ -156,6 +157,65 @@ describe('rental handoff', () => {
 			setSystemTime();
 			await homepage.happyDOM.close();
 			await next.happyDOM.close();
+		}
+	});
+});
+
+describe('long-lived website attribution', () => {
+	test('a delayed landing response cannot overwrite a newer visit', async () => {
+		const page = new Window({ url: landing });
+		const doc = page.document as unknown as Document;
+		const pending = Promise.withResolvers<Response>();
+		const second = 'b'.repeat(32);
+		try {
+			Object.defineProperty(page.navigator, 'webdriver', { value: false });
+			Object.assign(page, { fetch: () => pending.promise });
+			const first = prepareRentalLinks(doc);
+			page.history.replaceState(null, '', `/?${sponsorQuery}`);
+			Object.assign(page, { fetch: () => Promise.resolve(new Response(second)) });
+			await prepareRentalLinks(doc);
+			pending.resolve(new Response(visit));
+			await first;
+			expect(rentalVisit(page as unknown as Parameters<typeof rentalVisit>[0])).toBe(second);
+			expect(page.localStorage.getItem('hotaisle:rental-visit')).toBe(second);
+			expect(page.localStorage.length).toBe(1);
+		} finally {
+			await page.happyDOM.close();
+		}
+	});
+	test('expired legacy references cannot overwrite newer campaigns or start a visit', async () => {
+		const page = new Window({ url: 'https://hotaisle.xyz/quick-start' });
+		try {
+			stubAttribution(page, []);
+			const key = 'hotaisle:rental-visit';
+			const site = page as unknown as Parameters<typeof rentalVisit>[0];
+			page.sessionStorage.setItem(key, `${visit}:${Date.now() - 1}`);
+			expect(rentalVisit(site)).toBeNull();
+			expect(page.sessionStorage.getItem(key)).toBeNull();
+			expect(page.localStorage.getItem(key)).toBeNull();
+			const newer = 'c'.repeat(32);
+			page.sessionStorage.setItem(key, `${visit}:${Date.now() + 60_000}`);
+			page.localStorage.setItem(key, newer);
+			expect(rentalVisit(site)).toBe(newer);
+			expect(page.sessionStorage.getItem(key)).toBeNull();
+		} finally {
+			await page.happyDOM.close();
+		}
+	});
+	test('privacy denial removes persistent and legacy references', async () => {
+		const page = new Window({ url: landing });
+		try {
+			stubAttribution(page, []);
+			const key = 'hotaisle:rental-visit';
+			page.sessionStorage.setItem(key, `${visit}:${Date.now() + 60_000}`);
+			expect(rentalVisit(page as unknown as Parameters<typeof rentalVisit>[0])).toBe(visit);
+			expect(page.sessionStorage.getItem(key)).toBeNull();
+			expect(page.localStorage.getItem(key)).toContain(visit);
+			Object.defineProperty(page.navigator, 'globalPrivacyControl', { value: true });
+			expect(rentalVisit(page as unknown as Parameters<typeof rentalVisit>[0])).toBeNull();
+			expect(page.localStorage.getItem(key)).toBeNull();
+		} finally {
+			await page.happyDOM.close();
 		}
 	});
 });
