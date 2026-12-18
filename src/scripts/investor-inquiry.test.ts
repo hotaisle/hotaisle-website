@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
 import { initializeInvestorInquiry } from '@/scripts/investor-inquiry.ts';
+import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
 import type { InquiryBindings } from '@/worker/investor-inquiry.ts';
 import { handleInvestorInquiry } from '@/worker/investor-inquiry.ts';
 
@@ -122,12 +123,16 @@ describe('Investor email endpoint', () => {
 function createFixture(hash = '') {
 	const window = new Window({ url: `${ORIGIN}/investors?${UTM}&unrelated=ignored${hash}` });
 	const { document } = window;
+	Object.defineProperty(window.navigator, 'webdriver', { value: false });
 	const { env, mail } = inbox();
 	const dataLayer: Record<string, unknown>[] = [];
 	let requests = 0;
 	Object.assign(window, {
 		dataLayer,
 		fetch: (url: string, init: RequestInit) => {
+			if (url === '/api/attribution') {
+				return Promise.resolve(new Response('a'.repeat(32)));
+			}
 			requests += 1;
 			expect(url).toBe(ACTION);
 			expect(init.method).toBe('POST');
@@ -190,6 +195,44 @@ function createFixture(hash = '') {
 }
 
 describe('Investor contact measurement', () => {
+	test.each(['return', 'opt-out', 'new-source'] as const)(
+		'keeps only eligible tags for a later inquiry (%s)',
+		async (scenario) => {
+			const f = createFixture();
+			try {
+				const site = f.doc.defaultView;
+				if (!site) {
+					throw new Error('Missing window');
+				}
+				await prepareRentalLinks(f.doc);
+				const saved = site.localStorage.getItem('hotaisle:investor-campaign');
+				expect(JSON.parse(saved ?? 'null')).toEqual(
+					Object.fromEntries(new URLSearchParams(UTM))
+				);
+				site.sessionStorage.clear();
+				site.history.replaceState(
+					null,
+					'',
+					scenario === 'new-source' ? '/investors?utm_source=other' : '/investors'
+				);
+				if (scenario === 'opt-out') {
+					site.localStorage.setItem('hotaisle:analytics', 'denied');
+				}
+				await prepareRentalLinks(f.doc);
+				const done = f.settled();
+				f.submit();
+				await done;
+				expect(f.mail).toHaveLength(1);
+				expect(f.mail[0].text.includes('week02_group_chat / infra_followers')).toBe(
+					scenario === 'return'
+				);
+				expect(f.mail[0].text).not.toContain('a'.repeat(32));
+				expect(f.mail[0].text).not.toContain('ignored');
+			} finally {
+				await f.close();
+			}
+		}
+	);
 	test.each([
 		['', 'lead'],
 		['#investor-inquiry', 'lead'],

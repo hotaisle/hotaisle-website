@@ -1,11 +1,9 @@
+import { investorCampaign } from '@/lib/investor-campaign.ts';
+
 const ORIGINS = new Set(['https://hotaisle.xyz', 'https://www.hotaisle.xyz']);
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
 const ONE_LINE = /[\r\n\u2028\u2029]/u;
 const MAX_BODY = 12_288;
-const CREATIVE = /^week(?:0[1-9]|10)_[a-z0-9_]{1,36}$/u;
-const ALLOWED_SOURCES = new Set(['twitter', 'linkedin', 'x']);
-const ALLOWED_MEDIA = new Set(['paid_social', 'organic_social']);
-const ALLOWED_TERMS = new Set(['investor_keywords', 'infra_followers', 'week01_engagers']);
 
 interface InvestorMessage {
 	from: string;
@@ -28,25 +26,6 @@ function result(status: number): Response {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
-
-function attribution(value: unknown): string {
-	if (!isRecord(value) || value.utm_campaign !== 'lead_investor') {
-		return '';
-	}
-	const { utm_content: spot, utm_medium: medium, utm_source: source, utm_term: term } = value;
-	if (
-		typeof source !== 'string' ||
-		!ALLOWED_SOURCES.has(source) ||
-		typeof medium !== 'string' ||
-		!ALLOWED_MEDIA.has(medium) ||
-		typeof spot !== 'string' ||
-		!CREATIVE.test(spot)
-	) {
-		return '';
-	}
-	const group = typeof term === 'string' && ALLOWED_TERMS.has(term) ? term : '';
-	return [source, medium, 'lead_investor', spot, group].filter(Boolean).join(' / ');
-}
 
 function messageFor(body: unknown): InvestorMessage | null {
 	if (!isRecord(body) || body.fax) {
@@ -71,7 +50,8 @@ function messageFor(body: unknown): InvestorMessage | null {
 	) {
 		return null;
 	}
-	const source = attribution(body.campaign);
+	const campaign = investorCampaign(body.campaign);
+	const source = campaign ? Object.values(campaign).filter(Boolean).join(' / ') : '';
 	return {
 		from: 'support@hotaisle.app',
 		to: 'hello@hotaisle.ai',

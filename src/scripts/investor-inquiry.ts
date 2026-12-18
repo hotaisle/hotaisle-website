@@ -1,6 +1,6 @@
+import { inquiryCampaign } from '@/scripts/rental-attribution.ts';
 import { trackSiteEvent } from '@/scripts/site-analytics.ts';
 
-const CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 const UNAVAILABLE_MESSAGE =
 	'We couldn’t confirm your inquiry. Try again later or email hello@hotaisle.ai.';
 type SiteWindow = Window & Pick<typeof globalThis, 'FormData'>;
@@ -42,8 +42,7 @@ function readIntent(intent: IntentChoices) {
 
 async function sendInquiry(site: SiteWindow, form: HTMLFormElement): Promise<string | null> {
 	const data = new site.FormData(form);
-	const params = new URLSearchParams(site.location.search);
-	const campaign = Object.fromEntries(CAMPAIGN_KEYS.map((key) => [key, params.get(key)]));
+	const campaign = inquiryCampaign(site);
 	const response = await site.fetch(form.action, {
 		body: JSON.stringify({ ...Object.fromEntries(data.entries()), campaign }),
 		headers: { 'Content-Type': 'application/json' },
