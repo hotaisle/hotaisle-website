@@ -7,6 +7,8 @@ import {
 	MI300X_VM_PRICE,
 } from '@/lib/pricing.ts';
 
+const VM_STORAGE = 'Dedicated 15.36 TB NVMe drive per GPU';
+
 const INCLUDED_CAPABILITIES = [
 	{
 		description: 'Enterprise-grade hardware stability.',
@@ -129,7 +131,7 @@ export default function PricingPage() {
 							</li>
 							<li className="text-muted-foreground flex items-start">
 								<Check className="mr-3 h-5 w-5 shrink-0 text-green-400" />
-								<span>12TB NVMe Storage</span>
+								<span>{VM_STORAGE}</span>
 							</li>
 						</ul>
 						<AppLink
@@ -175,7 +177,7 @@ export default function PricingPage() {
 							</li>
 							<li className="text-muted-foreground flex items-start">
 								<Check className="mr-3 h-5 w-5 shrink-0 text-green-400" />
-								<span>12TB NVMe Storage</span>
+								<span>{VM_STORAGE}</span>
 							</li>
 						</ul>
 						<AppLink
