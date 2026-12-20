@@ -2,12 +2,13 @@ import { CONTACT_TOPICS, INQUIRY_LIMITS, INQUIRY_PATHS } from '@/lib/inquiry.ts'
 import { investorCampaign } from '@/lib/investor-campaign.ts';
 
 const ORIGINS = new Set(['https://hotaisle.xyz', 'https://www.hotaisle.xyz']);
-const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
+const EMAIL = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/u;
 const ONE_LINE = /[\r\n\u2028\u2029]/u;
 const MAX_BODY = 12_288;
 
-interface InquiryMessage {
+export interface InquiryMessage {
 	from: string;
+	replyTo: string;
 	subject: string;
 	text: string;
 	to: string;
@@ -80,6 +81,7 @@ function messageFor(body: unknown, investor: boolean): InquiryMessage | null {
 	const source = campaign ? Object.values(campaign).filter(Boolean).join(' / ') : '';
 	return {
 		from: 'support@hotaisle.app',
+		replyTo: email,
 		to: 'hello@hotaisle.ai',
 		subject: `Hot Aisle | ${subject}`,
 		text: [

@@ -7,7 +7,7 @@ import ContactPage from '@/components/pages/ContactPage.tsx';
 import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
 import { initializeInquiryForm } from '@/scripts/inquiry-form.ts';
 import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
-import type { InquiryBindings } from '@/worker/inquiry.ts';
+import type { InquiryBindings, InquiryMessage } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
@@ -30,7 +30,7 @@ function request(
 	});
 }
 function inbox(success = true) {
-	const mail: { to: string; subject: string; text: string; from: string }[] = [];
+	const mail: InquiryMessage[] = [];
 	const env: InquiryBindings = {
 		INQUIRY_EMAIL: {
 			send: (message) => {
@@ -44,11 +44,14 @@ function inbox(success = true) {
 }
 
 describe('Investor email endpoint', () => {
-	test('sends only to the configured business address, even when a caller supplies overrides', async () => {
+	test('keeps delivery addresses fixed and directs replies to the submitted email', async () => {
 		const { env, mail } = inbox();
+		const email = 'ada+round@example.org';
 		const result = await handleInquiry(
 			request({
 				...DETAILS,
+				email,
+				replyTo: 'other@example.org',
 				to: 'other@example.org',
 				subject: 'invalid',
 				from: EMAIL,
@@ -66,6 +69,7 @@ describe('Investor email endpoint', () => {
 		expect(mail).toHaveLength(1);
 		expect(mail[0].to).toBe('hello@hotaisle.ai');
 		expect(mail[0].from).toBe('support@hotaisle.app');
+		expect(mail[0].replyTo).toBe(email);
 		expect(mail[0].subject).toContain('leading the round');
 		expect(mail[0].text).not.toContain('Campaign');
 	});
@@ -84,6 +88,8 @@ describe('Investor email endpoint', () => {
 		{ email: 'a@invalid' },
 		{ name: ' ' },
 		{ email: 'a@example.org\nb@example.org' },
+		{ email: 'ada@example.org\r\nBcc:other@example.org' },
+		{ email: 'ada,other@example.org' },
 		{ intent: 'other' },
 		{ firm: 'x\ny' },
 		{ fax: 'spam' },
@@ -195,7 +201,7 @@ describe('Contact form', () => {
 		['support', 'Customer support'],
 		['partnerships', 'Partnerships'],
 		['other', 'Other'],
-	])('sends one %s message without investor attribution', async (topic, subject) => {
+	])('sends one %s message and counts only a contact lead', async (topic, subject) => {
 		const f = createFixture('', ContactPage);
 		try {
 			f.form.querySelector<HTMLInputElement>(`input[value="${topic}"]`)?.click();
@@ -206,11 +212,18 @@ describe('Contact form', () => {
 			expect(f.requests()).toBe(1);
 			expect(f.mail).toHaveLength(1);
 			expect(f.mail[0].subject).toBe(`Hot Aisle | ${subject}`);
+			expect(f.mail[0].replyTo).toBe(EMAIL);
 			expect(f.mail[0].text).toContain(EMAIL);
 			expect(f.mail[0].text).toContain('Test company');
 			expect(f.mail[0].text).toContain('Private text');
 			expect(f.mail[0].text).not.toContain('Campaign');
-			expect(f.dataLayer).toHaveLength(0);
+			expect(f.dataLayer.map((command) => Object.values(command))).toEqual([
+				[
+					'event',
+					'contact_inquiry_submit',
+					{ send_to: 'G-WK50QJ22FB', placement: 'inquiry' },
+				],
+			]);
 			expect(f.doc.activeElement?.textContent).toContain('Your message has been sent');
 			expect(f.form.hidden).toBe(false);
 			expect(f.form.querySelector('fieldset')?.disabled).toBe(true);
@@ -242,6 +255,7 @@ describe('Contact form', () => {
 			const failed = f.settled();
 			f.submit();
 			await failed;
+			expect(f.dataLayer).toHaveLength(0);
 			expect(f.doc.activeElement?.textContent).toContain('Try again later');
 			expect(f.form.querySelector('textarea')?.value).toBe('Private text');
 			expect(f.form.querySelector('fieldset')?.disabled).toBe(false);
@@ -251,7 +265,7 @@ describe('Contact form', () => {
 			await retried;
 			expect(f.mail).toHaveLength(1);
 			expect(f.mail[0].text).toContain('Private text');
-			expect(f.dataLayer).toHaveLength(0);
+			expect(f.dataLayer.map((command) => command[1])).toEqual(['contact_inquiry_submit']);
 		} finally {
 			await f.close();
 		}

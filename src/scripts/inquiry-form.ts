@@ -138,7 +138,9 @@ export function initializeInquiryForm(doc: Document) {
 			status.textContent = errorMessage;
 		} else {
 			status.textContent = `Thank you. Your ${noun} has been sent to Hot Aisle.`;
-			if (investor && (data.intent === 'lead' || data.intent === 'introduction')) {
+			if (!investor) {
+				trackSiteEvent(site, { name: 'contact_inquiry_submit', placement: 'inquiry' });
+			} else if (data.intent === 'lead' || data.intent === 'introduction') {
 				trackSiteEvent(site, {
 					name: 'investor_inquiry_submit',
 					placement: 'inquiry',
