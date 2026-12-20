@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" width="512" height="512" viewBox="0 0 512 512">
+  <title>Hot Aisle</title>
+  <desc>The orange Hot Aisle H mark with a yellow dot on a dark navy background.</desc>
+  <defs>
+    <linearGradient id="hot" x1="128" y1="64" x2="384" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#1A1A2E"/>
+  <path d="M152 80 L152 432 L208 432 L208 280 L304 280 L304 432 L360 432 L360 80 L304 80 L304 224 L208 224 L208 80 Z" fill="url(#hot)"/>
+  <circle cx="256" cy="152" r="28" fill="#FFD93D"/>
+  <circle cx="256" cy="152" r="16" fill="#FF8C00"/>
+</svg>
