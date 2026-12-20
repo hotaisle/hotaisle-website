@@ -8,6 +8,7 @@ type AnalyticsWindow = Window & {
 };
 
 type SiteEvent =
+	| { name: 'contact_inquiry_submit'; placement: 'inquiry' }
 	| {
 			name: 'investor_cta_click' | 'investor_email_click' | 'investor_inquiry_submit';
 			placement: 'hero' | 'inquiry';

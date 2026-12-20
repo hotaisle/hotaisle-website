@@ -25,7 +25,9 @@ The site is deployed on Cloudflare Workers. Most routes are statically generated
 
 The forms post JSON to `/api/contact-inquiry` and `/api/investor-inquiry` respectively. The Worker validates submissions, shares a rate limit across both forms, and sends mail through the Cloudflare `INQUIRY_EMAIL` binding. No credentials go into the browser. If delivery fails, visitors can retry or use the email link.
 
-The Google tag records `investor_cta_click` and `investor_email_click` separately. The `investor_inquiry_submit` key event fires only after the mail service returns a message ID for an investor inquiry. No form values are included in these events. Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with a local test inbox. After deployment, confirm inbox delivery separately for both forms.
+GA4 counts `contact_inquiry_submit` and `investor_inquiry_submit` as separate key events only after the mail service returns a message ID. A Contact Us submission is a lead, not a purchase. It has no monetary value and sends no form fields to analytics. The Google tag records `investor_cta_click` and `investor_email_click` separately.
+
+Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with a local test inbox. After deployment, confirm inbox delivery separately for both forms.
 
 ## ✨ Key Features
 

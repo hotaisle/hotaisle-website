@@ -195,7 +195,7 @@ describe('Contact form', () => {
 		['support', 'Customer support'],
 		['partnerships', 'Partnerships'],
 		['other', 'Other'],
-	])('sends one %s message without investor attribution', async (topic, subject) => {
+	])('sends one %s message and counts only a contact lead', async (topic, subject) => {
 		const f = createFixture('', ContactPage);
 		try {
 			f.form.querySelector<HTMLInputElement>(`input[value="${topic}"]`)?.click();
@@ -210,7 +210,13 @@ describe('Contact form', () => {
 			expect(f.mail[0].text).toContain('Test company');
 			expect(f.mail[0].text).toContain('Private text');
 			expect(f.mail[0].text).not.toContain('Campaign');
-			expect(f.dataLayer).toHaveLength(0);
+			expect(f.dataLayer.map((command) => Object.values(command))).toEqual([
+				[
+					'event',
+					'contact_inquiry_submit',
+					{ send_to: 'G-WK50QJ22FB', placement: 'inquiry' },
+				],
+			]);
 			expect(f.doc.activeElement?.textContent).toContain('Your message has been sent');
 			expect(f.form.hidden).toBe(false);
 			expect(f.form.querySelector('fieldset')?.disabled).toBe(true);
@@ -242,6 +248,7 @@ describe('Contact form', () => {
 			const failed = f.settled();
 			f.submit();
 			await failed;
+			expect(f.dataLayer).toHaveLength(0);
 			expect(f.doc.activeElement?.textContent).toContain('Try again later');
 			expect(f.form.querySelector('textarea')?.value).toBe('Private text');
 			expect(f.form.querySelector('fieldset')?.disabled).toBe(false);
@@ -251,7 +258,7 @@ describe('Contact form', () => {
 			await retried;
 			expect(f.mail).toHaveLength(1);
 			expect(f.mail[0].text).toContain('Private text');
-			expect(f.dataLayer).toHaveLength(0);
+			expect(f.dataLayer.map((command) => command[1])).toEqual(['contact_inquiry_submit']);
 		} finally {
 			await f.close();
 		}
