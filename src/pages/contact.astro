@@ -7,4 +7,8 @@ const metadata = generateMetadata();
 
 <BaseLayout metadata={metadata}>
 	<Page />
+	<script>
+		import { initializeInquiryForm } from '@/scripts/inquiry-form.ts';
+		initializeInquiryForm(document);
+	</script>
 </BaseLayout>

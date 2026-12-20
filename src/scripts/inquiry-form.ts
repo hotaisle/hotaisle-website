@@ -3,27 +3,38 @@ import { trackSiteEvent } from '@/scripts/site-analytics.ts';
 
 const UNAVAILABLE_MESSAGE =
 	'We couldn’t confirm your inquiry. Try again later or email hello@hotaisle.ai.';
-type SiteWindow = Window & Pick<typeof globalThis, 'FormData'>;
 type IntentChoices = Record<'lead' | 'introduction', HTMLInputElement>;
 
-function initializeInquiryLinks(doc: Document, site: Window, intent: IntentChoices) {
+function initializeInquiryLinks(
+	doc: Document,
+	site: Window,
+	fields: HTMLFieldSetElement,
+	intent: IntentChoices
+) {
 	const selectIntent = (hash: string) => {
+		let choice: keyof IntentChoices;
 		if (hash === '#investor-introduction') {
-			intent.introduction.checked = true;
+			choice = 'introduction';
 		} else if (hash === '#investor-inquiry') {
-			intent.lead.checked = true;
+			choice = 'lead';
+		} else {
+			return readIntent(intent);
 		}
+		if (!fields.disabled) {
+			intent[choice].checked = true;
+		}
+		return choice;
 	};
 	selectIntent(site.location.hash);
 	site.addEventListener('hashchange', () => selectIntent(site.location.hash));
 	for (const link of doc.querySelectorAll<HTMLAnchorElement>('[data-investor-cta="hero"]')) {
 		link.addEventListener('click', () => {
 			// The current fragment may already match, in which case hashchange won't fire.
-			selectIntent(link.hash);
+			const choice = selectIntent(link.hash);
 			trackSiteEvent(site, {
 				name: 'investor_cta_click',
 				placement: 'hero',
-				investor_intent: readIntent(intent),
+				investor_intent: choice,
 			});
 		});
 	}
@@ -40,11 +51,13 @@ function readIntent(intent: IntentChoices) {
 	return intent.introduction.checked ? 'introduction' : 'lead';
 }
 
-async function sendInquiry(site: SiteWindow, form: HTMLFormElement): Promise<string | null> {
-	const data = new site.FormData(form);
-	const campaign = inquiryCampaign(site);
-	const response = await site.fetch(form.action, {
-		body: JSON.stringify({ ...Object.fromEntries(data.entries()), campaign }),
+async function sendInquiry(
+	site: Window,
+	action: string,
+	data: Record<string, unknown>
+): Promise<string | null> {
+	const response = await site.fetch(action, {
+		body: JSON.stringify(data),
 		headers: { 'Content-Type': 'application/json' },
 		method: 'POST',
 		mode: 'same-origin',
@@ -53,7 +66,7 @@ async function sendInquiry(site: SiteWindow, form: HTMLFormElement): Promise<str
 		signal: AbortSignal.timeout(20_000),
 	});
 	if (!response.ok) {
-		console.warn('Investor inquiry request failed.', {
+		console.warn('Inquiry request failed.', {
 			status: response.status,
 			ray: response.headers.get('cf-ray'),
 		});
@@ -75,50 +88,66 @@ async function sendInquiry(site: SiteWindow, form: HTMLFormElement): Promise<str
 	) {
 		return null;
 	}
-	console.warn('Investor inquiry response did not confirm delivery.');
+	console.warn('Inquiry response did not confirm delivery.');
 	return UNAVAILABLE_MESSAGE;
 }
 
-export function initializeInvestorInquiry(doc: Document) {
+export function initializeInquiryForm(doc: Document) {
 	const site = doc.defaultView;
-	const form = doc.querySelector<HTMLFormElement>('#investor-contact');
-	const status = doc.querySelector<HTMLElement>('#inquiry-status');
+	const form = doc.querySelector<HTMLFormElement>('form[data-inquiry]');
+	const fields = form?.querySelector('fieldset');
+	const status = form?.querySelector<HTMLElement>('#inquiry-status');
 	const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-	const lead = form?.querySelector<HTMLInputElement>('#inquiry-lead');
-	const introduction = form?.querySelector<HTMLInputElement>('#inquiry-introduction');
-	if (!(site && form && status && button && lead && introduction) || form.dataset.ready) {
+	if (!(site && form && fields && status && button) || form.dataset.ready) {
 		return;
 	}
-	const intent = { lead, introduction };
-	initializeInquiryLinks(doc, site, intent);
+	const investor = form.dataset.inquiry === 'investor';
+	const noun = investor ? 'inquiry' : 'message';
+	if (investor) {
+		const lead = fields.querySelector<HTMLInputElement>('#inquiry-lead');
+		const introduction = fields.querySelector<HTMLInputElement>('#inquiry-introduction');
+		if (!(lead && introduction)) {
+			return;
+		}
+		initializeInquiryLinks(doc, site, fields, { lead, introduction });
+	}
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (button.disabled || !form.reportValidity()) {
 			return;
 		}
-		const submittedIntent = readIntent(intent);
+		const data: Record<string, unknown> = Object.fromEntries(new site.FormData(form));
+		if (investor) {
+			data.campaign = inquiryCampaign(site);
+		}
+		fields.disabled = true;
 		button.disabled = true;
-		status.textContent = 'Sending your inquiry…';
-		const errorMessage = await sendInquiry(site, form).catch((error: unknown) => {
-			console.warn('Investor inquiry response unavailable.', {
+		status.textContent = `Sending your ${noun}…`;
+		let errorMessage: string | null;
+		try {
+			errorMessage = await sendInquiry(site, form.action, data);
+		} catch (error) {
+			console.warn('Inquiry response unavailable.', {
 				error: error instanceof Error ? error.name : undefined,
 			});
-			return UNAVAILABLE_MESSAGE;
-		});
-		if (errorMessage === null) {
-			form.hidden = true;
-			form.reset();
-			status.textContent = 'Thank you. Your inquiry has been sent to Hot Aisle.';
-			trackSiteEvent(site, {
-				name: 'investor_inquiry_submit',
-				placement: 'inquiry',
-				investor_intent: submittedIntent,
-			});
-		} else {
+			errorMessage = UNAVAILABLE_MESSAGE;
+		}
+		if (errorMessage) {
+			fields.disabled = false;
 			button.disabled = false;
 			status.textContent = errorMessage;
+		} else {
+			status.textContent = `Thank you. Your ${noun} has been sent to Hot Aisle.`;
+			if (investor && (data.intent === 'lead' || data.intent === 'introduction')) {
+				trackSiteEvent(site, {
+					name: 'investor_inquiry_submit',
+					placement: 'inquiry',
+					investor_intent: data.intent,
+				});
+			}
 		}
-		status.focus();
+		status.focus({ preventScroll: true });
+		status.scrollIntoView({ block: 'nearest' });
 	});
 	form.dataset.ready = 'true';
 	form.hidden = false;
