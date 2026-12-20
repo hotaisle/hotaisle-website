@@ -21,7 +21,7 @@ The site is deployed on Cloudflare Workers. Most routes are statically generated
 
 ### Contact and investor inquiries
 
-`/contact` and `/investors` offer inline forms and a direct email link that works without JavaScript. Both send plain-text email from `support@hotaisle.app` to `hello@hotaisle.ai`. Contact messages use the selected topic as the subject. Only investor inquiries include campaign and audience details.
+`/contact` and `/investors` offer inline forms and a direct email link that works without JavaScript. Both forms send plain-text email from `support@hotaisle.app` to `hello@hotaisle.ai` and set `Reply-To` to the visitor’s email address. Contact messages use the selected topic as the subject. Only investor inquiries include campaign and audience details.
 
 The forms post JSON to `/api/contact-inquiry` and `/api/investor-inquiry` respectively. The Worker validates submissions, shares a rate limit across both forms, and sends mail through the Cloudflare `INQUIRY_EMAIL` binding. No credentials go into the browser. If delivery fails, visitors can retry or use the email link.
 
