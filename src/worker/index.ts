@@ -1,6 +1,7 @@
+import { INQUIRY_PATHS } from '@/lib/inquiry.ts';
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
-import type { InquiryBindings } from '@/worker/investor-inquiry.ts';
-import { handleInvestorInquiry } from '@/worker/investor-inquiry.ts';
+import type { InquiryBindings } from '@/worker/inquiry.ts';
+import { handleInquiry } from '@/worker/inquiry.ts';
 import type { AttributionBindings } from '@/worker/rental-attribution.ts';
 import { handleRentalAttribution } from '@/worker/rental-attribution.ts';
 import { handleTerminalRequest } from '@/worker/terminal.ts';
@@ -41,8 +42,11 @@ const worker = {
 			return await handleRentalAttribution(request, env);
 		}
 
-		if (requestUrl.pathname === '/api/investor-inquiry') {
-			return await handleInvestorInquiry(request, env);
+		if (
+			requestUrl.pathname === INQUIRY_PATHS.contact ||
+			requestUrl.pathname === INQUIRY_PATHS.investor
+		) {
+			return await handleInquiry(request, env);
 		}
 
 		if (requestUrl.pathname === MACHINE_STATUS_PATH) {

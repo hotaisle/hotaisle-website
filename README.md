@@ -19,13 +19,13 @@ This repository contains the frontend application that powers **[hotaisle.xyz](h
 
 The site is deployed on Cloudflare Workers. Most routes are statically generated, but local and production runtime also include a small Worker surface for realtime machine-status events and websocket fanout.
 
-### Investor inquiries
+### Contact and investor inquiries
 
-The main button on `/investors` leads to the inline contact form. The page also offers direct email, including when JavaScript is disabled. The form posts JSON to `/api/investor-inquiry` from the production site or the local development server. The Worker limits requests, validates the fields and uses the Cloudflare `INVESTOR_EMAIL` binding to send a plain-text inquiry from `support@hotaisle.app` to `hello@hotaisle.ai`. No credentials go into the browser.
+`/contact` and `/investors` offer inline forms and a direct email link that works without JavaScript. Both send plain-text email from `support@hotaisle.app` to `hello@hotaisle.ai`. Contact messages use the selected topic as the subject. Only investor inquiries include campaign and audience details.
 
-Before launch, verify the account can send from this domain and reach the configured inbox. After deployment, check the receipt of a controlled inquiry, including the campaign and audience in the body. If delivery fails, the visitor can retry or use the email link.
+The forms post JSON to `/api/contact-inquiry` and `/api/investor-inquiry` respectively. The Worker validates submissions, shares a rate limit across both forms, and sends mail through the Cloudflare `INQUIRY_EMAIL` binding. No credentials go into the browser. If delivery fails, visitors can retry or use the email link.
 
-The existing Google tag records `investor_cta_click` and `investor_email_click` separately. Only `investor_inquiry_submit` is the new key event. It fires after the mail service returns a message ID. Confirm inbox delivery and investor fit separately. No form values are included in these events. Run `bun run test src/scripts/investor-inquiry.test.ts` to exercise the form and Worker with a local test inbox.
+The Google tag records `investor_cta_click` and `investor_email_click` separately. The `investor_inquiry_submit` key event fires only after the mail service returns a message ID for an investor inquiry. No form values are included in these events. Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with a local test inbox. After deployment, confirm inbox delivery separately for both forms.
 
 ## ✨ Key Features
 

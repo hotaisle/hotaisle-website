@@ -1,20 +1,18 @@
+import { InquiryForm } from '@/components/InquiryForm.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 
-const CONTACT_TOPICS = [
+const CONTACT_EXAMPLES = [
 	{
-		description:
-			'Tell us about the models, scale, isolation, geography, or capacity constraints you are working through.',
-		title: 'Compute and deployment',
+		title: 'GPU rentals',
+		description: 'How many GPUs do you need, and for how long?',
 	},
 	{
-		description:
-			'Existing customers can reach the people operating the platform for account, provisioning, or technical questions.',
-		title: 'Customer support',
+		title: 'Support',
+		description: 'What went wrong? Include the error message if you have one.',
 	},
 	{
-		description:
-			'Discuss infrastructure partnerships, deployment opportunities, or the next location for sovereign inference capacity.',
-		title: 'Partnerships and growth',
+		title: 'Partnerships',
+		description: 'What would you like to work on together?',
 	},
 ] as const;
 
@@ -31,70 +29,57 @@ export default function ContactPage() {
 	return (
 		<div className="animation-fade-in bg-background text-foreground">
 			<div className="container mx-auto max-w-6xl px-6">
-				<header className="border-border border-b py-12 md:py-14">
-					<div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
-						<div>
-							<figure className="border-border bg-muted max-w-sm overflow-hidden border p-3 dark:bg-black">
-								<video
-									autoPlay
-									className="aspect-4/3 w-full object-cover"
-									loop
-									muted
-									playsInline
-								>
-									<source src="/assets/contact/contact.mp4" type="video/mp4" />
-								</video>
-								<figcaption className="border-border text-muted-foreground mt-3 border-t pt-3 font-mono text-xs dark:border-white/20 dark:text-neutral-400">
-									Direct access to the operating team
-								</figcaption>
-							</figure>
-						</div>
-						<div>
-							<h1 className="text-foreground max-w-3xl text-5xl font-black tracking-tighter md:text-7xl">
-								Talk to the people who built it
-							</h1>
-							<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed">
-								Whether you are planning an inference deployment, working through a
-								technical issue, or evaluating a partnership, write to us directly.
-							</p>
+				<header className="border-border border-b py-8 lg:py-10">
+					<div className="flex flex-wrap items-baseline justify-between gap-4">
+						<h1
+							className="text-5xl font-black tracking-tighter md:text-6xl"
+							id="inquiry-title"
+						>
+							Contact us
+						</h1>
+						<p className="text-lg">
+							Prefer email?{' '}
 							<a
-								className="border-foreground bg-foreground text-background mt-8 inline-flex border px-5 py-3 font-medium transition-colors hover:opacity-85"
+								className="hover:text-hot-orange-contrast font-medium underline underline-offset-4"
 								href="mailto:hello@hotaisle.ai"
 							>
 								hello@hotaisle.ai
 							</a>
-							<p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-								A human on the Hot Aisle team will reply directly. No AI bot, and no
-								spam.
-							</p>
-						</div>
-					</div>
-				</header>
-
-				<section className="border-border border-b py-10">
-					<div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
-						<h2 className="text-foreground text-4xl font-black md:text-5xl">
-							Start with the problem you are solving
-						</h2>
-						<p className="text-muted-foreground max-w-2xl text-lg leading-relaxed">
-							We will route the conversation to the person who can address it, without
-							making you repeat the requirements through a sales chain.
 						</p>
 					</div>
-
-					<div className="ha-inset-dividers ha-inset-dividers-md-3 bg-border mt-8 grid gap-y-px md:grid-cols-3">
-						{CONTACT_TOPICS.map((topic) => (
-							<article className="bg-background p-6" key={topic.title}>
-								<h3 className="text-foreground text-2xl font-bold">
-									{topic.title}
-								</h3>
-								<p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-									{topic.description}
-								</p>
-							</article>
+					<dl className="mt-8 grid gap-5 md:grid-cols-3 md:gap-10">
+						{CONTACT_EXAMPLES.map(({ title, description }) => (
+							<div key={title}>
+								<dt className="text-xl font-bold">{title}</dt>
+								<dd className="text-muted-foreground mt-1 text-lg leading-7">
+									{description}
+								</dd>
+							</div>
 						))}
+					</dl>
+				</header>
+
+				<div className="grid items-start gap-8 py-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-10">
+					<div className="min-w-0 has-[form[hidden]]:hidden lg:col-start-2">
+						<InquiryForm kind="contact" />
 					</div>
-				</section>
+					<figure className="border-border bg-muted max-w-md border p-3 lg:col-start-1 lg:row-start-1 dark:bg-black">
+						<video
+							autoPlay
+							className="h-auto w-full"
+							height={688}
+							loop
+							muted
+							playsInline
+							width={464}
+						>
+							<source src="/assets/contact/contact.mp4" type="video/mp4" />
+						</video>
+						<figcaption className="border-border text-muted-foreground mt-3 border-t pt-3 font-mono text-xs dark:border-white/20 dark:text-neutral-400">
+							The Hot Aisle team at our booth
+						</figcaption>
+					</figure>
+				</div>
 			</div>
 		</div>
 	);

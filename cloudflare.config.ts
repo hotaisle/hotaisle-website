@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => ({
 			notFoundHandling: '404-page',
 			runWorkerFirst: [
 				'/api/attribution',
+				'/api/contact-inquiry',
 				'/api/investor-inquiry',
 				'/api/machine-status',
 				'/api/terminal',
@@ -26,12 +27,12 @@ export default defineConfig(({ mode }) => ({
 			}),
 			HOTAISLE_WEBSITE_SECRET: bindings.secret(),
 			IMAGES: bindings.images({}),
-			INVESTOR_DEV_ORIGIN: mode === 'development' && bindings.text('https://localhost:4174'),
-			INVESTOR_EMAIL: bindings.sendEmail({
+			INQUIRY_DEV_ORIGIN: mode === 'development' && bindings.text('https://localhost:4174'),
+			INQUIRY_EMAIL: bindings.sendEmail({
 				allowedDestinationAddresses: ['hello@hotaisle.ai'],
 				allowedSenderAddresses: ['support@hotaisle.app'],
 			}),
-			INVESTOR_RATE_LIMIT: bindings.rateLimit({
+			INQUIRY_RATE_LIMIT: bindings.rateLimit({
 				namespace: '391126103',
 				simple: { limit: 4, period: 60 },
 			}),

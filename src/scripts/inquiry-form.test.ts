@@ -3,26 +3,27 @@ import { describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import ContactPage from '@/components/pages/ContactPage.tsx';
 import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
-import { initializeInvestorInquiry } from '@/scripts/investor-inquiry.ts';
+import { initializeInquiryForm } from '@/scripts/inquiry-form.ts';
 import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
-import type { InquiryBindings } from '@/worker/investor-inquiry.ts';
-import { handleInvestorInquiry } from '@/worker/investor-inquiry.ts';
+import type { InquiryBindings } from '@/worker/inquiry.ts';
+import { handleInquiry } from '@/worker/inquiry.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
 const DEV_ORIGIN = 'https://localhost:4174';
 const ACTION = `${ORIGIN}/api/investor-inquiry`;
+const CONTACT_ACTION = `${ORIGIN}/api/contact-inquiry`;
+const DEV_ACTION = `${DEV_ORIGIN}/api/investor-inquiry`;
 const EMAIL = 'ada@example.org';
 const DETAILS = { name: 'Ada Example', email: EMAIL, intent: 'lead' };
 const UTM =
 	'utm_source=twitter&utm_medium=paid_social&utm_campaign=lead_investor&utm_term=infra_followers&utm_content=week02_group_chat';
 function request(
 	data: unknown,
-	origin = ORIGIN,
-	contentType = 'application/json',
-	destination = ORIGIN
+	{ origin = ORIGIN, contentType = 'application/json', url = ACTION } = {}
 ) {
-	return new Request(new URL('/api/investor-inquiry', destination), {
+	return new Request(url, {
 		body: JSON.stringify(data),
 		headers: { Origin: origin, 'Content-Type': contentType, 'CF-Connecting-IP': '192.0.2.1' },
 		method: 'POST',
@@ -31,13 +32,13 @@ function request(
 function inbox(success = true) {
 	const mail: { to: string; subject: string; text: string; from: string }[] = [];
 	const env: InquiryBindings = {
-		INVESTOR_EMAIL: {
+		INQUIRY_EMAIL: {
 			send: (message) => {
 				mail.push(message);
 				return Promise.resolve({ messageId: 'test-id' });
 			},
 		},
-		INVESTOR_RATE_LIMIT: { limit: () => Promise.resolve({ success }) },
+		INQUIRY_RATE_LIMIT: { limit: () => Promise.resolve({ success }) },
 	};
 	return { mail, env };
 }
@@ -45,7 +46,7 @@ function inbox(success = true) {
 describe('Investor email endpoint', () => {
 	test('sends only to the configured business address, even when a caller supplies overrides', async () => {
 		const { env, mail } = inbox();
-		const result = await handleInvestorInquiry(
+		const result = await handleInquiry(
 			request({
 				...DETAILS,
 				to: 'other@example.org',
@@ -70,18 +71,11 @@ describe('Investor email endpoint', () => {
 	});
 	test('allows the local form only with the local binding and matching origin', async () => {
 		const { env, mail } = inbox();
-		const local = () => request(DETAILS, DEV_ORIGIN, 'application/json', DEV_ORIGIN);
-		expect((await handleInvestorInquiry(local(), env)).status).toBe(403);
-		env.INVESTOR_DEV_ORIGIN = DEV_ORIGIN;
-		expect(
-			(
-				await handleInvestorInquiry(
-					request(DETAILS, ORIGIN, 'application/json', DEV_ORIGIN),
-					env
-				)
-			).status
-		).toBe(403);
-		expect(await (await handleInvestorInquiry(local(), env)).json()).toEqual({
+		const local = { origin: DEV_ORIGIN, url: DEV_ACTION };
+		expect((await handleInquiry(request(DETAILS, local), env)).status).toBe(403);
+		env.INQUIRY_DEV_ORIGIN = DEV_ORIGIN;
+		expect((await handleInquiry(request(DETAILS, { url: DEV_ACTION }), env)).status).toBe(403);
+		expect(await (await handleInquiry(request(DETAILS, local), env)).json()).toEqual({
 			accepted: true,
 		});
 		expect(mail).toHaveLength(1);
@@ -97,31 +91,31 @@ describe('Investor email endpoint', () => {
 		{ extra: 'z'.repeat(13_000) },
 	])('rejects invalid content without sending mail %#', async (bad) => {
 		const { env, mail } = inbox();
-		expect((await handleInvestorInquiry(request({ ...DETAILS, ...bad }), env)).status).toBe(
-			400
-		);
+		expect((await handleInquiry(request({ ...DETAILS, ...bad }), env)).status).toBe(400);
 		expect(mail).toHaveLength(0);
 	});
 	test('rejects cross-origin requests, wrong formats, missing bindings, excessive traffic and provider failure', async () => {
 		const { env, mail } = inbox(false);
-		expect((await handleInvestorInquiry(new Request(ACTION), env)).status).toBe(405);
+		expect((await handleInquiry(new Request(ACTION), env)).status).toBe(405);
 		expect(
-			(await handleInvestorInquiry(request(DETAILS, 'https://example.org'), env)).status
+			(await handleInquiry(request(DETAILS, { origin: 'https://example.org' }), env)).status
 		).toBe(403);
 		expect(
-			(await handleInvestorInquiry(request(DETAILS, ORIGIN, 'text/plain'), env)).status
+			(await handleInquiry(request(DETAILS, { contentType: 'text/plain' }), env)).status
 		).toBe(415);
-		expect((await handleInvestorInquiry(request(DETAILS))).status).toBe(503);
-		expect((await handleInvestorInquiry(request(DETAILS), env)).status).toBe(429);
+		expect((await handleInquiry(request(DETAILS))).status).toBe(503);
+		expect((await handleInquiry(request(DETAILS), env)).status).toBe(429);
 		expect(mail).toHaveLength(0);
 		const failed = inbox();
-		failed.env.INVESTOR_EMAIL = { send: () => Promise.reject(new Error('test failure')) };
-		expect((await handleInvestorInquiry(request(DETAILS), failed.env)).status).toBe(503);
+		failed.env.INQUIRY_EMAIL = { send: () => Promise.reject(new Error('test failure')) };
+		expect((await handleInquiry(request(DETAILS), failed.env)).status).toBe(503);
 	});
 });
 
-function createFixture(hash = '') {
-	const window = new Window({ url: `${ORIGIN}/investors?${UTM}&unrelated=ignored${hash}` });
+function createFixture(hash = '', page = InvestorsPage) {
+	const contact = page === ContactPage;
+	const path = contact ? '/contact' : '/investors';
+	const window = new Window({ url: `${ORIGIN}${path}?${UTM}&unrelated=ignored${hash}` });
 	const { document } = window;
 	Object.defineProperty(window.navigator, 'webdriver', { value: false });
 	const { env, mail } = inbox();
@@ -134,20 +128,20 @@ function createFixture(hash = '') {
 				return Promise.resolve(new Response('a'.repeat(32)));
 			}
 			requests += 1;
-			expect(url).toBe(ACTION);
+			expect(url).toBe(contact ? CONTACT_ACTION : ACTION);
 			expect(init.method).toBe('POST');
 			const body = JSON.parse(String(init.body));
-			return handleInvestorInquiry(request(body), env);
+			return handleInquiry(request(body, { url }), env);
 		},
 	});
-	document.body.innerHTML = renderToStaticMarkup(createElement(InvestorsPage));
+	document.body.innerHTML = renderToStaticMarkup(createElement(page));
 	const doc = document as unknown as Document;
 	// Stop navigation and mail clients while still testing the real click handlers.
 	for (const link of doc.querySelectorAll('a')) {
 		link.addEventListener('click', (event) => event.preventDefault());
 	}
-	initializeInvestorInquiry(doc);
-	initializeInvestorInquiry(doc);
+	initializeInquiryForm(doc);
+	initializeInquiryForm(doc);
 	const form = doc.querySelector('form');
 	if (!form) {
 		throw new Error('Missing form');
@@ -155,8 +149,9 @@ function createFixture(hash = '') {
 	for (const [key, value] of Object.entries({
 		name: DETAILS.name,
 		email: EMAIL,
-		note: 'Private text',
-		firm: 'Test firm',
+		...(contact
+			? { message: 'Private text', company: 'Test company' }
+			: { note: 'Private text', firm: 'Test firm' }),
 	})) {
 		const control = form.querySelector<HTMLInputElement>(`[name="${key}"]`);
 		if (control) {
@@ -193,6 +188,75 @@ function createFixture(hash = '') {
 		close: () => window.happyDOM.close(),
 	};
 }
+
+describe('Contact form', () => {
+	test.each([
+		['compute', 'Compute and deployment'],
+		['support', 'Customer support'],
+		['partnerships', 'Partnerships'],
+		['other', 'Other'],
+	])('sends one %s message without investor attribution', async (topic, subject) => {
+		const f = createFixture('', ContactPage);
+		try {
+			f.form.querySelector<HTMLInputElement>(`input[value="${topic}"]`)?.click();
+			const done = f.settled();
+			expect(f.submit()).toBe(false);
+			expect(f.submit()).toBe(false);
+			await done;
+			expect(f.requests()).toBe(1);
+			expect(f.mail).toHaveLength(1);
+			expect(f.mail[0].subject).toBe(`Hot Aisle | ${subject}`);
+			expect(f.mail[0].text).toContain(EMAIL);
+			expect(f.mail[0].text).toContain('Test company');
+			expect(f.mail[0].text).toContain('Private text');
+			expect(f.mail[0].text).not.toContain('Campaign');
+			expect(f.dataLayer).toHaveLength(0);
+			expect(f.doc.activeElement?.textContent).toContain('Your message has been sent');
+			expect(f.form.hidden).toBe(false);
+			expect(f.form.querySelector('fieldset')?.disabled).toBe(true);
+		} finally {
+			await f.close();
+		}
+	});
+
+	test.each([
+		{ message: undefined },
+		{ message: '  \n' },
+		{ message: 'a'.repeat(1201) },
+		{ company: 'one\ntwo' },
+		{ topic: 'lead' },
+		{ fax: 'spam' },
+	])('rejects invalid contact details even with an investor intent %#', async (bad) => {
+		const { env, mail } = inbox();
+		const body = { ...DETAILS, topic: 'support', message: 'Help', ...bad };
+		const response = await handleInquiry(request(body, { url: CONTACT_ACTION }), env);
+		expect(response.status).toBe(400);
+		expect(mail).toHaveLength(0);
+	});
+
+	test('keeps the message available for retry after delivery fails', async () => {
+		const f = createFixture('', ContactPage);
+		try {
+			const binding = f.env.INQUIRY_EMAIL;
+			f.env.INQUIRY_EMAIL = { send: () => Promise.reject(new Error('test failure')) };
+			const failed = f.settled();
+			f.submit();
+			await failed;
+			expect(f.doc.activeElement?.textContent).toContain('Try again later');
+			expect(f.form.querySelector('textarea')?.value).toBe('Private text');
+			expect(f.form.querySelector('fieldset')?.disabled).toBe(false);
+			f.env.INQUIRY_EMAIL = binding;
+			const retried = f.settled();
+			f.submit();
+			await retried;
+			expect(f.mail).toHaveLength(1);
+			expect(f.mail[0].text).toContain('Private text');
+			expect(f.dataLayer).toHaveLength(0);
+		} finally {
+			await f.close();
+		}
+	});
+});
 
 describe('Investor contact measurement', () => {
 	test.each(['return', 'opt-out', 'new-source'] as const)(
@@ -310,10 +374,9 @@ describe('Investor contact measurement', () => {
 				{ investor_intent: 'introduction', placement: 'hero' },
 				{ investor_intent: 'introduction', placement: 'inquiry' },
 			]);
-			expect(f.form.hidden).toBe(false);
 			const done = f.settled();
-			f.submit();
-			f.submit();
+			expect(f.submit()).toBe(false);
+			expect(f.submit()).toBe(false);
 			await done;
 			expect(f.requests()).toBe(1);
 			expect(f.mail).toHaveLength(1);
@@ -321,7 +384,10 @@ describe('Investor contact measurement', () => {
 			expect(f.mail[0].text).toContain('week02_group_chat / infra_followers');
 			expect(f.mail[0].text).toContain(EMAIL);
 			expect(f.mail[0].text).not.toContain('ignored');
-			expect(f.form.hidden).toBe(true);
+			expect(f.form.hidden).toBe(false);
+			expect(f.form.querySelector('fieldset')?.disabled).toBe(true);
+			expect(f.form.querySelector('button')?.disabled).toBe(true);
+			expect(f.doc.activeElement?.textContent).toContain('Your inquiry has been sent');
 			expect(f.dataLayer).toHaveLength(4);
 			expect(f.dataLayer[3][1]).toBe('investor_inquiry_submit');
 			expect(f.dataLayer[3][2]).toEqual({
@@ -329,6 +395,11 @@ describe('Investor contact measurement', () => {
 				placement: 'inquiry',
 				investor_intent: 'introduction',
 			});
+			f.doc.querySelector<HTMLAnchorElement>('a[href="#investor-inquiry"]')?.click();
+			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'lead' });
+			expect(f.form.querySelector<HTMLInputElement>('#inquiry-introduction')?.checked).toBe(
+				true
+			);
 			for (const personal of [EMAIL, 'Ada Example', 'Test firm', 'Private text']) {
 				expect(JSON.stringify(f.dataLayer)).not.toContain(personal);
 			}
@@ -345,7 +416,7 @@ describe('Investor contact measurement', () => {
 		try {
 			switch (reason) {
 				case 'delivery failure':
-					f.env.INVESTOR_EMAIL = {
+					f.env.INQUIRY_EMAIL = {
 						send: () => Promise.reject(new Error('test failure')),
 					};
 					break;
@@ -357,7 +428,7 @@ describe('Investor contact measurement', () => {
 					break;
 				}
 				case 'rate limit':
-					f.env.INVESTOR_RATE_LIMIT = {
+					f.env.INQUIRY_RATE_LIMIT = {
 						limit: () => Promise.resolve({ success: false }),
 					};
 					break;
@@ -372,6 +443,7 @@ describe('Investor contact measurement', () => {
 			expect(f.form.querySelector<HTMLInputElement>('input[name="email"]')?.value).toBe(
 				EMAIL
 			);
+			expect(f.form.querySelector('fieldset')?.disabled).toBe(false);
 			expect(f.form.querySelector('button')?.disabled).toBe(false);
 			expect(f.doc.querySelector('#inquiry-status')?.textContent).toContain(message);
 			expect(f.dataLayer).toHaveLength(0);
