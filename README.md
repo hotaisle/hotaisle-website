@@ -21,11 +21,13 @@ The site is deployed on Cloudflare Workers. Most routes are statically generated
 
 ### Contact and investor inquiries
 
-`/contact` and `/investors` offer inline forms and a direct email link that works without JavaScript. Both forms send plain-text email from `support@hotaisle.app` to `hello@hotaisle.ai` and set `Reply-To` to the visitor’s email address. Contact messages use the selected topic as the subject. Only investor inquiries include campaign and audience details.
+`/contact` and `/quick-start` share the Contact Us form. `/investors` has a separate investor form. All three pages include a direct email link that works without JavaScript. Both forms send plain-text email from `support@hotaisle.app` to `hello@hotaisle.ai` and set `Reply-To` to the visitor’s email address. Contact messages use the selected topic as the subject. Only investor inquiries include campaign and audience details.
 
 The forms post JSON to `/api/contact-inquiry` and `/api/investor-inquiry` respectively. The Worker validates submissions, shares a rate limit across both forms, and sends mail through the Cloudflare `INQUIRY_EMAIL` binding. No credentials go into the browser. If delivery fails, visitors can retry or use the email link.
 
-GA4 counts `contact_inquiry_submit` and `investor_inquiry_submit` as separate key events only after the mail service returns a message ID. A Contact Us submission is a lead, not a purchase. It has no monetary value and sends no form fields to analytics. The Google tag records `investor_cta_click` and `investor_email_click` separately.
+In GA4, break down `contact_submit_click` (Send message clicks) and `contact_inquiry_submit` (accepted messages) by **Website CTA placement**: `quick_start` for Quick Start or `contact` for Contact Us. Clicks are not conversions.
+
+GA4 counts `contact_inquiry_submit` and `investor_inquiry_submit` as separate key events only after the mail service returns a message ID. A contact submission is a lead, not a purchase. It has no monetary value and sends no form fields to analytics. The Google tag records `investor_cta_click` and `investor_email_click` separately.
 
 Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with a local test inbox. After deployment, confirm inbox delivery separately for both forms.
 
@@ -67,7 +69,7 @@ Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with 
 - Astro content collections load and validate blog and policy Markdown during development and static builds.
 - The `/policies` index uses the same resource list as Quick Start. Horizontal dividers separate adjacent links, not the introduction or the list edges.
 - Policy detail pages use Astro’s Markdown heading IDs for the sticky desktop table of contents and the collapsible mobile list. Scrolling highlights the current heading in both the body and the table of contents, and updates the URL fragment without adding a browser history entry. Activate the heading text or its `#` to copy the permalink without scrolling; the confirmation appears above the live capacity alerts. Keep the frontmatter’s `lastModified` date (YYYY-MM-DD) above the text-column divider, not in the policy body.
-- TypeScript is pinned to 6.0.3 because `astro check` rejects TypeScript 7 and Astro's experimental replacement requires TypeScript 7.1 or later.
+- `bun run typecheck` generates Astro's content types with `astro sync`, then checks TypeScript and `.astro` components together. TypeScript 7.1 runs the pinned `@astrojs/ts-content-mapper` with `--runExternalCode`.
 - The homepage plays “The Night Shift” data center advertisement (`public/assets/home/the-night-shift-v3.mp4`) on demand, with an eagerly loaded poster from the opening hands-at-the-keyboard shot. The video URL is fingerprinted at build time so returning visitors receive the latest cut. The score pairs a steady backbeat with electric piano, bass, and guitar, then resolves as the closing card invites viewers to launch their first GPU at `console.hotaisle.app`. The score uses [GarageBand Apple Loops](https://support.apple.com/en-us/102034); only the finished video is distributed. Quick Start and the Console blog post retain the separate narrated walkthrough.
 - The homepage introduces the platform’s provision, meter, grow, and support capabilities before explaining hotOS, our own platform operating system. hotOS does not use Kubernetes; customers may run Kubernetes on top or run workloads directly. Check layout changes at 320px, 390px, 768px, and desktop widths. Keep grid tracks shrinkable, wrap long article URLs, and use one page-level H1 with H2/H3 headings in blog bodies.
 - Social previews use the site's light palette and bundled fonts, with page-specific 1200×630 PNG cards defined in `src/lib/social-images.ts`. Run `bun run generate:social` with Chrome installed after changing card copy, the logo, fonts, or colors; commit the PNG and matching WebP/AVIF files together. Bump `SOCIAL_IMAGE_VERSION` when replacing published artwork so social crawlers receive a new image URL. Article-specific blog covers remain unchanged.
@@ -76,7 +78,7 @@ Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with 
 
 - `bun run check` runs formatting, import and Tailwind checks, TypeScript, and Astro diagnostics.
 - `bun run test` runs the test suite.
-- `bun run build` generates and validates all Astro static pages used for deploys.
+- `bun run build` generates and validates all Astro static pages used for deploys. `/sitemap.xml` lists public pages directly unless the site needs multiple sitemap files. Both the build and Worker packaging reject an empty sitemap or one that omits a page.
 - `bun run build:worker` bundles the Worker and copies the existing `dist-static` output into `.cloudflare/output` for deployment.
 - `bun run lighthouse` builds and audits the static site, then writes the reports to `dist-static/lighthouse`.
 - `bun run ci` runs the complete local equivalent of the CI validation job, including Lighthouse.

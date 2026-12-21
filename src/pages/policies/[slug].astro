@@ -1,31 +1,47 @@
 ---
 import Page, { generateMetadata } from '@/components/pages/PolicyPage.tsx';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { type CollectionEntry, getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
 	const entries = await getCollection('policies');
 
-	return entries.map((entry: CollectionEntry<'policies'>) => ({
+	return entries.map((entry) => ({
 		params: { slug: entry.id },
-		props: {
-			page: {
-				contentHtml: entry.rendered?.html ?? '',
-				description: entry.data.description,
-				headings: entry.rendered?.metadata?.headings ?? [],
-				lastModified: entry.data.lastModified,
-				slug: entry.id,
-				title: entry.data.title,
-			},
-		},
+		props: { entry },
 	}));
 }
 
-const { page } = Astro.props;
+const { entry } = Astro.props;
+const { headings } = await render(entry);
+const page = {
+	contentHtml: entry.rendered?.html ?? '',
+	description: entry.data.description,
+	headings,
+	lastModified: entry.data.lastModified,
+	slug: entry.id,
+	title: entry.data.title,
+};
 const metadata = generateMetadata(page);
 ---
 
 <BaseLayout metadata={metadata}>
+	<!-- Keep the native scroll indicator intact until Lightning CSS supports :target-current. -->
+	<style is:inline slot="head">
+		.policy-sidebar:not([data-policy-contents-ready]) .policy-contents {
+			scroll-target-group: auto;
+		}
+
+		.policy-contents a {
+			padding-inline-start: 0.5rem;
+			border-inline-start: 2px solid transparent;
+		}
+
+		.policy-contents a:is([aria-current="location"], :target-current) {
+			color: var(--hot-orange-contrast);
+			border-inline-start-color: currentColor;
+		}
+	</style>
 	<Page page={page} />
 	<output class="policy-link-status" data-policy-link-status slot="notifications"></output>
 </BaseLayout>

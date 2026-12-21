@@ -47,8 +47,7 @@ interface KittyGraphicsCommand {
 }
 
 export type KittyGraphicsParserEvent =
-	| { bytes: Uint8Array; type: 'text' }
-	| { command: KittyGraphicsCommand; type: 'graphics' };
+	{ bytes: Uint8Array; type: 'text' } | { command: KittyGraphicsCommand; type: 'graphics' };
 
 interface PendingTransfer {
 	control: KittyGraphicsControl;

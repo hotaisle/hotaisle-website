@@ -102,6 +102,7 @@ export function initializeInquiryForm(doc: Document) {
 		return;
 	}
 	const investor = form.dataset.inquiry === 'investor';
+	const placement = form.dataset.contactPlacement === 'quick_start' ? 'quick_start' : 'contact';
 	const noun = investor ? 'inquiry' : 'message';
 	if (investor) {
 		const lead = fields.querySelector<HTMLInputElement>('#inquiry-lead');
@@ -110,6 +111,10 @@ export function initializeInquiryForm(doc: Document) {
 			return;
 		}
 		initializeInquiryLinks(doc, site, fields, { lead, introduction });
+	} else {
+		button.addEventListener('click', () =>
+			trackSiteEvent(site, { name: 'contact_submit_click', placement })
+		);
 	}
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
@@ -139,7 +144,7 @@ export function initializeInquiryForm(doc: Document) {
 		} else {
 			status.textContent = `Thank you. Your ${noun} has been sent to Hot Aisle.`;
 			if (!investor) {
-				trackSiteEvent(site, { name: 'contact_inquiry_submit', placement: 'inquiry' });
+				trackSiteEvent(site, { name: 'contact_inquiry_submit', placement });
 			} else if (data.intent === 'lead' || data.intent === 'introduction') {
 				trackSiteEvent(site, {
 					name: 'investor_inquiry_submit',

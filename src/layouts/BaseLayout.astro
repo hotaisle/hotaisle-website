@@ -65,7 +65,8 @@ const [GTM_SCRIPT, THEME_SCRIPT] = await Promise.all([
 		<link href={metadata.alternates.canonical} rel="canonical" />
 		<link href="/assets/branding/hotaisle-favicon.svg" rel="icon" />
 		<link href="/assets/branding/hotaisle-favicon.svg" rel="shortcut icon" />
-		<link href="/sitemap-index.xml" rel="sitemap" />
+		<link href="/sitemap.xml" rel="sitemap" />
+		<slot name="head" />
 
 		<meta content={openGraph.description} property="og:description" />
 		<meta content={openGraphImage.alt} property="og:image:alt" />
