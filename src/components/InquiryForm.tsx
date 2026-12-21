@@ -11,8 +11,7 @@ const INTENTS = [
 ] as const;
 
 type InquiryFormProps =
-	| { kind: 'contact'; placement: ContactPlacement }
-	| { kind: 'investor'; placement?: never };
+	{ kind: 'contact'; placement: ContactPlacement } | { kind: 'investor'; placement?: never };
 
 export function InquiryForm({ kind, placement }: InquiryFormProps) {
 	const investor = kind === 'investor';

@@ -7,7 +7,7 @@
 		"outDir": ".tsbuild/node",
 		"target": "ESNext",
 		"lib": ["ESNext", "DOM"],
-		"types": ["node", "bun-types"],
+		"types": ["node", "bun-types", "astro/client"],
 		"skipLibCheck": true,
 		"module": "ESNext",
 		"moduleResolution": "bundler",
@@ -31,7 +31,6 @@
 		"src/worker/**/*.test.ts",
 		"src/worker/rental-attribution.ts",
 		"src/worker/terminal.ts",
-		"src/worker/cloudflare-runtime.d.ts",
-		"src/env.d.ts"
+		"src/worker/cloudflare-runtime.d.ts"
 	]
 }

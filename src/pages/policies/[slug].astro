@@ -1,27 +1,27 @@
 ---
 import Page, { generateMetadata } from '@/components/pages/PolicyPage.tsx';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { type CollectionEntry, getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
 	const entries = await getCollection('policies');
 
-	return entries.map((entry: CollectionEntry<'policies'>) => ({
+	return entries.map((entry) => ({
 		params: { slug: entry.id },
-		props: {
-			page: {
-				contentHtml: entry.rendered?.html ?? '',
-				description: entry.data.description,
-				headings: entry.rendered?.metadata?.headings ?? [],
-				lastModified: entry.data.lastModified,
-				slug: entry.id,
-				title: entry.data.title,
-			},
-		},
+		props: { entry },
 	}));
 }
 
-const { page } = Astro.props;
+const { entry } = Astro.props;
+const { headings } = await render(entry);
+const page = {
+	contentHtml: entry.rendered?.html ?? '',
+	description: entry.data.description,
+	headings,
+	lastModified: entry.data.lastModified,
+	slug: entry.id,
+	title: entry.data.title,
+};
 const metadata = generateMetadata(page);
 ---
 
