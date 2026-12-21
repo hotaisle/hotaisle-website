@@ -5,11 +5,17 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ContactPage from '@/components/pages/ContactPage.tsx';
 import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
+import QuickStartPage from '@/components/pages/QuickStartPage.tsx';
 import { initializeInquiryForm } from '@/scripts/inquiry-form.ts';
 import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
 import type { InquiryBindings, InquiryMessage } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
 
+const INQUIRY_PAGES = {
+	'/contact': ContactPage,
+	'/investors': InvestorsPage,
+	'/quick-start': QuickStartPage,
+} as const;
 const ORIGIN = 'https://hotaisle.xyz';
 const DEV_ORIGIN = 'https://localhost:4174';
 const ACTION = `${ORIGIN}/api/investor-inquiry`;
@@ -118,9 +124,8 @@ describe('Investor email endpoint', () => {
 	});
 });
 
-function createFixture(hash = '', page = InvestorsPage) {
-	const contact = page === ContactPage;
-	const path = contact ? '/contact' : '/investors';
+function createFixture(hash = '', path: keyof typeof INQUIRY_PAGES = '/investors') {
+	const contact = path !== '/investors';
 	const window = new Window({ url: `${ORIGIN}${path}?${UTM}&unrelated=ignored${hash}` });
 	const { document } = window;
 	Object.defineProperty(window.navigator, 'webdriver', { value: false });
@@ -140,7 +145,7 @@ function createFixture(hash = '', page = InvestorsPage) {
 			return handleInquiry(request(body, { url }), env);
 		},
 	});
-	document.body.innerHTML = renderToStaticMarkup(createElement(page));
+	document.body.innerHTML = renderToStaticMarkup(createElement(INQUIRY_PAGES[path]));
 	const doc = document as unknown as Document;
 	// Stop navigation and mail clients while still testing the real click handlers.
 	for (const link of doc.querySelectorAll('a')) {
@@ -148,7 +153,7 @@ function createFixture(hash = '', page = InvestorsPage) {
 	}
 	initializeInquiryForm(doc);
 	initializeInquiryForm(doc);
-	const form = doc.querySelector('form');
+	const form = doc.querySelector<HTMLFormElement>('form[data-inquiry]');
 	if (!form) {
 		throw new Error('Missing form');
 	}
@@ -202,7 +207,7 @@ describe('Contact form', () => {
 		['partnerships', 'Partnerships'],
 		['other', 'Other'],
 	])('sends one %s message and counts only a contact lead', async (topic, subject) => {
-		const f = createFixture('', ContactPage);
+		const f = createFixture('', '/contact');
 		try {
 			f.form.querySelector<HTMLInputElement>(`input[value="${topic}"]`)?.click();
 			const done = f.settled();
@@ -221,7 +226,7 @@ describe('Contact form', () => {
 				[
 					'event',
 					'contact_inquiry_submit',
-					{ send_to: 'G-WK50QJ22FB', placement: 'inquiry' },
+					{ send_to: 'G-WK50QJ22FB', placement: 'contact' },
 				],
 			]);
 			expect(f.doc.activeElement?.textContent).toContain('Your message has been sent');
@@ -247,25 +252,36 @@ describe('Contact form', () => {
 		expect(mail).toHaveLength(0);
 	});
 
-	test('keeps the message available for retry after delivery fails', async () => {
-		const f = createFixture('', ContactPage);
+	test.each([
+		['/contact', 'contact'],
+		['/quick-start', 'quick_start'],
+	] as const)('tracks two clicks and one lead on %s after retry', async (path, placement) => {
+		const f = createFixture('', path);
 		try {
+			const button = f.form.querySelector<HTMLButtonElement>('button[type="submit"]');
+			if (!button) {
+				throw new Error('Missing submit button');
+			}
+			const params = { send_to: 'G-WK50QJ22FB', placement };
+			const click = ['event', 'contact_submit_click', params];
+			const events = () => f.dataLayer.map((command) => Object.values(command));
 			const binding = f.env.INQUIRY_EMAIL;
 			f.env.INQUIRY_EMAIL = { send: () => Promise.reject(new Error('test failure')) };
 			const failed = f.settled();
-			f.submit();
+			button.click();
 			await failed;
-			expect(f.dataLayer).toHaveLength(0);
+			expect(events()).toEqual([click]);
 			expect(f.doc.activeElement?.textContent).toContain('Try again later');
 			expect(f.form.querySelector('textarea')?.value).toBe('Private text');
 			expect(f.form.querySelector('fieldset')?.disabled).toBe(false);
 			f.env.INQUIRY_EMAIL = binding;
 			const retried = f.settled();
-			f.submit();
+			button.click();
+			button.click();
 			await retried;
 			expect(f.mail).toHaveLength(1);
 			expect(f.mail[0].text).toContain('Private text');
-			expect(f.dataLayer.map((command) => command[1])).toEqual(['contact_inquiry_submit']);
+			expect(events()).toEqual([click, click, ['event', 'contact_inquiry_submit', params]]);
 		} finally {
 			await f.close();
 		}

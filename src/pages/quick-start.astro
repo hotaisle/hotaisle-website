@@ -15,7 +15,10 @@ const metadata = generateMetadata();
 	<Page />
 	<script>
 		import { initializeConsoleLinks } from '@/scripts/console-links.ts';
+		import { initializeInquiryForm } from '@/scripts/inquiry-form.ts';
+
 		initializeConsoleLinks(document);
+		initializeInquiryForm(document);
 	</script>
 	<script>
 		import '@/scripts/embedded-terminal.ts';

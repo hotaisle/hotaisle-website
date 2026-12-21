@@ -1,3 +1,4 @@
+import type { ContactPlacement } from '@/lib/inquiry.ts';
 import type { ConsolePlacement } from '@/lib/navigation.ts';
 
 const GA4_STREAM = 'G-WK50QJ22FB';
@@ -8,7 +9,7 @@ type AnalyticsWindow = Window & {
 };
 
 type SiteEvent =
-	| { name: 'contact_inquiry_submit'; placement: 'inquiry' }
+	| { name: 'contact_submit_click' | 'contact_inquiry_submit'; placement: ContactPlacement }
 	| {
 			name: 'investor_cta_click' | 'investor_email_click' | 'investor_inquiry_submit';
 			placement: 'hero' | 'inquiry';

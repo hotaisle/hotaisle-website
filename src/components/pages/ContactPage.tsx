@@ -61,7 +61,7 @@ export default function ContactPage() {
 
 				<div className="grid items-start gap-8 py-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-10">
 					<div className="min-w-0 has-[form[hidden]]:hidden lg:col-start-2">
-						<InquiryForm kind="contact" />
+						<InquiryForm kind="contact" placement="contact" />
 					</div>
 					<figure className="border-border bg-muted max-w-md border p-3 lg:col-start-1 lg:row-start-1 dark:bg-black">
 						<video

@@ -3,6 +3,7 @@ import { AppLink } from '@/components/AppLink.tsx';
 import { ConsoleLink } from '@/components/ConsoleLink.tsx';
 import CopyCommand from '@/components/CopyCommand.tsx';
 import { EmbeddedTerminal } from '@/components/EmbeddedTerminal.tsx';
+import { InquiryForm } from '@/components/InquiryForm.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { ResourceLinkList } from '@/components/ResourceLinkList.tsx';
 import { TerminalTyping } from '@/components/TerminalTyping.tsx';
@@ -376,23 +377,28 @@ export default function QuickStartPage() {
 					</div>
 				</section>
 
-				<section className="border-border border-b py-12">
-					<div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
-						<h2 className="text-foreground text-4xl font-black md:text-5xl">
+				<section className="border-border grid grid-cols-1 items-start gap-8 border-b py-12 lg:grid-cols-[0.75fr_1.25fr]">
+					<div className="max-w-md">
+						<h2
+							className="text-foreground text-4xl font-black text-balance md:text-5xl"
+							id="inquiry-title"
+						>
 							Talk to a real person
 						</h2>
-						<div>
+						<p className="text-muted-foreground mt-5 text-lg leading-7">
+							You’ll hear from one of us, not an AI bot or a support agent.
+						</p>
+						<p className="mt-5 text-lg">
+							Prefer email?{' '}
 							<a
-								className="text-hot-orange-contrast hover:text-foreground inline-flex text-2xl font-bold"
+								className="text-hot-orange-contrast hover:text-foreground font-medium underline underline-offset-4"
 								href="mailto:hello@hotaisle.ai"
 							>
 								hello@hotaisle.ai
 							</a>
-							<p className="text-muted-foreground mt-3 text-sm">
-								A real human will reply, not an AI bot or support agent.
-							</p>
-						</div>
+						</p>
 					</div>
+					<InquiryForm kind="contact" placement="quick_start" />
 				</section>
 			</div>
 		</div>

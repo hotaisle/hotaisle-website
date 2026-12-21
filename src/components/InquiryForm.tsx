@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
-import type { InquiryKind } from '@/lib/inquiry.ts';
+import type { ContactPlacement } from '@/lib/inquiry.ts';
 import { CONTACT_TOPICS, INQUIRY_LIMITS, INQUIRY_PATHS } from '@/lib/inquiry.ts';
 
 const CONTROL =
@@ -10,13 +10,18 @@ const INTENTS = [
 	{ value: 'introduction', label: 'I can introduce a potential lead' },
 ] as const;
 
-export function InquiryForm({ kind }: { kind: InquiryKind }) {
+type InquiryFormProps =
+	| { kind: 'contact'; placement: ContactPlacement }
+	| { kind: 'investor'; placement?: never };
+
+export function InquiryForm({ kind, placement }: InquiryFormProps) {
 	const investor = kind === 'investor';
 	const choices = investor ? INTENTS : CONTACT_TOPICS;
 	return (
 		<form
 			action={INQUIRY_PATHS[kind]}
 			aria-labelledby="inquiry-title"
+			data-contact-placement={placement}
 			data-inquiry={kind}
 			hidden
 			id={investor ? 'investor-contact' : 'contact-form'}
