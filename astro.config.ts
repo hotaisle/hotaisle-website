@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { publishSitemap, SITE_URL } from './scripts/sitemap.ts';
 import { wtermSourceMaps } from './scripts/vite_wterm_sourcemaps.ts';
 
 const LOCAL_TLS_CERT_PATH = path.resolve(import.meta.dirname, './.dev-localhost-cert.pem');
@@ -24,7 +26,18 @@ export default defineConfig({
 		inlineStylesheets: 'always',
 	},
 	compressHTML: true,
-	integrations: [react(), sitemap()],
+	integrations: [
+		react(),
+		sitemap(),
+		{
+			hooks: {
+				'astro:build:done': async ({ dir }) => {
+					await publishSitemap(fileURLToPath(dir));
+				},
+			},
+			name: 'public-sitemap',
+		},
+	],
 	outDir: './dist-static',
 	output: 'static',
 	prefetch: true,
@@ -32,7 +45,7 @@ export default defineConfig({
 		host: 'localhost',
 		port: DEV_SERVER_PORT,
 	},
-	site: 'https://hotaisle.xyz',
+	site: SITE_URL,
 	trailingSlash: 'never',
 	vite: {
 		optimizeDeps: {

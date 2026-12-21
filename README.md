@@ -78,7 +78,7 @@ Run `bun run test src/scripts/inquiry-form.test.ts` to exercise both forms with 
 
 - `bun run check` runs formatting, import and Tailwind checks, TypeScript, and Astro diagnostics.
 - `bun run test` runs the test suite.
-- `bun run build` generates and validates all Astro static pages used for deploys.
+- `bun run build` generates and validates all Astro static pages used for deploys. `/sitemap.xml` lists public pages directly unless the site needs multiple sitemap files. Both the build and Worker packaging reject an empty sitemap or one that omits a page.
 - `bun run build:worker` bundles the Worker and copies the existing `dist-static` output into `.cloudflare/output` for deployment.
 - `bun run lighthouse` builds and audits the static site, then writes the reports to `dist-static/lighthouse`.
 - `bun run ci` runs the complete local equivalent of the CI validation job, including Lighthouse.

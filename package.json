@@ -66,6 +66,7 @@
 		"lighthouse": "^13.6.0",
 		"puppeteer-core": "25.19.0",
 		"sharp": "^0.35.5",
+		"sitemap": "^10.0.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "6.0.3",
 		"ultracite": "^8.3.1",

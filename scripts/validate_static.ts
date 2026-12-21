@@ -1,5 +1,6 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { SITE_URL, validateSitemap } from './sitemap.ts';
 
 const PROJECT_ROOT = path.join(import.meta.dirname, '..');
 const STATIC_OUTPUT_DIRECTORY = path.join(PROJECT_ROOT, 'dist-static');
@@ -52,8 +53,14 @@ if (generatedHtmlDocuments.length < MINIMUM_EXPECTED_PAGE_COUNT) {
 assertNoForbiddenFrameworkMarkers(generatedHtmlDocuments);
 assertCompleteSocialMetadata(generatedHtmlDocuments);
 await assertInternalLinksResolve(generatedHtmlDocuments);
+const sitemapCount = await validateSitemap(
+	STATIC_OUTPUT_DIRECTORY,
+	generatedHtmlDocuments.map(({ relativePath }) => relativePath)
+);
 
-console.log(`Validated ${generatedHtmlDocuments.length} static HTML pages.`);
+console.log(
+	`Validated ${generatedHtmlDocuments.length} static HTML pages and ${sitemapCount} sitemap URLs.`
+);
 
 async function readHtmlDocuments(): Promise<HtmlDocument[]> {
 	const entries = await readdir(STATIC_OUTPUT_DIRECTORY, { recursive: true });
@@ -152,7 +159,7 @@ async function assertInternalLinksResolve(documents: readonly HtmlDocument[]): P
 }
 
 function toStaticOutputPath(href: string): string | null {
-	const { pathname } = new URL(href, 'https://hotaisle.xyz');
+	const { pathname } = new URL(href, SITE_URL);
 	const decodedPathname = decodeURIComponent(pathname);
 
 	if (decodedPathname.startsWith('/api/')) {
