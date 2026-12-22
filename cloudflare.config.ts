@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => ({
 				'/api/contact-inquiry',
 				'/api/investor-inquiry',
 				'/api/machine-status',
+				'/api/model-fit',
+				'/api/model-fit/cloud-init.yaml',
+				'/api/model-fit/email',
 				'/api/terminal',
 				'/api/ws',
 			],
@@ -35,6 +38,19 @@ export default defineConfig(({ mode }) => ({
 			INQUIRY_RATE_LIMIT: bindings.rateLimit({
 				namespace: '391126103',
 				simple: { limit: 4, period: 60 },
+			}),
+			MODEL_FIT_EMAIL: bindings.sendEmail({
+				allowedSenderAddresses: ['support@hotaisle.app'],
+			}),
+			MODEL_FIT_EMAIL_LIMIT: bindings.rateLimit({
+				namespace: '391126105',
+				scope: 'global',
+				simple: { limit: 3, period: 60 },
+			}),
+			MODEL_FIT_LIMIT: bindings.rateLimit({
+				namespace: '391126106',
+				scope: 'global',
+				simple: { limit: 20, period: 60 },
 			}),
 			MACHINE_STATUS_HUB: bindings.durableObject({
 				exportName: 'MachineStatusHub',
