@@ -1,6 +1,6 @@
 # Development and deployment
 
-Astro generates the public pages as static HTML without a hydrated React runtime. Cloudflare Workers serves the site and handles [inquiries](inquiries.md), [model lookups and setup emails](inference.md), and [live machine status](machine-status.md).
+Astro generates the public pages as static HTML without a hydrated React runtime. Cloudflare Workers serves the site and handles [inquiries](inquiries.md), [model lookups and cloud-init downloads](inference.md), and [live machine status](machine-status.md).
 
 ## Run locally
 

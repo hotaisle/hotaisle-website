@@ -2,7 +2,6 @@ import type glm from '@/data/recipes/glm.json';
 import presets from '@/data/recipes/models.json';
 
 export const MODEL_LOOKUP_PATH = '/api/model-fit';
-export const MODEL_EMAIL_PATH = '/api/model-fit/email';
 export const MODEL_REFRESH_MESSAGE =
 	'This calculator can’t read the model data. Refresh the page and load the model again.';
 

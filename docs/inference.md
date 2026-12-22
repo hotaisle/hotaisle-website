@@ -6,7 +6,9 @@ The homepage and [Will it fit?](https://hotaisle.xyz/will-it-fit) share a memory
 
 Presets work locally. For other public models, `POST /api/model-fit` reads Hugging Face safetensors metadata and `config.json` or Mistral's `params.json` at the same revision. Estimates assume full contexts, a BF16 KV cache and room for the inference engine. Rates come from [pricing.ts](../src/lib/pricing.ts). The calculator does not check live availability or validate the hardware.
 
-Choose vLLM or SGLang to copy launch commands for supported models. Only reviewed calculator presets can be emailed. vLLM reserves 10% plus 8 GB per GPU. SGLang uses 85% for weights and KV cache. Both bind to localhost.
+A [Durable Object](../src/worker/model-fit-limiter.ts) limits each IP to 20 lookups in any 60 seconds across all regions. It uses a hash of the IP address and stores only attempt times. If the limiter is unavailable, the Worker rejects the request.
+
+Choose vLLM or SGLang to copy launch commands for supported models. vLLM reserves 10% plus 8 GB per GPU. SGLang uses 85% for weights and KV cache. Both bind to localhost.
 
 The [GLM-5.2 FP8](https://huggingface.co/zai-org/GLM-5.2-FP8) and [FP8 PTPC](https://huggingface.co/ginsongsong/GLM-5.2-FP8-PTPC) recipes use SGLang only, on eight GPUs in SPX mode. Check the partition with `rocm-smi --showcomputepartition` before starting.
 
@@ -32,19 +34,11 @@ Cloud-init is a tool that sets up a virtual machine (VM) the first time it start
 
 Choose a model or recipe from the menu and open **Set up with cloud-init**. Review the file, then paste its URL into **Custom cloud-init** when creating a VM in the Hot Aisle web console. For two machines, select each node to get its own file. Never put credentials in the URL or YAML.
 
-The YAML pins model revisions and Docker image digests. Recipes that run publisher code (`--trust-remote-code`) require manual startup over SSH. Review the code at the pinned revision first. Gated models and source builds also require manual steps listed in the YAML. The calculator only shows cloud-init controls for 1, 2 and 4-GPU VMs. Bare-metal results and setup emails provide SSH launch commands.
+The YAML pins model revisions and Docker image digests. Recipes that run publisher code (`--trust-remote-code`) require manual startup over SSH. Review the code at the pinned revision first. Gated models and source builds also require manual steps listed in the YAML. The calculator only shows cloud-init controls for 1, 2 and 4-GPU VMs. For bare metal, use the SSH launch commands instead.
 
 The startup scripts choose a working Docker or Podman runtime. The systemd unit requests Docker when available and also supports machines that only have Podman. Native SGLang commands use `python3` and preserve an activated environment.
 
 These servers download weights online and publish their API on localhost. Use a dedicated VM: other containers on the same Docker bridge can still reach the server.
-
-## Setup emails
-
-`POST /api/model-fit/email` accepts only models and revisions approved in [models.json](../src/data/recipes/models.json). It builds the commands from the preset and validated sizing options, never from a live lookup or submitted commands. The separate `MODEL_FIT_EMAIL` binding sends one HTML and plain-text message from `support@hotaisle.app` to the visitor, with `hello@hotaisle.ai` as both Cc and Reply-To. Live delivery requires Cloudflare Email Service support for external recipients.
-
-Across all regions, a [Durable Object](../src/worker/model-fit-limiter.ts) limits each IP to 20 lookups and three email attempts in any 60 seconds. The same three-attempt limit applies to each recipient, even across different IPs. The limiter uses hashed addresses and stores only attempt times. If it's unavailable, the Worker rejects the request.
-
-The `model_fit_email_sent` event records placement only after the provider accepts the message. Run `bun run test src/scripts/model-fit.test.ts` to test with a local inbox.
 
 ## Private inference demos
 

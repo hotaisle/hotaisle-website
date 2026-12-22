@@ -15,8 +15,6 @@ The Contact Us form posts JSON to `POST /api/contact-inquiry`. Contact Us and Qu
 
 The Worker validates submissions, applies a shared rate limit and sends plain-text email through the Cloudflare `INQUIRY_EMAIL` binding. Both forms send from `support@hotaisle.app` to `hello@hotaisle.ai` with the visitor's address as `Reply-To`. Credentials stay on the server. Visitors can retry failed submissions or use the direct email link, which also works without JavaScript.
 
-The calculator's [setup emails](inference.md#setup-emails) use a different endpoint and mail binding.
-
 ## Analytics
 
 In GA4, compare `contact_submit_click` (Send message clicks) and `contact_inquiry_submit` (accepted messages) by **Website CTA placement** using the values above. Clicks are not conversions.

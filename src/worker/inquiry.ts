@@ -19,13 +19,9 @@ export interface InquiryMessage {
 	to: string;
 }
 
-export interface EmailBinding<Message extends InquiryMessage> {
-	send: (email: Message) => Promise<{ messageId: string }>;
-}
-
 export interface InquiryBindings {
 	INQUIRY_DEV_ORIGIN?: string;
-	INQUIRY_EMAIL?: EmailBinding<InquiryMessage>;
+	INQUIRY_EMAIL?: { send: (email: InquiryMessage) => Promise<{ messageId: string }> };
 	INQUIRY_RATE_LIMIT?: { limit: (item: { key: string }) => Promise<{ success: boolean }> };
 }
 
