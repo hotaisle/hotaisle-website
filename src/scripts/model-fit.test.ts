@@ -13,7 +13,11 @@ import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { SGLANG_ROOT, VLLM_ORIGIN } from '@/lib/serving-recipes.ts';
+import { METRICS_PATH } from '@/lib/site-counts.ts';
+import { initializeCopyCommandScript } from '@/scripts/copy-command.ts';
+import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 import { initializeModelFit } from '@/scripts/model-fit.ts';
+import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import type { ModelFitBindings } from '@/worker/model-fit.ts';
@@ -450,20 +454,38 @@ describe('Model fit Worker', () => {
 	);
 });
 
-function page(hubFetch: HubFetch = hub) {
-	const site = new Window({ url: `${ORIGIN}/will-it-fit` });
+function page(hubFetch: HubFetch = hub, standalone = true) {
+	const site = new Window({ url: standalone ? `${ORIGIN}/will-it-fit` : `${ORIGIN}/` });
+	const actions: Record<string, string>[] = [];
+	const metrics: string[] = [];
+	const counts: RequestInit[] = [];
+	const events: Record<string, string>[] = [];
+	Object.defineProperty(site.navigator, 'webdriver', { value: false });
 	const doc = site.document as unknown as Document;
 	const env = lookupBindings();
 	const calls: string[] = [];
 	Object.assign(site, {
+		gtag: (_command: string, name: string, fields: Record<string, string>) => {
+			events.push({ name, ...fields });
+		},
 		fetch: (url: string, init: RequestInit) => {
+			if (url === METRICS_PATH) {
+				const params = new URLSearchParams(String(init.body));
+				counts.push(init);
+				metrics.push(...params.getAll('metric'));
+				return Promise.resolve(new Response(null, { status: 204 }));
+			}
+			if (url === '/api/attribution') {
+				actions.push(Object.fromEntries(new URLSearchParams(String(init.body))));
+				return Promise.resolve(new Response(null, { status: 204 }));
+			}
 			calls.push(url);
 			const lookup = new Request(url, init);
 			lookup.headers.set('Origin', ORIGIN);
 			return handleModelFit(lookup, env, hubFetch);
 		},
 	});
-	doc.body.innerHTML = renderToStaticMarkup(createElement(ModelFit, { standalone: true }));
+	doc.body.innerHTML = renderToStaticMarkup(createElement(ModelFit, { standalone }));
 	initializeModelFit(doc);
 	initializeModelFit(doc);
 	const field = (id: string) => {
@@ -496,8 +518,356 @@ function page(hubFetch: HubFetch = hub) {
 		observer.observe(node, { childList: true });
 		return promise;
 	};
-	return { field, calls, site, change, submit, settled };
+	return { field, calls, site, change, submit, settled, events, actions, doc, metrics, counts };
 }
+
+describe('Will it fit? analytics', () => {
+	test('counts a visible picker once without minting a rental visit on scroll', async () => {
+		const site = new Window({ url: ORIGIN });
+		try {
+			const doc = site.document as unknown as Document;
+			const events: string[] = [];
+			const intersections: ((ratio: number) => void)[] = [];
+			const views: string[] = [];
+			Object.defineProperty(site.navigator, 'webdriver', { value: false });
+			Object.assign(site, {
+				gtag: (_command: string, name: string) => events.push(name),
+				fetch: (url: string, init: RequestInit) => {
+					views.push(`${url}?${String(init.body)}`);
+					return Promise.resolve(new Response(null, { status: 204 }));
+				},
+				IntersectionObserver: class {
+					target?: Element;
+					constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+						intersections.push((ratio) =>
+							callback([{ isIntersecting: ratio > 0, intersectionRatio: ratio }])
+						);
+					}
+					observe(target: Element) {
+						this.target = target;
+					}
+					disconnect() {
+						expect(this.target?.id).toBe('fit-model');
+						intersections.length = 0;
+					}
+				},
+			});
+			doc.body.innerHTML = '<select id="fit-model"></select>';
+			if (!doc.defaultView) {
+				throw new Error('Missing window');
+			}
+			initializeFitAnalytics(doc.body, doc.defaultView);
+			const [intersect] = intersections;
+			intersect(0.3);
+			expect(events).toEqual([]);
+			expect(views).toEqual([]);
+			Object.defineProperty(doc, 'hidden', { configurable: true, value: true });
+			intersect(0.5);
+			expect(views).toEqual([]);
+			Object.defineProperty(doc, 'hidden', { value: false });
+			doc.dispatchEvent(new site.Event('visibilitychange') as unknown as Event);
+			intersect(1);
+			expect(intersections).toHaveLength(0);
+			expect(events).toEqual(['model_fit_view']);
+			expect(views).toEqual([`${METRICS_PATH}?placement=homepage&metric=view`]);
+			expect(site.localStorage.length).toBe(0);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+	test.each([true, false])(
+		'measures deliberate estimates only, standalone=%s',
+		async (standalone) => {
+			const { field, site, change, events, actions } = page(hub, standalone);
+			const placement = standalone ? 'standalone' : 'homepage';
+			try {
+				expect(events).toEqual([]);
+				expect(actions).toEqual([]);
+				expect(site.localStorage.length).toBe(0);
+				change('model', FIT_MODELS[1].id, 'change');
+				expect(events).toMatchObject([
+					{ name: 'model_fit_start', placement },
+					{ name: 'model_fit_select', placement, selection_type: 'preset' },
+					{ name: 'model_fit_result', placement, fit_result: 'fits', gpu_count: '1' },
+				]);
+				change('context', '32768');
+				change('context', '32768', 'change');
+				expect(events.at(-1)).toMatchObject({ name: 'model_fit_result', gpu_count: '2' });
+				change('sequences', '64');
+				change('sequences', '128');
+				expect(events).toHaveLength(4);
+				change('sequences', '128', 'change');
+				expect(events.at(-1)).toMatchObject({ fit_result: 'no_fit', gpu_count: 'none' });
+				expect(field('actions').hidden).toBe(true);
+				expect(actions.map((a) => a.action)).toEqual([
+					'preset',
+					'fit_1',
+					'fit_2',
+					'no_fit',
+				]);
+				expect(actions.every((a) => a.placement === placement)).toBe(true);
+				expect(new Set(actions.map((a) => a.visit)).size).toBe(1);
+				expect(JSON.stringify([events, actions])).not.toContain(FIT_MODELS[1].id);
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+	test('separates lookup attempts, failures and results without collecting input or errors', async () => {
+		const { site, change, submit, settled, events, actions, metrics } = page();
+		try {
+			change('repo', 'https://example.org/private');
+			submit();
+			expect(events.at(-1)).toMatchObject({ lookup_status: 'invalid' });
+			expect(actions).toMatchObject([{ action: 'invalid_lookup', start: '1' }]);
+			change('repo', `https://huggingface.co/${CUSTOM}`);
+			submit();
+			await settled();
+			expect(metrics.slice(0, 5)).toEqual([
+				'view',
+				'start',
+				'invalid',
+				'model_started',
+				'model_success',
+			]);
+			expect(events.slice(2)).toMatchObject([
+				{ lookup_type: 'hugging_face', lookup_status: 'started' },
+				{ lookup_type: 'hugging_face', lookup_status: 'success' },
+				{ selection_type: 'hugging_face' },
+				{ name: 'model_fit_result', fit_result: 'fits' },
+			]);
+			change('repo', CUSTOM);
+			submit();
+			change('repo', 'private/alternate');
+			await site.happyDOM.waitUntilComplete();
+			expect(events.at(-1)).toMatchObject({ lookup_status: 'started' });
+			expect(metrics.at(-1)).toBe('model_started');
+			const capture = site.fetch;
+			Object.assign(site, {
+				fetch: (url: string, init: Parameters<typeof capture>[1]) =>
+					url === METRICS_PATH
+						? capture(url, init)
+						: Promise.resolve(new Response('private', { status: 429 })),
+			});
+			submit();
+			await settled();
+			expect(events.at(-1)).toMatchObject({ lookup_status: 'rate_limited' });
+			expect(metrics.slice(-2)).toEqual(['model_started', 'model_rate_limited']);
+			expect(events.filter((e) => e.name === 'model_fit_result')).toHaveLength(1);
+			expect(JSON.stringify([events, actions])).not.toContain(CUSTOM);
+			expect(JSON.stringify([events, actions])).not.toContain('private');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+	test('only counts successful launch and cloud copies and distinct download and Quick Start activations', async () => {
+		const { site, doc, field, events, actions } = page();
+		try {
+			initializeCopyCommandScript(doc);
+			Object.defineProperty(site.navigator, 'clipboard', {
+				configurable: true,
+				value: {
+					writeText: () => Promise.reject(new Error('denied')),
+				},
+			});
+			field('command-copy').click();
+			await Promise.resolve();
+			expect(events).toEqual([]);
+			Object.defineProperty(site.navigator, 'clipboard', {
+				value: {
+					writeText: () => Promise.resolve(),
+				},
+			});
+			for (const id of ['check-copy', 'command-copy', 'cloud-copy']) {
+				field(id).click();
+			}
+			await Promise.resolve();
+			for (const id of ['cloud-download', 'quick-start']) {
+				const link = field(id);
+				link.addEventListener('click', (e) => e.preventDefault());
+				link.click();
+				link.dispatchEvent(
+					new site.MouseEvent('auxclick', { button: 2 }) as unknown as Event
+				);
+			}
+			expect(events.map((e) => e.name)).toEqual([
+				'model_fit_start',
+				'model_fit_launch_copy',
+				'model_fit_cloud_copy',
+				'model_fit_cloud_download',
+				'model_fit_quick_start_click',
+			]);
+			expect(actions.map((e) => e.action)).toEqual([
+				'launch_copy',
+				'cloud_copy',
+				'cloud_download',
+				'quick_start',
+			]);
+			expect(field('quick-start').getAttribute('href')).toBe('/quick-start');
+			expect(JSON.stringify([events, actions])).not.toContain(
+				field('command').textContent ?? ''
+			);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+	test('recipe use hands off the same anonymous visit without a fabricated estimate', async () => {
+		const { site, doc, change, field, settled, actions, events, metrics } = page();
+		try {
+			await prepareRentalLinks(doc);
+			change('model', `${SGLANG_ROOT}Qwen/Qwen3.8`, 'change');
+			await settled();
+			const links: string[] = [];
+			const create = doc.createElement.bind(doc);
+			Object.assign(doc, {
+				createElement(name: string) {
+					const el = create(name);
+					if (name === 'a') {
+						el.click = () => links.push((el as HTMLAnchorElement).href);
+					}
+					return el;
+				},
+			});
+			field('console').click();
+			expect(events.map((e) => e.name)).toEqual([
+				'model_fit_start',
+				'model_fit_lookup',
+				'model_fit_lookup',
+				'model_fit_select',
+				'model_fit_console_click',
+			]);
+			expect(actions.map((a) => ('action' in a ? a.action : a.kind))).toEqual([
+				'recipe_lookup',
+				'recipe',
+				'console',
+				'console_click',
+			]);
+			expect(metrics).toEqual([
+				'view',
+				'start',
+				'recipe_started',
+				'recipe_success',
+				'handoff',
+				'console',
+			]);
+			expect(links).toEqual([`https://console.hotaisle.app/#ref=${actions[0].visit}`]);
+			expect(JSON.stringify(events)).not.toContain(actions[0].visit);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+	test.each([true, false])(
+		'keeps native page and engine counts when GA is blocked, standalone=%s',
+		async (standalone) => {
+			const { site, field, change, metrics, actions, counts } = page(hub, standalone);
+			try {
+				Object.assign(site, {
+					gtag: standalone
+						? undefined
+						: () => {
+								throw new Error('disabled');
+							},
+				});
+				change('model', FIT_MODELS[1].id, 'change');
+				field('sglang').checked = true;
+				change('sglang', 'sglang');
+				change('sglang', 'sglang', 'change');
+				change('context', '32768');
+				change('context', '32768', 'change');
+				expect(metrics.filter((metric) => metric !== 'no_fit')).toEqual([
+					'view',
+					'start',
+					'calculated',
+					'vllm',
+					'sglang',
+					'choose_sglang',
+					'sglang',
+				]);
+				expect(actions.filter((a) => a.start === '1')).toHaveLength(1);
+				expect(actions[0].visit).toBeTruthy();
+				for (const options of counts) {
+					expect(options).toMatchObject({
+						credentials: 'omit',
+						referrerPolicy: 'no-referrer',
+						redirect: 'error',
+						keepalive: true,
+					});
+					const params = new URLSearchParams(String(options.body));
+					expect(params.get('placement')).toBe(standalone ? 'standalone' : 'homepage');
+					expect([...new Set(params.keys())]).toEqual(['placement', 'metric']);
+				}
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+	test.each(['GPC', 'DNT', 'no storage', 'local'])(
+		'counts only anonymous page activity for %s',
+		async (mode) => {
+			const { site, field, actions, events, metrics, counts, change } = page();
+			try {
+				if (mode === 'GPC') {
+					Object.defineProperty(site.navigator, 'globalPrivacyControl', { value: true });
+				}
+				if (mode === 'DNT') {
+					Object.defineProperty(site.navigator, 'doNotTrack', { value: '1' });
+				}
+				if (mode === 'no storage') {
+					Object.defineProperty(site, 'localStorage', {
+						get() {
+							throw new Error('blocked');
+						},
+					});
+				}
+				if (mode === 'local') {
+					site.localStorage.setItem('hotaisle:analytics', 'denied');
+				}
+				change('model', FIT_MODELS[1].id, 'change');
+				const link = field('quick-start');
+				link.addEventListener('click', (e) => e.preventDefault());
+				link.click();
+				link.click();
+				expect(actions).toEqual([]);
+				expect(events).toEqual([]);
+				expect(metrics).toEqual([
+					'view',
+					'start',
+					'calculated',
+					'vllm',
+					'handoff',
+					'quick_start',
+				]);
+				for (const init of counts) {
+					expect([...new Set(new URLSearchParams(String(init.body)).keys())]).toEqual([
+						'placement',
+						'metric',
+					]);
+					expect(init).toMatchObject({
+						credentials: 'omit',
+						referrerPolicy: 'no-referrer',
+					});
+				}
+				if (mode !== 'no storage') {
+					expect(site.localStorage.getItem('hotaisle:rental-visit')).toBeNull();
+				}
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+	test('respects local analytics denial without impairing calculations', async () => {
+		const { site, field, change, actions, events } = page();
+		try {
+			site.localStorage.setItem('hotaisle:analytics', 'denied');
+			change('model', FIT_MODELS[1].id, 'change');
+			expect(actions).toEqual([]);
+			expect(events).toEqual([]);
+			expect(field('name').textContent).toBe(FIT_MODELS[1].id);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
 
 async function bootFile(field: ReturnType<typeof page>['field']) {
 	expect(field('cloud-init').hidden).toBe(false);
