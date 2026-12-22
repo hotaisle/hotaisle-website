@@ -1,13 +1,12 @@
 import '@/styles/model-fit.css';
-import { ArrowRight, Mail } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import sglang from '@/data/recipes/sglang.json';
 import vllm from '@/data/recipes/vllm.json';
-import { FIT_MODELS, MODEL_EMAIL_PATH, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
+import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { demoLink } from '@/lib/inference-recipes.ts';
-import { INQUIRY_LIMITS } from '@/lib/inquiry.ts';
 import {
 	contextOptions,
 	DEFAULT_CONTEXT,
@@ -446,62 +445,6 @@ function CloudInit() {
 	);
 }
 
-function SendSetup() {
-	return (
-		<form
-			action={MODEL_EMAIL_PATH}
-			aria-labelledby="fit-email-label"
-			className="border-border border-t pt-5"
-			id="fit-email-form"
-			method="post"
-		>
-			<label className="block text-lg font-semibold" htmlFor="fit-email" id="fit-email-label">
-				Email me this setup and the {INITIAL.engineName} commands
-			</label>
-			<label hidden htmlFor="fit-fax">
-				Leave blank
-				<input autoComplete="off" id="fit-fax" name="fax" tabIndex={-1} type="text" />
-			</label>
-			<div className="mt-3 flex flex-wrap gap-2">
-				<input
-					aria-describedby="fit-email-help"
-					aria-invalid="false"
-					autoCapitalize="none"
-					autoComplete="email"
-					autoCorrect="off"
-					className={`${FIELD} user-invalid:border-destructive flex-[1_1_13rem]`}
-					id="fit-email"
-					maxLength={INQUIRY_LIMITS.email}
-					name="email"
-					pattern=".+@.+[.].+"
-					placeholder="you@example.com"
-					required
-					spellCheck={false}
-					type="email"
-				/>
-				<button className={BUTTON} type="submit">
-					<Mail aria-hidden="true" size={18} />
-					Send setup
-				</button>
-			</div>
-			<p
-				className="data-success:text-success mt-2 text-sm empty:mt-0 data-success:font-medium"
-				id="fit-email-status"
-				role="status"
-			/>
-			<small className="text-muted-foreground mt-2 block text-sm">
-				<span id="fit-email-help">One email. No account or subscription.</span>{' '}
-				<AppLink
-					className="whitespace-nowrap underline underline-offset-4"
-					href="/policies/privacy-policy"
-				>
-					Privacy policy
-				</AppLink>
-			</small>
-		</form>
-	);
-}
-
 export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 	const Title = standalone ? 'h1' : 'h2';
 	return (
@@ -662,9 +605,8 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 									</AppLink>
 								</div>
 								<CloudInit />
-								<div id="fit-actions">
-									<SendSetup />
-									<AppLink className={`${LINK} mt-2`} href="/quick-start">
+								<div className="border-border border-t" id="fit-actions">
+									<AppLink className={LINK} href="/quick-start">
 										Open Quick Start to provision compute{' '}
 										<ArrowRight aria-hidden="true" size={17} />
 									</AppLink>

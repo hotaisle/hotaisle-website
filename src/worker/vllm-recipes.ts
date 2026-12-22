@@ -1,10 +1,10 @@
 import { repositoryId } from '@/lib/fit-models.ts';
-import { ENGINES } from '@/lib/model-fit.ts';
+import { checkModels, ENGINES } from '@/lib/model-fit.ts';
 import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import { ModelLookupError } from '@/worker/hugging-face.ts';
-import { checkModels, dockerRun, LINE } from '@/worker/recipe-commands.ts';
+import { dockerRun, LINE } from '@/worker/recipe-commands.ts';
 
 const UNSUPPORTED =
 	'Use the original vLLM guide for this configuration. We can’t generate its launch commands here.';

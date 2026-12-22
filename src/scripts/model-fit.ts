@@ -28,10 +28,7 @@ import {
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { parseRecipeURL, SGLANG_BROWSE, VLLM_BROWSE } from '@/lib/serving-recipes.ts';
 import { addInlineCopy } from '@/scripts/copy-command.ts';
-import { trackSiteEvent } from '@/scripts/site-analytics.ts';
 
-const SEND_SUCCESS = 'Setup sent. Check your inbox for the configuration and commands.';
-const SEND_FAILURE = 'We couldn’t confirm delivery. Try again or copy the commands above.';
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
 const LOOKUP_FAILURE = 'Hugging Face is unavailable. Try again or select a preset.';
 const RECIPE_FAILURE = 'We couldn’t load this recipe. Try again later.';
@@ -248,15 +245,12 @@ function renderResult(doc: Document, model: FitModel, settings: FitSettings) {
 	element(doc, 'estimate-note').textContent = fit.estimateNote;
 	element(doc, 'launch-summary').textContent = `View ${fit.engineName} launch commands`;
 	element(doc, 'command-label').textContent = `Start ${fit.engineName}`;
-	element(doc, 'email-label').textContent =
-		`Email me this setup and the ${fit.engineName} commands`;
 	element(doc, 'instructions').textContent = fit.instructions;
 	renderInstruction(element(doc, 'launch-note'), fit.launchNote);
 	renderCommand(doc, 'command', fit.command);
 	renderCommand(doc, 'check', fit.checkCommand);
 	element(doc, 'gated').hidden = !model.gated;
 	renderMemory(doc, fit);
-	return preset ? { model: preset.id, revision: preset.revision, ...settings } : null;
 }
 
 function post(site: Window, form: HTMLFormElement, data: Record<string, unknown>) {
@@ -269,97 +263,6 @@ function post(site: Window, form: HTMLFormElement, data: Record<string, unknown>
 		body: JSON.stringify(data),
 		signal: AbortSignal.timeout(20_000),
 	});
-}
-
-async function sendSetup(site: Window, form: HTMLFormElement, data: Record<string, unknown>) {
-	try {
-		const response = await post(site, form, data);
-		if (response.status === 429) {
-			return RATE_LIMIT;
-		}
-		if (response.status === 409) {
-			return 'The model changed or is unavailable. Reload the model before sending.';
-		}
-		if (response.status === 400) {
-			return 'Check your email address and model settings.';
-		}
-		const result: unknown = await response.json();
-		if (
-			response.ok &&
-			typeof result === 'object' &&
-			result &&
-			'accepted' in result &&
-			result.accepted === true
-		) {
-			return null;
-		}
-	} catch {
-		return SEND_FAILURE;
-	}
-	return SEND_FAILURE;
-}
-
-function setupEmail(doc: Document, site: Window) {
-	const form = element<HTMLFormElement>(doc, 'email-form');
-	const email = element<HTMLInputElement>(doc, 'email');
-	const fax = element<HTMLInputElement>(doc, 'fax');
-	const status = element(doc, 'email-status');
-	const button = form.querySelector('button');
-	let setup: ReturnType<typeof renderResult> = null;
-	let pending = false;
-	const setStatus = (message: string, success = false) => {
-		status.toggleAttribute('data-success', success);
-		status.textContent = message;
-	};
-	const reset = () => {
-		setStatus('');
-		if (button) {
-			button.disabled = pending;
-		}
-	};
-	email.addEventListener('input', () => {
-		email.setAttribute('aria-invalid', 'false');
-		email.setAttribute('aria-describedby', 'fit-email-help');
-		reset();
-	});
-	email.addEventListener('invalid', () => {
-		email.setAttribute('aria-invalid', 'true');
-		email.setAttribute('aria-describedby', 'fit-email-help fit-email-status');
-		setStatus('Enter an email address like you@example.com.');
-	});
-	form.addEventListener('submit', async (event) => {
-		event.preventDefault();
-		if (!(setup && button) || button.disabled || pending || !form.reportValidity()) {
-			return;
-		}
-		const selected = setup;
-		pending = true;
-		button.disabled = true;
-		email.readOnly = true;
-		setStatus('Sending your setup…');
-		const error = await sendSetup(site, form, {
-			...selected,
-			email: email.value.trim(),
-			fax: fax.value,
-		});
-		pending = false;
-		email.readOnly = false;
-		button.disabled = selected === setup && !error;
-		if (!error) {
-			trackSiteEvent(site, {
-				name: 'model_fit_email_sent',
-				placement: site.location.pathname === '/' ? 'home' : 'will_it_fit',
-			});
-		}
-		if (selected === setup) {
-			setStatus(error ?? SEND_SUCCESS, !error);
-		}
-	});
-	return (next: typeof setup) => {
-		setup = next;
-		form.hidden = !next;
-		reset();
-	};
 }
 
 async function lookupModel(
@@ -598,7 +501,6 @@ export function initializeModelFit(doc: Document) {
 	const sequences = element<HTMLInputElement>(doc, 'sequences');
 	const fp8 = element<HTMLInputElement>(doc, 'fp8');
 	const sglang = element<HTMLInputElement>(doc, 'sglang');
-	const updateEmail = setupEmail(doc, site);
 	const updateOptions = setupModelOptions(doc);
 	setupMemoryHints(doc);
 	let selected: FitModel | undefined;
@@ -606,7 +508,10 @@ export function initializeModelFit(doc: Document) {
 		element(doc, 'count').textContent = sequences.value;
 		element(doc, 'result').hidden = !selected;
 		element(doc, 'wait').hidden = !!selected;
-		const checkpoint = selected?.checkpoint;
+		if (!selected) {
+			return;
+		}
+		const { checkpoint } = selected;
 		const useSglang = checkpoint ? !!checkpoint.sglang : sglang.checked;
 		const useFp8 = checkpoint ? !!checkpoint.sglang : fp8.checked;
 		const settings: FitSettings = {
@@ -615,7 +520,7 @@ export function initializeModelFit(doc: Document) {
 			context: Number(context.value),
 			sequences: Number(sequences.value),
 		};
-		updateEmail(selected ? renderResult(doc, selected, settings) : null);
+		renderResult(doc, selected, settings);
 	};
 	setupModelPicker(doc, site, (model) => {
 		const isRecipe = !!model && 'commands' in model;
@@ -627,7 +532,6 @@ export function initializeModelFit(doc: Document) {
 		if (isRecipe) {
 			element(doc, 'actions').hidden = true;
 			selected = undefined;
-			updateEmail(null);
 			element(doc, 'result').hidden = false;
 			element(doc, 'wait').hidden = true;
 			renderRecipe(doc, model);

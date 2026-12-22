@@ -1,5 +1,5 @@
 import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
-import { MODEL_EMAIL_PATH, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
+import { MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { INQUIRY_PATHS } from '@/lib/inquiry.ts';
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
@@ -47,7 +47,7 @@ const worker = {
 			return handleFitCloudInit(request, requestUrl.searchParams);
 		}
 
-		if (requestUrl.pathname === MODEL_LOOKUP_PATH || requestUrl.pathname === MODEL_EMAIL_PATH) {
+		if (requestUrl.pathname === MODEL_LOOKUP_PATH) {
 			return await handleModelFit(request, env);
 		}
 

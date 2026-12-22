@@ -9,7 +9,7 @@ import sglang from '@/data/recipes/sglang.json';
 import vllm from '@/data/recipes/vllm.json';
 import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
-import { FIT_MODELS, MODEL_EMAIL_PATH, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
+import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { SGLANG_ROOT, VLLM_ORIGIN } from '@/lib/serving-recipes.ts';
@@ -18,19 +18,9 @@ import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import type { ModelFitBindings } from '@/worker/model-fit.ts';
 import { handleModelFit } from '@/worker/model-fit.ts';
-import type { SetupMessage } from '@/worker/model-fit-email.ts';
 import { ModelFitLimiter } from '@/worker/model-fit-limiter.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
-const EMAIL = 'tester@example.org';
-const BASIC = {
-	model: FIT_MODELS[0].id,
-	revision: FIT_MODELS[0].revision,
-	email: EMAIL,
-	context: 8192,
-	sequences: 4,
-	precision: 'bf16',
-};
 const CUSTOM = 'Qwen/Qwen3-4B';
 const INKLING = 'thinkingmachines/Inkling-2-Small-MXFP8';
 const RECIPE_URL = `https://recipes.vllm.ai/${INKLING}?hardware=mi300x`;
@@ -152,24 +142,17 @@ function nativeHub(params: Record<string, unknown>, siblings: readonly unknown[]
 	};
 }
 
-function request(data: unknown, path = MODEL_EMAIL_PATH, origin = ORIGIN) {
-	return new Request(`${ORIGIN}${path}`, {
+function request(data: unknown, origin = ORIGIN) {
+	return new Request(`${ORIGIN}${MODEL_LOOKUP_PATH}`, {
 		method: 'POST',
 		body: JSON.stringify(data),
 		headers: { 'content-type': 'application/json', origin, 'CF-Connecting-IP': '192.0.2.20' },
 	});
 }
 
-function inbox() {
-	const mail: SetupMessage[] = [];
+function lookupBindings(): ModelFitBindings {
 	const limits = new Map<string, ModelFitLimiter>();
-	const env: ModelFitBindings = {
-		MODEL_FIT_EMAIL: {
-			send: (message) => {
-				mail.push(message);
-				return Promise.resolve({ messageId: 'local-receipt' });
-			},
-		},
+	return {
 		MODEL_FIT_LIMITS: {
 			getByName: (key) => {
 				const existing = limits.get(key);
@@ -197,7 +180,6 @@ function inbox() {
 			},
 		},
 	};
-	return { env, mail, limits };
 }
 
 const hub: HubFetch = (url, options) => {
@@ -212,163 +194,29 @@ const hub: HubFetch = (url, options) => {
 
 describe('Model fit Worker', () => {
 	test('does not follow a redirect from the model registry', async () => {
-		const { env } = inbox();
+		const env = lookupBindings();
 		const urls: string[] = [];
 		const redirect: HubFetch = (url, options) => {
 			expect(options.redirect).toBe('manual');
 			urls.push(url);
 			return Promise.resolve(Response.redirect('https://example.org/other', 302));
 		};
-		const response = await handleModelFit(
-			request({ model: CUSTOM }, MODEL_LOOKUP_PATH),
-			env,
-			redirect
-		);
+		const response = await handleModelFit(request({ model: CUSTOM }), env, redirect);
 		expect(response.status).toBe(503);
 		expect(urls).toHaveLength(1);
 	});
 
-	test('uses the trusted template, current rates and separate IP and recipient keys', async () => {
-		const { env, mail, limits } = inbox();
-		const response = await handleModelFit(
-			request({
-				...BASIC,
-				subject: 'untrusted',
-				command: 'untrusted',
-				to: 'untrusted',
-				cc: 'untrusted',
-				replyTo: 'untrusted',
-				html: 'untrusted',
-				rate: 0,
-				context: 32_768,
-				sequences: 64,
-			}),
-			env,
-			hub
-		);
-		expect(await response.json()).toEqual({ accepted: true });
-		expect(response.headers.get('cache-control')).toBe('no-store');
-		const keys = [...limits.keys()];
-		expect(keys).toHaveLength(2);
-		expect(keys[0]).toStartWith('ip:');
-		expect(keys[0]).not.toContain('192.0.2.20');
-		expect(keys[1]).toStartWith('recipient:');
-		expect(keys[1]).not.toContain(EMAIL);
-		expect(mail).toHaveLength(1);
-		expect(mail[0]).toMatchObject({
-			from: 'support@hotaisle.app',
-			to: EMAIL,
-			cc: 'hello@hotaisle.ai',
-			replyTo: 'hello@hotaisle.ai',
-		});
-		expect(JSON.stringify(mail)).not.toContain('untrusted');
-		expect(mail[0].text).toContain('$216.96');
-		expect(mail[0].text).toContain('--tensor-parallel-size 8');
-		expect(mail[0].text).toContain(`--revision ${BASIC.revision}`);
-		expect(mail[0].text).toContain('https://hotaisle.xyz/recipes/deepseek-r1');
-		expect(mail[0].text).toContain(`${ORIGIN}/will-it-fit`);
-		expect(mail[0].text).toContain('http://127.0.0.1:8000/v1/models');
-		const site = new Window();
-		try {
-			const doc = new site.DOMParser().parseFromString(mail[0].html, 'text/html');
-			expect(doc.body.textContent).toContain('$216.96');
-			const commands = doc.querySelectorAll('pre code');
-			expect(commands).toHaveLength(2);
-			expect(commands[0].textContent).toContain('--tensor-parallel-size 8');
-			expect(commands[1].textContent).toContain('http://127.0.0.1:8000/v1/models');
-			for (const command of commands) {
-				expect(mail[0].text).toContain(`\n${command.textContent}\n`);
-			}
-			const urls = Array.from(doc.querySelectorAll('a'), (anchor) => anchor.href);
-			expect(urls).toContain(`${ORIGIN}/quick-start`);
-			expect(urls).toContain(`${ORIGIN}/recipes/deepseek-r1`);
-			const calculator = doc.querySelector(`a[href="${ORIGIN}/will-it-fit"]`);
-			expect(calculator?.textContent).toBe(`${ORIGIN}/will-it-fit`);
-			expect(calculator?.closest('p')?.textContent).toBe(mail[0].text.split('\n').at(-1));
-			const yaml = urls.find((url) => url.startsWith(`${ORIGIN}${CLOUD_INIT_PATH}?`));
-			expect(yaml).toBeUndefined();
-			for (const body of [doc.body.textContent, mail[0].text]) {
-				expect(body?.toLowerCase()).not.toContain('cloud-init');
-				expect(body).not.toContain('on boot');
-				expect(body).not.toContain('sudo hotaisle-fit');
-				expect(body).not.toContain('Custom cloud-init');
-			}
-		} finally {
-			await site.happyDOM.close();
-		}
-	});
-	test.each(['vllm', 'sglang'])(
-		'keeps VM cloud-init instructions in a %s setup email',
-		async (engine) => {
-			const { env, mail } = inbox();
-			const response = await handleModelFit(request({ ...BASIC, engine }), env, hub);
-			expect(response.status).toBe(200);
-			expect(mail).toHaveLength(1);
-			expect(mail[0].text).toContain('Cloud-init YAML for this configuration:');
-			expect(mail[0].text).toContain('on boot');
-			expect(mail[0].html).toContain('Download cloud-init YAML');
-		}
-	);
-
-	test.each([
-		{ email: 'x@example.org\nBcc:a@example.org' },
-		{ email: 'a@example.org,other@example.org' },
-		{ fax: 'spam' },
-		{ model: 'https://example.org/a/b' },
-		{ context: 0 },
-		{ sequences: 0 },
-		{ context: 131_072, sequences: 128 },
-		{ precision: '--help' },
-		{ engine: 'sglang --trust-remote-code' },
-		{ excess: 'x'.repeat(3000) },
-	])('rejects invalid or infeasible requests %#', async (bad) => {
-		const { env, mail } = inbox();
-		expect((await handleModelFit(request({ ...BASIC, ...bad }), env, hub)).status).toBe(400);
-		expect(mail).toHaveLength(0);
-	});
-	test.each([CUSTOM, `https://huggingface.co/${CUSTOM}`, GLM, INKLING])(
-		'rejects unapproved email model %s without contacting the model host',
-		async (model) => {
-			const { env, mail } = inbox();
-			const urls: string[] = [];
-			const response = await handleModelFit(
-				request({ ...BASIC, model, revision: SHA, engine: 'sglang', precision: 'fp8' }),
-				env,
-				(url, options) => {
-					urls.push(url);
-					return hub(url, options);
-				}
-			);
+	test.each([{ model: 'https://example.org/a/b' }, { model: CUSTOM, excess: 'x'.repeat(3000) }])(
+		'rejects invalid or oversized model lookups %#',
+		async (body) => {
+			const response = await handleModelFit(request(body), lookupBindings(), hub);
 			expect(response.status).toBe(400);
-			expect(urls).toEqual([]);
-			expect(mail).toHaveLength(0);
-		}
-	);
-	test.each(['ip', 'recipient'])(
-		'caps concurrent email attempts per %s across regions',
-		async (key) => {
-			const { env, mail } = inbox();
-			const attempts = Array.from({ length: 4 }, (_, index) => {
-				const email = key === 'ip' ? `visitor${index}@example.org` : EMAIL;
-				const submission = request({
-					...BASIC,
-					email: index === 3 ? email.toUpperCase() : email,
-				});
-				if (key === 'recipient') {
-					submission.headers.set('CF-Connecting-IP', `192.0.2.${index + 1}`);
-				}
-				return handleModelFit(submission, { ...env });
-			});
-			const responses = await Promise.all(attempts);
-			expect(responses.map(({ status }) => status).sort()).toEqual([200, 200, 200, 429]);
-			expect(mail).toHaveLength(3);
 		}
 	);
 
-	test('expires attempts individually and keeps lookup and email limits separate', async () => {
-		const { env, mail } = inbox();
-		const lookup = () =>
-			handleModelFit(request({ model: CUSTOM }, MODEL_LOOKUP_PATH), env, hub);
+	test('limits concurrent lookups by IP and expires attempts individually', async () => {
+		const env = lookupBindings();
+		const lookup = () => handleModelFit(request({ model: CUSTOM }), env, hub);
 		const start = Date.now();
 		try {
 			setSystemTime(start);
@@ -379,8 +227,9 @@ describe('Model fit Worker', () => {
 				expect(response.status).toBe(200);
 			}
 			expect((await lookup()).status).toBe(429);
-			expect((await handleModelFit(request(BASIC), env)).status).toBe(200);
-			expect(mail).toHaveLength(1);
+			const other = request({ model: CUSTOM });
+			other.headers.set('CF-Connecting-IP', '192.0.2.21');
+			expect((await handleModelFit(other, env, hub)).status).toBe(200);
 			setSystemTime(start + 60_000);
 			expect((await lookup()).status).toBe(200);
 			expect((await lookup()).status).toBe(429);
@@ -389,39 +238,28 @@ describe('Model fit Worker', () => {
 		}
 	});
 
-	test('fails closed on origin, broken bindings and provider failure', async () => {
-		const { env, mail } = inbox();
-		expect(
-			(await handleModelFit(request(BASIC, MODEL_EMAIL_PATH, 'https://example.org'), env))
-				.status
-		).toBe(403);
-		expect((await handleModelFit(new Request(ORIGIN + MODEL_EMAIL_PATH), env)).status).toBe(
-			405
-		);
-		expect((await handleModelFit(request(BASIC))).status).toBe(503);
-		const unprotected = { ...env, MODEL_FIT_LIMITS: undefined };
-		expect((await handleModelFit(request(BASIC), unprotected)).status).toBe(503);
-		expect(mail).toHaveLength(0);
-		env.MODEL_FIT_EMAIL = { send: () => Promise.resolve({ messageId: '' }) };
-		expect((await handleModelFit(request(BASIC), env)).status).toBe(503);
-		env.MODEL_FIT_EMAIL = { send: () => Promise.reject(new Error('undelivered')) };
-		expect((await handleModelFit(request(BASIC), env)).status).toBe(503);
+	test('rejects cross-origin requests, GETs and lookups without a limiter', async () => {
+		const env = lookupBindings();
+		const body = { model: CUSTOM };
+		const foreign = request(body, 'https://example.org');
+		expect((await handleModelFit(foreign, env)).status).toBe(403);
+		const get = new Request(`${ORIGIN}${MODEL_LOOKUP_PATH}`);
+		expect((await handleModelFit(get, env)).status).toBe(405);
+		expect((await handleModelFit(request(body))).status).toBe(503);
+		expect((await handleModelFit(request(body), {})).status).toBe(503);
 	});
+
 	test('does not send checkpoint-only data to a calculator expecting parameter counts', async () => {
-		const { env } = inbox();
+		const env = lookupBindings();
 		const response = await handleModelFit(
-			request({ model: NEMO }, MODEL_LOOKUP_PATH),
+			request({ model: NEMO }),
 			env,
 			nativeHub(PARAMS, SHARDS)
 		);
 		expect(response.status).toBe(422);
 		expect(await response.json()).toEqual({ error: expect.stringContaining('Refresh') });
 
-		const standard = await handleModelFit(
-			request({ model: CUSTOM }, MODEL_LOOKUP_PATH),
-			env,
-			hub
-		);
+		const standard = await handleModelFit(request({ model: CUSTOM }), env, hub);
 		expect(await standard.json()).toMatchObject({
 			model: { parameters: META.safetensors.total },
 		});
@@ -433,7 +271,7 @@ describe('Model fit Worker', () => {
 		{ model: GLM, method: 'fp8', supported: false },
 		{ model: 'zai-org/GLM-5.2-FP8', method: 'w8a8_fp8', supported: false },
 	])('checks $model with $method for SGLang', async ({ model, method, supported }) => {
-		const { env } = inbox();
+		const env = lookupBindings();
 		const lookup: HubFetch = (url) =>
 			Promise.resolve(
 				Response.json(
@@ -443,7 +281,7 @@ describe('Model fit Worker', () => {
 				)
 			);
 		const response = await handleModelFit(
-			request({ model, supportsCheckpoints: true, supportsMla: true }, MODEL_LOOKUP_PATH),
+			request({ model, supportsCheckpoints: true, supportsMla: true }),
 			env,
 			lookup
 		);
@@ -466,8 +304,8 @@ describe('Model fit Worker', () => {
 
 	test('does not send a replicated GLM cache to a calculator expecting standard KV heads', async () => {
 		const response = await handleModelFit(
-			request({ model: GLM, supportsCheckpoints: true }, MODEL_LOOKUP_PATH),
-			inbox().env,
+			request({ model: GLM, supportsCheckpoints: true }),
+			lookupBindings(),
 			glmHub
 		);
 		expect(response.status).toBe(422);
@@ -481,7 +319,7 @@ describe('Model fit Worker', () => {
 	])(
 		'uses stored bytes instead of packed element counts for $quant_method',
 		async ({ precision, ...quantization }) => {
-			const { env, mail } = inbox();
+			const env = lookupBindings();
 			const meta = {
 				...META,
 				safetensors: {
@@ -499,16 +337,13 @@ describe('Model fit Worker', () => {
 					)
 				);
 			const response = await handleModelFit(
-				request({ model: CUSTOM, supportsCheckpoints: true }, MODEL_LOOKUP_PATH),
+				request({ model: CUSTOM, supportsCheckpoints: true }),
 				env,
 				lookup
 			);
 			expect(await response.json()).toMatchObject({
 				model: { checkpoint: { bytes: 2_666_027_672, precision } },
 			});
-			const forged = request({ ...BASIC, model: CUSTOM, revision: SHA });
-			expect((await handleModelFit(forged, env, lookup)).status).toBe(400);
-			expect(mail).toHaveLength(0);
 		}
 	);
 
@@ -525,8 +360,8 @@ describe('Model fit Worker', () => {
 			[{ rfilename: 'consolidated.safetensors', size: 14_000_000_000 }]
 		);
 		const response = await handleModelFit(
-			request({ model: NEMO, supportsCheckpoints: true }, MODEL_LOOKUP_PATH),
-			inbox().env,
+			request({ model: NEMO, supportsCheckpoints: true }),
+			lookupBindings(),
 			lookup
 		);
 		expect(await response.json()).toMatchObject({
@@ -552,8 +387,8 @@ describe('Model fit Worker', () => {
 		{ siblings: [{ rfilename: 'adapter_model.safetensors', size: 1024 }] },
 	])('rejects incomplete or inconsistent weight sets %#', async ({ siblings }) => {
 		const response = await handleModelFit(
-			request({ model: NEMO }, MODEL_LOOKUP_PATH),
-			inbox().env,
+			request({ model: NEMO }),
+			lookupBindings(),
 			nativeHub(PARAMS, siblings)
 		);
 		expect(response.status).toBe(422);
@@ -584,11 +419,7 @@ describe('Model fit Worker', () => {
 	])('explains unsupported Hugging Face configurations %#', async ({ bad, reason }) => {
 		const lookup: HubFetch = (url) =>
 			Promise.resolve(Response.json(url.includes('/raw/') ? { ...CONFIG, ...bad } : META));
-		const response = await handleModelFit(
-			request({ model: CUSTOM }, MODEL_LOOKUP_PATH),
-			inbox().env,
-			lookup
-		);
+		const response = await handleModelFit(request({ model: CUSTOM }), lookupBindings(), lookup);
 		expect(response.status).toBe(422);
 		expect(await response.json()).toMatchObject({ error: expect.stringContaining(reason) });
 	});
@@ -607,8 +438,8 @@ describe('Model fit Worker', () => {
 						: Response.json(META)
 				);
 			const response = await handleModelFit(
-				request({ model: CUSTOM }, MODEL_LOOKUP_PATH),
-				inbox().env,
+				request({ model: CUSTOM }),
+				lookupBindings(),
 				lookup
 			);
 			expect(response.status).toBe(422);
@@ -617,32 +448,19 @@ describe('Model fit Worker', () => {
 			expect(text).not.toContain('private details');
 		}
 	);
-	test.each([SHA, undefined])(
-		'rejects a stale or missing preset revision: %s',
-		async (revision) => {
-			const { env, mail } = inbox();
-			const response = await handleModelFit(request({ ...BASIC, revision }), env, hub);
-			expect(response.status).toBe(409);
-			expect(mail).toHaveLength(0);
-		}
-	);
 });
 
 function page(hubFetch: HubFetch = hub) {
 	const site = new Window({ url: `${ORIGIN}/will-it-fit` });
 	const doc = site.document as unknown as Document;
-	const { env, mail } = inbox();
-	const events: unknown[] = [];
+	const env = lookupBindings();
 	const calls: string[] = [];
 	Object.assign(site, {
-		dataLayer: events,
 		fetch: (url: string, init: RequestInit) => {
 			calls.push(url);
-			return handleModelFit(
-				request(JSON.parse(String(init.body)), new URL(url).pathname),
-				env,
-				hubFetch
-			);
+			const lookup = new Request(url, init);
+			lookup.headers.set('Origin', ORIGIN);
+			return handleModelFit(lookup, env, hubFetch);
 		},
 	});
 	doc.body.innerHTML = renderToStaticMarkup(createElement(ModelFit, { standalone: true }));
@@ -659,23 +477,26 @@ function page(hubFetch: HubFetch = hub) {
 		field(id).value = value;
 		field(id).dispatchEvent(new site.Event(event, { bubbles: true }) as unknown as Event);
 	};
-	const submit = (id: string) =>
-		field(id).dispatchEvent(new site.Event('submit', { cancelable: true }) as unknown as Event);
-	const settled = (id: 'email' | 'lookup') =>
-		new Promise<void>((resolve) => {
-			const node = site.document.querySelector(`#fit-${id}-status`);
-			if (!node) {
-				throw new Error(`missing ${id} status`);
+	const submit = () =>
+		field('lookup').dispatchEvent(
+			new site.Event('submit', { cancelable: true }) as unknown as Event
+		);
+	const settled = () => {
+		const node = site.document.querySelector('#fit-lookup-status');
+		if (!node) {
+			throw new Error('missing lookup status');
+		}
+		const { promise, resolve } = Promise.withResolvers<void>();
+		const observer = new site.MutationObserver(() => {
+			if (!node.textContent?.endsWith('…')) {
+				observer.disconnect();
+				resolve();
 			}
-			const observer = new site.MutationObserver(() => {
-				if (!node.textContent?.endsWith('…')) {
-					observer.disconnect();
-					resolve();
-				}
-			});
-			observer.observe(node, { childList: true });
 		});
-	return { field, mail, events, env, calls, site, change, submit, settled };
+		observer.observe(node, { childList: true });
+		return promise;
+	};
+	return { field, calls, site, change, submit, settled };
 }
 
 async function bootFile(field: ReturnType<typeof page>['field']) {
@@ -745,7 +566,7 @@ describe('Will it fit? cloud-init', () => {
 		const { site, field, change, settled } = page();
 		try {
 			change('model', `${SGLANG_ROOT}Qwen/Qwen3.8`, 'change');
-			await settled('lookup');
+			await settled();
 			expect(field('cloud-init').hidden).toBe(true);
 			expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
 			change('node', '1', 'change');
@@ -795,7 +616,7 @@ describe('Will it fit? cloud-init', () => {
 		const { site, field, change, settled } = page();
 		try {
 			change('model', url, 'change');
-			await settled('lookup');
+			await settled();
 			if (
 				field('terms').textContent?.includes('Bare metal') ||
 				!field('node-picker').hidden
@@ -846,7 +667,7 @@ const B300_FLASH =
 	'https://lmsysorg.mintlify.app/cookbook/autoregressive/GLM/GLM-5.3-Flash#hw=b300&strategy=low-latency&quant=fp8&pdMode=unified&kvDsaPair=fp8-trtllm&bcg=off&mmTransport=auto&hicache=off&parsers=auto';
 
 async function loadCookbookRecipe(recipe: string) {
-	const response = await handleModelFit(request({ recipe }, MODEL_LOOKUP_PATH), inbox().env, hub);
+	const response = await handleModelFit(request({ recipe }), lookupBindings(), hub);
 	expect(response.status).toBe(200);
 	const result = (await response.json()) as { recipe: ServingRecipe };
 	return result.recipe;
@@ -860,7 +681,7 @@ describe('MI300X SGLang recipes', () => {
 			try {
 				field('paste').click();
 				change('repo', `https://docs.sglang.io/cookbook/browse/by-modality${suffix}`);
-				submit('lookup');
+				submit();
 				expect(calls).toEqual([]);
 				expect(field('lookup-status').textContent).toContain('Search for “mi300x”');
 				expect(field('lookup-status').textContent).toContain('open a model');
@@ -878,8 +699,8 @@ describe('MI300X SGLang recipes', () => {
 		try {
 			field('paste').click();
 			change('repo', B300_FLASH);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('title').textContent).toContain('SGLang recipe: 4 × MI300X');
 			expect(field('title').querySelector('strong')?.textContent).toBe('4');
 			expect(field('rate').textContent).toBe('$11.96/hr');
@@ -897,7 +718,7 @@ describe('MI300X SGLang recipes', () => {
 			expect(command).toContain('--dsa-decode-backend tilelang');
 			expect(command).not.toContain('trtllm');
 			change('model', RECIPE_URL, 'change');
-			await settled('lookup');
+			await settled();
 			expect(field('recipe-note').hidden).toBe(true);
 			expect(field('title').textContent).toContain('vLLM recipe');
 			expect(field('serve-copy').dataset.copyCommandText).not.toContain('sglang');
@@ -945,7 +766,7 @@ describe('MI300X SGLang recipes', () => {
 			expect(recipe.commands[0]).toContain(`--model-path ${checkpoint}`);
 			expect(recipe.commands[0]).toMatch(PINNED_MODEL);
 			expect(recipe.commands[0]).toContain(flag);
-			expect(recipe.checkCommand).toContain('http://127.0.0.1:30000/v1/models');
+			expect(recipe.checkCommand).toContain('localhost:30000/v1/models');
 			if (gpus === 16) {
 				expect(recipe.commands[0]).toContain('--node-rank 0');
 				expect(recipe.commands[1]).toContain('--node-rank 1');
@@ -967,11 +788,7 @@ describe('MI300X SGLang recipes', () => {
 		'https://docs.sglang.io.example.org/cookbook/autoregressive/GLM/GLM-5.3',
 	]) {
 		test(`rejects unsupported settings or untrusted sources: ${recipe}`, async () => {
-			const response = await handleModelFit(
-				request({ recipe }, MODEL_LOOKUP_PATH),
-				inbox().env,
-				hub
-			);
+			const response = await handleModelFit(request({ recipe }), lookupBindings(), hub);
 			expect(response.status).toBe(422);
 		});
 	}
@@ -989,8 +806,8 @@ describe('MI300X vLLM recipes', () => {
 		try {
 			field('paste').click();
 			change('repo', RECIPE_URL);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(urls).toEqual([`https://recipes.vllm.ai/${INKLING}.json?hardware=mi300x`]);
 			expect(field('source').getAttribute('href')).toBe(RECIPE_URL);
 			expect(field('name').textContent).toBe(INKLING);
@@ -1016,7 +833,7 @@ describe('MI300X vLLM recipes', () => {
 				'--host',
 				'0.0.0.0',
 			]);
-			expect(field('verify').textContent).toContain('127.0.0.1:8000/v1/models');
+			expect(field('verify').textContent).toContain('localhost:8000/v1/models');
 			change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(field('recipe').hidden).toBe(true);
 			expect(field('estimate').hidden).toBe(false);
@@ -1053,8 +870,8 @@ describe('MI300X vLLM recipes', () => {
 		try {
 			field('paste').click();
 			change('repo', 'https://recipes.vllm.ai/zai-org/GLM-5.2?variant=default&features=none');
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(urls).toEqual([
 				'https://recipes.vllm.ai/zai-org/GLM-5.2.json?variant=default&features=none&hardware=mi300x',
 			]);
@@ -1063,7 +880,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(field('trust').hidden).toBe(false);
 			expect(field('serve').textContent).toContain('-e VLLM_ROCM_USE_AITER=1');
 			expect(field('serve').textContent).toContain('127.0.0.1:8100:8100');
-			expect(field('verify').textContent).toContain('127.0.0.1:8100/v1/models');
+			expect(field('verify').textContent).toContain('localhost:8100/v1/models');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -1089,8 +906,8 @@ describe('MI300X vLLM recipes', () => {
 		try {
 			field('paste').click();
 			change('repo', RECIPE_URL);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('router-setup').hidden).toBe(false);
 			expect(field('cloud-init').hidden).toBe(true);
 			expect(field('serve').textContent).toContain('127.0.0.1:8100:8100');
@@ -1098,7 +915,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(router).toContain('--host 127.0.0.1 --port 8000');
 			expect(router).toContain('--intra-node-data-parallel-size 8');
 			expect(router).toContain('--worker-urls http://127.0.0.1:8100');
-			expect(field('verify').textContent).toContain('127.0.0.1:8000/v1/models');
+			expect(field('verify').textContent).toContain('localhost:8000/v1/models');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -1133,8 +950,8 @@ describe('MI300X vLLM recipes', () => {
 		try {
 			field('paste').click();
 			change('repo', `${RECIPE_URL}&strategy=multi_node_tp&nodes=2`);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('rate').textContent).toBe('');
 			expect(field('terms').textContent).toContain('2 machines');
 			expect(field('serve').textContent).toContain('--node-rank 0');
@@ -1155,14 +972,10 @@ describe('MI300X vLLM recipes', () => {
 		`https://recipes.vllm.ai/${INKLING}?hardware=h200`,
 	])('does not fetch a catalog, wrong GPU or untrusted URL: %s', async (recipe) => {
 		const urls: string[] = [];
-		const response = await handleModelFit(
-			request({ recipe }, MODEL_LOOKUP_PATH),
-			inbox().env,
-			(url) => {
-				urls.push(url);
-				return Promise.resolve(Response.json(RECIPE));
-			}
-		);
+		const response = await handleModelFit(request({ recipe }), lookupBindings(), (url) => {
+			urls.push(url);
+			return Promise.resolve(Response.json(RECIPE));
+		});
 		expect(urls).toEqual([]);
 		expect(response.status).toBe(422);
 	});
@@ -1206,8 +1019,8 @@ describe('MI300X vLLM recipes', () => {
 		'matches vLLM option aliases and the final sizing and port values %#',
 		async ({ args, gpus, port }) => {
 			const response = await handleModelFit(
-				request({ recipe: RECIPE_URL }, MODEL_LOOKUP_PATH),
-				inbox().env,
+				request({ recipe: RECIPE_URL }),
+				lookupBindings(),
 				() =>
 					Promise.resolve(
 						Response.json({ ...RECIPE, argv: ['vllm', 'serve', INKLING, ...args] })
@@ -1218,7 +1031,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(recipe.gpus).toBe(gpus);
 			expect(recipe.trustRemoteCode).toBe(true);
 			expect(recipe.commands[0]).toContain(`127.0.0.1:${port}:${port}`);
-			expect(recipe.checkCommand).toContain(`127.0.0.1:${port}/v1/models`);
+			expect(recipe.checkCommand).toContain(`localhost:${port}/v1/models`);
 		}
 	);
 
@@ -1239,8 +1052,8 @@ describe('MI300X vLLM recipes', () => {
 		{ env: { LD_PRELOAD: 'unexpected' } },
 	])('withholds mismatched or unsafe commands %#', async (fields) => {
 		const response = await handleModelFit(
-			request({ recipe: RECIPE_URL }, MODEL_LOOKUP_PATH),
-			inbox().env,
+			request({ recipe: RECIPE_URL }),
+			lookupBindings(),
 			() => Promise.resolve(Response.json({ ...RECIPE, ...fields }))
 		);
 		expect(response.status).toBe(422);
@@ -1250,8 +1063,8 @@ describe('MI300X vLLM recipes', () => {
 	test('never follows redirects away from the recipe endpoint', async () => {
 		const urls: string[] = [];
 		const response = await handleModelFit(
-			request({ recipe: RECIPE_URL }, MODEL_LOOKUP_PATH),
-			inbox().env,
+			request({ recipe: RECIPE_URL }),
+			lookupBindings(),
 			(url, options) => {
 				urls.push(url);
 				expect(options.redirect).toBe('manual');
@@ -1265,8 +1078,8 @@ describe('MI300X vLLM recipes', () => {
 	test('keeps Omni commands local without inventing a GPU count', async () => {
 		const model = 'Qwen/Qwen-Image';
 		const response = await handleModelFit(
-			request({ recipe: `https://recipes.vllm.ai/${model}` }, MODEL_LOOKUP_PATH),
-			inbox().env,
+			request({ recipe: `https://recipes.vllm.ai/${model}` }),
+			lookupBindings(),
 			() =>
 				Promise.resolve(
 					Response.json({
@@ -1290,7 +1103,7 @@ describe('MI300X vLLM recipes', () => {
 });
 
 describe('Model fit page to Worker', () => {
-	test('offers the pinned SGLang command and SPX requirements for GLM-5.2 PTPC on screen only', async () => {
+	test('offers the pinned SGLang command and SPX requirements for GLM-5.2 PTPC', async () => {
 		const { site, field, change, submit, settled } = page(glmHub);
 		try {
 			const url = `https://huggingface.co/${GLM}`;
@@ -1298,8 +1111,8 @@ describe('Model fit page to Worker', () => {
 			change('sequences', '4');
 			field('paste').click();
 			change('repo', url);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('name').textContent).toBe(GLM);
 			expect(field('model-card').getAttribute('href')).toBe(url);
 			expect(field('title').textContent).toBe('Memory estimate: 8 × MI300X');
@@ -1334,7 +1147,6 @@ describe('Model fit page to Worker', () => {
 			expect(field('launch-note').querySelector('code')?.textContent).toBe(
 				'rocm-smi --showcomputepartition'
 			);
-			expect(field('email-form').hidden).toBe(true);
 			expect(field('cloud-init').hidden).toBe(true);
 			change('context', '262144');
 			expect(field('title').textContent).toBe('No single machine fits');
@@ -1357,46 +1169,30 @@ describe('Model fit page to Worker', () => {
 		{ engine: 'sglang', precision: 'fp8', context: 262_144 },
 	] as const)('rejects incompatible GLM launch requests %#', async (settings) => {
 		const response = await handleModelFit(
-			request(
-				{ model: GLM, supportsCheckpoints: true, supportsMla: true },
-				MODEL_LOOKUP_PATH
-			),
-			inbox().env,
+			request({ model: GLM, supportsCheckpoints: true, supportsMla: true }),
+			lookupBindings(),
 			glmHub
 		);
 		const { model } = (await response.json()) as { model: FitModel };
 		expect(estimateFit(model, { ...DEFAULT_FIT_SETTINGS, ...settings }).command).toBe('');
 	});
 
-	test('switches commands, checks and email together for a preset', async () => {
-		const { site, field, change, submit, settled, mail } = page();
+	test('switches launch and check commands together for a preset', async () => {
+		const { site, field, change } = page();
 		try {
 			field('sglang').click();
 			field('fp8').click();
 			change('sequences', '6');
 			const command = field('command').textContent ?? '';
 			const check = field('check').textContent ?? '';
-			expect(command).toContain(`--revision ${BASIC.revision}`);
+			expect(command).toContain(`--revision ${FIT_MODELS[0].revision}`);
 			expect(command).toContain('--max-running-requests 6');
 			expect(command).toContain('--quantization fp8');
-			expect(check).toContain('127.0.0.1:30000/v1/models');
+			expect(check).toContain('localhost:30000/v1/models');
 			expect(field('check-copy').dataset.copyCommandText).toBe(check);
-			expect(field('email-label').textContent).toContain('SGLang');
-			change('email', EMAIL);
-			submit('email-form');
-			await settled('email');
-			expect(mail[0].text).toContain(command);
-			expect(mail[0].text).toContain(check);
-			expect(mail[0].text).not.toContain('vLLM');
-			const doc = new site.DOMParser().parseFromString(mail[0].html, 'text/html');
-			expect(
-				Array.from(doc.querySelectorAll('pre code'), (code) => code.textContent)
-			).toEqual([command, check]);
-			expect(mail[0].html).toContain(CLOUD_INIT_PATH);
 			field('vllm').click();
-			expect(field('email-status').textContent).toBe('');
 			expect(field('command-copy').dataset.copyCommandText).toContain('fp8_per_tensor');
-			expect(field('check-copy').dataset.copyCommandText).toContain('127.0.0.1:8000/');
+			expect(field('check-copy').dataset.copyCommandText).toContain('localhost:8000/');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -1416,8 +1212,8 @@ describe('Model fit page to Worker', () => {
 			change('sequences', '4');
 			field('paste').click();
 			change('repo', NEMO);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('name').textContent).toBe(NEMO);
 			expect(field('context').value).toBe('8192');
 			expect(field('sequences').value).toBe('4');
@@ -1466,8 +1262,8 @@ describe('Model fit page to Worker', () => {
 			Object.assign(site, { fetch: () => Promise.resolve(Response.json({ model })) });
 			field('paste').click();
 			change('repo', CUSTOM);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('lookup-status').textContent).toContain('Refresh');
 			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
 			expect(field('result').hidden).toBe(true);
@@ -1486,8 +1282,8 @@ describe('Model fit page to Worker', () => {
 		try {
 			field('paste').click();
 			change('repo', NEMO);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('lookup-status').textContent).toContain('complete set of safetensors');
 			expect(field('repo').getAttribute('aria-describedby')).toContain('fit-lookup-status');
 			expect(field('repo').getAttribute('aria-invalid')).toBe('true');
@@ -1532,63 +1328,30 @@ describe('Model fit page to Worker', () => {
 			await site.happyDOM.close();
 		}
 	});
-	test('blocks email for a custom URL and sends only the next selected preset once', async () => {
-		const { site, field, mail, events, calls, submit, change, settled } = page();
+	test('validates custom URLs and restores the preset without a second lookup', async () => {
+		const { site, field, calls, submit, change, settled } = page();
 		try {
 			field('paste').click();
 			expect(field('result').hidden).toBe(true);
 			change('repo', 'https://example.com/other/model');
-			submit('lookup');
+			submit();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('true');
 			expect(calls).toHaveLength(0);
 			change('repo', `https://huggingface.co/${CUSTOM}`);
-			submit('lookup');
-			await settled('lookup');
+			submit();
+			await settled();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
 			expect(field('demo-name').textContent).toBe('Explore private inference demos');
 			expect(field('name').textContent).toBe(CUSTOM);
 			expect(field('command').textContent).toContain(`--revision ${SHA}`);
-			expect(field('email-form').hidden).toBe(true);
 			expect(field('cloud-init').hidden).toBe(true);
-			change('email', EMAIL);
-			submit('email-form');
+			change('model', FIT_MODELS[0].id, 'change');
+			expect(field('cloud-init').hidden).toBe(false);
+			expect(field('command').textContent).toContain(`--revision ${FIT_MODELS[0].revision}`);
 			expect(calls).toEqual([`${ORIGIN}${MODEL_LOOKUP_PATH}`]);
-			change('model', BASIC.model, 'change');
-			expect(field('email-form').hidden).toBe(false);
-			submit('email-form');
-			submit('email-form');
-			await settled('email');
-			expect(calls).toEqual([
-				`${ORIGIN}${MODEL_LOOKUP_PATH}`,
-				`${ORIGIN}${MODEL_EMAIL_PATH}`,
-			]);
-			expect(mail).toHaveLength(1);
-			expect(mail[0].text).toContain(field('command').textContent ?? 'missing');
-			expect(mail[0].text).toContain(BASIC.model);
-			expect(JSON.stringify(mail)).not.toContain(CUSTOM);
-			expect(field('email-status').textContent).toContain('Setup sent');
-			expect(events).toHaveLength(1);
-			expect(JSON.stringify(events)).toContain('model_fit_email_sent');
-			expect(JSON.stringify(events)).not.toContain(EMAIL);
-			expect(JSON.stringify(events)).not.toContain(CUSTOM);
 			field('paste').click();
 			change('repo', 'another/model');
 			expect(field('result').hidden).toBe(true);
-			expect(field('email-status').textContent).toBe('');
-		} finally {
-			await site.happyDOM.close();
-		}
-	});
-	test('retains input and allows retry after delivery failure', async () => {
-		const { site, field, events, env, change, submit, settled } = page();
-		try {
-			env.MODEL_FIT_EMAIL = undefined;
-			change('email', EMAIL);
-			submit('email-form');
-			await settled('email');
-			expect(field('email').value).toBe(EMAIL);
-			expect(field('email-status').textContent).toContain('Try again');
-			expect(events).toHaveLength(0);
 		} finally {
 			await site.happyDOM.close();
 		}

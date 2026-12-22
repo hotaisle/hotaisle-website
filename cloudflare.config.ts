@@ -12,7 +12,6 @@ export default defineConfig(({ mode }) => ({
 				'/api/machine-status',
 				'/api/model-fit',
 				'/api/model-fit/cloud-init.yaml',
-				'/api/model-fit/email',
 				'/api/terminal',
 				'/api/ws',
 			],
@@ -38,9 +37,6 @@ export default defineConfig(({ mode }) => ({
 			INQUIRY_RATE_LIMIT: bindings.rateLimit({
 				namespace: '391126103',
 				simple: { limit: 4, period: 60 },
-			}),
-			MODEL_FIT_EMAIL: bindings.sendEmail({
-				allowedSenderAddresses: ['support@hotaisle.app'],
 			}),
 			MODEL_FIT_LIMITS: bindings.durableObject({
 				exportName: 'ModelFitLimiter',
