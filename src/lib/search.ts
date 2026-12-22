@@ -1,3 +1,7 @@
+import sglang from '@/data/recipes/sglang.json';
+import vllm from '@/data/recipes/vllm.json';
+import { FIT_MODELS } from '@/lib/fit-models.ts';
+import { RECIPES, recipePage } from '@/lib/inference-recipes.ts';
 import { MI300X_VM_PRICE } from '@/lib/pricing.ts';
 
 export interface SearchResult {
@@ -25,6 +29,21 @@ interface ScoredSearchResult {
 }
 
 export const STATIC_SEARCH_PAGES: SearchResult[] = [
+	{
+		category: 'Page',
+		description:
+			'Estimate MI300X GPU memory, KV cache and hourly cost for Hugging Face models. Get launch commands from vLLM Recipes and the SGLang Cookbook.',
+		searchText: [
+			'cloud-init',
+			...FIT_MODELS.map(({ id }) => id),
+			...Object.keys(vllm),
+			...Object.values(sglang.recipes).map(({ label }) => label),
+		].join(' '),
+		title: 'Will it fit? GPU memory calculator',
+		type: 'Tool',
+		url: '/will-it-fit',
+	},
+	{ category: 'Page', ...recipePage(), type: 'Guide' },
 	{
 		category: 'Page',
 		description: 'AMD Exclusive AI Cloud. Direct access to AMD MI300x GPUs.',
@@ -109,6 +128,56 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		type: 'Page',
 		url: '/contact',
 	},
+	{
+		category: 'Page',
+		description: 'News, engineering notes and announcements from Hot Aisle.',
+		title: 'Blog',
+		type: 'Page',
+		url: '/blog',
+	},
+	{
+		category: 'Page',
+		description: 'Find our privacy policy, terms of service and other policies.',
+		title: 'Policies',
+		type: 'Page',
+		url: '/policies',
+	},
+	{
+		category: 'Page',
+		description: 'Manage teams, rent GPUs and provision machines with the Hot Aisle API.',
+		title: 'API documentation',
+		type: 'Guide',
+		url: '/docs/api',
+	},
+	{
+		category: 'Page',
+		description: 'Explore AMD Instinct MI355X GPU specifications and availability.',
+		title: 'AMD Instinct MI355X',
+		type: 'Page',
+		url: '/mi355x',
+	},
+	{
+		category: 'Page',
+		description: 'Learn about our expansion plans and get in touch about the funding round.',
+		title: 'Investors',
+		type: 'Page',
+		url: '/investors',
+	},
+	{
+		category: 'Page',
+		description: 'Review website performance, accessibility and SEO audits.',
+		title: 'Lighthouse reports',
+		type: 'Page',
+		url: '/lighthouse',
+	},
+	...RECIPES.map(
+		(recipe): SearchResult => ({
+			category: 'Page',
+			...recipePage(recipe),
+			searchText: `${recipe.model} ${recipe.slug}`,
+			type: 'Recipe',
+		})
+	),
 ];
 
 export function findSearchResults(

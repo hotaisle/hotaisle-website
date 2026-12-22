@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { escapeHtml } from '@/lib/escape-html.ts';
 import { SITE_FONT_PATHS } from '@/lib/fonts.ts';
 import {
 	FOOTER_COLUMNS,
@@ -126,15 +127,6 @@ async function loadFooterLogoSvg(): Promise<string> {
 
 async function loadStyles(): Promise<string> {
 	return await readFile(STYLES_FILE_PATH, 'utf8');
-}
-
-function escapeHtml(value: string): string {
-	return value
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#39;');
 }
 
 function getPathLabel(urlString: string): string {

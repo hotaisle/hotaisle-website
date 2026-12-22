@@ -49,6 +49,8 @@ export default defineConfig({
 	trailingSlash: 'never',
 	vite: {
 		optimizeDeps: {
+			// Astro scans all TSX files, including colocated Bun tests.
+			entries: ['!src/**/*.test.*'],
 			exclude: ['@wterm/core', '@wterm/dom', '@wterm/ghostty'],
 		},
 		plugins: [wtermSourceMaps(), tailwindcss()],

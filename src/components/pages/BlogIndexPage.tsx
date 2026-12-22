@@ -26,11 +26,9 @@ export default function BlogPage({ posts }: { posts: BlogPost[] }) {
 			</header>
 
 			<main className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">
-				<div className="border-border mb-5 flex items-center justify-end border-t pt-4">
-					<p className="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase">
-						{posts.length} posts
-					</p>
-				</div>
+				<p className="text-muted-foreground mb-5 text-right font-mono text-xs tracking-[0.12em] uppercase">
+					{posts.length} posts
+				</p>
 
 				<BlogIndex posts={posts} />
 			</main>

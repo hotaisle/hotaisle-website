@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { AppLink } from '@/components/AppLink.tsx';
+import { AppLink, SECONDARY_LINK } from '@/components/AppLink.tsx';
 import { InvestorInquiry } from '@/components/InvestorInquiry.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
@@ -10,6 +10,10 @@ const CUSTOMER_REACH = { cities: 324, countries: 52 } as const;
 const INQUIRY_LINKS = [
 	{ href: '#investor-inquiry', label: 'Discuss leading the round' },
 	{ href: '#investor-introduction', label: 'Introduce an investor' },
+] as const;
+const RESOURCE_LINKS = [
+	{ href: EXPANSION_STORY, label: 'Read our approach' },
+	{ href: '/recipes', label: 'Try the sovereign inference demo' },
 ] as const;
 const OPERATING_PROOF = [
 	{ label: 'Building and operating Hot Aisle', value: '3 years' },
@@ -160,13 +164,17 @@ export default function InvestorsPage() {
 									<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
 								</a>
 							))}
+							{RESOURCE_LINKS.map(({ href, label }) => (
+								<AppLink
+									className={`${SECONDARY_LINK} justify-center gap-2 px-3 py-3 text-center sm:text-sm`}
+									href={href}
+									key={href}
+								>
+									<span className="text-balance">{label}</span>
+									<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+								</AppLink>
+							))}
 						</div>
-						<AppLink
-							className="hover:text-hot-orange-contrast mt-2 inline-flex min-h-12 items-center gap-2 font-medium underline decoration-current/35 underline-offset-4"
-							href={EXPANSION_STORY}
-						>
-							Read our approach <ArrowRight aria-hidden="true" className="size-4" />
-						</AppLink>
 					</div>
 					<figure className="mx-auto w-full max-w-3xl">
 						<OptimizedImage

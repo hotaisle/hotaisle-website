@@ -1,0 +1,433 @@
+{
+	"glm": {
+		"gpus": 8,
+		"spx": true,
+		"note": "SGLang marks this MI300X configuration as unverified. Run `rocm-smi --showcomputepartition` first. All eight GPUs must be in SPX mode.",
+		"options": {
+			"hw": "mi300x",
+			"variant": "default",
+			"quant": "fp8",
+			"strategy": "balanced",
+			"nodes": "single",
+			"pdMode": "unified"
+		},
+		"flags": [
+			"--tp 8",
+			"--dsa-prefill-backend tilelang",
+			"--dsa-decode-backend tilelang"
+		],
+		"strategies": {
+			"balanced": [
+				"--chunked-prefill-size 32768",
+				"--mem-fraction-static 0.85",
+				"--cuda-graph-max-bs-decode 128",
+				"--max-running-requests 80"
+			],
+			"low-latency": [
+				"--chunked-prefill-size 131072",
+				"--mem-fraction-static 0.80"
+			],
+			"high-throughput": [
+				"--mem-fraction-static 0.85",
+				"--cuda-graph-max-bs-decode 256",
+				"--max-running-requests 256"
+			]
+		},
+		"suffix": ["--watchdog-timeout 1200"]
+	},
+	"recipes": {
+		"GLM/GLM-5.3-Flash": {
+			"label": "GLM-5.3-Flash",
+			"section": "mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex",
+			"alternativeStrategies": ["low-latency", "high-throughput"],
+			"alternativeOptions": {
+				"quant": "fp8",
+				"pdMode": "unified",
+				"bcg": "off",
+				"mmTransport": "auto",
+				"hicache": "off",
+				"parsers": "auto"
+			},
+			"alternativeBackends": {
+				"b300": "fp8-trtllm",
+				"gb300": "fp8-trtllm",
+				"b200": "fp8-trtllm",
+				"gb200": "fp8-trtllm",
+				"h100": "bf16-tilelang",
+				"h200": "bf16-tilelang",
+				"mi355x": "fp8-tilelang"
+			},
+			"checkpoint": "zai-org/GLM-5.3-Flash",
+			"gpus": 4,
+			"image": "lmsysorg/sglang:v0.5.22-rocm10-mi30x@sha256:5658cd0d8de0c68de10d2e349296f55ceff98053182fa87b2a7e942e5e7f3c2a",
+			"options": {
+				"hw": "mi300x",
+				"quant": "fp8"
+			},
+			"env": [
+				"SGLANG_USE_AITER=1",
+				"SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK=1",
+				"AITER_ONLINE_TUNE=0",
+				"ROCM_QUICK_REDUCE_QUANTIZATION=NONE",
+				"SGLANG_OPT_FUSE_MHC_POST_PRE=0",
+				"SGLANG_OPT_FUSED_KDA_VERIFY=1",
+				"SGLANG_DSA_FUSE_TOPK=0",
+				"SGLANG_OPT_USE_TOPK_V2=0",
+				"SGLANG_TIMEOUT_KEEP_ALIVE=900"
+			],
+			"flags": [
+				"--trust-remote-code",
+				"--tp-size 4",
+				"--ep-size 4",
+				"--quantization fp8",
+				"--context-length 1048576",
+				"--page-size 256",
+				"--mem-fraction-static 0.82",
+				"--chunked-prefill-size 8192",
+				"--max-prefill-tokens 8192",
+				"--prefill-decode-interval 0",
+				"--min-free-slots-delay 1",
+				"--attention-backend dsa",
+				"--dsa-prefill-backend tilelang",
+				"--dsa-decode-backend tilelang",
+				"--dsa-topk-backend torch",
+				"--linear-attn-backend triton",
+				"--linear-attn-verify-backend triton",
+				"--kv-cache-dtype fp8_e4m3",
+				"--moe-runner-backend aiter",
+				"--cuda-graph-backend-prefill disabled",
+				"--speculative-algorithm EAGLE",
+				"--speculative-num-steps 5",
+				"--speculative-eagle-topk 1",
+				"--speculative-num-draft-tokens 6",
+				"--speculative-attention-mode prefill",
+				"--speculative-moe-a2a-backend none",
+				"--max-running-requests 16",
+				"--cuda-graph-max-bs-decode 16",
+				"--reasoning-parser glm45",
+				"--tool-call-parser glm47",
+				"--watchdog-timeout 1800",
+				"--dist-timeout 600"
+			]
+		},
+		"GLM/GLM-5.3": {
+			"label": "GLM-5.3",
+			"glm": true,
+			"checkpoint": "zai-org/GLM-5.3",
+			"image": "lmsysorg/sglang-rocm:v0.5.20-rocm720-mi30x-20260920@sha256:daa8667bb8226bcd54a2e1b013336cfb7426f819149f544b533cd4c4f86b13b9",
+			"parsers": {
+				"auto": ["--reasoning-parser auto", "--tool-call-parser auto"],
+				"off": []
+			}
+		},
+		"GLM/GLM-5.2": {
+			"label": "GLM-5.2 FP8",
+			"glm": true,
+			"checkpoint": "zai-org/GLM-5.2-FP8",
+			"image": "lmsysorg/sglang-rocm:v0.5.13.post1-rocm700-mi30x-20260616@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19"
+		},
+		"DeepSeek/DeepSeek-V4": {
+			"label": "DeepSeek V4 Flash FP8",
+			"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
+			"gpus": 8,
+			"defaultImage": true,
+			"options": {
+				"hw": "mi300x",
+				"variant": "flash",
+				"quant": "fp8",
+				"strategy": "balanced",
+				"nodes": "single",
+				"pdMode": "prefill"
+			},
+			"strategies": {
+				"balanced": {
+					"attentionDP": true,
+					"prefill": "--chunked-prefill-size 65536"
+				},
+				"low-latency": {
+					"attentionDP": false,
+					"prefill": "--chunked-prefill-size 16384"
+				},
+				"high-throughput": {
+					"attentionDP": true,
+					"prefill": "--chunked-prefill-size 65536"
+				}
+			},
+			"env": ["SGLANG_USE_ROCM700A=0", "TORCH_BLAS_PREFER_HIPBLASLT=1"],
+			"attentionDP": {
+				"env": ["SGLANG_DP_USE_GATHERV=1"],
+				"flags": [
+					"--attn-dp-size 8",
+					"--enable-prefill-delayer",
+					"--prefill-delayer-max-delay-ms 5000"
+				]
+			},
+			"envSuffix": [
+				"SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton",
+				"AITER_BF16_FP8_MOE_BOUND=0"
+			],
+			"flags": ["--trust-remote-code", "--tp 8"],
+			"attentionFlags": [
+				"--attention-backend dsv4",
+				"--page-size 256",
+				"--mem-fraction-static 0.90",
+				"--swa-full-tokens-ratio 0.1",
+				"--disable-shared-experts-fusion",
+				"--kv-cache-dtype fp8_e4m3"
+			],
+			"suffix": [
+				"--speculative-algorithm EAGLE",
+				"--speculative-num-steps 3",
+				"--speculative-eagle-topk 1",
+				"--speculative-num-draft-tokens 4"
+			]
+		},
+		"MiniMax/MiniMax-M3": {
+			"label": "MiniMax M3 MXFP8",
+			"checkpoint": "MiniMaxAI/MiniMax-M3-MXFP8",
+			"gpus": 8,
+			"image": "aigmkt/minimax-m3-sglang-rocm700-mi30x@sha256:b1382faa79db4b3f33f16a491c1a6ea9fdec3764a6fcec7dcaf235aab4f13774",
+			"options": {
+				"hw": "mi300x",
+				"variant": "default",
+				"quant": "mxfp8",
+				"strategy": "balanced",
+				"nodes": "single"
+			},
+			"env": ["SGLANG_USE_AITER=1"],
+			"flags": [
+				"--trust-remote-code",
+				"--reasoning-parser auto",
+				"--tool-call-parser auto",
+				"--tp 8",
+				"--quantization mxfp8",
+				"--dtype bfloat16",
+				"--attention-backend aiter",
+				"--moe-runner-backend triton",
+				"--chunked-prefill-size 8192",
+				"--mem-fraction-static 0.80",
+				"--watchdog-timeout 3600",
+				"--skip-server-warmup"
+			]
+		},
+		"Meta/Llama3.3-70B": {
+			"label": "Llama 3.3 70B",
+			"options": {
+				"hardware": "mi300x"
+			},
+			"variants": [
+				{
+					"options": {
+						"quantization": "bf16"
+					},
+					"checkpoint": "meta-llama/Llama-3.3-70B-Instruct",
+					"gpus": 1,
+					"flags": ["--tp 1"]
+				},
+				{
+					"options": {
+						"quantization": "fp8"
+					},
+					"checkpoint": "amd/Llama-3.3-70B-Instruct-FP8-KV",
+					"gpus": 1,
+					"flags": ["--tp 1"]
+				}
+			],
+			"toolcall": {
+				"enabled": ["--tool-call-parser llama3"],
+				"disabled": []
+			},
+			"flags": []
+		},
+		"Qwen/Qwen3-Coder": {
+			"label": "Qwen3 Coder 480B",
+			"options": {
+				"hardware": "mi300x"
+			},
+			"env": ["SGLANG_USE_AITER=0"],
+			"variants": [
+				{
+					"options": {
+						"modelSize": "480b",
+						"quantization": "bf16"
+					},
+					"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+					"gpus": 8,
+					"flags": ["--tp 8"]
+				},
+				{
+					"options": {
+						"modelSize": "480b",
+						"quantization": "fp8"
+					},
+					"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8",
+					"gpus": 8,
+					"flags": ["--tp 8", "--ep 2"],
+					"trustRemoteCode": true
+				},
+				{
+					"options": {
+						"modelSize": "30b",
+						"quantization": "bf16"
+					},
+					"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+					"gpus": 1,
+					"flags": ["--tp 1"]
+				},
+				{
+					"options": {
+						"modelSize": "30b",
+						"quantization": "fp8"
+					},
+					"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
+					"gpus": 1,
+					"flags": ["--tp 1"],
+					"trustRemoteCode": true
+				}
+			],
+			"toolcall": {
+				"disabled": [],
+				"enabled": ["--tool-call-parser qwen3_coder"]
+			},
+			"flags": ["--context-length 8192", "--page-size 32"]
+		},
+		"Qwen/Qwen2.5-VL": {
+			"label": "Qwen2.5 VL 72B",
+			"options": {
+				"hardware": "mi300x"
+			},
+			"variants": [
+				{
+					"options": {
+						"modelsize": "72b",
+						"quantization": "bf16"
+					},
+					"checkpoint": "Qwen/Qwen2.5-VL-72B-Instruct",
+					"gpus": 8,
+					"flags": ["--tp 8", "--context-length 128000"]
+				},
+				{
+					"options": {
+						"modelsize": "32b",
+						"quantization": "bf16"
+					},
+					"checkpoint": "Qwen/Qwen2.5-VL-32B-Instruct",
+					"gpus": 2,
+					"flags": ["--tp 2"]
+				},
+				{
+					"options": {
+						"modelsize": "7b",
+						"quantization": "bf16"
+					},
+					"checkpoint": "Qwen/Qwen2.5-VL-7B-Instruct",
+					"gpus": 1,
+					"flags": ["--tp 1"]
+				},
+				{
+					"options": {
+						"modelsize": "3b",
+						"quantization": "bf16"
+					},
+					"checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+					"gpus": 1,
+					"flags": ["--tp 1"]
+				}
+			],
+			"flags": []
+		},
+		"LiquidAI/LFM3": {
+			"label": "LFM3 1.7B",
+			"sourceSetup": "Install SGLang from source with ROCm and LFM3 support. Over SSH, activate that environment and run `hotaisle-fit`.",
+			"note": "SGLang marks this MI300X configuration as unverified. Install SGLang from source with LFM3 support before starting.",
+			"options": {
+				"hw": "mi300x",
+				"variant": "1.7b",
+				"quant": "bf16",
+				"strategy": "balanced",
+				"nodes": "single"
+			},
+			"env": ["SGLANG_USE_AITER=1"],
+			"variants": [
+				{
+					"options": {
+						"variant": "1.7b"
+					},
+					"checkpoint": "LiquidAI/LFM3-1.7B",
+					"gpus": 1,
+					"flags": []
+				},
+				{
+					"options": {
+						"variant": "vl"
+					},
+					"checkpoint": "LiquidAI/LFM3-VL-2B",
+					"gpus": 1,
+					"flags": []
+				}
+			],
+			"flags": [
+				"--trust-remote-code",
+				"--attention-backend aiter",
+				"--reasoning-parser auto",
+				"--tool-call-parser auto"
+			]
+		},
+		"InclusionAI/Ling-3.1-flash": {
+			"label": "Ling 3.1 Flash",
+			"checkpoint": "inclusionAI/Ling-3.1-flash",
+			"gpus": 8,
+			"note": "SGLang marks this MI300X configuration as unverified.",
+			"image": "lmsysorg/sglang-rocm:v0.5.21-rocm724-mi30x-20261011@sha256:c778892b6bd8648e8b39950e1ca17b691c5c2a22c21aee0ffeec505761ae3cdf",
+			"options": {
+				"hw": "mi300x",
+				"variant": "default",
+				"quant": "fp8",
+				"strategy": "high-throughput",
+				"nodes": "single"
+			},
+			"env": ["SGLANG_USE_AITER=1"],
+			"flags": [
+				"--tp 8",
+				"--ep 8",
+				"--mem-fraction-static 0.8",
+				"--moe-runner-backend aiter",
+				"--cuda-graph-backend-decode full",
+				"--cuda-graph-backend-prefill disabled",
+				"--cuda-graph-bs-decode 1 2 4 8 16 32"
+			]
+		},
+		"Qwen/Qwen3.8": {
+			"label": "Qwen3.8 2.4T · two machines",
+			"checkpoint": "Qwen/Qwen3.8-2.4T-A95B-FP8",
+			"gpus": 16,
+			"options": {
+				"hw": "mi300x",
+				"variant": "default",
+				"quant": "fp8",
+				"strategy": "balanced",
+				"nodes": "multi-2"
+			},
+			"note": "Use eight GPUs per machine. The cookbook uses SGLang v0.5.22 with ROCm 7.2 on both machines.",
+			"env": [
+				"SGLANG_USE_AITER=1",
+				"GLOO_SOCKET_IFNAME=\"${IFACE_NAME:?Set IFACE_NAME}\"",
+				"NCCL_SOCKET_IFNAME=\"$IFACE_NAME\"",
+				"RCCL_SOCKET_IFNAME=\"$IFACE_NAME\""
+			],
+			"flags": [
+				"--trust-remote-code",
+				"--tp-size 8",
+				"--pp-size 2",
+				"--disable-custom-all-reduce",
+				"--dist-timeout 3600",
+				"--page-size 16",
+				"--kv-cache-dtype fp8_e4m3",
+				"--chunked-prefill-size 8192",
+				"--mem-fraction-static 1.0",
+				"--reasoning-parser qwen3",
+				"--tool-call-parser qwen3_coder"
+			]
+		}
+	}
+}

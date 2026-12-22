@@ -1,0 +1,89 @@
+---
+import { InferenceFeedback } from "@/components/InferenceFeedback.tsx";
+import InferenceRecipe from "@/components/pages/InferenceRecipe.tsx";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { recipePage, RECIPES } from "@/lib/inference-recipes.ts";
+import { createPageMetadata } from "@/lib/metadata.ts";
+
+export function getStaticPaths() {
+	return [
+		{ params: { recipe: undefined }, props: { recipe: undefined } },
+		...RECIPES.map((recipe) => ({ params: { recipe: recipe.slug }, props: { recipe } })),
+	];
+}
+
+const DEMO_TITLE = "Run a private inference demo";
+const { recipe } = Astro.props;
+const { description, title, url } = recipePage(recipe);
+const metadata = createPageMetadata({ description, path: url, title: `${title} | Hot Aisle` });
+---
+
+<BaseLayout metadata={metadata}>
+	<h1 class="mx-auto max-w-7xl px-5 pt-10 text-4xl font-semibold text-balance sm:text-6xl lg:px-8 lg:pt-16 lg:text-7xl">
+		{DEMO_TITLE}
+	</h1>
+	<div aria-hidden="true" class="recipe-title-bar pointer-events-none sticky z-30">
+		<div class="border-border bg-card border-b">
+			<p class="mx-auto flex h-full max-w-7xl items-center px-5 font-display text-base font-semibold sm:text-lg lg:px-8">
+				{DEMO_TITLE}
+			</p>
+		</div>
+	</div>
+	<InferenceRecipe recipe={recipe ?? RECIPES[0]} />
+	<InferenceFeedback placement="recipes" />
+	<script>
+		import { initializeInquiryForm } from "@/scripts/inquiry-form.ts";
+
+		initializeInquiryForm(document);
+
+		if (!CSS.supports("container-type: scroll-state")) {
+			const title = document.querySelector("main h1");
+			const bar = document.querySelector(".recipe-title-bar");
+			if (title && bar) {
+				const offset = getComputedStyle(document.documentElement).scrollPaddingBlockStart;
+				const observer = new IntersectionObserver(
+					([entry]) => {
+						bar.classList.toggle(
+							"is-stuck",
+							!entry.isIntersecting && entry.boundingClientRect.top < 0,
+						);
+					},
+					{ rootMargin: `-${offset} 0px 0px` },
+				);
+				observer.observe(title);
+			}
+		}
+	</script>
+</BaseLayout>
+
+<style>
+	:global(html) {
+		--nav-height: calc(4.5rem + 1px);
+		--recipe-bar-height: 2.75rem;
+		--recipe-header-height: calc(var(--nav-height) + var(--recipe-bar-height));
+		scroll-padding-block-start: var(--recipe-header-height);
+	}
+
+	/* Overlap the title's last line without moving the content when the bar appears. */
+	.recipe-title-bar {
+		container: recipe-title / scroll-state;
+		inset-block-start: var(--nav-height);
+		block-size: var(--recipe-bar-height);
+		margin-block-start: calc(-1 * var(--recipe-bar-height));
+	}
+
+	.recipe-title-bar > div {
+		visibility: hidden;
+		block-size: 100%;
+	}
+
+	@container recipe-title scroll-state(stuck: top) {
+		.recipe-title-bar > div {
+			visibility: visible;
+		}
+	}
+
+	.recipe-title-bar.is-stuck > div {
+		visibility: visible;
+	}
+</style>

@@ -24,6 +24,7 @@
 		"vite.config.ts",
 		"scripts/*.ts",
 		"src/content.config.ts",
+		"src/data/recipes/*.json",
 		"src/lib/**/*.ts",
 		"src/scripts/blog-image-modal*.ts",
 		"src/scripts/video-modal*.ts",

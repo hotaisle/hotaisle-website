@@ -53,17 +53,22 @@ function enableHeadingLinkCopy(
 
 			// Copy in place; keep modified clicks and the link's context menu native.
 			event.preventDefault();
-			let message: string;
+			let result: 'success' | 'error';
 			try {
 				await view.navigator.clipboard.writeText(link.href);
-				message = 'Copied URL to clipboard';
+				result = 'success';
 			} catch {
-				message = 'Couldn’t copy. Use “Copy link” from the link menu.';
+				result = 'error';
 			}
 			if (signal.aborted) {
 				return;
 			}
 			fade?.cancel();
+			status.dataset.copyStatus = result;
+			const message =
+				result === 'success'
+					? 'Copied URL to clipboard'
+					: 'Couldn’t copy. Use “Copy link” from the link menu.';
 			// VoiceOver may skip identical consecutive announcements.
 			const announcement = message === previousMessage ? `${message}\u00a0` : message;
 			status.textContent = announcement;
@@ -83,6 +88,7 @@ function enableHeadingLinkCopy(
 				return;
 			}
 			status.textContent = '';
+			delete status.dataset.copyStatus;
 			animation.cancel();
 			fade = undefined;
 		},

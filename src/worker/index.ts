@@ -1,7 +1,12 @@
+import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
+import { MODEL_EMAIL_PATH, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { INQUIRY_PATHS } from '@/lib/inquiry.ts';
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
+import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 import type { InquiryBindings } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
+import type { ModelFitBindings } from '@/worker/model-fit.ts';
+import { handleModelFit } from '@/worker/model-fit.ts';
 import type { AttributionBindings } from '@/worker/rental-attribution.ts';
 import { handleRentalAttribution } from '@/worker/rental-attribution.ts';
 import { handleTerminalRequest } from '@/worker/terminal.ts';
@@ -23,7 +28,7 @@ const MACHINE_STATUS_PATH = `${API_BASE_PATH}/machine-status`;
 const WEBSOCKET_PATH = `${API_BASE_PATH}/ws`;
 const TERMINAL_PATH = `${API_BASE_PATH}/terminal`;
 
-interface Env extends InquiryBindings, AttributionBindings {
+interface Env extends InquiryBindings, AttributionBindings, ModelFitBindings {
 	ASSETS: FetcherLike;
 	HOTAISLE_WEBSITE_SECRET?: string;
 	MACHINE_STATUS_HUB: DurableObjectNamespaceLike;
@@ -37,6 +42,14 @@ interface ExecutionContextLike {
 const worker = {
 	async fetch(request: Request, env?: Env, _ctx?: ExecutionContextLike): Promise<Response> {
 		const requestUrl = new URL(request.url);
+
+		if (requestUrl.pathname === CLOUD_INIT_PATH) {
+			return handleFitCloudInit(request, requestUrl.searchParams);
+		}
+
+		if (requestUrl.pathname === MODEL_LOOKUP_PATH || requestUrl.pathname === MODEL_EMAIL_PATH) {
+			return await handleModelFit(request, env);
+		}
 
 		if (requestUrl.pathname === '/api/attribution') {
 			return await handleRentalAttribution(request, env);
