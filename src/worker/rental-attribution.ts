@@ -1,4 +1,4 @@
-import { FIT_COUNTERS } from '@/lib/fit-analytics.ts';
+import { FIT_ACTIONS, FIT_COUNTERS } from '@/lib/fit-analytics.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 import { METRICS_PATH, SITE_COUNTERS } from '@/lib/site-counts.ts';
 
@@ -41,6 +41,22 @@ function device(agent: string) {
 		return 'tablet';
 	}
 	return MOBILE.test(agent) ? 'mobile' : 'desktop';
+}
+
+function fitAction(fields: URLSearchParams) {
+	const visit = fields.get('visit') ?? '';
+	const placement = fields.get('placement');
+	const first = fields.get('start') === '1';
+	const action = FIT_ACTIONS.find((value) => value === fields.get('action'));
+	if (
+		fields.size !== (first ? 5 : 4) ||
+		!VISIT_PATTERN.test(visit) ||
+		!(placement === 'homepage' || placement === 'standalone') ||
+		!action
+	) {
+		return null;
+	}
+	return { visit, placement, action, ...(first ? { start: crypto.randomUUID() } : {}) };
 }
 
 function excluded(headers: Headers, agent: string) {
@@ -185,6 +201,14 @@ export async function handleRentalAttribution(request: Request, env?: Attributio
 		const fields = new URLSearchParams(body);
 		const kind = fields.get('kind');
 		const at = Date.now();
+		if (kind === 'model_fit') {
+			const fit = fitAction(fields);
+			if (!fit) {
+				return response(400);
+			}
+			await env.ATTRIBUTION_QUEUE.send({ v: 1, kind, at, ...fit });
+			return response(204);
+		}
 		if (kind === 'console_click') {
 			const visit = fields.get('visit') ?? '';
 			if (!VISIT_PATTERN.test(visit)) {

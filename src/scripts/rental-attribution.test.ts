@@ -1,7 +1,8 @@
 /// <reference types="bun-types" />
 import { describe, expect, setSystemTime, test } from 'bun:test';
 import { Window } from 'happy-dom';
-import { prepareRentalLinks, rentalVisit } from '@/scripts/rental-attribution.ts';
+import { VISIT_PATTERN } from '@/lib/rental-campaign.ts';
+import { prepareRentalLinks, recordFitAction, rentalVisit } from '@/scripts/rental-attribution.ts';
 
 const landing =
 	'https://hotaisle.xyz/quick-start?utm_source=twitter&utm_medium=paid_social&utm_campaign=mi300x_rentals&utm_term=gpu_inference&utm_content=fetch_more_memory_339&private=omit';
@@ -157,6 +158,67 @@ describe('rental handoff', () => {
 			setSystemTime();
 			await homepage.happyDOM.close();
 			await next.happyDOM.close();
+		}
+	});
+});
+
+describe('calculator handoff', () => {
+	test('an interaction during a tagged landing uses that campaign after it resolves', async () => {
+		const page = new Window({ url: landing });
+		try {
+			const doc = page.document as unknown as Document;
+			const pending = Promise.withResolvers<Response>();
+			const calls: URLSearchParams[] = [];
+			stubAttribution(page, calls);
+			const capture = page.fetch;
+			Object.assign(page, { fetch: () => pending.promise });
+			const preparing = prepareRentalLinks(doc);
+			if (!doc.defaultView) {
+				throw new Error('Missing window');
+			}
+			const selecting = recordFitAction(doc.defaultView, 'homepage', 'preset');
+			Object.assign(page, { fetch: capture });
+			pending.resolve(new Response(visit));
+			await Promise.all([preparing, selecting]);
+			expect(calls.map((body) => Object.fromEntries(body))).toEqual([
+				{ kind: 'model_fit', placement: 'homepage', action: 'preset', visit },
+			]);
+			expect(rentalVisit(doc.defaultView)).toBe(visit);
+		} finally {
+			await page.happyDOM.close();
+		}
+	});
+	test('a first Quick Start click persists synchronously and a later tagged landing supersedes it', async () => {
+		const page = new Window({ url: 'https://hotaisle.xyz/' });
+		const next = new Window({ url: 'https://hotaisle.xyz/quick-start' });
+		try {
+			const calls: URLSearchParams[] = [];
+			stubAttribution(page, calls);
+			stubAttribution(next, calls);
+			const site = (page.document as unknown as Document).defaultView;
+			const doc = next.document as unknown as Document;
+			if (!(site && doc.defaultView)) {
+				throw new Error('Missing window');
+			}
+			const send = recordFitAction(site, 'homepage', 'quick_start');
+			copyPersistentStorage(page, next);
+			await send;
+			await prepareRentalLinks(doc);
+			const reference = rentalVisit(doc.defaultView) ?? '';
+			expect(reference).toMatch(VISIT_PATTERN);
+			expect(calls.map((body) => Object.fromEntries(body))).toEqual([
+				{
+					kind: 'model_fit',
+					placement: 'homepage',
+					action: 'quick_start',
+					visit: reference,
+				},
+			]);
+			next.history.replaceState(null, '', landing);
+			await prepareRentalLinks(doc);
+			expect(rentalVisit(doc.defaultView)).toBe(visit);
+		} finally {
+			await Promise.all([page.happyDOM.close(), next.happyDOM.close()]);
 		}
 	});
 });

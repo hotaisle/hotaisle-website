@@ -1,12 +1,16 @@
+import type { FitAction, FitPlacement } from '@/lib/fit-analytics.ts';
 import { investorCampaign } from '@/lib/investor-campaign.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
+import { SITE_ORIGINS } from '@/lib/site-counts.ts';
 
 const ENDPOINT = '/api/attribution';
 const CONSOLE = 'https://console.hotaisle.app';
-const SITE_ORIGINS = ['https://hotaisle.xyz', 'https://www.hotaisle.xyz'];
 const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"])`;
 const VISIT_KEY = 'hotaisle:rental-visit';
 const INVESTOR_KEY = 'hotaisle:investor-campaign';
+
+const preparing = new WeakMap<Window, Promise<string | undefined>>();
+const wired = new WeakSet<HTMLAnchorElement>();
 
 function forgetCampaign(site: Window) {
 	site.localStorage.removeItem(VISIT_KEY);
@@ -14,12 +18,16 @@ function forgetCampaign(site: Window) {
 	site.sessionStorage.removeItem(VISIT_KEY);
 }
 
-function canMeasure(site: Window) {
-	if (optedOut(site)) {
-		forgetCampaign(site);
+export function canMeasure(site: Window) {
+	try {
+		if (optedOut(site)) {
+			forgetCampaign(site);
+			return false;
+		}
+		return true;
+	} catch {
 		return false;
 	}
-	return true;
 }
 
 export function rentalVisit(site: Window): string | null {
@@ -131,11 +139,57 @@ async function startRentalVisit(site: Window & typeof globalThis, params: URLSea
 		) {
 			site.localStorage.setItem(VISIT_KEY, visit);
 			site.dispatchEvent(new site.Event('hotaisle:attribution-ready'));
+			return visit;
 		}
 	} finally {
 		if (site.localStorage.getItem(VISIT_KEY) === marker) {
 			site.localStorage.removeItem(VISIT_KEY);
 		}
+	}
+}
+
+// An untagged calculator visit is independent of campaign acquisition. Generate its
+// random reference synchronously so even a first click through Quick Start can carry
+// it across navigation. This reference conveys no permissions or billing information.
+export async function recordFitAction(
+	site: Window & typeof globalThis,
+	placement: FitPlacement,
+	action: FitAction,
+	first = false
+) {
+	try {
+		if (!(SITE_ORIGINS.includes(site.location.origin) && canMeasure(site))) {
+			return;
+		}
+		const pending = preparing.get(site);
+		const visit = pending ? await pending : rentalVisit(site);
+		if (pending && (!visit || visit !== rentalVisit(site))) {
+			return;
+		}
+		let reference = visit;
+		if (!reference) {
+			if (
+				site.localStorage.getItem(VISIT_KEY) ||
+				new URLSearchParams(site.location.search).has('utm_source')
+			) {
+				return;
+			}
+			reference = site.crypto.randomUUID().replaceAll('-', '');
+			site.localStorage.setItem(VISIT_KEY, reference);
+			site.dispatchEvent(new site.Event('hotaisle:attribution-ready'));
+		}
+		await post(
+			site,
+			new URLSearchParams({
+				kind: 'model_fit',
+				visit: reference,
+				placement,
+				action,
+				...(first ? { start: '1' } : {}),
+			})
+		);
+	} catch {
+		// Storage, queue and network availability must never block the calculator.
 	}
 }
 
@@ -172,6 +226,10 @@ function attachRentalHandoff(doc: Document, site: Window) {
 		}
 	};
 	for (const link of doc.querySelectorAll<HTMLAnchorElement>(CONSOLE_LINKS)) {
+		if (wired.has(link)) {
+			continue;
+		}
+		wired.add(link);
 		link.addEventListener('click', click);
 		link.addEventListener('auxclick', click);
 	}
@@ -185,11 +243,23 @@ export async function prepareRentalLinks(doc: Document) {
 	}
 	try {
 		const params = new URLSearchParams(site.location.search);
-		if (params.has('utm_source')) {
-			await startRentalVisit(site, params);
-		}
-		if (rentalVisit(site)) {
+		if (
+			rentalVisit(site) ||
+			params.has('utm_source') ||
+			doc.querySelector('[data-fit-calculator]')
+		) {
 			attachRentalHandoff(doc, site);
+		}
+		if (params.has('utm_source')) {
+			const pending = startRentalVisit(site, params);
+			preparing.set(site, pending);
+			try {
+				await pending;
+			} finally {
+				if (preparing.get(site) === pending) {
+					preparing.delete(site);
+				}
+			}
 		}
 	} catch {
 		/* Privacy mode, denied storage and network failures keep the original link. */

@@ -94,6 +94,27 @@ describe('anonymous calculator counts', () => {
 			expect(events).toEqual([]);
 		}
 	);
+	test('never promotes opt-outs to attributable starts and honors rate limits', async () => {
+		const { events, env } = capture();
+		const fields = {
+			kind: 'model_fit',
+			placement: 'homepage',
+			visit: 'a'.repeat(32),
+			action: 'fit_1',
+			start: '1',
+		};
+		await handleRentalAttribution(request(fields, { DNT: '1' }), env);
+		await handleRentalAttribution(request(fields, { 'Sec-GPC': '1' }), env);
+		expect(events).toEqual([]);
+		expect((await handleRentalAttribution(request(fields), env)).status).toBe(204);
+		expect(events).toMatchObject([{ kind: 'model_fit', start: expect.any(String) }]);
+		expect(
+			(await handleRentalAttribution(request({ ...fields, start: 'private' }), env)).status
+		).toBe(400);
+		env.ATTRIBUTION_LIMIT.limit = () => Promise.resolve({ success: false });
+		expect((await handlePageCounts(counter(), env)).status).toBe(429);
+		expect(events).toHaveLength(1);
+	});
 });
 
 describe('website counters and inquiry confirmations', () => {
@@ -167,6 +188,33 @@ describe('website counters and inquiry confirmations', () => {
 });
 
 describe('rental attribution endpoint', () => {
+	const fit = {
+		kind: 'model_fit',
+		visit: 'a'.repeat(32),
+		placement: 'homepage',
+		action: 'fit_4',
+	};
+	test.each(['homepage', 'standalone'])(
+		'forwards only fixed calculator values on %s',
+		async (placement) => {
+			const { env, events } = capture();
+			expect(
+				(await handleRentalAttribution(request({ ...fit, placement }), env)).status
+			).toBe(204);
+			expect(events).toEqual([{ ...fit, placement, at: expect.any(Number), v: 1 }]);
+		}
+	);
+	test.each([
+		{ ...fit, action: 'rental_created' },
+		{ ...fit, visit: 'private' },
+		{ ...fit, action: 'fit_77' },
+		{ ...fit, placement: 'https://example.com' },
+		{ ...fit, input: 'private/model' },
+	])('rejects unexpected calculator data %o', async (fields) => {
+		const { env, events } = capture();
+		expect((await handleRentalAttribution(request(fields), env)).status).toBe(400);
+		expect(events).toEqual([]);
+	});
 	test('mints an opaque reference and forwards only bounded campaign values', async () => {
 		const { env, events } = capture();
 		const reply = await handleRentalAttribution(
