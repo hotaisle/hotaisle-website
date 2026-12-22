@@ -1,3 +1,5 @@
+import { countCapacity } from '@/scripts/site-counts.ts';
+
 interface MachineStatusScriptConfig {
 	apiBasePath: string;
 	enabled: boolean;
@@ -229,16 +231,18 @@ export function initializeMachineStatusScript(config: MachineStatusScriptConfig)
 			'aria-label',
 			`${formatDisplayLabel(machineEvent)} ${statusLabel}. Open quick start.`
 		);
-		homeSignal.addEventListener('click', () => {
+		const openQuickStart = () => {
+			countCapacity(window, machineEvent.status, true);
 			window.location.assign(HOME_SIGNAL_LINK_PATH);
-		});
+		};
+		homeSignal.addEventListener('click', openQuickStart);
 		homeSignal.addEventListener('keydown', (event) => {
 			if (event.key !== 'Enter' && event.key !== ' ') {
 				return;
 			}
 
 			event.preventDefault();
-			window.location.assign(HOME_SIGNAL_LINK_PATH);
+			openQuickStart();
 		});
 
 		dismissButton.className = 'ha-machine-home-signal__dismiss';
@@ -294,6 +298,7 @@ export function initializeMachineStatusScript(config: MachineStatusScriptConfig)
 
 		homeSignal.getBoundingClientRect();
 		homeSignal.classList.add('is-active');
+		countCapacity(window, machineEvent.status);
 
 		window.setTimeout(() => {
 			dismissHomeSignal(homeSignal);

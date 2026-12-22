@@ -4,6 +4,7 @@ import { initializeMachineStatusScript } from '@/scripts/machine-status.ts';
 import { initializeMobileNavScript } from '@/scripts/mobile-nav.ts';
 import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
 import { initializeSearchScript } from '@/scripts/search.ts';
+import { initializeSiteCounts } from '@/scripts/site-counts.ts';
 import { initializeVideoModalScript } from '@/scripts/video-modal.ts';
 import { initializeWebMcpScript } from '@/scripts/webmcp.ts';
 
@@ -47,6 +48,7 @@ initializeCopyCommandScript();
 initializeMobileNavScript();
 initializeWebMcpScript();
 void prepareRentalLinks(document);
+initializeSiteCounts(document);
 
 try {
 	const { apiBasePath, enableWebSocket, searchIndexUrl } = readClientConfig();
