@@ -1,3 +1,4 @@
+import { isFeedbackPlacement } from '@/lib/inquiry.ts';
 import { inquiryCampaign } from '@/scripts/rental-attribution.ts';
 import { trackSiteEvent } from '@/scripts/site-analytics.ts';
 
@@ -102,7 +103,11 @@ export function initializeInquiryForm(doc: Document) {
 		return;
 	}
 	const investor = form.dataset.inquiry === 'investor';
-	const placement = form.dataset.contactPlacement === 'quick_start' ? 'quick_start' : 'contact';
+	const { contactPlacement } = form.dataset;
+	const placement =
+		contactPlacement === 'quick_start' || isFeedbackPlacement(contactPlacement)
+			? contactPlacement
+			: 'contact';
 	const noun = investor ? 'inquiry' : 'message';
 	if (investor) {
 		const lead = fields.querySelector<HTMLInputElement>('#inquiry-lead');

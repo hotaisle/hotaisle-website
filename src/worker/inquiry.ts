@@ -1,8 +1,13 @@
-import { CONTACT_TOPICS, INQUIRY_LIMITS, INQUIRY_PATHS } from '@/lib/inquiry.ts';
+import {
+	CONTACT_TOPICS,
+	FEEDBACK_SUBJECTS,
+	INQUIRY_LIMITS,
+	INQUIRY_PATHS,
+	isFeedbackPlacement,
+} from '@/lib/inquiry.ts';
 import { investorCampaign } from '@/lib/investor-campaign.ts';
+import { formRequestError, isRecord, readBoundedJson, validEmail } from '@/worker/form-request.ts';
 
-const ORIGINS = new Set(['https://hotaisle.xyz', 'https://www.hotaisle.xyz']);
-const EMAIL = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/u;
 const ONE_LINE = /[\r\n\u2028\u2029]/u;
 const MAX_BODY = 12_288;
 
@@ -13,9 +18,14 @@ export interface InquiryMessage {
 	text: string;
 	to: string;
 }
+
+export interface EmailBinding<Message extends InquiryMessage> {
+	send: (email: Message) => Promise<{ messageId: string }>;
+}
+
 export interface InquiryBindings {
 	INQUIRY_DEV_ORIGIN?: string;
-	INQUIRY_EMAIL?: { send: (email: InquiryMessage) => Promise<{ messageId: string }> };
+	INQUIRY_EMAIL?: EmailBinding<InquiryMessage>;
 	INQUIRY_RATE_LIMIT?: { limit: (item: { key: string }) => Promise<{ success: boolean }> };
 }
 
@@ -26,11 +36,11 @@ function result(status: number): Response {
 	);
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value);
-
 function subjectFor(body: Record<string, unknown>, investor: boolean) {
 	if (!investor) {
+		if (isFeedbackPlacement(body.topic)) {
+			return FEEDBACK_SUBJECTS[body.topic];
+		}
 		return CONTACT_TOPICS.find(({ value }) => value === body.topic)?.label;
 	}
 	switch (body.intent) {
@@ -56,9 +66,7 @@ function messageFor(body: unknown, investor: boolean): InquiryMessage | null {
 		typeof name !== 'string' ||
 		name.length > INQUIRY_LIMITS.name ||
 		ONE_LINE.test(name) ||
-		typeof email !== 'string' ||
-		email.length > INQUIRY_LIMITS.email ||
-		!EMAIL.test(email)
+		!validEmail(email)
 	) {
 		return null;
 	}
@@ -97,45 +105,11 @@ function messageFor(body: unknown, investor: boolean): InquiryMessage | null {
 	};
 }
 
-// Read a bounded body even if the request uses chunked transfer encoding.
-async function readInquiry(request: Request): Promise<unknown> {
-	const stream = request.body;
-	if (!stream) {
-		return null;
-	}
-	const decoder = new TextDecoder('utf-8', { fatal: true });
-	let size = 0;
-	let text = '';
-	await stream.pipeTo(
-		new WritableStream<Uint8Array>({
-			write(value) {
-				size += value.byteLength;
-				if (size > MAX_BODY) {
-					throw new RangeError('Inquiry too large');
-				}
-				text += decoder.decode(value, { stream: true });
-			},
-		})
-	);
-	return JSON.parse(text + decoder.decode());
-}
-
 export async function handleInquiry(request: Request, env?: InquiryBindings): Promise<Response> {
-	const { origin, pathname } = new URL(request.url);
-	if (request.method !== 'POST') {
-		return result(405);
-	}
-	if (
-		(!ORIGINS.has(origin) && origin !== env?.INQUIRY_DEV_ORIGIN) ||
-		request.headers.get('Origin') !== origin
-	) {
-		return result(403);
-	}
-	if (
-		request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !==
-		'application/json'
-	) {
-		return result(415);
+	const { pathname } = new URL(request.url);
+	const errorStatus = formRequestError(request, env?.INQUIRY_DEV_ORIGIN);
+	if (errorStatus) {
+		return result(errorStatus);
 	}
 	if (!(env?.INQUIRY_EMAIL && env.INQUIRY_RATE_LIMIT)) {
 		console.error('Inquiry bindings unavailable.', {
@@ -154,7 +128,7 @@ export async function handleInquiry(request: Request, env?: InquiryBindings): Pr
 		console.error('Inquiry rate limit check failed.');
 		return result(503);
 	}
-	const body = await readInquiry(request).catch(() => null);
+	const body = await readBoundedJson(request, MAX_BODY).catch(() => null);
 	const message = messageFor(body, pathname === INQUIRY_PATHS.investor);
 	if (!message) {
 		return result(400);

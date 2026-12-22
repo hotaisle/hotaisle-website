@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { InferenceFeedback } from '@/components/InferenceFeedback.tsx';
 import ContactPage from '@/components/pages/ContactPage.tsx';
 import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
 import QuickStartPage from '@/components/pages/QuickStartPage.tsx';
@@ -15,6 +16,8 @@ const INQUIRY_PAGES = {
 	'/contact': ContactPage,
 	'/investors': InvestorsPage,
 	'/quick-start': QuickStartPage,
+	'/will-it-fit': () => createElement(InferenceFeedback, { placement: 'will_it_fit' }),
+	'/recipes': () => createElement(InferenceFeedback, { placement: 'recipes' }),
 } as const;
 const ORIGIN = 'https://hotaisle.xyz';
 const DEV_ORIGIN = 'https://localhost:4174';
@@ -243,6 +246,7 @@ describe('Contact form', () => {
 		{ message: 'a'.repeat(1201) },
 		{ company: 'one\ntwo' },
 		{ topic: 'lead' },
+		{ topic: 'constructor' },
 		{ fax: 'spam' },
 	])('rejects invalid contact details even with an investor intent %#', async (bad) => {
 		const { env, mail } = inbox();
@@ -255,6 +259,8 @@ describe('Contact form', () => {
 	test.each([
 		['/contact', 'contact'],
 		['/quick-start', 'quick_start'],
+		['/will-it-fit', 'will_it_fit'],
+		['/recipes', 'recipes'],
 	] as const)('tracks two clicks and one lead on %s after retry', async (path, placement) => {
 		const f = createFixture('', path);
 		try {
@@ -280,6 +286,13 @@ describe('Contact form', () => {
 			button.click();
 			await retried;
 			expect(f.mail).toHaveLength(1);
+			expect(f.mail[0].to).toBe('hello@hotaisle.ai');
+			expect(f.mail[0].replyTo).toBe(EMAIL);
+			if (path === '/will-it-fit') {
+				expect(f.mail[0].subject).toContain('Will it fit?');
+			} else if (path === '/recipes') {
+				expect(f.mail[0].subject).toContain('Private inference demo');
+			}
 			expect(f.mail[0].text).toContain('Private text');
 			expect(events()).toEqual([click, click, ['event', 'contact_inquiry_submit', params]]);
 		} finally {
