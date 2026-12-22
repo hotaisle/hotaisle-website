@@ -14,7 +14,11 @@ export function addInlineCopy(code: HTMLElement): void {
 	code.append(controls);
 }
 
-export function initializeCopyCommandScript(): void {
+export function initializeCopyCommandScript(doc: Document = document): void {
+	const site = doc.defaultView;
+	if (!site) {
+		return;
+	}
 	const COPY_BUTTON_SELECTOR = '[data-copy-command-button]';
 	const COPY_TEXT_ATTRIBUTE = 'data-copy-command-text';
 	const COPY_DEFAULT_LABEL_ATTRIBUTE = 'data-copy-default-label';
@@ -29,10 +33,10 @@ export function initializeCopyCommandScript(): void {
 		feedback.textContent = status === 'success' ? 'Copied' : 'Failed';
 		const activeTimeout = button.dataset.copyResetTimeout;
 		if (activeTimeout) {
-			window.clearTimeout(Number(activeTimeout));
+			site.clearTimeout(Number(activeTimeout));
 		}
 
-		const timeoutId = window.setTimeout(() => {
+		const timeoutId = site.setTimeout(() => {
 			delete button.dataset.copyStatus;
 			feedback.textContent =
 				feedback === button
@@ -44,27 +48,30 @@ export function initializeCopyCommandScript(): void {
 		button.dataset.copyResetTimeout = String(timeoutId);
 	};
 
-	for (const code of document.querySelectorAll<HTMLElement>('code[data-inline-command]')) {
+	for (const code of doc.querySelectorAll<HTMLElement>('code[data-inline-command]')) {
 		addInlineCopy(code);
 	}
 
-	document.addEventListener('click', async ({ target }) => {
-		if (!(target instanceof Element)) {
+	doc.addEventListener('click', async ({ target }) => {
+		if (!(target instanceof site.Element)) {
 			return;
 		}
 
 		const button = target.closest(COPY_BUTTON_SELECTOR);
-		if (!(button instanceof HTMLButtonElement)) {
+		if (!(button instanceof site.HTMLButtonElement)) {
 			return;
 		}
 
 		const text = button.getAttribute(COPY_TEXT_ATTRIBUTE) ?? '';
 		try {
-			await navigator.clipboard.writeText(text);
+			await site.navigator.clipboard.writeText(text);
 		} catch {
 			showFeedback(button, 'error');
 			return;
 		}
 		showFeedback(button, 'success');
+		if (text) {
+			button.dispatchEvent(new site.Event('hotaisle:command-copied', { bubbles: true }));
+		}
 	});
 }

@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
 				'/api/machine-status',
 				'/api/model-fit',
 				'/api/model-fit/cloud-init.yaml',
+				'/api/site-metrics',
 				'/api/terminal',
 				'/api/ws',
 			],

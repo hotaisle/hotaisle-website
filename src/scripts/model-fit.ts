@@ -1,3 +1,4 @@
+import type { FitSelection } from '@/lib/fit-analytics.ts';
 import {
 	cloudInitStart,
 	cloudInitUsage,
@@ -28,6 +29,7 @@ import {
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { parseRecipeURL, SGLANG_BROWSE, VLLM_BROWSE } from '@/lib/serving-recipes.ts';
 import { addInlineCopy } from '@/scripts/copy-command.ts';
+import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
 const LOOKUP_FAILURE = 'Hugging Face is unavailable. Try again or select a preset.';
@@ -251,6 +253,7 @@ function renderResult(doc: Document, model: FitModel, settings: FitSettings) {
 	renderCommand(doc, 'check', fit.checkCommand);
 	element(doc, 'gated').hidden = !model.gated;
 	renderMemory(doc, fit);
+	return fit;
 }
 
 function post(site: Window, form: HTMLFormElement, data: Record<string, unknown>) {
@@ -309,7 +312,12 @@ async function lookupModel(
 	return failure;
 }
 
-function setupModelPicker(doc: Document, site: Window, select: (value?: Selection) => void) {
+function setupModelPicker(
+	doc: Document,
+	site: Window,
+	analytics: ReturnType<typeof initializeFitAnalytics>,
+	select: (value?: Selection, selection?: FitSelection) => void
+) {
 	const menu = element<HTMLSelectElement>(doc, 'model');
 	const paste = element<HTMLButtonElement>(doc, 'paste');
 	const form = element<HTMLFormElement>(doc, 'lookup');
@@ -317,7 +325,7 @@ function setupModelPicker(doc: Document, site: Window, select: (value?: Selectio
 	const status = element(doc, 'lookup-status');
 	const button = form.querySelector('button');
 	let version = 0;
-	const clear = () => {
+	const clear = (selection?: FitSelection) => {
 		version += 1;
 		status.textContent = '';
 		repo.setAttribute('aria-invalid', 'false');
@@ -325,13 +333,13 @@ function setupModelPicker(doc: Document, site: Window, select: (value?: Selectio
 		if (button) {
 			button.disabled = false;
 		}
-		select(presetModel(menu.value));
+		select(presetModel(menu.value), selection);
 	};
-	const choose = () => {
+	const choose = (userSelected = false) => {
 		const featured = URL.canParse(menu.value);
 		form.hidden = !!menu.value && !featured;
 		paste.hidden = !form.hidden;
-		clear();
+		clear(userSelected ? 'preset' : undefined);
 		if (featured) {
 			repo.value = menu.value;
 			form.requestSubmit();
@@ -343,7 +351,7 @@ function setupModelPicker(doc: Document, site: Window, select: (value?: Selectio
 		menu.value = '';
 		choose();
 	});
-	menu.addEventListener('change', choose);
+	menu.addEventListener('change', () => choose(true));
 	repo.addEventListener('input', () => {
 		menu.value = '';
 		clear();
@@ -353,7 +361,17 @@ function setupModelPicker(doc: Document, site: Window, select: (value?: Selectio
 		repo.setAttribute('aria-describedby', status.id);
 		status.textContent = message;
 	};
-	repo.addEventListener('invalid', () => invalid(INVALID_ID));
+	const showError = (message: string) => {
+		if (LOOKUP_ERRORS.has(message)) {
+			status.textContent = message;
+		} else {
+			invalid(message);
+		}
+	};
+	repo.addEventListener('invalid', () => {
+		analytics.lookup('unknown', 'invalid');
+		invalid(INVALID_ID);
+	});
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (!button || button.disabled) {
@@ -363,6 +381,7 @@ function setupModelPicker(doc: Document, site: Window, select: (value?: Selectio
 		const recipe = parseRecipeURL(input);
 		const id = recipe?.id ?? repositoryId(input);
 		if (!id) {
+			analytics.lookup('unknown', 'invalid');
 			invalid(lookupHelp(input));
 			repo.focus();
 			return;
@@ -371,21 +390,21 @@ function setupModelPicker(doc: Document, site: Window, select: (value?: Selectio
 		const current = version;
 		button.disabled = true;
 		status.textContent = recipe ? `Loading ${recipe.engine} recipe…` : 'Loading model details…';
+		const source = recipe ? 'recipe' : 'hugging_face';
+		analytics.lookup(source, 'started');
 		const result = await lookupModel(site, form, id, menu.value === input, recipe?.page);
 		if (current !== version) {
 			return;
 		}
 		button.disabled = false;
 		if (typeof result === 'string') {
-			if (LOOKUP_ERRORS.has(result)) {
-				status.textContent = result;
-			} else {
-				invalid(result);
-			}
+			analytics.lookup(source, result === RATE_LIMIT ? 'rate_limited' : 'error');
+			showError(result);
 			return;
 		}
 		status.textContent = '';
-		select(result);
+		analytics.lookup(source, 'success');
+		select(result, source);
 	});
 	menu.value = site.location.hash === '#serving-recipes' ? '' : FIT_MODELS[0].id;
 	choose();
@@ -503,8 +522,16 @@ export function initializeModelFit(doc: Document) {
 	const sglang = element<HTMLInputElement>(doc, 'sglang');
 	const updateOptions = setupModelOptions(doc);
 	setupMemoryHints(doc);
+	const analytics = initializeFitAnalytics(calculator, site);
 	let selected: FitModel | undefined;
+	let latest: { fit: FitEstimate; engine: FitSettings['engine'] } | undefined;
+	const recordResult = (selectedEngine = false) => {
+		if (latest) {
+			analytics.result(latest.fit, latest.engine, selectedEngine);
+		}
+	};
 	const render = () => {
+		latest = undefined;
 		element(doc, 'count').textContent = sequences.value;
 		element(doc, 'result').hidden = !selected;
 		element(doc, 'wait').hidden = !!selected;
@@ -520,9 +547,12 @@ export function initializeModelFit(doc: Document) {
 			context: Number(context.value),
 			sequences: Number(sequences.value),
 		};
-		renderResult(doc, selected, settings);
+		latest = { fit: renderResult(doc, selected, settings), engine: settings.engine };
 	};
-	setupModelPicker(doc, site, (model) => {
+	setupModelPicker(doc, site, analytics, (model, selection) => {
+		if (model && selection) {
+			analytics.select(selection);
+		}
 		const isRecipe = !!model && 'commands' in model;
 		element(doc, 'recipe').hidden = !isRecipe;
 		element(doc, 'recipe-instructions').hidden = !isRecipe;
@@ -532,6 +562,7 @@ export function initializeModelFit(doc: Document) {
 		if (isRecipe) {
 			element(doc, 'actions').hidden = true;
 			selected = undefined;
+			latest = undefined;
 			element(doc, 'result').hidden = false;
 			element(doc, 'wait').hidden = true;
 			renderRecipe(doc, model);
@@ -558,10 +589,18 @@ export function initializeModelFit(doc: Document) {
 			);
 		}
 		render();
+		// The initial preset renders automatically on both pages.
+		if (selection) {
+			recordResult();
+		}
 	});
 	const fields = [sglang, element(doc, 'vllm'), fp8, element(doc, 'bf16'), context, sequences];
 	for (const field of fields) {
 		field.addEventListener('input', render);
+		// Range inputs render continuously. Only count the committed setting.
+		field.addEventListener('change', () =>
+			recordResult(field === sglang || field.id === 'fit-vllm')
+		);
 	}
 	calculator.dataset.ready = 'true';
 	calculator.removeAttribute('inert');

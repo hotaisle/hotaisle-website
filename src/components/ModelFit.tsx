@@ -311,6 +311,7 @@ function RecipeInstructions() {
 			<a
 				className={`${BUTTON} mt-5 py-3`}
 				href="https://console.hotaisle.app"
+				id="fit-console"
 				rel="noopener"
 				target="_blank"
 			>
@@ -490,7 +491,13 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 					</a>
 					.
 				</noscript>
-				<div className="scroll-mt-24" data-fit-calculator id="serving-recipes" inert>
+				<div
+					className="scroll-mt-24"
+					data-fit-calculator
+					data-fit-placement={standalone ? 'standalone' : 'homepage'}
+					id="serving-recipes"
+					inert
+				>
 					<div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] lg:gap-14">
 						<ModelChoices />
 						<div className="bg-card border-border min-w-0 border p-5 sm:p-7">
@@ -631,7 +638,11 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 								</div>
 								<CloudInit />
 								<div className="border-border border-t" id="fit-actions">
-									<AppLink className={LINK} href="/quick-start">
+									<AppLink
+										className={LINK}
+										href="/quick-start"
+										id="fit-quick-start"
+									>
 										Open Quick Start to provision compute{' '}
 										<ArrowRight aria-hidden="true" size={17} />
 									</AppLink>
