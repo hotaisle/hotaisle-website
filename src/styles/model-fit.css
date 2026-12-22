@@ -1,0 +1,66 @@
+@media (scripting: none) {
+	[data-fit-calculator] {
+		display: none;
+	}
+}
+
+#fit-hardware strong {
+	display: inline-block;
+	font-variant-numeric: tabular-nums;
+	color: var(--hot-orange-contrast);
+}
+
+.fit-count-changed {
+	animation: fit-count-accent 650ms ease-out;
+}
+
+@keyframes fit-count-accent {
+	from {
+		color: var(--foreground);
+	}
+}
+
+.fit-memory-bar {
+	--interest-delay: 100ms 150ms;
+}
+
+.fit-memory-bar:has([aria-expanded="true"]) {
+	--interest-delay: 0s 150ms;
+}
+
+@supports (position-area: block-start) {
+	.fit-memory-bar [popover] {
+		inset: auto;
+		margin: 0 0.5rem;
+		position-area: block-start;
+		position-try-fallbacks: flip-block;
+	}
+}
+
+@supports not selector(:popover-open) {
+	.fit-memory-bar [popover]:not(.\:popover-open) {
+		display: none;
+	}
+}
+
+/* Keep native range input behavior and the full touch target on older engines. */
+@supports not (accent-color: auto) {
+	#fit-sequences {
+		appearance: none;
+		background:
+			linear-gradient(var(--muted-foreground), var(--muted-foreground))
+			center / 100% 3px no-repeat;
+	}
+
+	#fit-sequences::-webkit-slider-thumb {
+		width: 1.25rem;
+		height: 1.25rem;
+		appearance: none;
+		background: var(--hot-orange-contrast);
+		border-radius: 50%;
+	}
+
+	#fit-sequences::-moz-range-thumb {
+		background: var(--hot-orange-contrast);
+	}
+}

@@ -3,6 +3,7 @@ import { AppLink } from '@/components/AppLink.tsx';
 import { ConsoleLink } from '@/components/ConsoleLink.tsx';
 import CopyCommand from '@/components/CopyCommand.tsx';
 import { EmbeddedTerminal } from '@/components/EmbeddedTerminal.tsx';
+import { InferenceLinks } from '@/components/InferenceLinks.tsx';
 import { InquiryForm } from '@/components/InquiryForm.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { ResourceLinkList } from '@/components/ResourceLinkList.tsx';
@@ -12,6 +13,7 @@ import { CONSOLE_WALKTHROUGH } from '@/lib/console-walkthrough.ts';
 import { createPageMetadata } from '@/lib/metadata.ts';
 import { MI300X_BARE_METAL_PRICE, MI300X_BARE_METAL_TERMS } from '@/lib/pricing.ts';
 
+const MODEL_FIT_PATH = '/will-it-fit';
 const CONSOLE_SCREENSHOT = {
 	alt: 'Hot Aisle web console showing a running MI300X machine, its SSH command, GPU usage, and a server illustration',
 	dark: '/assets/quickstart/hotaisle-console-dark.jpg',
@@ -40,6 +42,13 @@ const FIRST_LAUNCH_STEPS = [
 ] as const;
 
 const NEXT_STEP_RESOURCES = [
+	{
+		description:
+			'See how many MI300X GPUs your model needs and how much they’ll cost per hour.',
+		href: MODEL_FIT_PATH,
+		label: 'Open GPU memory calculator',
+		title: 'Will it fit?',
+	},
 	{
 		description:
 			'Start your container with an external volume so your work remains available after the container exits.',
@@ -96,8 +105,12 @@ const PROGRAMMATIC_RESOURCES = [
 		label: 'View CLI',
 		title: 'CLI',
 	},
+] as const;
+
+const VM_PROGRAMMATIC_RESOURCES = [
+	...PROGRAMMATIC_RESOURCES,
 	{
-		description: 'Configure an instance at first boot with repeatable cloud-init templates.',
+		description: 'Configure a VM at first boot with repeatable cloud-init templates.',
 		href: 'https://github.com/hotaisle/cloud-init-templates',
 		label: 'View templates',
 		title: 'Cloud-init templates',
@@ -117,7 +130,7 @@ export default function QuickStartPage() {
 	return (
 		<div className="bg-background text-foreground">
 			<div className="container mx-auto max-w-6xl px-6">
-				<header className="border-border border-b pt-8 pb-8 md:pt-14 md:pb-10">
+				<header className="border-border border-b pt-8 pb-6 md:pt-14">
 					<div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
 						<div>
 							<h1 className="text-foreground text-4xl font-black tracking-tighter sm:text-6xl xl:text-7xl">
@@ -147,14 +160,22 @@ export default function QuickStartPage() {
 									{MI300X_BARE_METAL_TERMS}
 								</p>
 							</div>
-							<ConsoleLink
-								className="bg-foreground text-background focus-visible:outline-hot-orange-contrast mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 px-6 py-3 text-lg font-semibold transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto"
-								placement="hero"
-							>
-								<span data-quick-start="general">Open web console</span>
-								<span data-quick-start="rental">Launch your server</span>
-								<ArrowUpRight aria-hidden="true" size={20} />
-							</ConsoleLink>
+							<div className="mt-6 grid max-w-lg gap-3 sm:w-fit">
+								<ConsoleLink
+									className="bg-foreground text-background focus-visible:outline-hot-orange-contrast inline-flex min-h-12 items-center justify-center gap-3 px-6 py-3 text-lg font-semibold transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4"
+									placement="hero"
+								>
+									<span data-quick-start="general">Open web console</span>
+									<span data-quick-start="rental">Launch your server</span>
+									<ArrowUpRight aria-hidden="true" size={20} />
+								</ConsoleLink>
+								<div
+									className="grid gap-3 sm:grid-cols-2"
+									data-quick-start="general"
+								>
+									<InferenceLinks modelFitHref={MODEL_FIT_PATH} />
+								</div>
+							</div>
 						</div>
 						<div className="mx-auto w-full max-w-md" data-quick-start="rental">
 							<img
@@ -349,11 +370,11 @@ export default function QuickStartPage() {
 								Next steps
 							</h2>
 							<p className="text-muted-foreground mt-6 max-w-md text-lg leading-relaxed">
-								Your VM already comes with a recent ROCm setup, and Docker or Podman
-								is ready to go. AMD recommends using their dev containers, which is
-								a lot easier than installing everything by hand, and their docs are
-								solid. If you have any feedback, we’d be happy to pass it along to
-								them.
+								Your machine already comes with a recent ROCm setup, and Docker or
+								Podman is ready to go. AMD recommends using their dev containers,
+								which is a lot easier than installing everything by hand, and their
+								docs are solid. If you have any feedback, we’d be happy to pass it
+								along to them.
 							</p>
 						</div>
 						<div className="pb-10 lg:py-10 lg:pl-16">
@@ -367,12 +388,20 @@ export default function QuickStartPage() {
 								Build from your own tooling
 							</h2>
 							<p className="text-muted-foreground mt-6 max-w-md text-lg leading-relaxed">
-								The same platform is available through the API, CLI, and cloud-init
-								templates.
+								Use the API and CLI to automate your deployments.
+								<span data-quick-start="general">
+									{' '}
+									You can configure VMs at first boot with cloud-init templates.
+								</span>
 							</p>
 						</div>
 						<div className="pb-10 lg:py-10 lg:pl-16">
-							<ResourceLinkList resources={PROGRAMMATIC_RESOURCES} />
+							<div data-quick-start="general">
+								<ResourceLinkList resources={VM_PROGRAMMATIC_RESOURCES} />
+							</div>
+							<div data-quick-start="rental">
+								<ResourceLinkList resources={PROGRAMMATIC_RESOURCES} />
+							</div>
 						</div>
 					</div>
 				</section>

@@ -1,0 +1,24 @@
+---
+import { InferenceFeedback } from "@/components/InferenceFeedback.tsx";
+import { ModelFit } from "@/components/ModelFit.tsx";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { createPageMetadata } from "@/lib/metadata.ts";
+
+const metadata = createPageMetadata({
+	description:
+		"Estimate MI300X memory, GPU count and hourly cost for Hugging Face models. Load recipes from vLLM and the SGLang Cookbook.",
+	path: "/will-it-fit",
+	title: "Will it fit? MI300X GPU memory calculator | Hot Aisle",
+});
+---
+
+<BaseLayout metadata={metadata}>
+	<ModelFit standalone />
+	<InferenceFeedback placement="will_it_fit" />
+	<script src="../scripts/model-fit-client.ts"></script>
+	<script>
+		import { initializeInquiryForm } from "@/scripts/inquiry-form.ts";
+
+		initializeInquiryForm(document);
+	</script>
+</BaseLayout>

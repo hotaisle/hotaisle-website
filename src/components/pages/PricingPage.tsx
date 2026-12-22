@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react';
-import { AppLink } from '@/components/AppLink.tsx';
+import { Calculator, Check } from 'lucide-react';
+import { AppLink, SECONDARY_LINK } from '@/components/AppLink.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 import {
 	MI300X_BARE_METAL_PRICE,
@@ -59,14 +59,23 @@ export default function PricingPage() {
 	return (
 		<div className="animation-fade-in bg-background text-foreground pb-12">
 			{/* Hero Header */}
-			<div className="border-border relative overflow-hidden border-b px-6 py-14 text-center md:py-16">
+			<div className="relative overflow-hidden px-6 py-14 text-center md:py-16">
 				<div className="via-background to-background absolute inset-0 bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-neutral-200 opacity-80 dark:from-neutral-900 dark:via-neutral-950 dark:to-neutral-950" />
 
-				<div className="relative z-10 mx-auto max-w-4xl">
-					<h1 className="mb-6 text-4xl font-black tracking-tighter sm:text-5xl md:text-7xl">
+				<div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6">
+					<h1 className="text-4xl font-black tracking-tighter sm:text-5xl md:text-7xl">
 						Transparent <span className="text-hot-orange">Pricing</span>
 					</h1>
-					<div className="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-4 text-left md:grid-cols-2">
+					<AppLink
+						className={`${SECONDARY_LINK} justify-center gap-3 px-5 py-3 text-lg`}
+						href="/will-it-fit"
+					>
+						<Calculator aria-hidden="true" className="size-5 shrink-0" />
+						<span className="text-balance">
+							Estimate GPU memory and cost for your model
+						</span>
+					</AppLink>
+					<div className="grid w-full max-w-3xl grid-cols-1 gap-4 text-left md:grid-cols-2">
 						<div className="border-border bg-card/90 rounded-lg border p-5 backdrop-blur-sm">
 							<p className="text-hot-orange-contrast text-sm font-bold tracking-wide uppercase">
 								Virtual machines
@@ -240,7 +249,7 @@ export default function PricingPage() {
 
 			{/* Features List */}
 			<div className="container mx-auto mt-12 max-w-7xl px-6">
-				<section className="border-border border-y py-12">
+				<section className="border-border border-t py-12">
 					<h2 className="text-foreground text-4xl font-black md:text-5xl">
 						All plans <span className="text-hot-orange-contrast">include</span>
 					</h2>

@@ -1,4 +1,6 @@
 import { AppLink } from '@/components/AppLink.tsx';
+import { InferenceLinks } from '@/components/InferenceLinks.tsx';
+import { ModelFit } from '@/components/ModelFit.tsx';
 import { VideoPreview } from '@/components/VideoPreview.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 import { fingerprintPublicAsset } from '@/lib/versioned-public-asset.ts';
@@ -100,19 +102,20 @@ export default function Home() {
 						<h1 className="max-w-2xl text-6xl leading-[1.02] font-semibold sm:text-7xl lg:text-8xl">
 							Your GPUs can take the night shift
 						</h1>
-						<div className="mt-9 flex flex-wrap gap-3">
+						<div className="mt-9 grid max-w-lg gap-3 sm:grid-cols-2">
 							<AppLink
-								className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 px-6 py-3 text-base font-medium transition-opacity hover:opacity-80"
+								className="bg-foreground text-background inline-flex min-h-12 items-center justify-center px-4 py-3 text-base font-medium transition-opacity hover:opacity-80"
 								href="/quick-start"
 							>
 								Launch compute
 							</AppLink>
 							<AppLink
-								className="border-border hover:bg-muted inline-flex min-h-12 items-center gap-2 border px-6 py-3 text-base font-medium transition-colors"
+								className="border-border hover:bg-muted inline-flex min-h-12 items-center justify-center border px-4 py-3 text-base font-medium transition-colors"
 								href="/contact"
 							>
 								Talk to an engineer
 							</AppLink>
+							<InferenceLinks modelFitHref="#will-it-fit" />
 						</div>
 					</div>
 
@@ -187,6 +190,8 @@ export default function Home() {
 					</div>
 				</div>
 			</section>
+
+			<ModelFit />
 
 			<section className="border-border bg-muted/70 border-b">
 				<div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">

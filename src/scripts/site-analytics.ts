@@ -9,6 +9,7 @@ type AnalyticsWindow = Window & {
 };
 
 type SiteEvent =
+	| { name: 'model_fit_email_sent'; placement: 'home' | 'will_it_fit' }
 	| { name: 'contact_submit_click' | 'contact_inquiry_submit'; placement: ContactPlacement }
 	| {
 			name: 'investor_cta_click' | 'investor_email_click' | 'investor_inquiry_submit';
