@@ -188,6 +188,19 @@ export default function InferenceRecipe({ recipe }: { recipe: DemoRecipe }) {
 						instructions tell it to get your approval before renting a VM, run this
 						example and confirm the rental ended.
 					</p>
+					<p className="mt-4">
+						With Homebrew, run <code data-inline-command>{CLI_BREW_INSTALL}</code>. For
+						Linux packages or a binary download, see the{' '}
+						<a className={LINK} href={CLI_INSTALL_URL} rel="noopener" target="_blank">
+							Hot Aisle CLI installation guide
+						</a>
+						.
+					</p>
+					<p className="mt-4">
+						Use a funded team and a registered SSH key. Keep credentials and sensitive
+						prompts out of the assistant. For your own prompts, use the interactive SSH
+						session directly.
+					</p>
 					<div className="mt-5 flow-root">
 						<div className="float-start me-5">
 							<Copy label="Copy AI setup prompt" primary value={plainText(prompt)} />
@@ -206,22 +219,9 @@ export default function InferenceRecipe({ recipe }: { recipe: DemoRecipe }) {
 						</details>
 					</div>
 					<h3 className="mt-6 text-lg font-semibold">What the model will receive</h3>
-					<blockquote className="border-hot-orange-contrast mt-3 mb-6 border-l-2 pl-5">
+					<blockquote className="border-hot-orange-contrast mt-3 border-l-2 pl-5">
 						{recipe.sample}
 					</blockquote>
-					<p>
-						With Homebrew, run <code data-inline-command>{CLI_BREW_INSTALL}</code>. For
-						Linux packages or a binary download, see the{' '}
-						<a className={LINK} href={CLI_INSTALL_URL} rel="noopener" target="_blank">
-							Hot Aisle CLI installation guide
-						</a>
-						.
-					</p>
-					<p className="mt-4">
-						Use a funded team and a registered SSH key. Keep credentials and sensitive
-						prompts out of the assistant. For your own prompts, use the interactive SSH
-						session directly.
-					</p>
 				</section>
 				<VerifyDemo />
 			</div>
