@@ -85,6 +85,7 @@ const worker = {
 };
 
 export default worker;
+export { ModelFitLimiter } from '@/worker/model-fit-limiter.ts';
 
 export class MachineStatusHub {
 	private readonly state: DurableObjectState;

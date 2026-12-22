@@ -1,6 +1,7 @@
 import type { FitModel } from '@/lib/fit-models.ts';
 import {
 	MODEL_EMAIL_PATH,
+	MODEL_LOOKUP_PATH,
 	MODEL_REFRESH_MESSAGE,
 	presetModel,
 	repositoryId,
@@ -12,17 +13,17 @@ import { fitExample } from '@/worker/fit-examples.ts';
 import { formRequestError, isRecord, readBoundedJson, validEmail } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import { loadFitModel, ModelLookupError } from '@/worker/hugging-face.ts';
-import type { EmailBinding, InquiryBindings } from '@/worker/inquiry.ts';
+import type { EmailBinding } from '@/worker/inquiry.ts';
 import type { SetupMessage } from '@/worker/model-fit-email.ts';
 import { setupMessage } from '@/worker/model-fit-email.ts';
+import type { ModelFitLimiter } from '@/worker/model-fit-limiter.ts';
 import { loadSglangRecipe } from '@/worker/sglang-recipes.ts';
 import { loadVllmRecipe } from '@/worker/vllm-recipes.ts';
 
 export interface ModelFitBindings {
 	INQUIRY_DEV_ORIGIN?: string;
 	MODEL_FIT_EMAIL?: EmailBinding<SetupMessage>;
-	MODEL_FIT_EMAIL_LIMIT?: InquiryBindings['INQUIRY_RATE_LIMIT'];
-	MODEL_FIT_LIMIT?: InquiryBindings['INQUIRY_RATE_LIMIT'];
+	MODEL_FIT_LIMITS?: { getByName: (name: string) => Pick<ModelFitLimiter, 'fetch'> };
 }
 
 function result(
@@ -35,11 +36,23 @@ function result(
 	});
 }
 
-// Limit repeated deliveries without putting addresses into rate-limit keys.
-async function recipientKey(email: string) {
-	const bytes = new TextEncoder().encode(email.toLowerCase());
+async function checkLimit(
+	env: ModelFitBindings,
+	path: typeof MODEL_EMAIL_PATH | typeof MODEL_LOOKUP_PATH,
+	kind: 'ip' | 'recipient',
+	address: string
+) {
+	if (!env.MODEL_FIT_LIMITS) {
+		return result(503);
+	}
+	const bytes = new TextEncoder().encode(address.toLowerCase());
 	const digest = await crypto.subtle.digest('SHA-256', bytes);
-	return `recipient:${new Uint8Array(digest).toHex()}`;
+	const key = `${kind}:${new Uint8Array(digest).toHex()}`;
+	const limiter = env.MODEL_FIT_LIMITS.getByName(key);
+	const { status } = await limiter.fetch(new Request(`https://model-fit.internal${path}`));
+	if (status !== 204) {
+		return result(status === 429 ? 429 : 503);
+	}
 }
 
 async function emailSetup(id: string, body: Record<string, unknown>, env: ModelFitBindings) {
@@ -52,12 +65,12 @@ async function emailSetup(id: string, body: Record<string, unknown>, env: ModelF
 	if (model.revision !== body.revision) {
 		return result(409);
 	}
-	if (!(env.MODEL_FIT_EMAIL && env.MODEL_FIT_EMAIL_LIMIT)) {
+	if (!env.MODEL_FIT_EMAIL) {
 		return result(503);
 	}
-	const key = await recipientKey(body.email);
-	if (!(await env.MODEL_FIT_EMAIL_LIMIT.limit({ key })).success) {
-		return result(429);
+	const denied = await checkLimit(env, MODEL_EMAIL_PATH, 'recipient', body.email);
+	if (denied) {
+		return denied;
 	}
 	const settings = parseSettings(model, body);
 	const message = settings && setupMessage(body.email, model, settings);
@@ -100,15 +113,20 @@ export async function handleModelFit(
 	if (status) {
 		return result(status);
 	}
-	const email = new URL(request.url).pathname === MODEL_EMAIL_PATH;
-	const limiter = email ? env?.MODEL_FIT_EMAIL_LIMIT : env?.MODEL_FIT_LIMIT;
-	if (!(env && limiter)) {
+	if (!env) {
 		return result(503);
 	}
+	const email = new URL(request.url).pathname === MODEL_EMAIL_PATH;
 	try {
-		const key = `ip:${request.headers.get('CF-Connecting-IP') ?? 'unavailable'}`;
-		if (!(await limiter.limit({ key })).success) {
-			return result(429);
+		const ip = request.headers.get('CF-Connecting-IP') ?? 'unavailable';
+		const denied = await checkLimit(
+			env,
+			email ? MODEL_EMAIL_PATH : MODEL_LOOKUP_PATH,
+			'ip',
+			ip
+		);
+		if (denied) {
+			return denied;
 		}
 		const body = await readBoundedJson(request, 2048).catch(() => null);
 		if (!isRecord(body)) {

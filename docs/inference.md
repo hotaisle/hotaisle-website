@@ -42,7 +42,9 @@ These servers download weights online and publish their API on localhost. Use a 
 
 `POST /api/model-fit/email` accepts only models and revisions approved in [models.json](../src/data/recipes/models.json). It builds the commands from the preset and validated sizing options, never from a live lookup or submitted commands. The separate `MODEL_FIT_EMAIL` binding sends one HTML and plain-text message from `support@hotaisle.app` to the visitor, with `hello@hotaisle.ai` as both Cc and Reply-To. Live delivery requires Cloudflare Email Service support for external recipients.
 
-The [Cloudflare configuration](../cloudflare.config.ts) sets global limits of 20 lookups per IP per minute and three email attempts per IP and per recipient per minute. The `model_fit_email_sent` event records placement only after the provider accepts the message. Run `bun run test src/scripts/model-fit.test.ts` to test with a local inbox.
+Across all regions, a [Durable Object](../src/worker/model-fit-limiter.ts) limits each IP to 20 lookups and three email attempts in any 60 seconds. The same three-attempt limit applies to each recipient, even across different IPs. The limiter uses hashed addresses and stores only attempt times. If it's unavailable, the Worker rejects the request.
+
+The `model_fit_email_sent` event records placement only after the provider accepts the message. Run `bun run test src/scripts/model-fit.test.ts` to test with a local inbox.
 
 ## Private inference demos
 
