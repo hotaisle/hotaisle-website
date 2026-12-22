@@ -1,0 +1,33 @@
+{
+	"note": "Use a ROCm build with AITER and TileLang. Run `rocm-smi --showcomputepartition` first. All eight GPUs must be in SPX mode, not CPX.",
+	"flags": [
+		"--dsa-prefill-backend tilelang",
+		"--dsa-decode-backend tilelang",
+		"--chunked-prefill-size 32768",
+		"--watchdog-timeout 1200"
+	],
+	"profiles": {
+		"glm-ptpc": {
+			"checkpoint": "ginsongsong/GLM-5.2-FP8-PTPC",
+			"quantization": "w8a8_fp8",
+			"env": [
+				"SGLANG_USE_AITER=1",
+				"SGLANG_USE_AITER_FP8_PER_TOKEN=1",
+				"SGLANG_ADAPTIVE_FP8_DISPATCH=1"
+			],
+			"flags": [
+				"--quantization w8a8_fp8",
+				"--attention-backend aiter",
+				"--served-model-name glm-5.2-fp8",
+				"--disable-custom-all-reduce",
+				"--disable-radix-cache"
+			]
+		},
+		"glm-fp8": {
+			"checkpoint": "zai-org/GLM-5.2-FP8",
+			"quantization": "fp8",
+			"env": [],
+			"flags": []
+		}
+	}
+}

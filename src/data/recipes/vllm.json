@@ -1,0 +1,65 @@
+{
+	"thinkingmachines/Inkling-2-Small-MXFP8": {
+		"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+		"env": {},
+		"args": [
+			"--tensor-parallel-size",
+			"8",
+			"--max-num-seqs",
+			"256",
+			"--max-model-len",
+			"131072",
+			"--reasoning-parser",
+			"inkling",
+			"--speculative-config",
+			"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+		]
+	},
+	"openai/gpt-oss-20b": {
+		"image": "vllm/vllm-openai-rocm@sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c",
+		"env": {
+			"VLLM_ROCM_USE_AITER": "1",
+			"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
+			"HSA_NO_SCRATCH_RECLAIM": "1",
+			"AMDGCN_USE_BUFFER_OPS": "0"
+		},
+		"args": [
+			"--tensor-parallel-size",
+			"1",
+			"--attention-backend",
+			"ROCM_AITER_UNIFIED_ATTN",
+			"-cc.pass_config.fuse_rope_kvcache=True",
+			"-cc.use_inductor_graph_partition=True",
+			"--block-size=64",
+			"--tool-call-parser",
+			"openai",
+			"--reasoning-parser",
+			"openai_gptoss",
+			"--enable-auto-tool-choice"
+		]
+	},
+	"zai-org/GLM-5.2": {
+		"checkpoint": "zai-org/GLM-5.2-FP8",
+		"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+		"env": {
+			"VLLM_ROCM_USE_AITER": "1",
+			"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+			"VLLM_USE_RUST_FRONTEND": "1"
+		},
+		"args": [
+			"--kv-cache-dtype",
+			"fp8_e4m3",
+			"--tensor-parallel-size",
+			"8",
+			"--linear-backend",
+			"aiter",
+			"--moe-backend",
+			"aiter",
+			"--tool-call-parser",
+			"glm47",
+			"--enable-auto-tool-choice",
+			"--reasoning-parser",
+			"glm47"
+		]
+	}
+}

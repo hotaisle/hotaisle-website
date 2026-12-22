@@ -1,0 +1,138 @@
+{
+	"defaults": {
+		"headDim": 128,
+		"kvHeads": 8,
+		"tied": false
+	},
+	"shapes": [
+		{
+			"models": [
+				{
+					"id": "deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
+					"revision": "b1c0b44b4369b597ad119a196caf79a9c40e141e",
+					"demo": {
+						"order": 3,
+						"slug": "deepseek-r1",
+						"name": "DeepSeek R1 Distill 70B",
+						"task": "Plan a batch run",
+						"minutes": 45,
+						"sample": "Three jobs take 18, 12 and 9 minutes. Two identical workers can each run one job at a time. Find the shortest schedule without splitting jobs and explain why it is optimal."
+					}
+				},
+				{
+					"id": "meta-llama/Llama-3.3-70B-Instruct",
+					"revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b",
+					"gated": true
+				}
+			],
+			"parameters": 70553706496,
+			"layers": 80,
+			"heads": 64,
+			"hidden": 8192,
+			"vocab": 128256,
+			"maxContext": 131072
+		},
+		{
+			"models": [
+				{
+					"id": "Qwen/Qwen3-8B",
+					"revision": "b968826d9c46dd6066d109eabc6255188de91218",
+					"demo": {
+						"order": 1,
+						"slug": "qwen3",
+						"name": "Qwen3 8B",
+						"task": "Summarize a handoff",
+						"minutes": 15,
+						"sample": "Write a two-line handoff for the morning shift. At 02:15 a fan alert fired on rack 7. Sam replaced the fan at 02:40. Temperatures are normal. Check again at 08:00. /no_think"
+					}
+				}
+			],
+			"vocab": 151936,
+			"parameters": 8190735360,
+			"layers": 36,
+			"heads": 32,
+			"hidden": 4096,
+			"maxContext": 40960
+		},
+		{
+			"models": [
+				{
+					"id": "Qwen/Qwen3-14B",
+					"revision": "40c069824f4251a91eefaf281ebe4c544efd3e18"
+				}
+			],
+			"vocab": 151936,
+			"parameters": 14768307200,
+			"layers": 40,
+			"heads": 40,
+			"hidden": 5120,
+			"maxContext": 40960
+		},
+		{
+			"models": [
+				{
+					"id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+					"revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+					"demo": {
+						"order": 2,
+						"slug": "qwen3-coder",
+						"name": "Qwen3 Coder 30B",
+						"task": "Review a function",
+						"minutes": 30,
+						"sample": "Review this TypeScript function. Explain the edge case and suggest a fix with two tests. const average = (xs: number[]) => xs.reduce((a,b) => a+b, 0) / xs.length"
+					}
+				}
+			],
+			"vocab": 151936,
+			"parameters": 30532122624,
+			"layers": 48,
+			"heads": 32,
+			"kvHeads": 4,
+			"hidden": 2048,
+			"maxContext": 262144
+		},
+		{
+			"models": [
+				{
+					"id": "Qwen/Qwen3-32B",
+					"revision": "9216db5781bf21249d130ec9da846c4624c16137"
+				}
+			],
+			"vocab": 151936,
+			"parameters": 32762123264,
+			"layers": 64,
+			"heads": 64,
+			"hidden": 5120,
+			"maxContext": 40960
+		},
+		{
+			"models": [
+				{
+					"id": "Qwen/Qwen2.5-72B-Instruct",
+					"revision": "495f39366efef23836d0cfae4fbe635880d2be31"
+				}
+			],
+			"parameters": 72706203648,
+			"layers": 80,
+			"heads": 64,
+			"hidden": 8192,
+			"vocab": 152064,
+			"maxContext": 32768
+		},
+		{
+			"models": [
+				{
+					"id": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+					"revision": "ac9c66cc9b46af7306746a9250f23d47083d689e"
+				}
+			],
+			"vocab": 151936,
+			"parameters": 235093634560,
+			"layers": 94,
+			"heads": 64,
+			"kvHeads": 4,
+			"hidden": 4096,
+			"maxContext": 262144
+		}
+	]
+}

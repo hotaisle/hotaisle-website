@@ -1,0 +1,21 @@
+{
+	"amd/Llama-3.3-70B-Instruct-FP8-KV": "48ecf9e082634419b816dad3bf9b5966affd142c",
+	"inclusionAI/Ling-3.1-flash": "c252f7838ab7192c982ec503f3a32b32bad0bd1f",
+	"LiquidAI/LFM3-1.7B": "f72dfe953f534820b0cbbbff63b003fd2d43ced5",
+	"LiquidAI/LFM3-VL-2B": "f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e",
+	"MiniMaxAI/MiniMax-M3-MXFP8": "d2be410f483297907301ec94fdf0ca5385f9b169",
+	"openai/gpt-oss-20b": "6cee5e81ee83917806bbde320786a8fb61efebee",
+	"Qwen/Qwen2.5-VL-3B-Instruct": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+	"Qwen/Qwen2.5-VL-7B-Instruct": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+	"Qwen/Qwen2.5-VL-32B-Instruct": "7cfb30d71a1f4f49a57592323337a4a4727301da",
+	"Qwen/Qwen2.5-VL-72B-Instruct": "89c86200743eec961a297729e7990e8f2ddbc4c5",
+	"Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8": "dcaee4d4dfc5ee71ad501f01f530e5652438fde0",
+	"Qwen/Qwen3-Coder-480B-A35B-Instruct": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069",
+	"Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": "003f183a92fbe5b9a8325aaa8b2ae797c91dd90f",
+	"Qwen/Qwen3.8-2.4T-A95B-FP8": "20eb193648df645e73f4572dbf53df50cb4d9fdd",
+	"sgl-project/DeepSeek-V4-Flash-FP8": "ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17",
+	"thinkingmachines/Inkling-2-Small-MXFP8": "14f2cb29a5d0f4c1fda8f645fa339e936c2147a2",
+	"zai-org/GLM-5.2-FP8": "f33c6dc501ee5a2c7e35155653b1b1abbc320951",
+	"zai-org/GLM-5.3": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+	"zai-org/GLM-5.3-Flash": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+}
