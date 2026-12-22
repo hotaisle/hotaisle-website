@@ -557,22 +557,20 @@ export function initializeModelFit(doc: Document) {
 		element(doc, 'recipe').hidden = !isRecipe;
 		element(doc, 'recipe-instructions').hidden = !isRecipe;
 		element(doc, 'settings').hidden = isRecipe;
-		element(doc, 'demo').hidden = isRecipe;
 		element(doc, 'estimate').hidden = isRecipe;
+		selected = isRecipe ? undefined : model;
+		const demo = demoLink(selected?.id);
+		element<HTMLAnchorElement>(doc, 'demo').href = demo.path;
+		element(doc, 'demo-name').textContent = demo.label;
 		if (isRecipe) {
 			element(doc, 'actions').hidden = true;
-			selected = undefined;
 			latest = undefined;
 			element(doc, 'result').hidden = false;
 			element(doc, 'wait').hidden = true;
 			renderRecipe(doc, model);
 			return;
 		}
-		selected = model;
 		updateOptions(model);
-		const demo = demoLink(model?.id);
-		element<HTMLAnchorElement>(doc, 'demo').href = demo.path;
-		element(doc, 'demo-name').textContent = demo.label;
 		if (model) {
 			const previous = Number(context.value) || DEFAULT_CONTEXT;
 			const sizes = contextOptions(model);
