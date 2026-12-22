@@ -1,17 +1,10 @@
 import images from '@/data/recipes/images.json';
 import cookbook from '@/data/recipes/sglang.json';
-import { ENGINES } from '@/lib/model-fit.ts';
+import { checkModels, ENGINES } from '@/lib/model-fit.ts';
 import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import { SGLANG_ROOT } from '@/lib/serving-recipes.ts';
 import { ModelLookupError } from '@/worker/hugging-face.ts';
-import {
-	checkModels,
-	dockerRun,
-	hasKey,
-	LINE,
-	pinnedImage,
-	pinnedRevision,
-} from '@/worker/recipe-commands.ts';
+import { dockerRun, hasKey, LINE, pinnedImage, pinnedRevision } from '@/worker/recipe-commands.ts';
 
 // Reviewed MI300X configurations from sgl-project/sglang (c9a29e11),
 // python/sglang/cli/_commands and docs/src/snippets/configs. The URL selects

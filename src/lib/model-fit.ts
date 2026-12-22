@@ -185,6 +185,11 @@ export function mi300xRental(gpus: number | null) {
 	return { rate: `$${(hourly / 100).toFixed(2)}/hr`, terms };
 }
 
+// Match the server's IPv4 bind and keep the local check out of HTTP proxies.
+export function checkModels(port: number) {
+	return `curl --fail --ipv4 --noproxy '*' --connect-timeout 5 --max-time 15 localhost:${port}/v1/models`;
+}
+
 export function estimateFit(model: FitModel, settings: FitSettings) {
 	const options = GPU_COUNTS.filter((count) => canShard(model, count)).map((count) =>
 		memoryFor(model, settings, count)
@@ -208,9 +213,7 @@ export function estimateFit(model: FitModel, settings: FitSettings) {
 		instructions: `Run these over SSH in a ROCm environment with ${name} installed and port ${port} free. Review the model and its license first.`,
 		launchNote: launchNote(model, settings),
 		command,
-		checkCommand: command
-			? `curl --fail --connect-timeout 5 --max-time 15 http://127.0.0.1:${port}/v1/models`
-			: '',
+		checkCommand: command ? checkModels(port) : '',
 	};
 }
 

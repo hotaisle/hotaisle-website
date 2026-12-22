@@ -766,7 +766,7 @@ describe('MI300X SGLang recipes', () => {
 			expect(recipe.commands[0]).toContain(`--model-path ${checkpoint}`);
 			expect(recipe.commands[0]).toMatch(PINNED_MODEL);
 			expect(recipe.commands[0]).toContain(flag);
-			expect(recipe.checkCommand).toContain('http://127.0.0.1:30000/v1/models');
+			expect(recipe.checkCommand).toContain('localhost:30000/v1/models');
 			if (gpus === 16) {
 				expect(recipe.commands[0]).toContain('--node-rank 0');
 				expect(recipe.commands[1]).toContain('--node-rank 1');
@@ -833,7 +833,7 @@ describe('MI300X vLLM recipes', () => {
 				'--host',
 				'0.0.0.0',
 			]);
-			expect(field('verify').textContent).toContain('127.0.0.1:8000/v1/models');
+			expect(field('verify').textContent).toContain('localhost:8000/v1/models');
 			change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(field('recipe').hidden).toBe(true);
 			expect(field('estimate').hidden).toBe(false);
@@ -880,7 +880,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(field('trust').hidden).toBe(false);
 			expect(field('serve').textContent).toContain('-e VLLM_ROCM_USE_AITER=1');
 			expect(field('serve').textContent).toContain('127.0.0.1:8100:8100');
-			expect(field('verify').textContent).toContain('127.0.0.1:8100/v1/models');
+			expect(field('verify').textContent).toContain('localhost:8100/v1/models');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -915,7 +915,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(router).toContain('--host 127.0.0.1 --port 8000');
 			expect(router).toContain('--intra-node-data-parallel-size 8');
 			expect(router).toContain('--worker-urls http://127.0.0.1:8100');
-			expect(field('verify').textContent).toContain('127.0.0.1:8000/v1/models');
+			expect(field('verify').textContent).toContain('localhost:8000/v1/models');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -1031,7 +1031,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(recipe.gpus).toBe(gpus);
 			expect(recipe.trustRemoteCode).toBe(true);
 			expect(recipe.commands[0]).toContain(`127.0.0.1:${port}:${port}`);
-			expect(recipe.checkCommand).toContain(`127.0.0.1:${port}/v1/models`);
+			expect(recipe.checkCommand).toContain(`localhost:${port}/v1/models`);
 		}
 	);
 
@@ -1188,11 +1188,11 @@ describe('Model fit page to Worker', () => {
 			expect(command).toContain(`--revision ${FIT_MODELS[0].revision}`);
 			expect(command).toContain('--max-running-requests 6');
 			expect(command).toContain('--quantization fp8');
-			expect(check).toContain('127.0.0.1:30000/v1/models');
+			expect(check).toContain('localhost:30000/v1/models');
 			expect(field('check-copy').dataset.copyCommandText).toBe(check);
 			field('vllm').click();
 			expect(field('command-copy').dataset.copyCommandText).toContain('fp8_per_tensor');
-			expect(field('check-copy').dataset.copyCommandText).toContain('127.0.0.1:8000/');
+			expect(field('check-copy').dataset.copyCommandText).toContain('localhost:8000/');
 		} finally {
 			await site.happyDOM.close();
 		}

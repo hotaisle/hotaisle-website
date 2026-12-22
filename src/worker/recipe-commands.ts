@@ -33,7 +33,3 @@ export function dockerRun(port: number | null) {
 		`--shm-size=16g ${network}`,
 	].join(LINE);
 }
-
-export function checkModels(port: number) {
-	return `curl --fail --connect-timeout 5 --max-time 15 http://127.0.0.1:${port}/v1/models`;
-}
