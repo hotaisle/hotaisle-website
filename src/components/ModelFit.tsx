@@ -269,7 +269,7 @@ function ModelChoices() {
 
 function RecipeInstructions() {
 	return (
-		<div className="mt-6" hidden id="fit-recipe-instructions">
+		<div className="mt-6 mb-8" hidden id="fit-recipe-instructions">
 			<h3 className="text-xl font-semibold" id="fit-recipe-heading">
 				Run the recipe
 			</h3>

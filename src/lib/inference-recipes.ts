@@ -50,7 +50,7 @@ export function demoLink(model?: string) {
 	const recipe = RECIPES.find((item) => item.model === model);
 	return recipe
 		? { path: recipePath(recipe), label: `Try the ${recipe.name} private demo` }
-		: { path: '/recipes', label: 'Explore private inference demos' };
+		: { path: '/recipes', label: 'Try a model recipe' };
 }
 
 export const recipeURL = (recipe: DemoRecipe) => `https://hotaisle.xyz${recipePath(recipe)}.yaml`;

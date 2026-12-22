@@ -1072,6 +1072,8 @@ describe('MI300X SGLang recipes', () => {
 			submit();
 			await settled();
 			expect(field('title').textContent).toContain('SGLang recipe: 4 × MI300X');
+			expect(field('demo').hidden).toBe(false);
+			expect(field('demo').getAttribute('href')).toBe('/recipes');
 			expect(field('title').querySelector('strong')?.textContent).toBe('4');
 			expect(field('rate').textContent).toBe('$11.96/hr');
 			expect(field('recipe-note').hidden).toBe(false);
@@ -1711,7 +1713,7 @@ describe('Model fit page to Worker', () => {
 			submit();
 			await settled();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
-			expect(field('demo-name').textContent).toBe('Explore private inference demos');
+			expect(field('demo').getAttribute('href')).toBe('/recipes');
 			expect(field('name').textContent).toBe(CUSTOM);
 			expect(field('command').textContent).toContain(`--revision ${SHA}`);
 			expect(field('cloud-init').hidden).toBe(true);
