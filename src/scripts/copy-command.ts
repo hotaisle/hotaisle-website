@@ -1,42 +1,52 @@
+export function addInlineCopy(code: HTMLElement): void {
+	const doc = code.ownerDocument;
+	const template = doc.querySelector<HTMLTemplateElement>('#inline-command-copy');
+	if (!template) {
+		throw new Error('Missing inline command copy template');
+	}
+	const controls = doc.importNode(template.content, true);
+	const button = controls.querySelector('button');
+	if (!button) {
+		throw new Error('Missing inline command copy button');
+	}
+	button.dataset.copyCommandText = code.textContent;
+	button.setAttribute('aria-label', `Copy command: ${code.textContent}`);
+	code.append(controls);
+}
+
 export function initializeCopyCommandScript(): void {
 	const COPY_BUTTON_SELECTOR = '[data-copy-command-button]';
 	const COPY_TEXT_ATTRIBUTE = 'data-copy-command-text';
 	const COPY_DEFAULT_LABEL_ATTRIBUTE = 'data-copy-default-label';
-	const COPY_COPIED_CLASS_ATTRIBUTE = 'data-copy-copied-class';
 	const COPY_RESET_DELAY_MS = 2000;
 
-	const resetButtonLabel = (button: HTMLButtonElement) => {
-		const defaultLabel = button.getAttribute(COPY_DEFAULT_LABEL_ATTRIBUTE) ?? 'Copy';
-		const copiedClassName = button.getAttribute(COPY_COPIED_CLASS_ATTRIBUTE);
-
-		if (copiedClassName) {
-			button.classList.remove(copiedClassName);
-		}
-
-		button.textContent = defaultLabel;
-	};
-
-	const scheduleReset = (button: HTMLButtonElement) => {
+	const showFeedback = (button: HTMLButtonElement, status: 'success' | 'error') => {
+		const feedback =
+			button.querySelector('[data-copy-feedback]') ??
+			button.parentElement?.querySelector(':scope > [data-copy-feedback]') ??
+			button;
+		button.dataset.copyStatus = status;
+		feedback.textContent = status === 'success' ? 'Copied' : 'Failed';
 		const activeTimeout = button.dataset.copyResetTimeout;
 		if (activeTimeout) {
 			window.clearTimeout(Number(activeTimeout));
 		}
 
 		const timeoutId = window.setTimeout(() => {
-			resetButtonLabel(button);
+			delete button.dataset.copyStatus;
+			feedback.textContent =
+				feedback === button
+					? (button.getAttribute(COPY_DEFAULT_LABEL_ATTRIBUTE) ?? 'Copy')
+					: '';
 			delete button.dataset.copyResetTimeout;
 		}, COPY_RESET_DELAY_MS);
 
 		button.dataset.copyResetTimeout = String(timeoutId);
 	};
 
-	const copyText = async (text: string): Promise<void> => {
-		if (!navigator.clipboard?.writeText) {
-			throw new Error('The Clipboard API is unavailable.');
-		}
-
-		await navigator.clipboard.writeText(text);
-	};
+	for (const code of document.querySelectorAll<HTMLElement>('code[data-inline-command]')) {
+		addInlineCopy(code);
+	}
 
 	document.addEventListener('click', async ({ target }) => {
 		if (!(target instanceof Element)) {
@@ -49,22 +59,12 @@ export function initializeCopyCommandScript(): void {
 		}
 
 		const text = button.getAttribute(COPY_TEXT_ATTRIBUTE) ?? '';
-		const copiedClassName = button.getAttribute(COPY_COPIED_CLASS_ATTRIBUTE);
-
-		if (copiedClassName) {
-			button.classList.add(copiedClassName);
-		}
-		button.textContent = 'Copied';
-		scheduleReset(button);
-
 		try {
-			await copyText(text);
+			await navigator.clipboard.writeText(text);
 		} catch {
-			if (copiedClassName) {
-				button.classList.remove(copiedClassName);
-			}
-			button.textContent = 'Failed';
-			scheduleReset(button);
+			showFeedback(button, 'error');
+			return;
 		}
+		showFeedback(button, 'success');
 	});
 }

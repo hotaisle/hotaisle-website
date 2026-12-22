@@ -129,6 +129,25 @@ body {
 	background-color: var(--background);
 }
 
+@layer base {
+	button:enabled:not([aria-disabled="true"]) {
+		cursor: pointer;
+	}
+
+	p > code:not(.prose *) {
+		padding: 0.06em 0.3em;
+		overflow-wrap: anywhere;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		background-color: var(--muted);
+		color: var(--foreground);
+		font-family: var(--font-mono);
+		font-size: 0.94em;
+		font-weight: 500;
+		box-decoration-break: clone;
+	}
+}
+
 button,
 h1,
 h2,
@@ -1477,6 +1496,12 @@ img[data-image-modal="true"] {
 	background: var(--primary);
 	border-inline-start: 0.25rem solid var(--hot-orange-contrast);
 	box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+}
+
+.policy-link-status[data-copy-status="success"] {
+	color: var(--success-foreground);
+	background: var(--success);
+	border-inline-start-color: var(--success);
 }
 
 .policy-link-status:empty {

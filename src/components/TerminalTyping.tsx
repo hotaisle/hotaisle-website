@@ -6,7 +6,7 @@ export function TerminalTyping() {
 			<button
 				aria-label={`Copy ${COMMAND} to clipboard`}
 				aria-live="polite"
-				className="cursor-pointer text-left hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+				className="data-[copy-status=success]:text-success cursor-pointer text-left hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current data-[copy-status=success]:no-underline"
 				data-copy-command-button
 				data-copy-command-text={COMMAND}
 				data-copy-default-label={COMMAND}
