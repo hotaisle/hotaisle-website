@@ -1,5 +1,6 @@
 import '@/styles/model-fit.css';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
@@ -63,6 +64,25 @@ const SEGMENTS = [
 	],
 ] as const;
 
+function SelectField({
+	className = '',
+	...props
+}: Omit<ComponentProps<'select'>, 'multiple' | 'size'>) {
+	return (
+		<span className={`relative block ${className}`}>
+			<select
+				{...props}
+				className={`${FIELD} block appearance-none pe-10 text-ellipsis forced-colors:appearance-auto forced-colors:pe-3`}
+			/>
+			<ChevronDown
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-e-3 top-1/2 -translate-y-1/2 forced-colors:hidden"
+				size={16}
+			/>
+		</span>
+	);
+}
+
 function ChoiceGroup({
 	name,
 	label,
@@ -108,7 +128,7 @@ function ModelChoices() {
 					Paste a model or recipe URL
 				</button>
 			</div>
-			<select className={FIELD} defaultValue={DEFAULT_MODEL.id} id="fit-model" name="model">
+			<SelectField defaultValue={DEFAULT_MODEL.id} id="fit-model" name="model">
 				{FIT_MODELS.map((model) => (
 					<option key={model.id} value={model.id}>
 						{model.id.split('/')[1]}
@@ -129,7 +149,7 @@ function ModelChoices() {
 					))}
 				</optgroup>
 				<option value="">Other model or recipe…</option>
-			</select>
+			</SelectField>
 			<div className="flex flex-wrap gap-x-3">
 				<a className={LINK} href={VLLM_BROWSE} rel="noopener" target="_blank">
 					vLLM Recipes
@@ -200,8 +220,8 @@ function ModelChoices() {
 				<label className="mt-6 block text-lg font-semibold" htmlFor="fit-context">
 					Context per request
 				</label>
-				<select
-					className={`${FIELD} mt-2`}
+				<SelectField
+					className="mt-2"
 					defaultValue={DEFAULT_CONTEXT}
 					id="fit-context"
 					name="context"
@@ -211,7 +231,7 @@ function ModelChoices() {
 							{size.toLocaleString('en-US')} tokens
 						</option>
 					))}
-				</select>
+				</SelectField>
 				<div className="mt-6 flex items-baseline justify-between gap-3">
 					<label className="text-lg font-semibold" htmlFor="fit-sequences">
 						Concurrent requests
@@ -388,9 +408,14 @@ function CommandBlock({ command, id, label }: { command: string; id: string; lab
 function RecipeCommands() {
 	return (
 		<div className="pb-3" hidden id="fit-recipe">
-			<label className="mt-4 block font-medium" hidden id="fit-node-picker">
+			<label
+				className="mt-4 block font-medium"
+				hidden
+				htmlFor="fit-node"
+				id="fit-node-picker"
+			>
 				Machine
-				<select className={`${FIELD} mt-2`} id="fit-node" />
+				<SelectField className="mt-2" id="fit-node" />
 			</label>
 			<CommandBlock command="" id="fit-serve" label="" />
 			<div className="space-y-3" hidden id="fit-router-setup">
