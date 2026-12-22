@@ -42,15 +42,9 @@ export default defineConfig(({ mode }) => ({
 			MODEL_FIT_EMAIL: bindings.sendEmail({
 				allowedSenderAddresses: ['support@hotaisle.app'],
 			}),
-			MODEL_FIT_EMAIL_LIMIT: bindings.rateLimit({
-				namespace: '391126105',
-				scope: 'global',
-				simple: { limit: 3, period: 60 },
-			}),
-			MODEL_FIT_LIMIT: bindings.rateLimit({
-				namespace: '391126106',
-				scope: 'global',
-				simple: { limit: 20, period: 60 },
+			MODEL_FIT_LIMITS: bindings.durableObject({
+				exportName: 'ModelFitLimiter',
+				worker: 'hotaisle-website',
 			}),
 			MACHINE_STATUS_HUB: bindings.durableObject({
 				exportName: 'MachineStatusHub',
@@ -59,6 +53,7 @@ export default defineConfig(({ mode }) => ({
 		},
 		exports: {
 			MachineStatusHub: exports.durableObject({ storage: 'sqlite' }),
+			ModelFitLimiter: exports.durableObject({ storage: 'sqlite' }),
 		},
 		name: 'hotaisle-website',
 		observability: {

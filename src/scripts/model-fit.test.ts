@@ -1,5 +1,5 @@
 /// <reference types="bun-types" />
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, setSystemTime, test } from 'bun:test';
 import { spawnSync, YAML } from 'bun';
 import { Window } from 'happy-dom';
 import { createElement } from 'react';
@@ -19,6 +19,7 @@ import type { HubFetch } from '@/worker/hugging-face.ts';
 import type { ModelFitBindings } from '@/worker/model-fit.ts';
 import { handleModelFit } from '@/worker/model-fit.ts';
 import type { SetupMessage } from '@/worker/model-fit-email.ts';
+import { ModelFitLimiter } from '@/worker/model-fit-limiter.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
 const EMAIL = 'tester@example.org';
@@ -161,13 +162,7 @@ function request(data: unknown, path = MODEL_EMAIL_PATH, origin = ORIGIN) {
 
 function inbox() {
 	const mail: SetupMessage[] = [];
-	const keys: string[] = [];
-	const limiter = {
-		limit: ({ key }: { key: string }) => {
-			keys.push(key);
-			return Promise.resolve({ success: true });
-		},
-	};
+	const limits = new Map<string, ModelFitLimiter>();
 	const env: ModelFitBindings = {
 		MODEL_FIT_EMAIL: {
 			send: (message) => {
@@ -175,10 +170,34 @@ function inbox() {
 				return Promise.resolve({ messageId: 'local-receipt' });
 			},
 		},
-		MODEL_FIT_EMAIL_LIMIT: limiter,
-		MODEL_FIT_LIMIT: limiter,
+		MODEL_FIT_LIMITS: {
+			getByName: (key) => {
+				const existing = limits.get(key);
+				if (existing) {
+					return existing;
+				}
+				const buckets = new Map<string, number[]>();
+				let alarm: number | null = null;
+				const limiter = new ModelFitLimiter({
+					storage: {
+						deleteAll: () => Promise.resolve(buckets.clear()),
+						getAlarm: () => Promise.resolve(alarm),
+						kv: {
+							get: (action) => buckets.get(action),
+							put: (action, times) => buckets.set(action, times),
+						},
+						setAlarm: (time) => {
+							alarm = time;
+							return Promise.resolve();
+						},
+					},
+				});
+				limits.set(key, limiter);
+				return limiter;
+			},
+		},
 	};
-	return { env, mail, keys };
+	return { env, mail, limits };
 }
 
 const hub: HubFetch = (url, options) => {
@@ -210,7 +229,7 @@ describe('Model fit Worker', () => {
 	});
 
 	test('uses the trusted template, current rates and separate IP and recipient keys', async () => {
-		const { env, mail, keys } = inbox();
+		const { env, mail, limits } = inbox();
 		const response = await handleModelFit(
 			request({
 				...BASIC,
@@ -229,8 +248,10 @@ describe('Model fit Worker', () => {
 		);
 		expect(await response.json()).toEqual({ accepted: true });
 		expect(response.headers.get('cache-control')).toBe('no-store');
+		const keys = [...limits.keys()];
 		expect(keys).toHaveLength(2);
-		expect(keys[0]).toBe('ip:192.0.2.20');
+		expect(keys[0]).toStartWith('ip:');
+		expect(keys[0]).not.toContain('192.0.2.20');
 		expect(keys[1]).toStartWith('recipient:');
 		expect(keys[1]).not.toContain(EMAIL);
 		expect(mail).toHaveLength(1);
@@ -323,7 +344,52 @@ describe('Model fit Worker', () => {
 			expect(mail).toHaveLength(0);
 		}
 	);
-	test('fails closed on origin, broken bindings, throttling and provider failure', async () => {
+	test.each(['ip', 'recipient'])(
+		'caps concurrent email attempts per %s across regions',
+		async (key) => {
+			const { env, mail } = inbox();
+			const attempts = Array.from({ length: 4 }, (_, index) => {
+				const email = key === 'ip' ? `visitor${index}@example.org` : EMAIL;
+				const submission = request({
+					...BASIC,
+					email: index === 3 ? email.toUpperCase() : email,
+				});
+				if (key === 'recipient') {
+					submission.headers.set('CF-Connecting-IP', `192.0.2.${index + 1}`);
+				}
+				return handleModelFit(submission, { ...env });
+			});
+			const responses = await Promise.all(attempts);
+			expect(responses.map(({ status }) => status).sort()).toEqual([200, 200, 200, 429]);
+			expect(mail).toHaveLength(3);
+		}
+	);
+
+	test('expires attempts individually and keeps lookup and email limits separate', async () => {
+		const { env, mail } = inbox();
+		const lookup = () =>
+			handleModelFit(request({ model: CUSTOM }, MODEL_LOOKUP_PATH), env, hub);
+		const start = Date.now();
+		try {
+			setSystemTime(start);
+			expect((await lookup()).status).toBe(200);
+			setSystemTime(start + 30_000);
+			const remaining = await Promise.all(Array.from({ length: 19 }, lookup));
+			for (const response of remaining) {
+				expect(response.status).toBe(200);
+			}
+			expect((await lookup()).status).toBe(429);
+			expect((await handleModelFit(request(BASIC), env)).status).toBe(200);
+			expect(mail).toHaveLength(1);
+			setSystemTime(start + 60_000);
+			expect((await lookup()).status).toBe(200);
+			expect((await lookup()).status).toBe(429);
+		} finally {
+			setSystemTime();
+		}
+	});
+
+	test('fails closed on origin, broken bindings and provider failure', async () => {
 		const { env, mail } = inbox();
 		expect(
 			(await handleModelFit(request(BASIC, MODEL_EMAIL_PATH, 'https://example.org'), env))
@@ -333,14 +399,8 @@ describe('Model fit Worker', () => {
 			405
 		);
 		expect((await handleModelFit(request(BASIC))).status).toBe(503);
-		const throttled = {
-			...env,
-			MODEL_FIT_EMAIL_LIMIT: {
-				limit: ({ key }: { key: string }) =>
-					Promise.resolve({ success: key.startsWith('ip:') }),
-			},
-		};
-		expect((await handleModelFit(request(BASIC), throttled)).status).toBe(429);
+		const unprotected = { ...env, MODEL_FIT_LIMITS: undefined };
+		expect((await handleModelFit(request(BASIC), unprotected)).status).toBe(503);
 		expect(mail).toHaveLength(0);
 		env.MODEL_FIT_EMAIL = { send: () => Promise.resolve({ messageId: '' }) };
 		expect((await handleModelFit(request(BASIC), env)).status).toBe(503);
