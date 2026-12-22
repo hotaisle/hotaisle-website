@@ -25,6 +25,11 @@ describe('createPageMetadata', () => {
 		{ path: '/', filename: 'home' },
 		{ path: '/pricing/', filename: 'pricing' },
 		{ path: '/docs/api', filename: 'api' },
+		{ path: '/will-it-fit/', filename: 'will-it-fit' },
+		{ path: '/recipes', filename: 'recipes' },
+		{ path: '/recipes/qwen3/', filename: 'recipes-qwen3' },
+		{ path: '/recipes/qwen3-coder', filename: 'recipes-qwen3-coder' },
+		{ path: '/recipes/deepseek-r1', filename: 'recipes-deepseek-r1' },
 		{ path: '/blog/post-without-a-cover', filename: 'home' },
 	])('selects a branded preview for $path', ({ path, filename }) => {
 		const metadata = createPageMetadata({
