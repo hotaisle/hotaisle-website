@@ -45,6 +45,14 @@ export async function publishSitemap(directory: string): Promise<void> {
 	await writeFile(join(directory, PUBLIC_SITEMAP), xml);
 }
 
+// Astro emits one index.html per page, but error pages and individual reports are flat files.
+export function staticPagePath(file: string) {
+	if (basename(file) !== INDEX_PAGE) {
+		return;
+	}
+	return file === INDEX_PAGE ? '/' : `/${dirname(file).replaceAll(sep, '/')}`;
+}
+
 export async function validateSitemap(
 	directory: string,
 	files?: Iterable<string>
@@ -58,13 +66,12 @@ export async function validateSitemap(
 		throw new Error(`${PUBLIC_SITEMAP} does not match the generated sitemap`);
 	}
 
-	// Astro emits one index.html per page, but error pages and individual reports are flat files.
 	for (const file of paths) {
-		if (basename(file) !== INDEX_PAGE) {
+		const route = staticPagePath(file);
+		if (!route) {
 			continue;
 		}
-		const route = file === INDEX_PAGE ? '' : dirname(file).replaceAll(sep, '/');
-		const url = new URL(`/${route}`, SITE_URL).href;
+		const url = new URL(route, SITE_URL).href;
 		if (!urls.has(url)) {
 			throw new Error(`${PUBLIC_SITEMAP} is missing ${url}`);
 		}

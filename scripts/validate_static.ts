@@ -1,6 +1,6 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { SITE_URL, validateSitemap } from './sitemap.ts';
+import { SITE_URL, staticPagePath, validateSitemap } from './sitemap.ts';
 
 const PROJECT_ROOT = path.join(import.meta.dirname, '..');
 const STATIC_OUTPUT_DIRECTORY = path.join(PROJECT_ROOT, 'dist-static');
@@ -52,6 +52,16 @@ if (generatedHtmlDocuments.length < MINIMUM_EXPECTED_PAGE_COUNT) {
 
 assertNoForbiddenFrameworkMarkers(generatedHtmlDocuments);
 assertCompleteSocialMetadata(generatedHtmlDocuments);
+const searchIndex: { url: string }[] = JSON.parse(
+	await readFile(path.join(STATIC_OUTPUT_DIRECTORY, 'search-index.json'), 'utf8')
+);
+const searchPaths = new Set(searchIndex.map(({ url }) => url));
+for (const { relativePath } of generatedHtmlDocuments) {
+	const route = staticPagePath(relativePath);
+	if (route && !searchPaths.has(route)) {
+		throw new Error(`${route} is missing from the site search index`);
+	}
+}
 await assertInternalLinksResolve(generatedHtmlDocuments);
 const sitemapCount = await validateSitemap(
 	STATIC_OUTPUT_DIRECTORY,
@@ -105,9 +115,13 @@ function assertCompleteSocialMetadata(documents: readonly HtmlDocument[]): void 
 				.map(({ name }) => name)
 				.filter((value): value is string => value !== undefined)
 		);
-		const hasCanonicalLink = linkAttributes.some(({ rel }) => rel === 'canonical');
+		const canonical = linkAttributes.find(({ rel }) => rel === 'canonical')?.href;
+		const route = staticPagePath(relativePath);
+		if (route && canonical !== new URL(route, SITE_URL).href) {
+			throw new Error(`${route} has an incorrect canonical URL: ${canonical}`);
+		}
 		const missingFields = [
-			...(hasCanonicalLink ? [] : ['canonical link']),
+			...(canonical ? [] : ['canonical link']),
 			...REQUIRED_OPEN_GRAPH_PROPERTIES.filter(
 				(property) => !openGraphProperties.has(property)
 			),

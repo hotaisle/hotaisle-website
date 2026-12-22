@@ -1,6 +1,6 @@
 ---
 name: hotaisle-api
-description: Use the Hot Aisle API, hotaisle CLI, or hotaisle-go SDK to sign in, check team permissions and billing, find GPU capacity, and manage virtual machines and bare metal servers.
+description: Use the Hot Aisle API, hotaisle CLI, or hotaisle-go SDK to sign in, check team permissions and billing, find GPU capacity, run a private inference demo, and manage virtual machines and bare metal servers.
 ---
 
 # Hot Aisle API
@@ -76,6 +76,12 @@ Prefer the SDK for interactive sessions. It rotates credentials on demand. For d
 - Use a refresh token (`ha_rt_…`) only in the body of `POST /api/auth/token/` (form-encoded `grant_type=refresh_token` and `refresh_token`) or `POST /api/auth/logout/` (JSON `refresh_token`). Omit `Authorization` for both. Serialize refreshes and replace both tokens together. Replaying a spent refresh token revokes the session; sign in again if the result is uncertain.
 
 Use the HTTP status and Problem Details `type` for decisions, not message text. Check `errors` for field corrections and respect `Retry-After` on temporary failures. A successful empty availability list means no matching capacity. An unquoted price is not zero.
+
+## Run a short private inference demo
+
+Use the [MI300X calculator](https://hotaisle.xyz/will-it-fit) for memory estimates. For a guided single-GPU demo, choose [Qwen3 8B](https://hotaisle.xyz/recipes/qwen3), [Qwen3 Coder 30B](https://hotaisle.xyz/recipes/qwen3-coder), or [DeepSeek R1 Distill 70B](https://hotaisle.xyz/recipes/deepseek-r1). Each page includes a setup prompt, an inspectable cloud-init file and SSH commands.
+
+Review the selected startup file before using its URL. Confirm the current offer, minimum charge, time budget and authorization to provision and delete one disposable VM. Set a release reminder before launch. Use only the synthetic example with the assistant. Leave private prompts to the user's own SSH session. The demo checks the inference container's interfaces and served model. These checks cannot establish host integrity or physical location. Confirm the rental has ended even if setup fails.
 
 ## Avoid unintended charges and data loss
 

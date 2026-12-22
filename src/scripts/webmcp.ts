@@ -14,6 +14,8 @@ export function initializeWebMcpScript(): void {
 		partnerships: '/partners',
 		pricing: '/pricing',
 		quickStart: '/quick-start',
+		recipes: '/recipes',
+		willItFit: '/will-it-fit',
 	} as const;
 	const externalApiDocsUrl = 'https://admin.hotaisle.app/api/docs/' as const;
 	const toolNamePrefix = 'hotaisle_' as const;
