@@ -2,13 +2,18 @@ import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
 import { MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { INQUIRY_PATHS } from '@/lib/inquiry.ts';
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
+import { METRICS_PATH, SITE_ORIGINS } from '@/lib/site-counts.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 import type { InquiryBindings } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
 import type { ModelFitBindings } from '@/worker/model-fit.ts';
 import { handleModelFit } from '@/worker/model-fit.ts';
 import type { AttributionBindings } from '@/worker/rental-attribution.ts';
-import { handleRentalAttribution } from '@/worker/rental-attribution.ts';
+import {
+	countAcceptedInquiry,
+	handlePageCounts,
+	handleRentalAttribution,
+} from '@/worker/rental-attribution.ts';
 import { handleTerminalRequest } from '@/worker/terminal.ts';
 
 const BAD_REQUEST_STATUS = 400;
@@ -51,6 +56,10 @@ const worker = {
 			return await handleModelFit(request, env);
 		}
 
+		if (requestUrl.pathname === METRICS_PATH) {
+			return await handlePageCounts(request, env);
+		}
+
 		if (requestUrl.pathname === '/api/attribution') {
 			return await handleRentalAttribution(request, env);
 		}
@@ -59,7 +68,13 @@ const worker = {
 			requestUrl.pathname === INQUIRY_PATHS.contact ||
 			requestUrl.pathname === INQUIRY_PATHS.investor
 		) {
-			return await handleInquiry(request, env);
+			const reply = await handleInquiry(request, env);
+			if (reply.status === 200 && SITE_ORIGINS.includes(requestUrl.origin)) {
+				_ctx?.waitUntil(
+					countAcceptedInquiry(env, requestUrl.pathname === INQUIRY_PATHS.investor)
+				);
+			}
+			return reply;
 		}
 
 		if (requestUrl.pathname === MACHINE_STATUS_PATH) {

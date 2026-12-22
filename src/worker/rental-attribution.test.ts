@@ -1,6 +1,8 @@
 /// <reference types="bun-types" />
 import { describe, expect, test } from 'bun:test';
-import { handleRentalAttribution } from '@/worker/rental-attribution.ts';
+import { METRICS_PATH } from '@/lib/site-counts.ts';
+import worker from '@/worker/index.ts';
+import { handlePageCounts, handleRentalAttribution } from '@/worker/rental-attribution.ts';
 
 const visitPattern = /^[a-f0-9]{32}$/u;
 const origin = 'https://hotaisle.xyz';
@@ -36,6 +38,133 @@ function capture() {
 	};
 	return { events, env };
 }
+
+describe('anonymous calculator counts', () => {
+	const sample = 'placement=standalone&metric=view&metric=start';
+	const counter = (payload = sample, headers: Record<string, string> = {}) =>
+		new Request(origin + METRICS_PATH, {
+			method: 'POST',
+			body: new URLSearchParams(payload),
+			headers: { Origin: origin, 'Content-Length': String(payload.length), ...headers },
+		});
+	test.each([{}, { 'Sec-GPC': '1' }, { DNT: '1' }] as Record<string, string>[])(
+		'keeps only placement and counters with headers %o',
+		async (headers) => {
+			const { events, env } = capture();
+			const replies = await Promise.all([
+				handlePageCounts(counter(sample, headers), env),
+				handlePageCounts(counter(sample, headers), env),
+			]);
+			expect(replies.map((reply) => reply.status)).toEqual([204, 204]);
+			expect(await Promise.all(replies.map((reply) => reply.text()))).toEqual(['', '']);
+			const [a, b] = events as { delivery: string; at: number }[];
+			expect(a.delivery).not.toBe(b.delivery);
+			expect(a.at % 60_000).toBe(0);
+			expect(events[0]).toEqual({
+				v: 1,
+				kind: 'fit_count',
+				metrics: ['view', 'start'],
+				placement: 'standalone',
+				at: expect.any(Number),
+				delivery: expect.any(String),
+			});
+		}
+	);
+	test.each([
+		`&visit=${'a'.repeat(32)}`,
+		'&start=1',
+		'&metric=anything',
+		'&metric=view',
+		'&model=private',
+		'&placement=homepage',
+		'&delivery=abc',
+		'&optedOut=1',
+	])('drops ambiguous or identifying data %s', async (extra) => {
+		const { events, env } = capture();
+		expect((await handlePageCounts(counter(sample + extra), env)).status).toBe(400);
+		expect(events).toEqual([]);
+	});
+	test.each(['Cookie', 'Referer', 'Authorization', 'Origin'])(
+		'rejects %s on a counter',
+		async (key) => {
+			const { events, env } = capture();
+			expect(
+				(await handlePageCounts(counter(sample, { [key]: 'private' }), env)).status
+			).toBe(400);
+			expect(events).toEqual([]);
+		}
+	);
+});
+
+describe('website counters and inquiry confirmations', () => {
+	test.each(['contact', 'investor'])(
+		'counts an accepted %s message only after email service confirmation',
+		async (kind) => {
+			const { env, events } = capture();
+			const tasks: Promise<unknown>[] = [];
+			const ctx = { waitUntil: (p: Promise<unknown>) => tasks.push(p) };
+			const url = `${origin}/api/${kind}-inquiry`;
+			const body = {
+				name: 'Private',
+				email: 'test@example.com',
+				intent: 'lead',
+				message: 'private message',
+				topic: 'compute',
+			};
+			const bindings = {
+				...env,
+				INQUIRY_RATE_LIMIT: { limit: () => Promise.resolve({ success: true }) },
+				INQUIRY_EMAIL: { send: () => Promise.resolve({ messageId: '' }) },
+			};
+			const send = () =>
+				worker.fetch(
+					new Request(url, {
+						method: 'POST',
+						headers: { Origin: origin, 'Content-Type': 'application/json', DNT: '1' },
+						body: JSON.stringify(body),
+					}),
+					bindings as never,
+					ctx
+				);
+			expect((await send()).status).toBe(503);
+			expect(tasks).toHaveLength(0);
+			bindings.INQUIRY_EMAIL.send = () => Promise.resolve({ messageId: 'private-receipt' });
+			expect((await send()).status).toBe(200);
+			await Promise.all(tasks);
+			expect(events).toEqual([
+				{
+					kind: 'site_count',
+					v: 1,
+					at: expect.any(Number),
+					delivery: expect.any(String),
+					placement: 'site',
+					metrics: [`${kind}_accepted`],
+				},
+			]);
+			bindings.ATTRIBUTION_QUEUE.send = () => Promise.reject(new Error('queue unavailable'));
+			expect((await send()).status).toBe(200);
+			await Promise.all(tasks);
+			expect(events).toHaveLength(1);
+		}
+	);
+	test.each(['investor_accepted', 'contact_accepted', 'view', 'unknown', 'contact@private.test'])(
+		'does not accept %s from a page',
+		async (metric) => {
+			const { env, events } = capture();
+			const body = new URLSearchParams({ placement: 'site', metric });
+			const result = await handlePageCounts(
+				new Request(origin + METRICS_PATH, {
+					method: 'POST',
+					headers: { Origin: origin, 'Content-Length': String(body.toString().length) },
+					body,
+				}),
+				env
+			);
+			expect(result.status).toBe(400);
+			expect(events).toEqual([]);
+		}
+	);
+});
 
 describe('rental attribution endpoint', () => {
 	test('mints an opaque reference and forwards only bounded campaign values', async () => {

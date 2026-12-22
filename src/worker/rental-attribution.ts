@@ -1,4 +1,6 @@
+import { FIT_COUNTERS } from '@/lib/fit-analytics.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
+import { METRICS_PATH, SITE_COUNTERS } from '@/lib/site-counts.ts';
 
 export interface AttributionBindings {
 	ATTRIBUTION_LIMIT?: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
@@ -41,7 +43,11 @@ function device(agent: string) {
 	return MOBILE.test(agent) ? 'mobile' : 'desktop';
 }
 
-export async function handleRentalAttribution(request: Request, env?: AttributionBindings) {
+function excluded(headers: Headers, agent: string) {
+	return headers.get('Sec-GPC') === '1' || headers.get('DNT') === '1' || BOT.test(agent);
+}
+
+function validRequest(request: Request) {
 	const h = request.headers;
 	const { origin } = new URL(request.url);
 	if (
@@ -53,10 +59,115 @@ export async function handleRentalAttribution(request: Request, env?: Attributio
 		Number(h.get('Content-Length')) <= 0 ||
 		Number(h.get('Content-Length')) > MAX_BODY_BYTES
 	) {
+		return false;
+	}
+	return true;
+}
+
+// A separate, identifier-free tally for all page activity. Never accept any
+// attribution or opt-out fields, even on a browser with storage enabled.
+function counterValues(fields: URLSearchParams) {
+	const placement = fields.get('placement');
+	const metrics = fields.getAll('metric');
+	if (
+		fields.size !== 1 + metrics.length ||
+		!metrics.length ||
+		new Set(metrics).size !== metrics.length
+	) {
+		return null;
+	}
+	if (
+		placement === 'site' &&
+		metrics.length <= 2 &&
+		metrics.every((metric) => SITE_COUNTERS.some((key) => key === metric))
+	) {
+		return { placement, metrics, kind: 'site_count' };
+	}
+	if (
+		(placement === 'homepage' || placement === 'standalone') &&
+		metrics.length <= 8 &&
+		metrics.every((metric) => FIT_COUNTERS.some((key) => key === metric))
+	) {
+		return { placement, metrics, kind: 'fit_count' };
+	}
+	return null;
+}
+
+// Only the inquiry handler can record an accepted message. Keep the request
+// and email receipt out of the queue. A metric failure cannot change the response.
+export async function countAcceptedInquiry(
+	env: AttributionBindings | undefined,
+	investor: boolean
+) {
+	try {
+		const minute = 60_000;
+		await env?.ATTRIBUTION_QUEUE?.send({
+			v: 1,
+			kind: 'site_count',
+			placement: 'site',
+			delivery: crypto.randomUUID(),
+			at: Math.floor(Date.now() / minute) * minute,
+			metrics: [investor ? 'investor_accepted' : 'contact_accepted'],
+		});
+	} catch {
+		// Delivery already succeeded.
+	}
+}
+
+export async function handlePageCounts(request: Request, env?: AttributionBindings) {
+	const url = new URL(request.url);
+	const h = request.headers;
+	if (
+		!validRequest(request) ||
+		url.pathname !== METRICS_PATH ||
+		url.search ||
+		h.has('Cookie') ||
+		h.has('Referer') ||
+		h.has('Authorization')
+	) {
 		return response(400);
 	}
+	if (BOT.test(h.get('User-Agent') ?? '')) {
+		return response(204);
+	}
+	if (!(env?.ATTRIBUTION_QUEUE && env.ATTRIBUTION_LIMIT)) {
+		return response(503);
+	}
+	try {
+		// Use the edge limiter only. No IP, user agent, campaign, or visit enters a counter.
+		const key = `page-count:${h.get('CF-Connecting-IP') ?? 'unknown'}`;
+		if (!(await env.ATTRIBUTION_LIMIT.limit({ key })).success) {
+			return response(429);
+		}
+		const body = await readBoundedBody(request);
+		if (body === null) {
+			return response(413);
+		}
+		const counts = counterValues(new URLSearchParams(body));
+		if (!counts) {
+			return response(400);
+		}
+		const minute = 60_000;
+		// A fresh receipt identifies one queue delivery only, so a retry cannot inflate totals.
+		await env.ATTRIBUTION_QUEUE.send({
+			v: 1,
+			at: Math.floor(Date.now() / minute) * minute,
+			delivery: crypto.randomUUID(),
+			...counts,
+		});
+		return response(204);
+	} catch {
+		return response(503);
+	}
+}
+
+export async function handleRentalAttribution(request: Request, env?: AttributionBindings) {
+	if (!validRequest(request)) {
+		return response(400);
+	}
+	const h = request.headers;
 	const agent = h.get('User-Agent') ?? '';
-	if (h.get('Sec-GPC') === '1' || h.get('DNT') === '1' || BOT.test(agent)) {
+	if (excluded(h, agent)) {
 		return response(204);
 	}
 	if (!(env?.ATTRIBUTION_QUEUE && env.ATTRIBUTION_LIMIT)) {
