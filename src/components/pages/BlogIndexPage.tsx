@@ -14,15 +14,13 @@ export function generateMetadata() {
 export default function BlogPage({ posts }: { posts: BlogPost[] }) {
 	return (
 		<div className="bg-background text-foreground">
-			<header className="border-border border-b">
-				<div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
-					<h1 className="max-w-3xl text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-7xl">
-						Blog
-					</h1>
-					<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-8 sm:text-xl">
-						Technical guides, operating notes, and the work behind the infrastructure.
-					</p>
-				</div>
+			<header className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
+				<h1 className="max-w-3xl text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-7xl">
+					Blog
+				</h1>
+				<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-8 sm:text-xl">
+					Technical guides, operating notes, and the work behind the infrastructure.
+				</p>
 			</header>
 
 			<main className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">

@@ -48,7 +48,9 @@ An MI300X has 192 GB of HBM3 memory. An [MI355X](https://hotaisle.xyz/mi355x) ha
 
 ![Illustration of an eight-GPU MI355X board with copper cooling plates, black coolant lines and two exposed chips.](hot-aisle-mi355x-plan/mi355x-board.png "modal")
 
-We’ve had requests for [more than 3,000 MI355Xs](https://hotaisle.xyz/investors). One inquiry alone was for 1,000. Some of those folks want a long-term deal. A lot more just want to kick the tires and see how the GPUs perform. We support both.
+We’ve had requests for [more than 3,000 MI355Xs](https://hotaisle.xyz/investors). One inquiry alone was for 1,000. Some of those folks want a long-term deal. A lot more just want to kick the tires and see how the GPUs perform.
+
+I’ve chosen to focus on renting GPUs on demand. I think that’s less risky over the long haul. The more people I can rent our first 128 MI355Xs to, the less I have to rely on any one of them to cover the monthly lease payment.
 
 ## Why is on-demand access so important?
 
