@@ -101,10 +101,11 @@ const MODEL_CASES = FIT_MODELS.flatMap((model) =>
 		)
 	)
 );
-const RECIPE_CASES = [...Object.keys(vllm), ...Object.keys(cookbook.recipes)].flatMap((id) =>
-	(id === 'Qwen/Qwen3.8' ? [0, 1] : [0]).flatMap((node) =>
-		['docker', 'podman'].map((runtime) => ({ id, node, runtime }))
-	)
+const RECIPE_CASES = [...Object.keys(vllm.recipes), ...Object.keys(cookbook.recipes)].flatMap(
+	(id) =>
+		(id === 'Qwen/Qwen3.8' ? [0, 1] : [0]).flatMap((node) =>
+			['docker', 'podman'].map((runtime) => ({ id, node, runtime }))
+		)
 );
 
 describe('Generated inference startup execution', () => {
@@ -164,6 +165,12 @@ describe('Generated inference startup execution', () => {
 			expect(args).toContain('--revision');
 			if (!sourceBuild) {
 				expect(args).toContain('hotaisle-models:/models');
+			}
+			if (id === 'deepseek-ai/DeepSeek-V4.1-Flash') {
+				expect(args[args.indexOf('--engram-config') + 1]).toBe('{"cpu_offload":true}');
+				expect(args[args.indexOf('--compilation-config') + 1]).toBe(
+					'{"cudagraph_mode":"FULL_DECODE_ONLY"}'
+				);
 			}
 			if (id === 'Qwen/Qwen3.8') {
 				expect(args).toContain('GLOO_SOCKET_IFNAME=eth1');

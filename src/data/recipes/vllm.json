@@ -1,65 +1,283 @@
 {
-	"thinkingmachines/Inkling-2-Small-MXFP8": {
-		"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
-		"env": {},
-		"args": [
-			"--tensor-parallel-size",
-			"8",
-			"--max-num-seqs",
-			"256",
-			"--max-model-len",
-			"131072",
-			"--reasoning-parser",
-			"inkling",
-			"--speculative-config",
-			"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
-		]
-	},
-	"openai/gpt-oss-20b": {
-		"image": "vllm/vllm-openai-rocm@sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c",
-		"env": {
-			"VLLM_ROCM_USE_AITER": "1",
-			"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
-			"HSA_NO_SCRATCH_RECLAIM": "1",
-			"AMDGCN_USE_BUFFER_OPS": "0"
+	"profiles": {
+		"gpt-oss": {
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
+				"HSA_NO_SCRATCH_RECLAIM": "1",
+				"AMDGCN_USE_BUFFER_OPS": "0"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"-cc.pass_config.fuse_rope_kvcache=True",
+				"-cc.use_inductor_graph_partition=True",
+				"--block-size=64",
+				"--tool-call-parser",
+				"openai",
+				"--reasoning-parser",
+				"openai_gptoss",
+				"--enable-auto-tool-choice"
+			]
 		},
-		"args": [
-			"--tensor-parallel-size",
-			"1",
-			"--attention-backend",
-			"ROCM_AITER_UNIFIED_ATTN",
-			"-cc.pass_config.fuse_rope_kvcache=True",
-			"-cc.use_inductor_graph_partition=True",
-			"--block-size=64",
-			"--tool-call-parser",
-			"openai",
-			"--reasoning-parser",
-			"openai_gptoss",
-			"--enable-auto-tool-choice"
-		]
+		"minimax-m2": {
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--tool-call-parser",
+				"minimax_m2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"minimax_m2"
+			]
+		}
 	},
-	"zai-org/GLM-5.2": {
-		"checkpoint": "zai-org/GLM-5.2-FP8",
-		"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
-		"env": {
-			"VLLM_ROCM_USE_AITER": "1",
-			"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
-			"VLLM_USE_RUST_FRONTEND": "1"
+	"recipes": {
+		"deepseek-ai/DeepSeek-OCR": {
+			"env": { "VLLM_ROCM_USE_AITER": "1", "SAFETENSORS_FAST_GPU": "1" },
+			"args": [
+				"--trust-remote-code",
+				"--logits-processors",
+				"vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
 		},
-		"args": [
-			"--kv-cache-dtype",
-			"fp8_e4m3",
-			"--tensor-parallel-size",
-			"8",
-			"--linear-backend",
-			"aiter",
-			"--moe-backend",
-			"aiter",
-			"--tool-call-parser",
-			"glm47",
-			"--enable-auto-tool-choice",
-			"--reasoning-parser",
-			"glm47"
-		]
+		"deepseek-ai/DeepSeek-V4.1-Flash": {
+			"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+			"image": "docker.io/vllm/vllm-openai-rocm@sha256:c520c1c71a0d83daebde2d9c17ba0c1b666526a8d041d13ea0fe03cc13a595bd",
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"AITER_TRITON_LOG_LEVEL": "ERROR",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"deepseek_v41",
+				"--tensor-parallel-size",
+				"4",
+				"--gpu-memory-utilization",
+				"0.9",
+				"--moe-backend",
+				"aiter",
+				"--engram-config",
+				"{\"cpu_offload\":true}",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}",
+				"--tool-call-parser",
+				"deepseek_v41",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v41",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"zai-org/GLM-4.7": {
+			"env": { "VLLM_USE_RUST_FRONTEND": "1" },
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"8",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47"
+			]
+		},
+		"zai-org/GLM-5.2": {
+			"checkpoint": "zai-org/GLM-5.2-FP8",
+			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8_e4m3",
+				"--tensor-parallel-size",
+				"8",
+				"--linear-backend",
+				"aiter",
+				"--moe-backend",
+				"aiter",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47"
+			]
+		},
+		"openai/gpt-oss-20b": {
+			"profile": "gpt-oss",
+			"image": "vllm/vllm-openai-rocm@sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c"
+		},
+		"openai/gpt-oss-120b": { "profile": "gpt-oss" },
+		"thinkingmachines/Inkling-2-Small-MXFP8": {
+			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"8",
+				"--max-num-seqs",
+				"256",
+				"--max-model-len",
+				"131072",
+				"--reasoning-parser",
+				"inkling",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+			]
+		},
+		"JetBrains/Mellum2-12B-A2.5B-Instruct": {
+			"env": {},
+			"args": [
+				"--max-model-len",
+				"131072",
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"MiniMaxAI/MiniMax-M2.5": { "profile": "minimax-m2" },
+		"MiniMaxAI/MiniMax-M2.7": { "profile": "minimax-m2" },
+		"mistralai/Ministral-3-8B-Reasoning-2512": {
+			"env": { "VLLM_ROCM_USE_AITER": "1", "SAFETENSORS_FAST_GPU": "1" },
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--reasoning-parser",
+				"mistral"
+			]
+		},
+		"mistralai/Ministral-3-14B-Instruct-2512": {
+			"env": { "VLLM_ROCM_USE_AITER": "1" },
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral"
+			]
+		},
+		"Qwen/Qwen3-Coder-480B-A35B-Instruct": {
+			"env": { "VLLM_ROCM_USE_AITER": "1" },
+			"args": [
+				"--tensor-parallel-size",
+				"8",
+				"--attention-backend",
+				"rocm_aiter_fa",
+				"--moe-backend",
+				"aiter",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder"
+			]
+		},
+		"Qwen/Qwen3Guard-Gen-8B": {
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3.6-27B": {
+			"image": "docker.io/vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.6-35B-A3B": {
+			"variant": "fp8",
+			"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.8-27B": {
+			"variant": "fp8",
+			"checkpoint": "Qwen/Qwen3.8-27B-FP8",
+			"image": "docker.io/vllm/vllm-openai-rocm@sha256:a447d98cd38458e0f5fab778984f3bd00002eecba4621e60096aff0ee4d0e52b",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		}
 	}
 }

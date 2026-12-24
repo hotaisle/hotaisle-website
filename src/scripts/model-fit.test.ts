@@ -12,7 +12,7 @@ import type { FitModel } from '@/lib/fit-models.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { SGLANG_ROOT, VLLM_ORIGIN } from '@/lib/serving-recipes.ts';
+import { SGLANG_ROOT, VLLM_ORIGIN, vllmExample } from '@/lib/serving-recipes.ts';
 import { METRICS_PATH } from '@/lib/site-counts.ts';
 import { initializeCopyCommandScript } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
@@ -980,7 +980,7 @@ describe('Will it fit? cloud-init', () => {
 	});
 
 	test.each([
-		...Object.keys(vllm).map((id) => `${VLLM_ORIGIN}/${id}?hardware=mi300x`),
+		...Object.entries(vllm.recipes).map(([id, recipe]) => vllmExample(id, recipe).url),
 		...Object.keys(sglang.recipes).map((id) => `${SGLANG_ROOT}${id}`),
 	])('provisions the menu recipe %s', async (url) => {
 		const { site, field, change, settled } = page();
@@ -1137,6 +1137,8 @@ describe('MI300X SGLang recipes', () => {
 			8,
 			'--max-running-requests 256',
 		],
+		['GLM/GLM-5.1#fp8-recommended', 'zai-org/GLM-5.1-FP8', 8, '--disable-custom-all-reduce'],
+		['DeepSeek/DeepSeek-R1#hw=mi300x', 'deepseek-ai/DeepSeek-R1-0528', 8, '--tp 8'],
 		['DeepSeek/DeepSeek-V4', 'sgl-project/DeepSeek-V4-Flash-FP8', 8, '--attn-dp-size 8'],
 		['MiniMax/MiniMax-M3', 'MiniMaxAI/MiniMax-M3-MXFP8', 8, '--quantization mxfp8'],
 		[
@@ -1150,6 +1152,13 @@ describe('MI300X SGLang recipes', () => {
 			'Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8',
 			1,
 			'--tp 1',
+		],
+		['Qwen/Qwen3-Coder-Next', 'Qwen/Qwen3-Coder-Next', 2, '--tp 2'],
+		[
+			'Qwen/Qwen3-Coder-Next#hw=mi300x&quantization=fp8',
+			'Qwen/Qwen3-Coder-Next-FP8',
+			1,
+			'--attention-backend triton',
 		],
 		['Qwen/Qwen2.5-VL#modelsize=32b', 'Qwen/Qwen2.5-VL-32B-Instruct', 2, '--tp 2'],
 		['LiquidAI/LFM3#variant=vl', 'LiquidAI/LFM3-VL-2B', 1, '--attention-backend aiter'],
@@ -1176,6 +1185,9 @@ describe('MI300X SGLang recipes', () => {
 
 	for (const recipe of [
 		`${COOKBOOK}GLM/GLM-5.3#hw=h100`,
+		`${COOKBOOK}GLM/GLM-5.1#hw=b300`,
+		`${COOKBOOK}GLM/GLM-5.1#hw=mi300x&quantization=bf16`,
+		`${COOKBOOK}Qwen/Qwen3-Coder-Next#hw=mi300x&quantization=fp4`,
 		`${COOKBOOK}GLM/GLM-5.2#hw=mi300x&quant=fp4`,
 		`${COOKBOOK}GLM/GLM-5.3-Flash#hw=b300&quant=fp4`,
 		`${COOKBOOK}Qwen/Qwen3-Coder#modelSize=30b%3Brm`,

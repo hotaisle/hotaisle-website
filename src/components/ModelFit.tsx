@@ -22,7 +22,7 @@ import {
 	SGLANG_BROWSE,
 	SGLANG_ROOT,
 	VLLM_BROWSE,
-	VLLM_ORIGIN,
+	vllmExample,
 } from '@/lib/serving-recipes.ts';
 
 const FIELD =
@@ -135,11 +135,14 @@ function ModelChoices() {
 					</option>
 				))}
 				<optgroup label="vLLM recipes for MI300X">
-					{Object.keys(vllm).map((id) => (
-						<option key={id} value={`${VLLM_ORIGIN}/${id}?hardware=mi300x`}>
-							{id.split('/')[1]}
-						</option>
-					))}
+					{Object.entries(vllm.recipes).map(([id, recipe]) => {
+						const { checkpoint, url } = vllmExample(id, recipe);
+						return (
+							<option key={id} value={url}>
+								{checkpoint.split('/')[1]}
+							</option>
+						);
+					})}
 				</optgroup>
 				<optgroup label="SGLang recipes for MI300X">
 					{Object.entries(sglang.recipes).map(([path, { label }]) => (
