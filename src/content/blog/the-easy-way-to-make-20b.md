@@ -12,7 +12,7 @@ featured: false
 tags: [ "Thoughts", "GPU" ]
 ---
 
-*This one got a little long. Sorry about that. I think it’s worth the read for anyone interested in the compute industry. Happy Holidays!*
+_This one got a little long. Sorry about that. I think it’s worth the read for anyone interested in the compute industry. Happy Holidays!_
 
 I’ll rent you an AMD MI300X at Hot Aisle for [about a nickel a minute](https://hotaisle.xyz/pricing). That’s our on-demand rate. The newer MI355Xs rent for more, but let’s stick with the nickel for a minute.
 
