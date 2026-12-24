@@ -1044,6 +1044,30 @@ async function loadCookbookRecipe(recipe: string) {
 }
 
 describe('MI300X SGLang recipes', () => {
+	test('shows and copies the selected Qwen machine’s launch command', async () => {
+		const { site, doc, field, change, settled } = page();
+		const checkCommand = async (rank: number, label: string) => {
+			const command = field('serve').textContent;
+			expect(field('serve-label').textContent).toContain(label);
+			expect(command).toContain(`--node-rank ${rank}`);
+			expect(field('serve-copy').textContent).toBe('Copy');
+			field('serve-copy').click();
+			expect(await site.navigator.clipboard.readText()).toBe(command);
+		};
+		try {
+			initializeCopyCommandScript(doc);
+			change('model', `${SGLANG_ROOT}Qwen/Qwen3.8`, 'change');
+			await settled();
+			await checkCommand(0, 'Head node');
+			change('node', '1', 'change');
+			await checkCommand(1, 'Worker 1');
+			change('node', '0', 'change');
+			await checkCommand(0, 'Head node');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test.each(['', '?q=mi300x', '#text'])(
 		'guides directory links to a model page without a lookup: %s',
 		async (suffix) => {
@@ -1328,8 +1352,11 @@ describe('MI300X vLLM recipes', () => {
 			expect(field('terms').textContent).toContain('2 machines');
 			expect(field('serve').textContent).toContain('--node-rank 0');
 			change('node', '1', 'change');
-			expect(field('serve-copy').dataset.copyCommandText).toContain('--node-rank 1');
-			expect(field('serve-copy').dataset.copyCommandText).toContain('--headless');
+			expect(field('serve-label').textContent).toContain('Worker 1');
+			const command = field('serve').textContent;
+			expect(command).toContain('--node-rank 1');
+			expect(command).toContain('--headless');
+			expect(field('serve-copy').dataset.copyCommandText).toBe(command);
 		} finally {
 			await site.happyDOM.close();
 		}

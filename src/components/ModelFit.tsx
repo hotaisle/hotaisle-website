@@ -388,6 +388,7 @@ function CommandBlock({ command, id, label }: { command: string; id: string; lab
 					{label}
 				</p>
 				<button
+					aria-describedby={`${id}-label`}
 					aria-live="polite"
 					className={`${LINK} data-[copy-status=success]:text-success data-[copy-status=success]:no-underline`}
 					data-copy-command-button
