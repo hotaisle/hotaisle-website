@@ -14,7 +14,7 @@ export function generateMetadata() {
 export default function BlogPage({ posts }: { posts: BlogPost[] }) {
 	return (
 		<div className="bg-background text-foreground">
-			<header className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
+			<header className="mx-auto max-w-7xl px-5 pt-12 lg:px-8 lg:pt-16">
 				<h1 className="max-w-3xl text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-7xl">
 					Blog
 				</h1>
