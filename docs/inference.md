@@ -26,6 +26,8 @@ Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz
 - [vLLM Recipes](https://recipes.vllm.ai/browse?q=mi300x): paste a link to load current commands from the [vLLM Recipes API](https://recipes.vllm.ai/api). Example: [Inkling 2 Small MXFP8](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small-MXFP8?hardware=mi300x).
 - [SGLang Cookbook](https://docs.sglang.io/cookbook/browse/by-modality): search for `mi300x` and open a model before copying the URL. For [GLM-5.3-Flash](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3-Flash#mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex), use the four-GPU setup below the hardware selector, not the B300 settings.
 
+For one MI300X, try [GPT-OSS 120B](https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x) or [DeepSeek OCR](https://recipes.vllm.ai/deepseek-ai/DeepSeek-OCR?hardware=mi300x). Qwen3 Coder Next uses two GPUs in the menu’s BF16 configuration. Paste the [FP8 cookbook link](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&quantization=fp8) to run it on one. [DeepSeek V4.1 Flash](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x) uses four GPUs and keeps its Engram tables in host memory. For eight GPUs, [GLM-5.1 FP8](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.1#fp8-recommended) uses the ROCm command below the hardware selector.
+
 Live vLLM recipe imports recognize underscore option names and use the final values for repeated GPU and port options. Abbreviated control options and external configuration files are rejected because their complete configuration cannot be checked here. Use the original guide for those configurations.
 
 ### Cloud-init for VMs
