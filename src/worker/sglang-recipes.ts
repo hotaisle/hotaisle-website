@@ -154,14 +154,14 @@ function launch({ checkpoint, env = [], flags, image }: Profile, rank?: number) 
 				`--entrypoint python3 ${pinnedImage(image)} -m sglang.launch_server`,
 			]
 		: [...env, 'python3 -m sglang.launch_server'];
-	parts.push(`--model-path ${checkpoint}`, `--revision ${pinnedRevision(checkpoint)}`, ...flags);
 	if (rank !== undefined) {
 		parts.push(
-			'--nnodes 2',
 			`--node-rank ${rank}`,
+			'--nnodes 2',
 			`--dist-init-addr "\${HEAD_IP:?Set HEAD_IP}:20000"`
 		);
 	}
+	parts.push(`--model-path ${checkpoint}`, `--revision ${pinnedRevision(checkpoint)}`, ...flags);
 	parts.push(`--host ${image ? '0.0.0.0' : '127.0.0.1'} --port ${PORT}`);
 	return parts.join(LINE);
 }

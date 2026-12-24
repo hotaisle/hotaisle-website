@@ -41,6 +41,7 @@ const BROWSE_HELP = 'Open a model in the catalog, select MI300X and paste the mo
 const COOKBOOK_HELP =
 	'Search for “mi300x” in the SGLang Cookbook, open a model and paste its URL here.';
 const DIRECTORY_SUFFIX = /\/?(?:[?#].*)?$/u;
+const NODE_RANK = /^ +--node[-_]rank[ =]\d+\b/mu;
 type Selection = FitModel | ServingRecipe;
 const MEMORY_KEYS = ['weights', 'cache', 'reserve', 'remaining'] as const;
 const DIMENSIONS = [
@@ -144,7 +145,20 @@ function renderCommand(doc: Document, id: string, command: string) {
 	if (button.dataset.copyCommandText === command) {
 		return;
 	}
-	element(doc, id).textContent = command;
+	const code = element(doc, id);
+	const rank = id === 'serve' && NODE_RANK.exec(command);
+	if (rank) {
+		const flag = doc.createElement('strong');
+		flag.className = 'text-hot-orange-contrast font-bold';
+		flag.textContent = rank[0];
+		code.replaceChildren(
+			command.slice(0, rank.index),
+			flag,
+			command.slice(rank.index + rank[0].length)
+		);
+	} else {
+		code.textContent = command;
+	}
 	button.dataset.copyCommandText = command;
 	delete button.dataset.copyStatus;
 	button.textContent = 'Copy';
@@ -458,7 +472,7 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	element(doc, 'name').textContent = recipe.checkpoint;
 	renderTitle(doc, { label: gpus ? `${engine} recipe:` : 'vLLM-Omni on MI300X', gpus });
 	element(doc, 'recipe-heading').textContent = `Run the ${engine} recipe`;
-	element(doc, 'serve-label').textContent = `Start ${engine}`;
+	const start = `Start ${engine}`;
 	const note = element(doc, 'recipe-note');
 	renderInstruction(note, recipe.note ?? '');
 	note.hidden = !recipe.note;
@@ -488,6 +502,9 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	node.selectedIndex = 0;
 	const showMachine = () => {
 		const index = node.selectedIndex;
+		element(doc, 'serve-label').textContent = cluster
+			? `${node.options[index].textContent} · ${start}`
+			: start;
 		renderCommand(doc, 'serve', commands[index]);
 		renderCloudInit(
 			doc,
