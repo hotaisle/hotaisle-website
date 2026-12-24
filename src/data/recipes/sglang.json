@@ -126,6 +126,42 @@
 			"checkpoint": "zai-org/GLM-5.2-FP8",
 			"image": "lmsysorg/sglang-rocm:v0.5.13.post1-rocm700-mi30x-20260616@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19"
 		},
+		"GLM/GLM-5.1": {
+			"label": "GLM-5.1 FP8",
+			"section": "fp8-recommended",
+			"checkpoint": "zai-org/GLM-5.1-FP8",
+			"gpus": 8,
+			"options": { "hw": "mi300x", "quantization": "fp8" },
+			"flags": [
+				"--tp 8",
+				"--trust-remote-code",
+				"--tool-call-parser glm47",
+				"--reasoning-parser glm45",
+				"--dsa-prefill-backend tilelang",
+				"--dsa-decode-backend tilelang",
+				"--chunked-prefill-size 131072",
+				"--mem-fraction-static 0.80",
+				"--watchdog-timeout 1200",
+				"--speculative-algorithm EAGLE",
+				"--speculative-num-steps 3",
+				"--speculative-eagle-topk 1",
+				"--speculative-num-draft-tokens 4",
+				"--disable-custom-all-reduce"
+			]
+		},
+		"DeepSeek/DeepSeek-R1": {
+			"label": "DeepSeek R1 0528 FP8",
+			"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+			"gpus": 8,
+			"options": {
+				"hw": "mi300x",
+				"quantization": "fp8",
+				"strategy": "tp",
+				"thinking": "disabled",
+				"toolcall": "disabled"
+			},
+			"flags": ["--tp 8"]
+		},
 		"DeepSeek/DeepSeek-V4": {
 			"label": "DeepSeek V4 Flash FP8",
 			"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
@@ -238,6 +274,29 @@
 				"disabled": []
 			},
 			"flags": []
+		},
+		"Qwen/Qwen3-Coder-Next": {
+			"label": "Qwen3 Coder Next",
+			"options": { "hw": "mi300x", "mambaCache": "v1" },
+			"variants": [
+				{
+					"options": { "quantization": "bf16" },
+					"checkpoint": "Qwen/Qwen3-Coder-Next",
+					"gpus": 2,
+					"flags": ["--tp 2"]
+				},
+				{
+					"options": { "quantization": "fp8" },
+					"checkpoint": "Qwen/Qwen3-Coder-Next-FP8",
+					"gpus": 1,
+					"flags": ["--tp 1"]
+				}
+			],
+			"toolcall": {
+				"enabled": ["--tool-call-parser qwen3_coder"],
+				"disabled": []
+			},
+			"flags": ["--attention-backend triton"]
 		},
 		"Qwen/Qwen3-Coder": {
 			"label": "Qwen3 Coder 480B",

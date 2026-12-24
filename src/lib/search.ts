@@ -36,7 +36,9 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		searchText: [
 			'cloud-init',
 			...FIT_MODELS.map(({ id }) => id),
-			...Object.keys(vllm),
+			...Object.entries(vllm.recipes).map(([id, recipe]) =>
+				'checkpoint' in recipe ? recipe.checkpoint : id
+			),
 			...Object.values(sglang.recipes).map(({ label }) => label),
 		].join(' '),
 		title: 'Will it fit? GPU memory calculator',

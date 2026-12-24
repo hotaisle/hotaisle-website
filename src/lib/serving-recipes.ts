@@ -1,3 +1,4 @@
+import type vllm from '@/data/recipes/vllm.json';
 import { repositoryId } from '@/lib/fit-models.ts';
 
 export const VLLM_ORIGIN = 'https://recipes.vllm.ai';
@@ -54,6 +55,14 @@ export interface ServingRecipe {
 	sourceSetup?: string;
 	spx?: boolean;
 	trustRemoteCode: boolean;
+}
+
+export function vllmExample(id: string, recipe: (typeof vllm.recipes)[keyof typeof vllm.recipes]) {
+	const variant = 'variant' in recipe ? `&variant=${recipe.variant}` : '';
+	return {
+		checkpoint: 'checkpoint' in recipe ? recipe.checkpoint : id,
+		url: `${VLLM_ORIGIN}/${id}?hardware=mi300x${variant}`,
+	};
 }
 
 // Mintlify stores the selected hardware and model options in the fragment.

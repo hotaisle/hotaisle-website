@@ -6,7 +6,7 @@ import { SGLANG_ROOT } from '@/lib/serving-recipes.ts';
 import { ModelLookupError } from '@/worker/hugging-face.ts';
 import { dockerRun, hasKey, LINE, pinnedImage, pinnedRevision } from '@/worker/recipe-commands.ts';
 
-// Reviewed MI300X configurations from sgl-project/sglang (c9a29e11),
+// Reviewed MI300X configurations from sgl-project/sglang (c9a29e11, 9676cc4e),
 // python/sglang/cli/_commands and docs/src/snippets/configs. The URL selects
 // a profile; neither page scripts nor arbitrary shell snippets are imported.
 type Recipe = (typeof cookbook.recipes)[keyof typeof cookbook.recipes];
@@ -182,7 +182,7 @@ function flashAlternative(
 		alternativeBackends,
 		alternativeOptions,
 		alternativeStrategies,
-	}: Extract<Recipe, { section: string }>,
+	}: Extract<Recipe, { alternativeBackends: unknown }>,
 	hw: string,
 	selection: URLSearchParams
 ) {
@@ -207,7 +207,7 @@ export function loadSglangRecipe({ id, page }: RecipeLink): ServingRecipe {
 	let profile: Profile | undefined;
 	let note: string | undefined;
 	if (hw && hw !== 'mi300x') {
-		if (!('section' in recipe && flashAlternative(recipe, hw, selection))) {
+		if (!('alternativeBackends' in recipe && flashAlternative(recipe, hw, selection))) {
 			throw new ModelLookupError(
 				'This link selects different hardware. Choose an MI300X recipe from the model menu.'
 			);
