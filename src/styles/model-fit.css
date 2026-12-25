@@ -1,5 +1,12 @@
 @media (scripting: none) {
-	[data-fit-calculator] {
+	[data-fit-calculator][inert],
+	[data-fit-calculator] [data-copy-command-button],
+	#fit-model-label,
+	span:has(> #fit-model),
+	#fit-settings,
+	#fit-lookup,
+	#fit-node-picker,
+	#fit-configuration {
 		display: none;
 	}
 }

@@ -22,7 +22,7 @@ import {
 	MAX_SEQUENCES,
 	parseSettings,
 } from '@/lib/model-fit.ts';
-import { parseRecipeURL, recipeRuntime } from '@/lib/serving-recipes.ts';
+import { recipeRuntime } from '@/lib/serving-recipes.ts';
 import { pinnedRevision } from '@/worker/recipe-commands.ts';
 
 const GPU = 'AMD MI300X';
@@ -135,13 +135,10 @@ export function estimateModel(model: string, options: Record<string, unknown>) {
 	};
 }
 
-function recipeSetup({ recipe, selection }: ModelPage['recipes'][number], gated: boolean) {
-	// The YAML endpoint takes only an example ID, not a cookbook variant. A fragment
-	// selects different weights; dropping it would silently boot the default model.
-	const link = parseRecipeURL(selection);
-	if (link && !link.page.hash && recipe.commands.length === 1 && supportsCloudInit(recipe.gpus)) {
+function recipeSetup({ recipe }: ModelPage['recipes'][number], gated: boolean) {
+	if (recipe.example && recipe.commands.length === 1 && supportsCloudInit(recipe.gpus)) {
 		return cloudInit(
-			recipeCloudInitPath(link.id, 0),
+			recipeCloudInitPath(recipe.example, 0),
 			gated || recipe.trustRemoteCode || !!recipe.sourceSetup
 		);
 	}

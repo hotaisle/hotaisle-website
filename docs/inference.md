@@ -21,7 +21,7 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 
 ## Serving recipes
 
-Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by checkpoint. Each guide has a shareable URL with the memory estimate or serving recipes for those weights.
+Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by checkpoint. Each guide opens Will it fit? with that model selected. Adjust the estimate or switch between available recipes on the same page.
 
 Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit#serving-recipes) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
 

@@ -5,9 +5,11 @@ import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import vllm from '@/data/recipes/vllm.json';
+import type { ModelPage } from '@/lib/fit-catalog.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
 import { demoLink } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
+import type { FitEstimate } from '@/lib/model-fit.ts';
 import {
 	contextOptions,
 	DEFAULT_CONTEXT,
@@ -19,8 +21,10 @@ import {
 } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
+	nodeLabel,
 	RECIPE_URL_LIMIT,
 	recipeRuntime,
+	recipeSummary,
 	SGLANG_BROWSE,
 	VLLM_BROWSE,
 	vllmExample,
@@ -37,8 +41,7 @@ const LINK = `${LINK_BASE} underline`;
 const MI300X_MODELS_URL =
 	'https://huggingface.co/models?other=mi300x&pipeline_tag=text-generation&library=safetensors';
 const [DEFAULT_MODEL] = FIT_MODELS;
-const INITIAL_DEMO = demoLink(DEFAULT_MODEL.id);
-const INITIAL = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
+const DEFAULT_ESTIMATE = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
 const SEGMENTS = [
 	[
 		'weights',
@@ -92,19 +95,19 @@ function ChoiceGroup({
 }: {
 	name: string;
 	label: string;
-	options: readonly [string, string][];
+	options: readonly [string, string, string?][];
 }) {
 	return (
 		<fieldset className="mt-6 min-w-0" id={`fit-${name}`}>
 			<legend className="text-lg font-semibold">{label}</legend>
 			<p className="text-muted-foreground mt-2" hidden id={`fit-${name}-fixed`} />
 			<div className="mt-2 grid grid-cols-2 gap-2" id={`fit-${name}-options`}>
-				{options.map(([value, text]) => (
-					<label className="cursor-pointer" htmlFor={`fit-${value}`} key={value}>
+				{options.map(([value, text, id = value]) => (
+					<label className="cursor-pointer" htmlFor={`fit-${id}`} key={value}>
 						<input
 							className="peer sr-only"
 							defaultChecked={value === options[0][0]}
-							id={`fit-${value}`}
+							id={`fit-${id}`}
 							name={name}
 							type="radio"
 							value={value}
@@ -119,26 +122,65 @@ function ChoiceGroup({
 	);
 }
 
-function ModelChoices() {
+function initialSelection(guide?: ModelPage) {
+	if (guide && !guide.estimate) {
+		const { selection, recipe } = guide.recipes[0];
+		return { selection, recipe, summary: recipeSummary(recipe) };
+	}
+	const model = guide ? presetModel(guide.checkpoint) : DEFAULT_MODEL;
+	const fit = guide?.estimate ?? DEFAULT_ESTIMATE;
+	return { selection: model?.id, model, fit, summary: fit };
+}
+
+function GuideConfigurations({ guide }: { guide: ModelPage }) {
+	const options: [string, string, string][] = [];
+	if (guide.estimate) {
+		options.push([guide.checkpoint, 'Memory estimate', 'estimate-option']);
+	}
+	for (const { selection, recipe } of guide.recipes) {
+		options.push([selection, `${recipe.engine} recipe`, `${recipe.engine}-option`]);
+	}
+	return options.length > 1 ? (
+		<ChoiceGroup label="Configuration" name="configuration" options={options} />
+	) : null;
+}
+
+function ModelChoices({
+	guide,
+	initial,
+}: {
+	guide?: ModelPage;
+	initial: ReturnType<typeof initialSelection>;
+}) {
+	const { model, recipe, selection } = initial;
+	const demo = demoLink(model?.id);
 	return (
 		<div className="flex min-w-0 flex-col self-stretch">
-			<div className="flex flex-wrap items-center justify-between gap-x-2">
+			<div
+				className="flex flex-wrap items-center justify-between gap-x-2"
+				id="fit-model-label"
+			>
 				<label className="text-lg font-semibold" htmlFor="fit-model">
 					Model
 				</label>
-				<button className={LINK} id="fit-paste" type="button">
+				<button className={LINK} hidden={!!recipe} id="fit-paste" type="button">
 					Paste a model or recipe URL
 				</button>
 			</div>
-			<SelectField defaultValue={DEFAULT_MODEL.id} id="fit-model" name="model">
-				{FIT_MODELS.map((model) => (
-					<option key={model.id} value={model.id}>
-						{model.id.split('/')[1]}
+			<SelectField
+				data-recipes={guide?.recipes.length ? JSON.stringify(guide.recipes) : undefined}
+				defaultValue={selection}
+				id="fit-model"
+				name="model"
+			>
+				{FIT_MODELS.map(({ id }) => (
+					<option key={id} value={id}>
+						{id.split('/')[1]}
 					</option>
 				))}
 				<optgroup label="vLLM recipes for MI300X">
-					{Object.entries(vllm.recipes).map(([id, recipe]) => {
-						const { checkpoint, url } = vllmExample(id, recipe);
+					{Object.entries(vllm.recipes).map(([id, example]) => {
+						const { checkpoint, url } = vllmExample(id, example);
 						return (
 							<option key={id} value={url}>
 								{checkpoint.split('/')[1]}
@@ -168,11 +210,12 @@ function ModelChoices() {
 					<ArrowRight aria-hidden="true" className="shrink-0" size={17} />
 				</a>
 			</div>
+			{!!guide && <GuideConfigurations guide={guide} />}
 			<form
 				action={MODEL_LOOKUP_PATH}
 				aria-labelledby="fit-lookup-label"
 				className="mt-2"
-				hidden
+				hidden={!recipe}
 				id="fit-lookup"
 				method="post"
 			>
@@ -186,6 +229,7 @@ function ModelChoices() {
 						autoComplete="off"
 						autoCorrect="off"
 						className={`${FIELD} user-invalid:border-destructive flex-[1_1_12rem]`}
+						defaultValue={recipe && selection}
 						id="fit-repo"
 						maxLength={RECIPE_URL_LIMIT}
 						name="repository"
@@ -204,8 +248,8 @@ function ModelChoices() {
 					role="status"
 				/>
 			</form>
-			<RecipeInstructions />
-			<div id="fit-settings">
+			<RecipeInstructions recipe={recipe} />
+			<div hidden={!!recipe} id="fit-settings">
 				<ChoiceGroup
 					label="Inference engine"
 					name="engine"
@@ -231,7 +275,7 @@ function ModelChoices() {
 					id="fit-context"
 					name="context"
 				>
-					{contextOptions(DEFAULT_MODEL).map((size) => (
+					{contextOptions(model ?? DEFAULT_MODEL).map((size) => (
 						<option key={size} value={size}>
 							{size.toLocaleString('en-US')} tokens
 						</option>
@@ -262,9 +306,9 @@ function ModelChoices() {
 					<span>{MAX_SEQUENCES}</span>
 				</div>
 			</div>
-			<AppLink className={`${BUTTON} mt-auto py-2`} href={INITIAL_DEMO.path} id="fit-demo">
+			<AppLink className={`${BUTTON} mt-auto py-2`} href={demo.path} id="fit-demo">
 				<span className="text-center text-balance" id="fit-demo-name">
-					{INITIAL_DEMO.label}
+					{demo.label}
 				</span>
 				<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
 			</AppLink>
@@ -272,13 +316,13 @@ function ModelChoices() {
 	);
 }
 
-function RecipeInstructions() {
+function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 	return (
-		<div className="mt-6 mb-8" hidden id="fit-recipe-instructions">
+		<div className="mt-6 mb-8" hidden={!recipe} id="fit-recipe-instructions">
 			<h3 className="text-xl font-semibold" id="fit-recipe-heading">
-				Run the recipe
+				{recipe ? `Run the ${recipe.engine} recipe` : ''}
 			</h3>
-			<RecipeGuidance />
+			<RecipeGuidance recipe={recipe} />
 			<a
 				className={`${BUTTON} mt-5 py-3`}
 				href="https://console.hotaisle.app"
@@ -295,11 +339,10 @@ function RecipeInstructions() {
 	);
 }
 
-export function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
-	const id = (part: string) => (recipe ? undefined : `fit-${part}`);
+function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 	return (
 		<>
-			<p aria-live="polite" className="mt-3" hidden={!recipe?.note} id={id('recipe-note')}>
+			<p aria-live="polite" className="mt-3" hidden={!recipe?.note} id="fit-recipe-note">
 				{!!recipe?.note &&
 					inlineCode(recipe.note, (command, index) => (
 						<code data-inline-command key={`${command}-${index}`}>
@@ -312,7 +355,7 @@ export function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 				<a
 					className="underline underline-offset-4"
 					href={recipe?.source ?? VLLM_BROWSE}
-					id={id('source')}
+					id="fit-source"
 					rel="noopener"
 					target="_blank"
 				>
@@ -322,25 +365,27 @@ export function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 				and the model license. This setup uses the network to download weights. It’s not an
 				offline demo.
 			</p>
-			<p className="mt-3" hidden={!recipe?.trustRemoteCode} id={id('trust')}>
+			<p className="mt-3" hidden={!recipe?.trustRemoteCode} id="fit-trust">
 				This recipe runs code from the model repository. Only proceed if you trust the
 				publisher.
 			</p>
-			<p className="mt-3" id={id('runtime')}>
+			<p className="mt-3" id="fit-runtime">
 				{recipe ? recipeRuntime(recipe) : null}
 			</p>
-			{(!recipe || presetModel(recipe.checkpoint)?.gated) && (
-				<details className="mt-3" hidden={!recipe} id={id('recipe-gated')}>
-					<summary className="cursor-pointer">Using a gated model?</summary>
-					<p className="mt-2">
-						Request access on Hugging Face before renting. On the machine, export a
-						read-only <code>HF_TOKEN</code> scoped to this model. For Docker, add{' '}
-						<code>-e HF_TOKEN</code> after <code>docker run</code>. Only share a token
-						with code you trust.
-					</p>
-				</details>
-			)}
-			<p className="mt-3" hidden={!recipe || recipe.commands.length < 2} id={id('cluster')}>
+			<details
+				className="mt-3"
+				hidden={!(recipe && presetModel(recipe.checkpoint)?.gated)}
+				id="fit-recipe-gated"
+			>
+				<summary className="cursor-pointer">Using a gated model?</summary>
+				<p className="mt-2">
+					Request access on Hugging Face before renting. On the machine, export a
+					read-only <code>HF_TOKEN</code> scoped to this model. For Docker, add{' '}
+					<code>-e HF_TOKEN</code> after <code>docker run</code>. Only share a token with
+					code you trust.
+				</p>
+			</details>
+			<p className="mt-3" hidden={!recipe || recipe.commands.length < 2} id="fit-cluster">
 				Use a private network. Set <code>HEAD_IP</code> to the head node’s private IP and{' '}
 				<code>IFACE_NAME</code> to the local network interface on each node. Start the head
 				first, then run each worker’s command on its own machine.
@@ -349,14 +394,17 @@ export function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 	);
 }
 
-function MemoryChart() {
+function MemoryChart({ fit }: { fit?: FitEstimate }) {
+	const used = fit ? fit.weights + fit.cache + fit.reserve : 0;
+	const scale = fit ? Math.max(used, fit.capacity) : 0;
+	const segmentLabel = (key: string, label: string) =>
+		key === 'remaining' && (fit?.remaining ?? 0) < 0 ? 'Short by' : label;
 	return (
 		<div className="mt-6">
 			<div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
 				<span>Memory including reserve</span>
 				<span className="font-mono" id="fit-total">
-					{formatGB(INITIAL.weights + INITIAL.cache + INITIAL.reserve)} of{' '}
-					{INITIAL.capacity} GB
+					{fit ? `${formatGB(used)} of ${fit.capacity} GB` : ''}
 				</span>
 			</div>
 			<div className="fit-memory-bar bg-muted mt-3 flex h-8">
@@ -366,11 +414,12 @@ function MemoryChart() {
 							aria-expanded="false"
 							aria-labelledby={`fit-label-${key} fit-value-${key}`}
 							className={`${color} focus-visible:outline-foreground min-w-0 cursor-help [interest-delay:var(--interest-delay)] hover:brightness-110 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[width]`}
+							hidden={!fit || fit[key] <= 0}
 							id={`fit-bar-${key}`}
 							{...{ interestfor: `fit-hint-${key}` }}
 							popoverTarget={`fit-hint-${key}`}
 							popoverTargetAction="show"
-							style={{ width: `${(INITIAL[key] / INITIAL.capacity) * 100}%` }}
+							style={fit ? { width: `${(fit[key] / scale) * 100}%` } : undefined}
 							type="button"
 						/>
 						<div
@@ -380,7 +429,7 @@ function MemoryChart() {
 							role="tooltip"
 						>
 							<p className="font-semibold" id={`fit-hint-label-${key}`}>
-								{label}
+								{segmentLabel(key, label)}
 							</p>
 							<p className="mt-1 font-mono" id={`fit-detail-${key}`} />
 							<p className="mt-2 opacity-85">{description}</p>
@@ -393,10 +442,10 @@ function MemoryChart() {
 					<div key={key}>
 						<dt className="text-muted-foreground flex items-center gap-2 text-sm">
 							<span aria-hidden="true" className={`${color} size-2.5 shrink-0`} />
-							<span id={`fit-label-${key}`}>{label}</span>
+							<span id={`fit-label-${key}`}>{segmentLabel(key, label)}</span>
 						</dt>
 						<dd className="mt-1 font-mono" id={`fit-value-${key}`}>
-							{formatGB(INITIAL[key])}
+							{fit ? formatGB(Math.abs(fit[key])) : ''}
 						</dd>
 					</div>
 				))}
@@ -405,15 +454,7 @@ function MemoryChart() {
 	);
 }
 
-export function CommandBlock({
-	command,
-	id,
-	label,
-}: {
-	command: string;
-	id: string;
-	label: string;
-}) {
+function CommandBlock({ command, id, label }: { command: string; id: string; label: string }) {
 	return (
 		<div className="bg-background border-border mt-3 min-w-0 border px-3 pb-4">
 			<div className="flex items-center justify-between gap-2">
@@ -440,7 +481,7 @@ export function CommandBlock({
 	);
 }
 
-export function RouterSetup({ command }: { command?: string }) {
+function RouterSetup({ command }: { command?: string }) {
 	return (
 		<div className="mt-3 space-y-3" hidden={!command} id="fit-router-setup">
 			<p>
@@ -453,9 +494,11 @@ export function RouterSetup({ command }: { command?: string }) {
 	);
 }
 
-function RecipeCommands() {
+function RecipeCommands({ initial }: { initial: ReturnType<typeof initialSelection> }) {
+	const { recipe, summary } = initial;
+	const cluster = !!recipe && recipe.commands.length > 1;
 	return (
-		<div className="pb-3" hidden id="fit-recipe">
+		<div className="pb-3" hidden={!recipe} id="fit-recipe">
 			<label
 				className="mt-4 block font-medium"
 				hidden
@@ -465,9 +508,29 @@ function RecipeCommands() {
 				Machine
 				<SelectField className="mt-2" id="fit-node" />
 			</label>
-			<CommandBlock command="" id="fit-serve" label="" />
-			<RouterSetup />
-			<CommandBlock command="" id="fit-verify" label="Check from another SSH session" />
+			<CommandBlock
+				command={recipe?.commands[0] ?? ''}
+				id="fit-serve"
+				label={recipe ? `${cluster ? `${nodeLabel(0)} · ` : ''}Start ${recipe.engine}` : ''}
+			/>
+			{cluster ? (
+				<noscript>
+					{recipe.commands.slice(1).map((command, index) => (
+						<div className="mt-3" key={command}>
+							<p className="font-medium">{nodeLabel(index + 1)}</p>
+							<pre className="font-mono text-sm wrap-anywhere whitespace-pre-wrap">
+								<code>{command}</code>
+							</pre>
+						</div>
+					))}
+				</noscript>
+			) : null}
+			<RouterSetup command={recipe?.routerCommand} />
+			<CommandBlock
+				command={recipe?.checkCommand ?? ''}
+				id="fit-verify"
+				label={recipe ? summary.checkLabel : ''}
+			/>
 		</div>
 	);
 }
@@ -511,20 +574,45 @@ function CloudInit() {
 	);
 }
 
-export function ModelFit({ standalone = false }: { standalone?: boolean }) {
+export function ModelFit({
+	standalone = false,
+	guide,
+}: {
+	standalone?: boolean;
+	guide?: ModelPage;
+}) {
 	const Title = standalone ? 'h1' : 'h2';
+	const initial = initialSelection(guide);
+	const { fit, model, summary } = initial;
+	const checkpoint = guide?.checkpoint ?? DEFAULT_MODEL.id;
 	return (
 		<section className="scroll-mt-20" id="will-it-fit">
 			<InlineCopyTemplate />
 			<div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
-				<Title className="text-4xl font-semibold text-balance sm:text-5xl lg:text-6xl">
-					Will it fit on an <span className="text-hot-orange-contrast">MI300X?</span>
+				<Title className="text-4xl font-semibold text-balance wrap-anywhere sm:text-5xl lg:text-6xl">
+					{guide ? (
+						<>
+							<span id="fit-heading">{guide.name}</span> on{' '}
+							<span className="text-hot-orange-contrast">AMD MI300X</span>
+						</>
+					) : (
+						<>
+							Will it fit on an{' '}
+							<span className="text-hot-orange-contrast">MI300X?</span>
+						</>
+					)}
 				</Title>
 				<p className="text-muted-foreground mt-4 text-lg">
 					Estimate memory and cost for a Hugging Face model, or run a vLLM or SGLang
 					recipe on MI300X.
 				</p>
 				<noscript>
+					{guide?.estimate ? (
+						<p>
+							Estimate for {DEFAULT_CONTEXT.toLocaleString('en-US')} tokens per
+							request and {DEFAULT_SEQUENCES} concurrent requests.
+						</p>
+					) : null}
 					Enable JavaScript to use the calculator, or{' '}
 					<a className="underline" href="/recipes">
 						try a private inference recipe
@@ -536,10 +624,10 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 					data-fit-calculator
 					data-fit-placement={standalone ? 'standalone' : 'homepage'}
 					id="serving-recipes"
-					inert
+					inert={!guide}
 				>
 					<div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] lg:gap-14">
-						<ModelChoices />
+						<ModelChoices guide={guide} initial={initial} />
 						<div className="bg-card border-border min-w-0 border p-5 sm:p-7">
 							<p hidden id="fit-wait">
 								Load a{' '}
@@ -557,24 +645,25 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 								Cookbook.
 							</p>
 							<div className="-mb-3" id="fit-result">
-								<p
-									className="text-muted-foreground mb-3 font-mono text-sm wrap-anywhere"
+								<a
+									className="text-muted-foreground mb-3 block w-fit font-mono text-sm wrap-anywhere underline-offset-4 hover:underline"
+									href={`https://huggingface.co/${checkpoint}`}
 									id="fit-name"
 								>
-									{DEFAULT_MODEL.id}
-								</p>
+									{checkpoint}
+								</a>
 								<div aria-atomic="true" aria-live="polite">
 									<div className="flex flex-wrap items-baseline justify-between gap-3">
 										<p
 											className="text-2xl font-semibold sm:text-3xl"
 											id="fit-title"
 										>
-											<span id="fit-title-label">{INITIAL.title.label}</span>
+											<span id="fit-title-label">{summary.title.label}</span>
 											<span className="whitespace-nowrap" id="fit-hardware">
-												{INITIAL.title.gpus !== null && (
+												{summary.title.gpus !== null && (
 													<>
 														{' '}
-														<strong>{INITIAL.title.gpus}</strong> ×
+														<strong>{summary.title.gpus}</strong> ×
 														MI300X
 													</>
 												)}
@@ -584,18 +673,18 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 											className="text-hot-orange-contrast font-mono text-2xl font-semibold"
 											id="fit-rate"
 										>
-											{INITIAL.rate}
+											{summary.rate}
 										</p>
 									</div>
 									<p
 										className="text-muted-foreground mt-2 text-sm"
 										id="fit-terms"
 									>
-										{INITIAL.terms}
+										{summary.terms}
 									</p>
 								</div>
-								<RecipeCommands />
-								<div id="fit-estimate">
+								<RecipeCommands initial={initial} />
+								<div hidden={!fit} id="fit-estimate">
 									<p
 										className="text-muted-foreground mt-3 text-sm"
 										hidden
@@ -604,7 +693,7 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 										We haven’t tested this checkpoint on MI300X. Check the{' '}
 										<a
 											className="underline underline-offset-4"
-											href={`https://huggingface.co/${DEFAULT_MODEL.id}`}
+											href={`https://huggingface.co/${checkpoint}`}
 											id="fit-model-card"
 											rel="noopener"
 											target="_blank"
@@ -614,15 +703,13 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 										</a>{' '}
 										for setup instructions.
 									</p>
-									<MemoryChart />
+									<MemoryChart fit={fit} />
 									<details className="mt-3 open:pb-4">
 										<summary className="min-h-12 cursor-pointer py-3 font-medium">
 											How we estimate memory
 										</summary>
 										<p className="text-muted-foreground text-sm">
-											<span id="fit-estimate-note">
-												{INITIAL.estimateNote}
-											</span>{' '}
+											<span id="fit-estimate-note">{fit?.estimateNote}</span>{' '}
 											<span id="fit-weight-note">
 												FP8 keeps embeddings and the output head in BF16.
 											</span>{' '}
@@ -632,21 +719,25 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 											</span>
 										</p>
 									</details>
-									<div id="fit-launch">
+									<div hidden={!fit?.command} id="fit-launch">
 										<details className="border-border border-t open:pb-4">
 											<summary
 												className="min-h-12 cursor-pointer py-3 font-medium"
 												id="fit-launch-summary"
 											>
-												View {INITIAL.engineName} launch commands
+												View {fit?.engineName} launch commands
 											</summary>
 											<p
 												className="text-muted-foreground text-sm"
 												id="fit-instructions"
 											>
-												{INITIAL.instructions}
+												{fit?.instructions}
 											</p>
-											<p className="mt-2 text-sm" hidden id="fit-gated">
+											<p
+												className="mt-2 text-sm"
+												hidden={!model?.gated}
+												id="fit-gated"
+											>
 												Request access on Hugging Face, then run{' '}
 												<code data-inline-command>hf auth login</code> on
 												the machine.
@@ -656,12 +747,12 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 												id="fit-launch-note"
 											/>
 											<CommandBlock
-												command={INITIAL.command}
+												command={fit?.command ?? ''}
 												id="fit-command"
-												label={`Start ${INITIAL.engineName}`}
+												label={fit ? `Start ${fit.engineName}` : ''}
 											/>
 											<CommandBlock
-												command={INITIAL.checkCommand}
+												command={fit?.checkCommand ?? ''}
 												id="fit-check"
 												label="Check from another SSH session"
 											/>
@@ -669,7 +760,7 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 									</div>
 									<AppLink
 										className={LINK}
-										hidden
+										hidden={!fit || fit.remaining >= 0}
 										href="/contact"
 										id="fit-contact"
 									>
@@ -677,7 +768,11 @@ export function ModelFit({ standalone = false }: { standalone?: boolean }) {
 									</AppLink>
 								</div>
 								<CloudInit />
-								<div className="border-border border-t" id="fit-actions">
+								<div
+									className="border-border border-t"
+									hidden={!fit?.command}
+									id="fit-actions"
+								>
 									<AppLink
 										className={LINK}
 										href="/quick-start"
