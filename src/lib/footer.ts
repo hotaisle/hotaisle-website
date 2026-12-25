@@ -20,6 +20,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 			{ href: '/will-it-fit', label: 'Will It Fit?' },
 			{ href: '/recipes', label: 'Sovereign Inference Demo' },
 			{ href: '/docs/api', label: 'API Docs' },
+			{ href: '/llms.txt', label: 'AI agent tools' },
 			{ href: '/pricing', label: 'Pricing' },
 			{ href: '/contact', label: 'Contact Us' },
 		],
