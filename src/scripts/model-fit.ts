@@ -488,6 +488,7 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	element(doc, 'terms').textContent = rental.terms;
 	element<HTMLAnchorElement>(doc, 'source').href = recipe.source;
 	element(doc, 'trust').hidden = !recipe.trustRemoteCode;
+	element(doc, 'recipe-gated').hidden = !presetModel(recipe.checkpoint)?.gated;
 	element(doc, 'cluster').hidden = !cluster;
 	element(doc, 'runtime').textContent = recipeRuntime(recipe);
 	const node = element<HTMLSelectElement>(doc, 'node');

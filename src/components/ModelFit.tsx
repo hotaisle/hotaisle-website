@@ -5,7 +5,7 @@ import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import vllm from '@/data/recipes/vllm.json';
-import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
+import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
 import { demoLink } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
 import {
@@ -329,15 +329,17 @@ export function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 			<p className="mt-3" id={id('runtime')}>
 				{recipe ? recipeRuntime(recipe) : null}
 			</p>
-			<details className="mt-3">
-				<summary className="cursor-pointer">Using a gated model?</summary>
-				<p className="mt-2">
-					Request access on Hugging Face before renting. On the machine, export a
-					read-only <code>HF_TOKEN</code> scoped to this model. For Docker, add{' '}
-					<code>-e HF_TOKEN</code> after <code>docker run</code>. Only share a token with
-					code you trust.
-				</p>
-			</details>
+			{(!recipe || presetModel(recipe.checkpoint)?.gated) && (
+				<details className="mt-3" hidden={!recipe} id={id('recipe-gated')}>
+					<summary className="cursor-pointer">Using a gated model?</summary>
+					<p className="mt-2">
+						Request access on Hugging Face before renting. On the machine, export a
+						read-only <code>HF_TOKEN</code> scoped to this model. For Docker, add{' '}
+						<code>-e HF_TOKEN</code> after <code>docker run</code>. Only share a token
+						with code you trust.
+					</p>
+				</details>
+			)}
 			<p className="mt-3" hidden={!recipe || recipe.commands.length < 2} id={id('cluster')}>
 				Use a private network. Set <code>HEAD_IP</code> to the head node’s private IP and{' '}
 				<code>IFACE_NAME</code> to the local network interface on each node. Start the head

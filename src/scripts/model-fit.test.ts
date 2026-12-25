@@ -1073,6 +1073,27 @@ async function loadCookbookRecipe(recipe: string) {
 }
 
 describe('MI300X SGLang recipes', () => {
+	test('shows token instructions only for the gated Llama checkpoint', async () => {
+		const { site, field, change, settled } = page();
+		const llama = `${SGLANG_ROOT}Meta/Llama3.3-70B`;
+		const fp8 = `${llama}#quantization=fp8`;
+		const selectRecipe = async (url: string) => {
+			change('model', url, 'change');
+			await settled();
+			expect(field('recipe-instructions').hidden).toBe(false);
+		};
+		try {
+			await selectRecipe(fp8);
+			expect(field('recipe-gated').hidden).toBe(true);
+			await selectRecipe(llama);
+			expect(field('recipe-gated').hidden).toBe(false);
+			await selectRecipe(fp8);
+			expect(field('recipe-gated').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('shows and copies the selected Qwen machine’s launch command', async () => {
 		const { site, doc, field, change, settled } = page();
 		const checkCommand = async (rank: number, label: string) => {
