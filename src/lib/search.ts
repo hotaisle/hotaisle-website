@@ -1,6 +1,3 @@
-import sglang from '@/data/recipes/sglang.json';
-import vllm from '@/data/recipes/vllm.json';
-import { FIT_MODELS } from '@/lib/fit-models.ts';
 import { RECIPES, recipePage } from '@/lib/inference-recipes.ts';
 import { MI300X_VM_PRICE } from '@/lib/pricing.ts';
 
@@ -33,14 +30,7 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		category: 'Page',
 		description:
 			'Estimate MI300X GPU memory, KV cache and hourly cost for Hugging Face models. Get launch commands from vLLM Recipes and the SGLang Cookbook.',
-		searchText: [
-			'cloud-init',
-			...FIT_MODELS.map(({ id }) => id),
-			...Object.entries(vllm.recipes).map(([id, recipe]) =>
-				'checkpoint' in recipe ? recipe.checkpoint : id
-			),
-			...Object.values(sglang.recipes).map(({ label }) => label),
-		].join(' '),
+		searchText: 'cloud-init',
 		title: 'Will it fit? GPU memory calculator',
 		type: 'Tool',
 		url: '/will-it-fit',
@@ -147,6 +137,7 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 	{
 		category: 'Page',
 		description: 'Manage teams, rent GPUs and provision machines with the Hot Aisle API.',
+		searchText:
 		title: 'API documentation',
 		type: 'Guide',
 		url: '/docs/api',

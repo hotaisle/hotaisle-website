@@ -1,0 +1,34 @@
+---
+import ModelGuide from "@/components/pages/ModelGuide.tsx";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { MODEL_PAGES } from "@/lib/fit-catalog.ts";
+import { createPageMetadata } from "@/lib/metadata.ts";
+
+export function getStaticPaths() {
+	return MODEL_PAGES.map((model) => ({ params: { slug: model.slug }, props: { model } }));
+}
+
+const { model } = Astro.props;
+const { checkpoint, description, name, title, url } = model;
+const metadata = createPageMetadata({
+	description,
+	keywords: [checkpoint, name, "AMD Instinct MI300X"],
+	path: url,
+	title: `${title} | Hot Aisle`,
+});
+const modelUrl = `https://huggingface.co/${checkpoint}`;
+const page = {
+	"@context": "https://schema.org",
+	"@type": "WebPage",
+	url: metadata.alternates.canonical,
+	name: title,
+	description,
+	isPartOf: { "@id": new URL("/#website", metadata.metadataBase).href },
+	about: { "@type": "Thing", name, identifier: checkpoint, sameAs: modelUrl },
+};
+---
+
+<BaseLayout metadata={metadata}>
+	<script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(page).replaceAll("<", "\\u003c")} />
+	<ModelGuide model={model} modelUrl={modelUrl} />
+</BaseLayout>

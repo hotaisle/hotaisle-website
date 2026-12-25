@@ -2,6 +2,7 @@
 import { InferenceFeedback } from "@/components/InferenceFeedback.tsx";
 import { ModelFit } from "@/components/ModelFit.tsx";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { MODEL_PAGES } from "@/lib/fit-catalog.ts";
 import { createPageMetadata } from "@/lib/metadata.ts";
 
 const metadata = createPageMetadata({
@@ -14,6 +15,26 @@ const metadata = createPageMetadata({
 
 <BaseLayout metadata={metadata}>
 	<ModelFit standalone />
+	<nav aria-labelledby="models" class="mx-auto max-w-7xl px-5 pb-12 lg:px-8 lg:pb-16">
+		<h2
+			class="border-border scroll-mt-24 border-t pt-10 text-3xl font-semibold sm:text-4xl"
+			id="models"
+		>
+			MI300X model guides
+		</h2>
+		<ul class="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+			{MODEL_PAGES.map(({ name, url }) => (
+				<li class="min-w-0">
+					<a
+						class="text-hot-orange-contrast hover:text-foreground inline-flex min-h-12 items-center py-2 font-medium wrap-anywhere underline underline-offset-4"
+						href={url}
+					>
+						{name}
+					</a>
+				</li>
+			))}
+		</ul>
+	</nav>
 	<InferenceFeedback placement="will_it_fit" />
 	<script src="../scripts/model-fit-client.ts"></script>
 	<script>

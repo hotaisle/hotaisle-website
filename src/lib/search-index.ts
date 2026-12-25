@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
+import { MODEL_SEARCH_PAGES } from '@/lib/fit-catalog.ts';
 import type { SearchResult } from '@/lib/search.ts';
 import { STATIC_SEARCH_PAGES } from '@/lib/search.ts';
 
@@ -22,6 +23,7 @@ export const buildSearchIndex = async (): Promise<SearchResult[]> => {
 
 	return [
 		...STATIC_SEARCH_PAGES,
+		...MODEL_SEARCH_PAGES,
 		...blogEntries.map((entry: CollectionEntry<'blog'>) => ({
 			category: 'Blog' as const,
 			description: entry.data.description || 'Read our latest blog post.',

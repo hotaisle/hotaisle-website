@@ -4,10 +4,10 @@ import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
-import sglang from '@/data/recipes/sglang.json';
 import vllm from '@/data/recipes/vllm.json';
 import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { demoLink } from '@/lib/inference-recipes.ts';
+import { inlineCode } from '@/lib/inline-code.ts';
 import {
 	contextOptions,
 	DEFAULT_CONTEXT,
@@ -17,13 +17,15 @@ import {
 	formatGB,
 	MAX_SEQUENCES,
 } from '@/lib/model-fit.ts';
+import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
 	RECIPE_URL_LIMIT,
+	recipeRuntime,
 	SGLANG_BROWSE,
-	SGLANG_ROOT,
 	VLLM_BROWSE,
 	vllmExample,
 } from '@/lib/serving-recipes.ts';
+import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 
 const FIELD =
 	'border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast min-h-12 w-full min-w-0 border px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark';
@@ -145,8 +147,8 @@ function ModelChoices() {
 					})}
 				</optgroup>
 				<optgroup label="SGLang recipes for MI300X">
-					{Object.entries(sglang.recipes).map(([path, { label }]) => (
-						<option key={path} value={`${SGLANG_ROOT}${path}`}>
+					{SGLANG_EXAMPLES.map(({ url, label }) => (
+						<option key={url} value={url}>
 							{label}
 						</option>
 					))}
@@ -276,41 +278,7 @@ function RecipeInstructions() {
 			<h3 className="text-xl font-semibold" id="fit-recipe-heading">
 				Run the recipe
 			</h3>
-			<p aria-live="polite" className="mt-3" hidden id="fit-recipe-note" />
-			<p className="mt-3">
-				Review the{' '}
-				<a
-					className="underline underline-offset-4"
-					href={VLLM_BROWSE}
-					id="fit-source"
-					rel="noopener"
-					target="_blank"
-				>
-					original recipe
-					<span className="sr-only"> (opens in a new tab)</span>
-				</a>{' '}
-				and the model license. This setup uses the network to download weights. It’s not an
-				offline demo.
-			</p>
-			<p className="mt-3" hidden id="fit-trust">
-				This recipe runs code from the model repository. Only proceed if you trust the
-				publisher.
-			</p>
-			<p className="mt-3" id="fit-runtime" />
-			<details className="mt-3">
-				<summary className="cursor-pointer">Using a gated model?</summary>
-				<p className="mt-2">
-					Request access on Hugging Face before renting. On the machine, export a
-					read-only <code>HF_TOKEN</code> scoped to this model. For Docker, add{' '}
-					<code>-e HF_TOKEN</code> after <code>docker run</code>. Only share a token with
-					code you trust.
-				</p>
-			</details>
-			<p className="mt-3" hidden id="fit-cluster">
-				Use a private network. Set <code>HEAD_IP</code> to the head node’s private IP and{' '}
-				<code>IFACE_NAME</code> to the local network interface on each node. Start the head
-				first, then run each worker’s command on its own machine.
-			</p>
+			<RecipeGuidance />
 			<a
 				className={`${BUTTON} mt-5 py-3`}
 				href="https://console.hotaisle.app"
@@ -324,6 +292,58 @@ function RecipeInstructions() {
 				Confirm the price before renting. Release the machine to stop billing.
 			</p>
 		</div>
+	);
+}
+
+export function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
+	const id = (part: string) => (recipe ? undefined : `fit-${part}`);
+	return (
+		<>
+			<p aria-live="polite" className="mt-3" hidden={!recipe?.note} id={id('recipe-note')}>
+				{!!recipe?.note &&
+					inlineCode(recipe.note, (command, index) => (
+						<code data-inline-command key={`${command}-${index}`}>
+							{command}
+						</code>
+					))}
+			</p>
+			<p className="mt-3">
+				Review the{' '}
+				<a
+					className="underline underline-offset-4"
+					href={recipe?.source ?? VLLM_BROWSE}
+					id={id('source')}
+					rel="noopener"
+					target="_blank"
+				>
+					original recipe
+					<span className="sr-only"> (opens in a new tab)</span>
+				</a>{' '}
+				and the model license. This setup uses the network to download weights. It’s not an
+				offline demo.
+			</p>
+			<p className="mt-3" hidden={!recipe?.trustRemoteCode} id={id('trust')}>
+				This recipe runs code from the model repository. Only proceed if you trust the
+				publisher.
+			</p>
+			<p className="mt-3" id={id('runtime')}>
+				{recipe ? recipeRuntime(recipe) : null}
+			</p>
+			<details className="mt-3">
+				<summary className="cursor-pointer">Using a gated model?</summary>
+				<p className="mt-2">
+					Request access on Hugging Face before renting. On the machine, export a
+					read-only <code>HF_TOKEN</code> scoped to this model. For Docker, add{' '}
+					<code>-e HF_TOKEN</code> after <code>docker run</code>. Only share a token with
+					code you trust.
+				</p>
+			</details>
+			<p className="mt-3" hidden={!recipe || recipe.commands.length < 2} id={id('cluster')}>
+				Use a private network. Set <code>HEAD_IP</code> to the head node’s private IP and{' '}
+				<code>IFACE_NAME</code> to the local network interface on each node. Start the head
+				first, then run each worker’s command on its own machine.
+			</p>
+		</>
 	);
 }
 
@@ -383,7 +403,15 @@ function MemoryChart() {
 	);
 }
 
-function CommandBlock({ command, id, label }: { command: string; id: string; label: string }) {
+export function CommandBlock({
+	command,
+	id,
+	label,
+}: {
+	command: string;
+	id: string;
+	label: string;
+}) {
 	return (
 		<div className="bg-background border-border mt-3 min-w-0 border px-3 pb-4">
 			<div className="flex items-center justify-between gap-2">
@@ -410,6 +438,19 @@ function CommandBlock({ command, id, label }: { command: string; id: string; lab
 	);
 }
 
+export function RouterSetup({ command }: { command?: string }) {
+	return (
+		<div className="mt-3 space-y-3" hidden={!command} id="fit-router-setup">
+			<p>
+				In a second SSH session, install vLLM Router with{' '}
+				<code data-inline-command>uv pip install vllm-router</code> in your Python
+				environment. Start it to route requests across the model replicas.
+			</p>
+			<CommandBlock command={command ?? ''} id="fit-router" label="Start vLLM Router" />
+		</div>
+	);
+}
+
 function RecipeCommands() {
 	return (
 		<div className="pb-3" hidden id="fit-recipe">
@@ -423,14 +464,7 @@ function RecipeCommands() {
 				<SelectField className="mt-2" id="fit-node" />
 			</label>
 			<CommandBlock command="" id="fit-serve" label="" />
-			<div className="space-y-3" hidden id="fit-router-setup">
-				<p>
-					In a second SSH session, install vLLM Router with{' '}
-					<code data-inline-command>uv pip install vllm-router</code> in your Python
-					environment. Start it to route requests across the model replicas.
-				</p>
-				<CommandBlock command="" id="fit-router" label="Start vLLM Router" />
-			</div>
+			<RouterSetup />
 			<CommandBlock command="" id="fit-verify" label="Check from another SSH session" />
 		</div>
 	);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { MODEL_PAGES, MODEL_SEARCH_PAGES } from '@/lib/fit-catalog.ts';
 import type { SearchResult } from '@/lib/search.ts';
 import { findSearchResults } from '@/lib/search.ts';
 
@@ -36,6 +37,20 @@ const SEARCH_RESULTS: SearchResult[] = [
 ];
 
 describe('findSearchResults', () => {
+	it.each([
+		['openai/gpt-oss-120b', '/will-it-fit/gpt-oss-120b'],
+		['Qwen3 Coder Next FP8', '/will-it-fit/qwen3-coder-next-fp8'],
+		['zai-org/GLM-5.2-FP8', '/will-it-fit/glm-5-2-fp8'],
+	])('finds the model guide for %s', (query, url) => {
+		expect(findSearchResults(MODEL_SEARCH_PAGES, query)[0]?.url).toBe(url);
+	});
+
+	it('keeps different weights on distinct URLs and groups engines for the same weights', () => {
+		expect(new Set(MODEL_PAGES.map(({ url }) => url)).size).toBe(MODEL_PAGES.length);
+		const glm = MODEL_PAGES.find(({ checkpoint }) => checkpoint === 'zai-org/GLM-5.2-FP8');
+		expect(glm?.recipes.map(({ recipe }) => recipe.engine).sort()).toEqual(['SGLang', 'vLLM']);
+	});
+
 	it('ranks exact title matches before description matches', () => {
 		const results = findSearchResults(SEARCH_RESULTS, 'pricing');
 
