@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => ({
 				'/api/contact-inquiry',
 				'/api/investor-inquiry',
 				'/api/machine-status',
+				'/api/mcp',
 				'/api/model-fit',
 				'/api/model-fit/cloud-init.yaml',
 				'/api/site-metrics',
@@ -38,6 +39,10 @@ export default defineConfig(({ mode }) => ({
 			INQUIRY_RATE_LIMIT: bindings.rateLimit({
 				namespace: '391126103',
 				simple: { limit: 4, period: 60 },
+			}),
+			MCP_RATE_LIMIT: bindings.rateLimit({
+				namespace: '391126105',
+				simple: { limit: 60, period: 60 },
 			}),
 			MODEL_FIT_LIMITS: bindings.durableObject({
 				exportName: 'ModelFitLimiter',

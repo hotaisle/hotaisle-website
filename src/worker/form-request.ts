@@ -1,6 +1,7 @@
 import { INQUIRY_LIMITS } from '@/lib/inquiry.ts';
 
 const ORIGINS = new Set(['https://hotaisle.xyz', 'https://www.hotaisle.xyz']);
+export const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 const EMAIL = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/u;
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -8,6 +9,35 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export const validEmail = (value: unknown): value is string =>
 	typeof value === 'string' && value.length <= INQUIRY_LIMITS.email && EMAIL.test(value);
+
+export function inquiryDetails(
+	name: unknown,
+	email: unknown,
+	organization: unknown = '',
+	message: unknown = ''
+) {
+	if (
+		typeof name !== 'string' ||
+		name.length > INQUIRY_LIMITS.name ||
+		LINE_BREAK.test(name) ||
+		!validEmail(email)
+	) {
+		return null;
+	}
+	if (
+		typeof organization !== 'string' ||
+		organization.length > INQUIRY_LIMITS.organization ||
+		LINE_BREAK.test(organization) ||
+		typeof message !== 'string' ||
+		message.length > INQUIRY_LIMITS.message
+	) {
+		return null;
+	}
+	const sender = name.trim();
+	return sender
+		? { name: sender, email, organization: organization.trim(), message: message.trim() }
+		: null;
+}
 
 export function formRequestError(request: Request, devOrigin?: string): number | null {
 	const { origin } = new URL(request.url);

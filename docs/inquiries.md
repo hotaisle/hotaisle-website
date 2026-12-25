@@ -15,6 +15,14 @@ The Contact Us form posts JSON to `POST /api/contact-inquiry`. Contact Us and Qu
 
 The Worker validates submissions, applies a shared rate limit and sends plain-text email through the Cloudflare `INQUIRY_EMAIL` binding. Both forms send from `support@hotaisle.app` to `hello@hotaisle.ai` with the visitor's address as `Reply-To`. Credentials stay on the server. Visitors can retry failed submissions or use the direct email link, which also works without JavaScript.
 
+## Contact through an AI assistant
+
+Ask “Send Hot Aisle an inquiry about a partnership” or “I want to invest in Hot Aisle.” General investment interest is distinct from offering to lead the round or introduce a lead.
+
+In a WebMCP browser, `hotaisle_contact_team` opens the right form for the topic. `hotaisle_fill_inquiry` fills in the draft and any details you’ve provided. You can edit the form and fill in missing details before clicking Send. Filling the form doesn’t send anything.
+
+Without a browser, connect to `https://hotaisle.xyz/api/mcp` with Streamable HTTP. `hotaisle_send_inquiry` uses the same inbox, reply address rules and rate limit as the forms. The client must show the full draft and collect approval before passing `confirmed: true`. This is a client assertion, not proof of identity or consent. Don’t retry automatically if delivery is uncertain. The server counts accepted contact and investor inquiries separately; it doesn’t record form clicks or campaign details for direct MCP.
+
 ## Analytics
 
 In GA4, compare `contact_submit_click` (Send message clicks) and `contact_inquiry_submit` (accepted messages) by **Website CTA placement** using the values above. Clicks are not conversions.

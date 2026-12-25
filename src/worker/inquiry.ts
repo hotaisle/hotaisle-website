@@ -1,14 +1,18 @@
+import type { AgentInquiry } from '@/lib/agent-inquiry.ts';
 import {
-	CONTACT_TOPICS,
-	FEEDBACK_SUBJECTS,
-	INQUIRY_LIMITS,
 	INQUIRY_PATHS,
-	isFeedbackPlacement,
+	INQUIRY_RECIPIENT,
+	INQUIRY_SUBJECTS,
+	isInvestorIntent,
 } from '@/lib/inquiry.ts';
 import { investorCampaign } from '@/lib/investor-campaign.ts';
-import { formRequestError, isRecord, readBoundedJson, validEmail } from '@/worker/form-request.ts';
+import {
+	formRequestError,
+	inquiryDetails,
+	isRecord,
+	readBoundedJson,
+} from '@/worker/form-request.ts';
 
-const ONE_LINE = /[\r\n\u2028\u2029]/u;
 const MAX_BODY = 12_288;
 
 export interface InquiryMessage {
@@ -32,64 +36,46 @@ function result(status: number): Response {
 	);
 }
 
-function subjectFor(body: Record<string, unknown>, investor: boolean) {
-	if (!investor) {
-		if (isFeedbackPlacement(body.topic)) {
-			return FEEDBACK_SUBJECTS[body.topic];
-		}
-		return CONTACT_TOPICS.find(({ value }) => value === body.topic)?.label;
-	}
-	switch (body.intent) {
-		case 'lead':
-			return 'Interest in leading the round';
-		case 'introduction':
-			return 'Potential lead introduction';
-		default:
-			return null;
-	}
-}
-
-function messageFor(body: unknown, investor: boolean): InquiryMessage | null {
+function parseFormInquiry(body: unknown, investor: boolean) {
 	if (!isRecord(body) || body.fax) {
 		return null;
 	}
-	const { name, email, firm = '', company = '', note = '', message } = body;
-	const organization = investor ? firm : company;
-	const text = investor ? note : message;
-	const subject = subjectFor(body, investor);
+	const topic = investor ? body.intent : body.topic;
 	if (
-		!subject ||
-		typeof name !== 'string' ||
-		name.length > INQUIRY_LIMITS.name ||
-		ONE_LINE.test(name) ||
-		!validEmail(email)
+		typeof topic !== 'string' ||
+		!Object.hasOwn(INQUIRY_SUBJECTS, topic) ||
+		isInvestorIntent(topic) !== investor
 	) {
 		return null;
 	}
-	if (
-		typeof organization !== 'string' ||
-		organization.length > INQUIRY_LIMITS.organization ||
-		ONE_LINE.test(organization) ||
-		typeof text !== 'string' ||
-		text.length > INQUIRY_LIMITS.message
-	) {
-		return null;
-	}
-	const sender = name.trim();
-	const business = organization.trim();
-	const content = text.trim();
-	if (!(sender && (investor || content))) {
+	const details = inquiryDetails(
+		body.name,
+		body.email,
+		investor ? body.firm : body.company,
+		investor ? body.note : body.message
+	);
+	if (!(details && (investor || details.message))) {
 		return null;
 	}
 	const campaign = investor ? investorCampaign(body.campaign) : null;
 	const source = campaign ? Object.values(campaign).filter(Boolean).join(' / ') : '';
+	return { topic, ...details, source };
+}
+
+function messageFor(
+	inquiry: AgentInquiry & { source?: string },
+	investor: boolean,
+	viaAgent: boolean
+): InquiryMessage {
+	const { name: sender, email, organization: business, message: content, source } = inquiry;
+	const subject = INQUIRY_SUBJECTS[inquiry.topic];
 	return {
 		from: 'support@hotaisle.app',
 		replyTo: email,
-		to: 'hello@hotaisle.ai',
+		to: INQUIRY_RECIPIENT,
 		subject: `Hot Aisle | ${subject}`,
 		text: [
-			investor ? 'Investor inquiry from hotaisle.xyz' : 'Contact inquiry from hotaisle.xyz',
+			`${investor ? 'Investor' : 'Contact'} inquiry from hotaisle.xyz${viaAgent ? ' via MCP' : ''}`,
 			`Name  ${sender}`,
 			`Contact  ${email}`,
 			business && `${investor ? 'Firm' : 'Company'}  ${business}`,
@@ -107,32 +93,42 @@ export async function handleInquiry(request: Request, env?: InquiryBindings): Pr
 	if (errorStatus) {
 		return result(errorStatus);
 	}
+	return result(await deliverInquiry(request, env, pathname === INQUIRY_PATHS.investor));
+}
+
+export async function deliverInquiry(
+	request: Request,
+	env: InquiryBindings | undefined,
+	investor: boolean,
+	agent?: AgentInquiry
+): Promise<number> {
 	if (!(env?.INQUIRY_EMAIL && env.INQUIRY_RATE_LIMIT)) {
 		console.error('Inquiry bindings unavailable.', {
 			email: !!env?.INQUIRY_EMAIL,
 			rateLimit: !!env?.INQUIRY_RATE_LIMIT,
 		});
-		return result(503);
+		return 503;
 	}
 	const key = request.headers.get('CF-Connecting-IP') ?? 'unavailable';
 	try {
 		const { success } = await env.INQUIRY_RATE_LIMIT.limit({ key });
 		if (!success) {
-			return result(429);
+			return 429;
 		}
 	} catch {
 		console.error('Inquiry rate limit check failed.');
-		return result(503);
+		return 503;
 	}
-	const body = await readBoundedJson(request, MAX_BODY).catch(() => null);
-	const message = messageFor(body, pathname === INQUIRY_PATHS.investor);
-	if (!message) {
-		return result(400);
+	const inquiry =
+		agent ??
+		parseFormInquiry(await readBoundedJson(request, MAX_BODY).catch(() => null), investor);
+	if (!inquiry) {
+		return 400;
 	}
 	try {
-		const receipt = await env.INQUIRY_EMAIL.send(message);
+		const receipt = await env.INQUIRY_EMAIL.send(messageFor(inquiry, investor, !!agent));
 		if (receipt.messageId) {
-			return result(200);
+			return 200;
 		}
 		console.error('Inquiry email delivery returned no receipt.');
 	} catch (error) {
@@ -140,5 +136,5 @@ export async function handleInquiry(request: Request, env?: InquiryBindings): Pr
 			code: error instanceof Error && 'code' in error ? error.code : undefined,
 		});
 	}
-	return result(503);
+	return 503;
 }

@@ -138,6 +138,7 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		category: 'Page',
 		description: 'Manage teams, rent GPUs and provision machines with the Hot Aisle API.',
 		searchText:
+			'MCP server WebMCP AI assistant agent tools Model Context Protocol MI300X hotaisle_search_models hotaisle_estimate_fit hotaisle_get_recipe contact Hot Aisle partnership investor inquiry hotaisle_send_inquiry hotaisle_fill_inquiry hotaisle_contact_team',
 		title: 'API documentation',
 		type: 'Guide',
 		url: '/docs/api',

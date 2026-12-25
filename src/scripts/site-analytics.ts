@@ -1,5 +1,5 @@
 import type { FitEvent } from '@/lib/fit-analytics.ts';
-import type { ContactPlacement } from '@/lib/inquiry.ts';
+import type { ContactPlacement, InvestorIntent } from '@/lib/inquiry.ts';
 import type { ConsolePlacement } from '@/lib/navigation.ts';
 
 const GA4_STREAM = 'G-WK50QJ22FB';
@@ -15,7 +15,7 @@ type SiteEvent =
 	| {
 			name: 'investor_cta_click' | 'investor_email_click' | 'investor_inquiry_submit';
 			placement: 'hero' | 'inquiry';
-			investor_intent: 'lead' | 'introduction';
+			investor_intent: InvestorIntent;
 	  }
 	| {
 			name: 'quick_start_console_click';

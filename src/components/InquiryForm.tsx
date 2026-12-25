@@ -5,21 +5,18 @@ import {
 	CONTACT_TOPICS,
 	INQUIRY_LIMITS,
 	INQUIRY_PATHS,
+	INVESTOR_INTENTS,
 	isFeedbackPlacement,
 } from '@/lib/inquiry.ts';
 
 const CONTROL =
 	'bg-background text-foreground border-border focus-visible:outline-hot-orange-contrast disabled:text-muted-foreground mt-2 w-full rounded-md border px-4 py-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2';
-const INTENTS = [
-	{ value: 'lead', label: 'I’m interested in leading the round' },
-	{ value: 'introduction', label: 'I can introduce a potential lead' },
-] as const;
 
 type InquiryFormProps =
 	{ kind: 'contact'; placement: ContactPlacement } | { kind: 'investor'; placement?: never };
 
 function InquiryChoices({ investor }: { investor: boolean }) {
-	const choices = investor ? INTENTS : CONTACT_TOPICS;
+	const choices = investor ? INVESTOR_INTENTS : CONTACT_TOPICS;
 	return (
 		<fieldset className="min-w-0 sm:col-span-2">
 			<legend>
