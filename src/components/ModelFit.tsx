@@ -1,5 +1,5 @@
 import '@/styles/model-fit.css';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
@@ -589,6 +589,11 @@ export function ModelFit({
 		<section className="scroll-mt-20" id="will-it-fit">
 			<InlineCopyTemplate />
 			<div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
+				{guide ? (
+					<AppLink className={`${LINK} mb-3`} href="/will-it-fit">
+						<ArrowLeft aria-hidden="true" size={18} /> Back to Will It Fit
+					</AppLink>
+				) : null}
 				<Title className="text-4xl font-semibold text-balance wrap-anywhere sm:text-5xl lg:text-6xl">
 					{guide ? (
 						<>
