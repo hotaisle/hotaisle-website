@@ -129,7 +129,9 @@ export const SOCIAL_CARDS: Readonly<Record<string, SocialCard>> = {
 };
 
 export function getSocialImage(path: string) {
-	const card = SOCIAL_CARDS[path] ?? DEFAULT_SOCIAL_CARD;
+	const card =
+		SOCIAL_CARDS[path.startsWith('/will-it-fit/') ? '/will-it-fit' : path] ??
+		DEFAULT_SOCIAL_CARD;
 	return {
 		alt: [
 			`Hot Aisle — ${card.lines.join(' ')}`,

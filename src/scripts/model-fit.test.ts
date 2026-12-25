@@ -454,8 +454,8 @@ describe('Model fit Worker', () => {
 	);
 });
 
-function page(hubFetch: HubFetch = hub, standalone = true) {
-	const site = new Window({ url: standalone ? `${ORIGIN}/will-it-fit` : `${ORIGIN}/` });
+function page(hubFetch: HubFetch = hub, standalone = true, hash = '') {
+	const site = new Window({ url: standalone ? `${ORIGIN}/will-it-fit${hash}` : `${ORIGIN}/` });
 	const actions: Record<string, string>[] = [];
 	const metrics: string[] = [];
 	const counts: RequestInit[] = [];
@@ -520,6 +520,35 @@ function page(hubFetch: HubFetch = hub, standalone = true) {
 	};
 	return { field, calls, site, change, submit, settled, events, actions, doc, metrics, counts };
 }
+
+describe('Will it fit? model links', () => {
+	test.each([
+		['Qwen/Qwen3-8B', 'Qwen/Qwen3-8B', 0],
+		[`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`, 'openai/gpt-oss-120b', 1],
+		[`${SGLANG_ROOT}Qwen/Qwen3.8`, 'Qwen/Qwen3.8-2.4T-A95B-FP8', 1],
+		[`${SGLANG_ROOT}Qwen/Qwen3-Coder-Next#quantization=fp8`, 'Qwen/Qwen3-Coder-Next-FP8', 1],
+		['https://huggingface.co/unknown/repository', FIT_MODELS[0].id, 0],
+	] as const)('opens %s only when it is a known selection', async (model, expected, requests) => {
+		const { field, calls, site, settled } = page(
+			undefined,
+			true,
+			`#${new URLSearchParams({ model })}`
+		);
+		try {
+			if (requests) {
+				await settled();
+			}
+			expect(field('name').textContent).toBe(expected);
+			expect(calls).toHaveLength(requests);
+			if (model.includes('#quantization=fp8')) {
+				expect(field('cloud-init').hidden).toBe(true);
+				expect(field('serve').textContent).toContain(expected);
+			}
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
 
 describe('Will it fit? analytics', () => {
 	test('counts a visible picker once without minting a rental visit on scroll', async () => {

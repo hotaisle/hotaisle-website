@@ -14,6 +14,19 @@
           "type": "text/html"
         }
       ]
+    },
+    {
+      "anchor": "https://hotaisle.xyz/api/mcp",
+      "service-doc": [
+        {
+          "href": "https://hotaisle.xyz/docs/api#mcp",
+          "type": "text/html"
+        },
+        {
+          "href": "https://hotaisle.xyz/llms.txt",
+          "type": "text/plain"
+        }
+      ]
     }
   ]
 }

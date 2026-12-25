@@ -1,5 +1,7 @@
 import type vllm from '@/data/recipes/vllm.json';
 import { repositoryId } from '@/lib/fit-models.ts';
+import { MACHINE_SETUP } from '@/lib/inference-recipes.ts';
+import { mi300xRental } from '@/lib/model-fit.ts';
 
 export const VLLM_ORIGIN = 'https://recipes.vllm.ai';
 export const VLLM_BROWSE = `${VLLM_ORIGIN}/browse?q=mi300x`;
@@ -55,6 +57,31 @@ export interface ServingRecipe {
 	sourceSetup?: string;
 	spx?: boolean;
 	trustRemoteCode: boolean;
+}
+
+export function recipeRuntime({ runtime }: ServingRecipe) {
+	return runtime === 'Docker'
+		? `${MACHINE_SETUP} Start the server over SSH and leave it running while you test the model in a second SSH session.`
+		: `Run the commands over SSH with ROCm and ${runtime} installed.`;
+}
+
+export function recipeRental({ commands, gpus }: ServingRecipe) {
+	if (commands.length > 1) {
+		return {
+			rate: '',
+			terms: `${commands.length} machines · Confirm cluster availability and pricing before renting.`,
+		};
+	}
+	return (
+		mi300xRental(gpus) ?? {
+			rate: '',
+			terms: 'Check GPU requirements in the original recipe before renting.',
+		}
+	);
+}
+
+export function nodeLabel(index: number) {
+	return index ? `Worker ${index}` : 'Head node';
 }
 
 export function vllmExample(id: string, recipe: (typeof vllm.recipes)[keyof typeof vllm.recipes]) {

@@ -16,18 +16,19 @@ import {
 	presetModel,
 	repositoryId,
 } from '@/lib/fit-models.ts';
-import { demoLink, MACHINE_SETUP } from '@/lib/inference-recipes.ts';
+import { demoLink } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
-import {
-	contextOptions,
-	DEFAULT_CONTEXT,
-	estimateFit,
-	formatGB,
-	mi300xRental,
-} from '@/lib/model-fit.ts';
+import { contextOptions, DEFAULT_CONTEXT, estimateFit, formatGB } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { parseRecipeURL, SGLANG_BROWSE, VLLM_BROWSE } from '@/lib/serving-recipes.ts';
+import {
+	nodeLabel,
+	parseRecipeURL,
+	recipeRental,
+	recipeRuntime,
+	SGLANG_BROWSE,
+	VLLM_BROWSE,
+} from '@/lib/serving-recipes.ts';
 import { addInlineCopy } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 
@@ -406,7 +407,9 @@ function setupModelPicker(
 		status.textContent = recipe ? `Loading ${recipe.engine} recipe…` : 'Loading model details…';
 		const source = recipe ? 'recipe' : 'hugging_face';
 		analytics.lookup(source, 'started');
-		const result = await lookupModel(site, form, id, menu.value === input, recipe?.page);
+		// A pinned boot file is keyed by recipe ID, not by SGLang variant.
+		const example = menu.value === input && !recipe?.page.hash;
+		const result = await lookupModel(site, form, id, example, recipe?.page);
 		if (current !== version) {
 			return;
 		}
@@ -420,7 +423,12 @@ function setupModelPicker(
 		analytics.lookup(source, 'success');
 		select(result, source);
 	});
-	menu.value = site.location.hash === '#serving-recipes' ? '' : FIT_MODELS[0].id;
+	const { hash } = site.location;
+	// Only a known picker option can trigger a lookup from a shared link.
+	menu.value = new URLSearchParams(hash.slice(1)).get('model') ?? '';
+	if (!menu.value && hash !== '#serving-recipes') {
+		menu.value = FIT_MODELS[0].id;
+	}
 	choose();
 }
 
@@ -466,9 +474,9 @@ function setupModelOptions(doc: Document) {
 }
 
 function renderRecipe(doc: Document, recipe: ServingRecipe) {
-	const { commands, engine, gpus, runtime } = recipe;
+	const { commands, engine, gpus } = recipe;
 	const cluster = commands.length > 1;
-	const rental = cluster ? null : mi300xRental(gpus);
+	const rental = recipeRental(recipe);
 	element(doc, 'name').textContent = recipe.checkpoint;
 	renderTitle(doc, { label: gpus ? `${engine} recipe:` : 'vLLM-Omni on MI300X', gpus });
 	element(doc, 'recipe-heading').textContent = `Run the ${engine} recipe`;
@@ -476,25 +484,18 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	const note = element(doc, 'recipe-note');
 	renderInstruction(note, recipe.note ?? '');
 	note.hidden = !recipe.note;
-	element(doc, 'rate').textContent = rental?.rate ?? '';
-	element(doc, 'terms').textContent =
-		rental?.terms ??
-		(cluster
-			? `${commands.length} machines · Confirm cluster availability and pricing before renting.`
-			: 'Check GPU requirements in the original recipe before renting.');
+	element(doc, 'rate').textContent = rental.rate;
+	element(doc, 'terms').textContent = rental.terms;
 	element<HTMLAnchorElement>(doc, 'source').href = recipe.source;
 	element(doc, 'trust').hidden = !recipe.trustRemoteCode;
 	element(doc, 'cluster').hidden = !cluster;
-	element(doc, 'runtime').textContent =
-		runtime === 'Docker'
-			? `${MACHINE_SETUP} Start the server over SSH and leave it running while you test the model in a second SSH session.`
-			: `Run the commands over SSH with ROCm and ${runtime} installed.`;
+	element(doc, 'runtime').textContent = recipeRuntime(recipe);
 	const node = element<HTMLSelectElement>(doc, 'node');
 	element(doc, 'node-picker').hidden = !cluster;
 	node.replaceChildren(
 		...commands.map((_, index) => {
 			const option = doc.createElement('option');
-			option.textContent = index ? `Worker ${index}` : 'Head node';
+			option.textContent = nodeLabel(index);
 			option.value = String(index);
 			return option;
 		})

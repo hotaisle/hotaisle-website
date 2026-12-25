@@ -26,6 +26,7 @@ describe('createPageMetadata', () => {
 		{ path: '/pricing/', filename: 'pricing' },
 		{ path: '/docs/api', filename: 'api' },
 		{ path: '/will-it-fit/', filename: 'will-it-fit' },
+		{ path: '/will-it-fit/gpt-oss-120b', filename: 'will-it-fit' },
 		{ path: '/recipes', filename: 'recipes' },
 		{ path: '/recipes/qwen3/', filename: 'recipes-qwen3' },
 		{ path: '/recipes/qwen3-coder', filename: 'recipes-qwen3-coder' },

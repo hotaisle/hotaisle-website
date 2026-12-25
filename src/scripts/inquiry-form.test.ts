@@ -9,6 +9,7 @@ import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
 import QuickStartPage from '@/components/pages/QuickStartPage.tsx';
 import { initializeInquiryForm } from '@/scripts/inquiry-form.ts';
 import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
+import { webMcpTools } from '@/scripts/webmcp-tools.ts';
 import type { InquiryBindings, InquiryMessage } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
 
@@ -203,6 +204,102 @@ function createFixture(hash = '', path: keyof typeof INQUIRY_PAGES = '/investors
 	};
 }
 
+function fillTool(doc: Document) {
+	const tool = webMcpTools(doc).find(({ name }) => name === 'hotaisle_fill_inquiry');
+	if (!tool) {
+		throw new Error('Missing inquiry tool');
+	}
+	return tool;
+}
+
+describe('WebMCP inquiry drafts', () => {
+	for (const [page, topic, subject] of [
+		['/contact', 'partnerships', 'Partnerships'],
+		['/quick-start', 'support', 'Customer support'],
+		['/investors', 'investment', 'Interest in investing'],
+		['/recipes', 'recipes', 'Private inference demo feedback'],
+		['/will-it-fit', 'will_it_fit', 'Will it fit? Feedback'],
+	] as const) {
+		test(`fills ${page} without sending and submits only the user’s edits`, async () => {
+			const f = createFixture('', page);
+			try {
+				f.form.reset();
+				const message = 'What about <b>this</b>?';
+				const feedback = page === '/recipes' || page === '/will-it-fit';
+				const organization = 'Example Co';
+				const result = await fillTool(f.doc).execute({
+					topic,
+					name: 'Sam',
+					email: EMAIL,
+					message,
+					...(feedback ? {} : { organization }),
+				});
+				expect(result).toMatchObject({ filled: true, sent: false });
+				expect(f.requests()).toBe(0);
+				expect(JSON.stringify(result)).not.toContain(EMAIL);
+				const draft = f.form.querySelector('textarea');
+				if (!draft) {
+					throw new Error('Missing message');
+				}
+				expect(draft.value).toBe(message);
+				const edited = 'Edited after review';
+				draft.value = edited;
+				const done = f.settled();
+				f.submit();
+				await done;
+				expect(f.mail).toHaveLength(1);
+				expect(f.mail[0].subject).toContain(subject);
+				expect(f.mail[0].replyTo).toBe(EMAIL);
+				expect(f.mail[0].text).toContain('Sam');
+				expect(f.mail[0].text).toContain(edited);
+				expect(f.mail[0].text).not.toContain(message);
+				if (!feedback) {
+					expect(f.mail[0].text).toContain(organization);
+				}
+			} finally {
+				await f.close();
+			}
+		});
+	}
+
+	test('leaves personal details to the user and never overwrites a draft or accepts approval', async () => {
+		const f = createFixture('', '/contact');
+		try {
+			f.form.reset();
+			const fill = fillTool(f.doc);
+			const draft = { topic: 'partnerships', message: 'Can we partner?' };
+			expect((await fill.execute(draft, { signal: AbortSignal.abort() })).error).toBeString();
+			const invalid = [
+				{ confirmed: true },
+				{ fax: 'spam' },
+				{ topic: 'investment' },
+				{ email: 'invalid' },
+				{ message: 'a'.repeat(1201) },
+			];
+			const rejected = await Promise.all(
+				invalid.map((bad) => fill.execute({ ...draft, ...bad }))
+			);
+			for (const result of rejected) {
+				expect(result.error).toBeString();
+			}
+			expect(f.form.querySelector('textarea')?.value).toBe('');
+			expect((await fill.execute(draft)).sent).toBe(false);
+			expect(
+				(await fill.execute({ topic: 'support', name: 'Jane', message: 'Replace it' }))
+					.error
+			).toBeString();
+			expect(f.form.querySelector<HTMLInputElement>('#inquiry-name')?.value).toBe('');
+			expect(f.form.querySelector<HTMLInputElement>('#inquiry-partnerships')?.checked).toBe(
+				true
+			);
+			expect(f.form.querySelector('textarea')?.value).toBe(draft.message);
+			expect(f.requests()).toBe(0);
+		} finally {
+			await f.close();
+		}
+	});
+});
+
 describe('Contact form', () => {
 	test.each([
 		['compute', 'Compute and deployment'],
@@ -380,21 +477,20 @@ describe('Investor contact measurement', () => {
 	test('radio choices are exclusive and a manual change overrides the introduction link', async () => {
 		const f = createFixture('#investor-introduction');
 		try {
-			const choices = f.form.querySelectorAll<HTMLInputElement>(
-				'input[type="radio"][name="intent"]'
-			);
-			expect([...choices].map((choice) => choice.value)).toEqual(['lead', 'introduction']);
-			expect([...choices].map((choice) => choice.checked)).toEqual([false, true]);
-			choices[0].click();
-			expect([...choices].map((choice) => choice.checked)).toEqual([true, false]);
+			const choices = [...f.form.querySelectorAll<HTMLInputElement>('input[name="intent"]')];
+			expect(choices.find((choice) => choice.checked)?.value).toBe('introduction');
+			f.doc.querySelector<HTMLInputElement>('#inquiry-investment')?.click();
+			expect(
+				choices.filter((choice) => choice.checked).map((choice) => choice.value)
+			).toEqual(['investment']);
 			expect(f.requests()).toBe(0);
 			f.doc.querySelector<HTMLAnchorElement>('[data-investor-email]')?.click();
-			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'lead' });
+			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'investment' });
 			const done = f.settled();
 			f.submit();
 			await done;
-			expect(f.mail[0].subject).toContain('leading the round');
-			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'lead' });
+			expect(f.mail[0].subject).toContain('investing in Hot Aisle');
+			expect(f.dataLayer.at(-1)?.[2]).toMatchObject({ investor_intent: 'investment' });
 		} finally {
 			await f.close();
 		}

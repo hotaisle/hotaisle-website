@@ -46,7 +46,7 @@ initializeBlogImageModalScript();
 initializeVideoModalScript();
 initializeCopyCommandScript();
 initializeMobileNavScript();
-initializeWebMcpScript();
+void initializeWebMcpScript();
 void prepareRentalLinks(document);
 initializeSiteCounts(document);
 

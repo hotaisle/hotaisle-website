@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
+import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
 
@@ -33,7 +34,7 @@ const PRIMARY_RESOURCES = [
 export function generateMetadata() {
 	return createPageMetadata({
 		description:
-			'Documentation and discovery links for the Hot Aisle API, including access guidance and the live API reference.',
+			'Estimate MI300X memory needs, find recipes and contact Hot Aisle through MCP. Manage compute with the Hot Aisle API.',
 		path: '/docs/api',
 		title: 'API Documentation',
 	});
@@ -147,6 +148,45 @@ export default function ApiDocsPage() {
 							/>
 						</div>
 					</div>
+				</div>
+			</section>
+
+			<section
+				aria-labelledby="mcp"
+				className="border-border mx-auto grid w-full max-w-6xl gap-6 border-b px-6 py-10 lg:grid-cols-[0.95fr_1.05fr]"
+			>
+				<h2
+					className="scroll-mt-24 text-4xl font-black tracking-tighter md:text-5xl"
+					id="mcp"
+				>
+					Connect an AI assistant
+				</h2>
+				<div className="space-y-4 leading-relaxed lg:pl-16">
+					<InlineCopyTemplate />
+					<p>
+						Add our MCP server to your assistant using Streamable HTTP. No sign-in or
+						API key required.
+					</p>
+					<code className="wrap-anywhere" data-inline-command>
+						https://hotaisle.xyz/api/mcp
+					</code>
+					<p>
+						Try asking, “How much GPU memory does Qwen3 8B need?” or “Find a private
+						inference demo for Qwen3 8B.”
+					</p>
+					<p>
+						You can also say “Send Hot Aisle an inquiry about a partnership” or “I want
+						to invest in Hot Aisle.” Give your assistant your name and reply email.
+						Review the message before approving it for delivery to hello@hotaisle.ai.
+					</p>
+					<p>
+						The server can’t access your team or reserve GPUs. Confirm your team’s price
+						and availability before renting. See the{' '}
+						<a className="underline underline-offset-4" href="/llms.txt">
+							agent guide
+						</a>{' '}
+						for tools and setup instructions.
+					</p>
 				</div>
 			</section>
 

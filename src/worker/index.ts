@@ -6,6 +6,8 @@ import { METRICS_PATH, SITE_ORIGINS } from '@/lib/site-counts.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 import type { InquiryBindings } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
+import type { McpBindings } from '@/worker/mcp.ts';
+import { handleMcp } from '@/worker/mcp.ts';
 import type { ModelFitBindings } from '@/worker/model-fit.ts';
 import { handleModelFit } from '@/worker/model-fit.ts';
 import type { AttributionBindings } from '@/worker/rental-attribution.ts';
@@ -33,7 +35,7 @@ const MACHINE_STATUS_PATH = `${API_BASE_PATH}/machine-status`;
 const WEBSOCKET_PATH = `${API_BASE_PATH}/ws`;
 const TERMINAL_PATH = `${API_BASE_PATH}/terminal`;
 
-interface Env extends InquiryBindings, AttributionBindings, ModelFitBindings {
+interface Env extends InquiryBindings, AttributionBindings, McpBindings, ModelFitBindings {
 	ASSETS: FetcherLike;
 	HOTAISLE_WEBSITE_SECRET?: string;
 	MACHINE_STATUS_HUB: DurableObjectNamespaceLike;
@@ -47,6 +49,15 @@ interface ExecutionContextLike {
 const worker = {
 	async fetch(request: Request, env?: Env, _ctx?: ExecutionContextLike): Promise<Response> {
 		const requestUrl = new URL(request.url);
+
+		const countInquiry = (investor: boolean) => {
+			if (SITE_ORIGINS.includes(requestUrl.origin)) {
+				_ctx?.waitUntil(countAcceptedInquiry(env, investor));
+			}
+		};
+		if (requestUrl.pathname === '/api/mcp') {
+			return await handleMcp(request, env, countInquiry);
+		}
 
 		if (requestUrl.pathname === CLOUD_INIT_PATH) {
 			return handleFitCloudInit(request, requestUrl.searchParams);
@@ -69,10 +80,8 @@ const worker = {
 			requestUrl.pathname === INQUIRY_PATHS.investor
 		) {
 			const reply = await handleInquiry(request, env);
-			if (reply.status === 200 && SITE_ORIGINS.includes(requestUrl.origin)) {
-				_ctx?.waitUntil(
-					countAcceptedInquiry(env, requestUrl.pathname === INQUIRY_PATHS.investor)
-				);
+			if (reply.status === 200) {
+				countInquiry(requestUrl.pathname === INQUIRY_PATHS.investor);
 			}
 			return reply;
 		}

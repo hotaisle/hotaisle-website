@@ -21,6 +21,8 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 
 ## Serving recipes
 
+Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by checkpoint. Each guide has a shareable URL with the memory estimate or serving recipes for those weights.
+
 Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit#serving-recipes) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
 
 - [vLLM Recipes](https://recipes.vllm.ai/browse?q=mi300x): paste a link to load current commands from the [vLLM Recipes API](https://recipes.vllm.ai/api). Example: [Inkling 2 Small MXFP8](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small-MXFP8?hardware=mi300x).
@@ -42,9 +44,19 @@ The startup scripts choose a working Docker or Podman runtime. The systemd unit 
 
 These servers download weights online and publish their API on localhost. Use a dedicated VM: other containers on the same Docker bridge can still reach the server.
 
+## Plan with an AI assistant
+
+Add `https://hotaisle.xyz/api/mcp` as a Streamable HTTP server without authentication. Browsers with WebMCP can use the same planning tools directly on the site. See [llms.txt](https://hotaisle.xyz/llms.txt) for example inputs.
+
+Ask “How much GPU memory does Qwen3 8B need?” or “Find a private inference demo for Qwen3 8B.”
+
+The planning tools don’t fetch user-supplied URLs or access accounts. Before renting, confirm team offers with `hotaisle --json offers` locally, review the selected YAML and get approval for the price, time limit and cleanup. To send questions or feedback, see [contact through an AI assistant](inquiries.md#contact-through-an-ai-assistant).
+
 ## Private inference demos
 
 [The demo page](https://hotaisle.xyz/recipes) and its model pages share [inference-recipes.ts](../src/lib/inference-recipes.ts). Astro generates the public `/recipes/*.yaml` cloud-init files using [demo-cloud-init.ts](../src/lib/demo-cloud-init.ts). Keep prompts synthetic and credentials out of these files. The provisioning service must be able to fetch the deployed URLs.
+
+The copied prompts use `hotaisle skill` offline and point directly to the selected cloud-init file. Agents can discover the [API skill](https://hotaisle.xyz/.well-known/agent-skills/hotaisle-api/SKILL.md) and each demo’s YAML through [llms.txt](https://hotaisle.xyz/llms.txt).
 
 Run `bun run test src/scripts/fit-cloud-init.test.ts src/lib/demo-cloud-init.test.ts src/components/pages/InferenceRecipe.test.ts` to execute the generated Bash with simulated container runtimes. The matrix covers each calculator preset with both engines, precisions and runtimes, each menu recipe, both cluster nodes, token cleanup, download failures and readiness failures. The demo handles cloud-init’s completed-with-warnings status and prints recent container logs if initialization stops.
 

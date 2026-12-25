@@ -1,0 +1,87 @@
+import vllm from '@/data/recipes/vllm.json';
+import type { ParameterModel } from '@/lib/fit-models.ts';
+import { FIT_MODELS } from '@/lib/fit-models.ts';
+import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
+import type { SearchResult } from '@/lib/search.ts';
+import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+import { vllmExample } from '@/lib/serving-recipes.ts';
+import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
+import { fitExample } from '@/worker/fit-examples.ts';
+import { loadSglangRecipe } from '@/worker/sglang-recipes.ts';
+
+const SLUG_SEPARATOR = /[^a-z0-9]+/gu;
+
+interface ModelEntry {
+	checkpoint: string;
+	preset?: ParameterModel;
+	recipes: { recipe: ServingRecipe; selection: string }[];
+}
+
+// Resolve the same pinned configurations as the calculator, without a network lookup.
+function collectModels() {
+	const models = new Map<string, ModelEntry>();
+	function entry(checkpoint: string): ModelEntry {
+		let model = models.get(checkpoint);
+		if (!model) {
+			model = { checkpoint, recipes: [] };
+			models.set(checkpoint, model);
+		}
+		return model;
+	}
+	function addExample(id: string, selection: string) {
+		const recipe = fitExample(id);
+		if (!recipe) {
+			throw new Error(`Missing MI300X recipe: ${id}`);
+		}
+		entry(recipe.checkpoint).recipes.push({ recipe, selection });
+	}
+	for (const preset of FIT_MODELS) {
+		entry(preset.id).preset = preset;
+	}
+	for (const [id, config] of Object.entries(vllm.recipes)) {
+		addExample(id, vllmExample(id, config).url);
+	}
+	for (const { id, url } of SGLANG_EXAMPLES) {
+		const recipe = loadSglangRecipe({ engine: 'SGLang', id, page: new URL(url) });
+		entry(recipe.checkpoint).recipes.push({ recipe, selection: url });
+	}
+	return models.values();
+}
+
+function modelPage({ checkpoint, preset, recipes }: ModelEntry) {
+	const [, name] = checkpoint.split('/');
+	const slug = name.toLowerCase().replace(SLUG_SEPARATOR, '-');
+	const estimate = preset && estimateFit(preset, DEFAULT_FIT_SETTINGS);
+	const configurations = recipes.map(({ recipe: { engine, gpus } }) =>
+		gpus ? `${engine} (${gpus} × MI300X)` : engine
+	);
+	const description = estimate
+		? `Estimate GPU memory for ${checkpoint} on AMD MI300X. Compare BF16 and FP8 and get vLLM or SGLang launch commands.`
+		: `Run ${checkpoint} with ${configurations.join(' or ')} on Hot Aisle. Copy the launch and verification commands.`;
+	return {
+		checkpoint,
+		description,
+		estimate,
+		name,
+		recipes,
+		slug,
+		title: `${name} on AMD MI300X`,
+		url: `/will-it-fit/${slug}`,
+	};
+}
+
+export const MODEL_PAGES = Array.from(collectModels(), modelPage).sort((a, b) =>
+	a.name.localeCompare(b.name, 'en', { numeric: true })
+);
+export type ModelPage = (typeof MODEL_PAGES)[number];
+
+export const MODEL_SEARCH_PAGES: SearchResult[] = MODEL_PAGES.map(
+	({ name, title, description, url }) => ({
+		category: 'Page',
+		description,
+		searchText: name.replaceAll('-', ' '),
+		title,
+		type: 'Model',
+		url,
+	})
+);
