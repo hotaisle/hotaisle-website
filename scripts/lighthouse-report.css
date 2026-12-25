@@ -236,7 +236,6 @@ main {
 	opacity: 0.85;
 }
 
-.briefing-label,
 .page-eyebrow {
 	margin: 0;
 	font-family: var(--font-mono);
@@ -257,13 +256,13 @@ main {
 
 .hero-copy,
 .hero-status {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 	padding: clamp(2.5rem, 5vw, 4rem);
 }
 
 .hero-copy {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
 	min-height: 26rem;
 }
 
@@ -285,26 +284,19 @@ main {
 }
 
 .hero-status {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-end;
-	background: var(--card);
+	background: var(--muted);
+	border-inline-start: 1px solid var(--border);
 }
 
-.hero-status::before {
-	position: absolute;
-	top: 2rem;
-	bottom: 2rem;
-	left: 0;
-	width: 1px;
-	pointer-events: none;
-	content: "";
-	background: var(--border);
+.hero-status h2 {
+	margin: 0;
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .hero-status dl {
-	margin: 2rem 0 0;
+	margin: 1.5rem 0 0;
 	border-top: 1px solid var(--border);
 }
 
@@ -622,10 +614,10 @@ main > section:not(.hero) {
 	}
 
 	.hero-status {
+		border-inline-start: 0;
 		border-top: 1px solid var(--border);
 	}
 
-	.hero-status::before,
 	.page-card-header::after {
 		display: none;
 	}
