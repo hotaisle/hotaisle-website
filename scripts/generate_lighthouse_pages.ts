@@ -393,7 +393,7 @@ function renderHero(
 				<p>Performance matters in every part of our business. We work to make this site fast, accessible, and reliable with the same care we bring to running GPU compute efficiently.</p>
 			</div>
 			<div class="hero-status">
-				<p class="briefing-label">Latest CI run</p>
+				<h2>Latest CI run</h2>
 				<dl>
 					<div>
 						<dt>Pages measured</dt>
