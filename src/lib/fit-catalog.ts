@@ -33,6 +33,7 @@ function collectModels() {
 		if (!recipe) {
 			throw new Error(`Missing MI300X recipe: ${id}`);
 		}
+		recipe.example = id;
 		entry(recipe.checkpoint).recipes.push({ recipe, selection });
 	}
 	for (const preset of FIT_MODELS) {
@@ -42,7 +43,12 @@ function collectModels() {
 		addExample(id, vllmExample(id, config).url);
 	}
 	for (const { id, url } of SGLANG_EXAMPLES) {
-		const recipe = loadSglangRecipe({ engine: 'SGLang', id, page: new URL(url) });
+		const page = new URL(url);
+		const recipe = loadSglangRecipe({ engine: 'SGLang', id, page });
+		// Cloud-init takes only an example ID. A variant can select different weights.
+		if (!page.hash) {
+			recipe.example = id;
+		}
 		entry(recipe.checkpoint).recipes.push({ recipe, selection: url });
 	}
 	return models.values();

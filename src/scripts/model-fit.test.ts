@@ -7,6 +7,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ModelFit } from '@/components/ModelFit.tsx';
 import sglang from '@/data/recipes/sglang.json';
 import vllm from '@/data/recipes/vllm.json';
+import type { ModelPage } from '@/lib/fit-catalog.ts';
+import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
@@ -454,8 +456,9 @@ describe('Model fit Worker', () => {
 	);
 });
 
-function page(hubFetch: HubFetch = hub, standalone = true, hash = '') {
-	const site = new Window({ url: standalone ? `${ORIGIN}/will-it-fit${hash}` : `${ORIGIN}/` });
+function page(hubFetch: HubFetch = hub, standalone = true, hash = '', guide?: ModelPage) {
+	const path = guide?.url ?? '/will-it-fit';
+	const site = new Window({ url: standalone ? `${ORIGIN}${path}${hash}` : `${ORIGIN}/` });
 	const actions: Record<string, string>[] = [];
 	const metrics: string[] = [];
 	const counts: RequestInit[] = [];
@@ -485,7 +488,7 @@ function page(hubFetch: HubFetch = hub, standalone = true, hash = '') {
 			return handleModelFit(lookup, env, hubFetch);
 		},
 	});
-	doc.body.innerHTML = renderToStaticMarkup(createElement(ModelFit, { standalone }));
+	doc.body.innerHTML = renderToStaticMarkup(createElement(ModelFit, { standalone, guide }));
 	initializeModelFit(doc);
 	initializeModelFit(doc);
 	const field = (id: string) => {
@@ -522,6 +525,70 @@ function page(hubFetch: HubFetch = hub, standalone = true, hash = '') {
 }
 
 describe('Will it fit? model links', () => {
+	test.each(MODEL_PAGES)('opens $slug on its own checkpoint without a lookup', async (guide) => {
+		const { field, doc, calls, site, change } = page(undefined, true, '', guide);
+		try {
+			const { checkpoint, estimate, recipes } = guide;
+			expect(field('name').textContent).toBe(checkpoint);
+			expect(field('name').getAttribute('href')).toBe(`https://huggingface.co/${checkpoint}`);
+			expect(field('model').value).toBe(estimate ? checkpoint : recipes[0].selection);
+			expect(field('estimate').hidden).toBe(!estimate);
+			expect(field('recipe').hidden).toBe(!!estimate);
+			if (estimate) {
+				expect(field('command').textContent).toBe(estimate.command);
+				const total = field('total').textContent;
+				change('sequences', '32');
+				expect(field('total').textContent).not.toBe(total);
+			}
+			for (const { recipe, selection } of recipes) {
+				if (selection !== field('model').value) {
+					const option = Array.from(
+						doc.querySelectorAll<HTMLInputElement>('input[name="configuration"]')
+					).find((input) => input.value === selection);
+					expect(option).toBeDefined();
+					option?.click();
+				}
+				expect(field('recipe').hidden).toBe(false);
+				expect(field('serve').textContent).toBe(recipe.commands[0]);
+				expect(field('verify').textContent).toBe(recipe.checkCommand);
+				if (new URL(selection).hash) {
+					expect(field('cloud-init').hidden).toBe(true);
+				}
+				if (recipe.commands.length > 1) {
+					change('node', '1', 'change');
+					expect(field('serve').textContent).toBe(recipe.commands[1]);
+				}
+			}
+			expect(calls).toHaveLength(0);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('switches away from a guide and back without mixing checkpoints or settings', async () => {
+		const guide = MODEL_PAGES.find(({ slug }) => slug === 'qwen3-coder-30b-a3b-instruct');
+		if (!guide) {
+			throw new Error('Missing Qwen3 Coder guide');
+		}
+		const { field, site, change } = page(undefined, true, '', guide);
+		try {
+			change('sequences', '8');
+			change('model', guide.recipes[0].selection, 'change');
+			expect(field('settings').hidden).toBe(true);
+			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(field('heading').textContent).toBe('Qwen3-8B');
+			expect(field('configuration').hidden).toBe(true);
+			expect(field('command').textContent).toContain('Qwen/Qwen3-8B');
+			change('model', guide.checkpoint, 'change');
+			expect(field('configuration').hidden).toBe(false);
+			expect(field('estimate-option').checked).toBe(true);
+			expect(field('command').textContent).toContain(guide.checkpoint);
+			expect(field('command').textContent).toContain('--max-num-seqs 8');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test.each([
 		['Qwen/Qwen3-8B', 'Qwen/Qwen3-8B', 0],
 		[`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`, 'openai/gpt-oss-120b', 1],

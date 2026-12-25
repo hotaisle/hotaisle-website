@@ -1,0 +1,19 @@
+---
+import { InferenceFeedback } from "@/components/InferenceFeedback.tsx";
+import { ModelFit } from "@/components/ModelFit.tsx";
+import type { ModelPage } from "@/lib/fit-catalog.ts";
+
+interface Props {
+	guide?: ModelPage;
+}
+---
+
+<ModelFit standalone guide={Astro.props.guide} />
+<slot />
+<InferenceFeedback placement="will_it_fit" />
+<script src="../../scripts/model-fit-client.ts"></script>
+<script>
+	import { initializeInquiryForm } from "@/scripts/inquiry-form.ts";
+
+	initializeInquiryForm(document);
+</script>

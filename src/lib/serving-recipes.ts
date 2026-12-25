@@ -80,6 +80,18 @@ export function recipeRental({ commands, gpus }: ServingRecipe) {
 	);
 }
 
+export function recipeSummary(recipe: ServingRecipe) {
+	const { engine, gpus } = recipe;
+	return {
+		title: { label: gpus ? `${engine} recipe:` : 'vLLM-Omni on MI300X', gpus },
+		...recipeRental(recipe),
+		checkLabel:
+			recipe.commands.length > 1
+				? 'Check from the head node'
+				: 'Check from another SSH session',
+	};
+}
+
 export function nodeLabel(index: number) {
 	return index ? `Worker ${index}` : 'Head node';
 }

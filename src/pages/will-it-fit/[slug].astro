@@ -1,5 +1,5 @@
 ---
-import ModelGuide from "@/components/pages/ModelGuide.tsx";
+import WillItFit from "@/components/pages/WillItFit.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { MODEL_PAGES } from "@/lib/fit-catalog.ts";
 import { createPageMetadata } from "@/lib/metadata.ts";
@@ -29,6 +29,11 @@ const page = {
 ---
 
 <BaseLayout metadata={metadata}>
-	<script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(page).replaceAll("<", "\\u003c")} />
-	<ModelGuide model={model} modelUrl={modelUrl} />
+	<script
+		slot="head"
+		type="application/ld+json"
+		is:inline
+		set:html={JSON.stringify(page).replaceAll("<", "\\u003c")}
+	/>
+	<WillItFit guide={model} />
 </BaseLayout>

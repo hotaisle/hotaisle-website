@@ -1,4 +1,5 @@
 import type { FitSelection } from '@/lib/fit-analytics.ts';
+import type { ModelPage } from '@/lib/fit-catalog.ts';
 import {
 	cloudInitStart,
 	cloudInitUsage,
@@ -10,7 +11,6 @@ import {
 } from '@/lib/fit-cloud-init.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
 import {
-	FIT_MODELS,
 	MODEL_REFRESH_MESSAGE,
 	MODEL_REVISION,
 	presetModel,
@@ -24,8 +24,8 @@ import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
 	nodeLabel,
 	parseRecipeURL,
-	recipeRental,
 	recipeRuntime,
+	recipeSummary,
 	SGLANG_BROWSE,
 	VLLM_BROWSE,
 } from '@/lib/serving-recipes.ts';
@@ -143,7 +143,7 @@ function renderMemory(doc: Document, fit: FitEstimate) {
 
 function renderCommand(doc: Document, id: string, command: string) {
 	const button = element(doc, `${id}-copy`);
-	if (button.dataset.copyCommandText === command) {
+	if (button.dataset.copyCommandText === command && id !== 'serve') {
 		return;
 	}
 	const code = element(doc, id);
@@ -245,7 +245,6 @@ function renderTitle(doc: Document, { label, gpus }: FitEstimate['title']) {
 
 function renderResult(doc: Document, model: FitModel, settings: FitSettings) {
 	const fit = estimateFit(model, settings);
-	element(doc, 'name').textContent = model.id;
 	renderTitle(doc, fit.title);
 	element(doc, 'terms').textContent = fit.terms;
 	element(doc, 'rate').textContent = fit.rate;
@@ -334,13 +333,18 @@ function setupModelPicker(
 	select: (value?: Selection, selection?: FitSelection) => void
 ) {
 	const menu = element<HTMLSelectElement>(doc, 'model');
+	const recipes: ModelPage['recipes'] = menu.dataset.recipes
+		? JSON.parse(menu.dataset.recipes)
+		: [];
+	const configurations = doc.querySelector<HTMLFieldSetElement>('#fit-configuration');
+	const options = configurations?.querySelectorAll('input');
 	const paste = element<HTMLButtonElement>(doc, 'paste');
 	const form = element<HTMLFormElement>(doc, 'lookup');
 	const repo = element<HTMLInputElement>(doc, 'repo');
 	const status = element(doc, 'lookup-status');
 	const button = form.querySelector('button');
 	let version = 0;
-	const clear = (selection?: FitSelection) => {
+	const clear = (selection?: FitSelection, recipe?: ServingRecipe) => {
 		version += 1;
 		status.textContent = '';
 		repo.setAttribute('aria-invalid', 'false');
@@ -348,16 +352,29 @@ function setupModelPicker(
 		if (button) {
 			button.disabled = false;
 		}
-		select(presetModel(menu.value), selection);
+		if (configurations && options) {
+			let matched = false;
+			for (const option of options) {
+				option.checked = option.value === menu.value;
+				matched ||= option.checked;
+			}
+			configurations.hidden = !matched;
+		}
+		select(recipe ?? presetModel(menu.value), selection);
 	};
+	const localRecipe = () => recipes.find(({ selection }) => selection === menu.value);
 	const choose = (userSelected = false) => {
 		const featured = URL.canParse(menu.value);
 		form.hidden = !!menu.value && !featured;
 		paste.hidden = !form.hidden;
-		clear(userSelected ? 'preset' : undefined);
+		const local = localRecipe();
+		const source = local ? 'recipe' : 'preset';
+		clear(userSelected ? source : undefined, local?.recipe);
 		if (featured) {
 			repo.value = menu.value;
-			form.requestSubmit();
+			if (!local) {
+				form.requestSubmit();
+			}
 		} else if (!form.hidden) {
 			repo.focus();
 		}
@@ -367,6 +384,12 @@ function setupModelPicker(
 		choose();
 	});
 	menu.addEventListener('change', () => choose(true));
+	for (const option of options ?? []) {
+		option.addEventListener('change', () => {
+			menu.value = option.value;
+			choose(true);
+		});
+	}
 	repo.addEventListener('input', () => {
 		menu.value = '';
 		clear();
@@ -401,6 +424,10 @@ function setupModelPicker(
 			repo.focus();
 			return;
 		}
+		if (localRecipe()) {
+			choose(true);
+			return;
+		}
 		clear();
 		const current = version;
 		button.disabled = true;
@@ -424,10 +451,11 @@ function setupModelPicker(
 		select(result, source);
 	});
 	const { hash } = site.location;
+	const initial = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
 	// Only a known picker option can trigger a lookup from a shared link.
 	menu.value = new URLSearchParams(hash.slice(1)).get('model') ?? '';
 	if (!menu.value && hash !== '#serving-recipes') {
-		menu.value = FIT_MODELS[0].id;
+		menu.value = initial;
 	}
 	choose();
 }
@@ -476,16 +504,15 @@ function setupModelOptions(doc: Document) {
 function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	const { commands, engine, gpus } = recipe;
 	const cluster = commands.length > 1;
-	const rental = recipeRental(recipe);
-	element(doc, 'name').textContent = recipe.checkpoint;
-	renderTitle(doc, { label: gpus ? `${engine} recipe:` : 'vLLM-Omni on MI300X', gpus });
+	const { title, rate, terms, checkLabel } = recipeSummary(recipe);
+	renderTitle(doc, title);
 	element(doc, 'recipe-heading').textContent = `Run the ${engine} recipe`;
 	const start = `Start ${engine}`;
 	const note = element(doc, 'recipe-note');
 	renderInstruction(note, recipe.note ?? '');
 	note.hidden = !recipe.note;
-	element(doc, 'rate').textContent = rental.rate;
-	element(doc, 'terms').textContent = rental.terms;
+	element(doc, 'rate').textContent = rate;
+	element(doc, 'terms').textContent = terms;
 	element<HTMLAnchorElement>(doc, 'source').href = recipe.source;
 	element(doc, 'trust').hidden = !recipe.trustRemoteCode;
 	element(doc, 'recipe-gated').hidden = !presetModel(recipe.checkpoint)?.gated;
@@ -518,15 +545,26 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 		);
 	};
 	node.onchange = showMachine;
-	element(doc, 'verify-label').textContent = cluster
-		? 'Check from the head node'
-		: 'Check from another SSH session';
+	element(doc, 'verify-label').textContent = checkLabel;
 	showMachine();
 	element(doc, 'router-setup').hidden = !recipe.routerCommand;
 	if (recipe.routerCommand) {
 		renderCommand(doc, 'router', recipe.routerCommand);
 	}
 	renderCommand(doc, 'verify', recipe.checkCommand);
+}
+
+function showCheckpoint(doc: Document, model?: Selection) {
+	const checkpoint = model && 'commands' in model ? model.checkpoint : model?.id;
+	const heading = doc.querySelector('#fit-heading');
+	if (heading) {
+		heading.textContent = checkpoint?.split('/')[1] ?? 'Inference';
+	}
+	if (checkpoint) {
+		const name = element<HTMLAnchorElement>(doc, 'name');
+		name.textContent = checkpoint;
+		name.href = `https://huggingface.co/${checkpoint}`;
+	}
 }
 
 export function initializeModelFit(doc: Document) {
@@ -539,6 +577,7 @@ export function initializeModelFit(doc: Document) {
 	const sequences = element<HTMLInputElement>(doc, 'sequences');
 	const fp8 = element<HTMLInputElement>(doc, 'fp8');
 	const sglang = element<HTMLInputElement>(doc, 'sglang');
+	context.value = String(DEFAULT_CONTEXT);
 	const updateOptions = setupModelOptions(doc);
 	setupMemoryHints(doc);
 	const analytics = initializeFitAnalytics(calculator, site);
@@ -572,6 +611,7 @@ export function initializeModelFit(doc: Document) {
 		if (model && selection) {
 			analytics.select(selection);
 		}
+		showCheckpoint(doc, model);
 		const isRecipe = !!model && 'commands' in model;
 		element(doc, 'recipe').hidden = !isRecipe;
 		element(doc, 'recipe-instructions').hidden = !isRecipe;
@@ -606,7 +646,7 @@ export function initializeModelFit(doc: Document) {
 			);
 		}
 		render();
-		// The initial preset renders automatically on both pages.
+		// Don't count the initial render as a user selection.
 		if (selection) {
 			recordResult();
 		}
