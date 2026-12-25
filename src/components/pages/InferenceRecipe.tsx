@@ -184,9 +184,9 @@ export default function InferenceRecipe({ recipe }: { recipe: DemoRecipe }) {
 						{recipe.task} with {recipe.name}
 					</h2>
 					<p className="mt-4">
-						Paste the setup prompt into an AI assistant with terminal access. The
-						instructions tell it to get your approval before renting a VM, run this
-						example and confirm the rental ended.
+						Paste the prompt into an agent with terminal access. It uses the Hot Aisle
+						CLI’s built-in skill to check the price, ask for your approval, run the demo
+						and verify the VM was released.
 					</p>
 					<p className="mt-4">
 						With Homebrew, run <code data-inline-command>{CLI_BREW_INSTALL}</code>. For

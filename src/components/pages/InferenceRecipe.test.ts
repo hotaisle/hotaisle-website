@@ -19,6 +19,8 @@ import {
 } from '@/lib/inference-recipes.ts';
 import { estimateFit } from '@/lib/model-fit.ts';
 
+const PROMPT_URL = /https?:\/\/\S+/gu;
+
 function scripts(recipe: DemoRecipe) {
 	const config = YAML.parse(demoCloudInit(recipe)) as {
 		write_files: { path: string; content: string }[];
@@ -123,22 +125,16 @@ ${DEMO_INSPECT}`;
 					engine: 'vllm',
 				}).gpus
 			).toBe(1);
-			for (const text of [
-				recipeURL(recipe),
-				recipe.model,
-				recipe.revision,
-				recipeCost(recipe.minutes),
-				recipe.sample,
-			]) {
-				expect(prompt).toContain(text);
-			}
+			expect(prompt.match(PROMPT_URL)).toEqual([recipeURL(recipe)]);
+			expect(prompt).toContain(recipe.model);
+			expect(prompt).toContain(`${recipe.minutes} minutes`);
+			expect(prompt).toContain(recipeCost(recipe.minutes));
+			expect(prompt).toContain('hotaisle skill');
+			expect(prompt).toContain(DEMO_CHECK);
+			expect(prompt).not.toContain(recipe.sample);
 			expect(page).toContain(recipeURL(recipe));
 			expect(page).toContain('Copy AI setup prompt');
-			expect(prompt).toContain(DEMO_CHECK);
-			expect(prompt).toContain(DEMO_INSPECT);
 			expect(page).toContain('Copy inspection commands');
-			expect(prompt).toContain('vm delete --vm "$VM"');
-			expect(prompt).toContain('vm list');
 			expect(start).toContain(images.vllm);
 			expect(start).toContain(`download ${recipe.model}`);
 			expect(start).toContain(`--revision ${recipe.revision}`);
