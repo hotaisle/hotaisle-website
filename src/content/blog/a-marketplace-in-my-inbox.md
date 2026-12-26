@@ -27,7 +27,7 @@ I went for a hike today and got to thinking about how much time I spend getting 
 
 ![The view from my hike, with oaks and pines on a grassy slope above layers of blue hills under low clouds.](a-marketplace-in-my-inbox/hike.jpg)
 
-How much time have I spent helping them do business with *each other*?
+How much time have I spent helping them do business with _each other_?
 
 Imagine I get two emails tomorrow morning.
 
@@ -91,7 +91,7 @@ Remember why Priya wanted to rent a GPU in the first place? To run a benchmark.
 
 When she publishes her results, what do you suppose she’ll put right underneath the graph?
 
-*Run it on Hot Aisle.*
+_Run it on Hot Aisle._
 
 I love the idea that somebody reading Priya’s benchmark doesn’t have to believe a word of it. For a buck twenty, a skeptical reader could spend 20 minutes trying her software on the same hardware with a completely different workload.
 
