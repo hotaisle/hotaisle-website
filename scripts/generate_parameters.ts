@@ -9,11 +9,14 @@ const ENGINES = ['SGLang', 'vLLM'] as const;
 type Engine = (typeof ENGINES)[number];
 type Dictionary = Record<string, string>;
 interface Entry {
+	anchor?: string;
 	description: string;
 	names: string[];
 }
 
 const FLAG = /^--?[a-zA-Z][\w-]*$/u;
+const FLAG_MENTION = /--[a-zA-Z][\w-]*/gu;
+const FRAGMENT_WORDS = 12;
 const WHITESPACE = /\s+/gu;
 const METADATA = /^(?:Default|Possible choices):/u;
 const DEPRECATION =
@@ -55,30 +58,50 @@ function* vllmEntries(document: Document): Generator<Entry> {
 		if (list?.localName !== 'dl') {
 			throw new Error(`Missing vLLM definitions for ${text(heading)}`);
 		}
+		if (!heading.id) {
+			throw new Error(`Missing vLLM anchor for ${text(heading)}`);
+		}
 		const description = Array.from(list.querySelectorAll('dd'), text)
 			.filter((line) => !METADATA.test(line))
 			.join(' ');
-		yield { names: namesIn(heading), description };
+		yield { names: namesIn(heading), description, anchor: heading.id };
 	}
 }
 
 function* sglangEntries(document: Document): Generator<Entry> {
-	for (const table of document.querySelectorAll('table')) {
-		if (text(table.querySelector('th')) !== 'Argument') {
+	let section = '';
+	const mentioned = new Set<string>();
+	for (const element of document.querySelectorAll('h2, h3, pre, tr')) {
+		if (element.localName === 'h2' || element.localName === 'h3') {
+			section = element.id;
 			continue;
 		}
-		for (const row of table.querySelectorAll('tr')) {
-			const [argument, description] = row.querySelectorAll('td');
-			if (!argument || text(argument).includes('no CLI flag')) {
-				continue;
+		const [argument, description] = element.querySelectorAll('td');
+		if (
+			argument &&
+			text(element.closest('table')?.querySelector('th')) === 'Argument' &&
+			!text(argument).includes('no CLI flag')
+		) {
+			const names = namesIn(argument);
+			const [primary] = names;
+			if (!section) {
+				throw new Error(`Missing SGLang section for ${primary}`);
 			}
+			const prose = text(description);
+			// Rows have no IDs. If an example already used the flag, target the
+			// definition instead. Browsers without text fragments land on the section.
+			const target = mentioned.has(primary)
+				? prose.split(' ', FRAGMENT_WORDS).join(' ')
+				: primary;
 			yield {
-				names: namesIn(argument),
+				names,
+				anchor: `${section}:~:text=${encodeURIComponent(target)}`,
 				// The HTML renderer drops inline JSON objects from these examples.
-				description: text(description)
-					.replace(', e.g. .', '.')
-					.replace('JSON with schema .', 'JSON.'),
+				description: prose.replace(', e.g. .', '.').replace('JSON with schema .', 'JSON.'),
 			};
+		}
+		for (const match of text(element).matchAll(FLAG_MENTION)) {
+			mentioned.add(match[0]);
 		}
 	}
 }
@@ -117,7 +140,8 @@ function catalog(engine: Engine, entries: Iterable<Entry>) {
 	const aliases: Dictionary = {};
 	const opposites: Dictionary = {};
 	const deprecated: Dictionary = {};
-	for (const { names, description } of entries) {
+	const anchors: Dictionary = {};
+	for (const { names, description, anchor } of entries) {
 		const [primary, ...alternatives] = names;
 		if (!primary?.startsWith('--')) {
 			throw new Error(`Missing ${engine} option name: ${description}`);
@@ -127,6 +151,10 @@ function catalog(engine: Engine, entries: Iterable<Entry>) {
 				throw new Error(`Invalid or duplicate ${engine} option: ${name}`);
 			}
 			seen.add(name);
+		}
+		// Only plain vLLM headings use the predictable #-flag fragment.
+		if (anchor && anchor !== primary.slice(1)) {
+			anchors[primary] = anchor;
 		}
 		for (const alternative of alternatives) {
 			const map = isOpposite(primary, alternative) ? opposites : aliases;
@@ -143,7 +171,7 @@ function catalog(engine: Engine, entries: Iterable<Entry>) {
 	if (!seen.size) {
 		throw new Error(`No ${engine} options found. Check the reference layout.`);
 	}
-	return { help, index: { aliases, opposites, deprecated }, seen };
+	return { help, index: { aliases, opposites, deprecated }, anchors, seen };
 }
 
 export async function parseReference(engine: Engine, html: string) {
@@ -212,6 +240,9 @@ if (import.meta.main) {
 	await Promise.all([
 		save('sglang-reference.json', sglang.help),
 		save('vllm-reference.json', vllm.help),
-		save('parameter-index.json', { SGLang: sglang.index, vLLM: vllm.index }),
+		save('parameter-index.json', {
+			SGLang: { ...sglang.index, anchors: sglang.anchors },
+			vLLM: { ...vllm.index, anchors: vllm.anchors },
+		}),
 	]);
 }

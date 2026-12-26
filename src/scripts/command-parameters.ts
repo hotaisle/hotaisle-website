@@ -1,10 +1,9 @@
 import parameterIndex from '@/data/recipes/parameter-index.json';
-import parameterSources from '@/data/recipes/parameter-sources.json';
 import sglang from '@/data/recipes/sglang-parameters.json';
 import vllm from '@/data/recipes/vllm-parameters.json';
-import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+import type { Tool } from '@/scripts/command-parameter-references.ts';
+import { reference } from '@/scripts/command-parameter-references.ts';
 
-type Tool = ServingRecipe['engine'] | 'vLLM Router' | 'Docker' | 'Python' | 'curl';
 type Dictionary = Readonly<Record<string, string>>;
 
 const HELP_GAP = 8;
@@ -57,58 +56,6 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 	},
 };
 
-const REFERENCES: Record<Tool, string> = {
-	...parameterSources,
-	'vLLM Router': 'https://github.com/vllm-project/router#readme',
-	Docker: 'https://docs.docker.com/reference/cli/docker/container/run/',
-	Python: 'https://docs.python.org/3/using/cmdline.html#cmdoption-m',
-	curl: 'https://curl.se/docs/manpage.html',
-};
-const SGLANG_ENV = 'https://docs.sglang.io/docs/references/environment_variables';
-const VLLM_ENV = 'https://docs.vllm.ai/en/stable/configuration/env_vars/';
-const SGLANG_SOURCE = 'https://github.com/sgl-project/sglang/blob/v0.5.22/python/sglang/srt';
-const VLLM_OMNI = 'https://docs.vllm.ai/projects/vllm-omni/en/latest/cli/serve/';
-const OMNI_OPTION =
-	/^--(?:cfg-parallel|deploy-config|diffusion-|dlo-|hsdp-|init-timeout|num-gpus|omni|replica-id|ring-degree|stage-|task-type|text-encoder-|ulysses-|use-hsdp|vae-)/u;
-const LEGACY_VLLM = new Set(['--calculate-kv-scales', '--disable-cascade-attn', '--swap-space']);
-const OLD_ENGINE_ARGS = 'https://docs.vllm.ai/en/v0.8.5/serving/engine_args.html';
-const ROCM_ENV =
-	'https://rocm.docs.amd.com/projects/ROCR-Runtime/en/latest/api-reference/environment_variables.html';
-// These options come from other projects or builds not covered by the current CLI guides.
-const SOURCES: Dictionary = {
-	'--max-seq-len-to-capture': `${OLD_ENGINE_ARGS}#:~:text=--max-seq-len-to-capture`,
-	'--enable-reasoning': `${OLD_ENGINE_ARGS}#:~:text=--enable-reasoning`,
-	VLLM_USE_V1: 'https://docs.vllm.ai/en/v0.9.2/configuration/env_vars.html#:~:text=VLLM_USE_V1',
-	VLLM_USE_V2_MODEL_RUNNER:
-		'https://docs.vllm.ai/en/v0.33.0/configuration/env_vars/#:~:text=VLLM_USE_V2_MODEL_RUNNER',
-	VLLM_OMNI_VIDEO_SYNC_TIMEOUT:
-		'https://github.com/vllm-project/vllm-omni/search?q=VLLM_OMNI_VIDEO_SYNC_TIMEOUT',
-	'--cuda-graph-max-bs':
-		'https://github.com/sgl-project/sglang/blob/v0.5.13.post1/python/sglang/srt/server_args.py#L6507',
-	'--linear-attn-verify-backend': `${SGLANG_SOURCE}/arg_groups/fields/exec_.py#L501`,
-	'--min-free-slots-delay': `${SGLANG_SOURCE}/arg_groups/fields/schedule.py#L267`,
-	SGLANG_OPT_FUSE_MHC_POST_PRE: `${SGLANG_SOURCE}/environ.py#L1619`,
-	SGLANG_OPT_FUSED_KDA_VERIFY: `${SGLANG_SOURCE}/environ.py#L1419`,
-	SGLANG_OPT_USE_TOPK_V2: `${SGLANG_SOURCE}/environ.py#L1342`,
-	SGLANG_DP_USE_GATHERV: `${SGLANG_SOURCE}/layers/dp_attention.py#L856`,
-	SGLANG_USE_ROCM700A: `${SGLANG_SOURCE}/layers/dp_attention.py#L131`,
-	ROCM_QUICK_REDUCE_QUANTIZATION: `${SGLANG_SOURCE}/distributed/device_communicators/quick_all_reduce.py#L175`,
-	GLOO_SOCKET_IFNAME:
-		'https://docs.pytorch.org/docs/stable/distributed.html#:~:text=GLOO_SOCKET_IFNAME',
-	NCCL_SOCKET_IFNAME: 'https://github.com/ROCm/rccl/blob/develop/src/misc/socket.cc#L365-L372',
-	TORCH_BLAS_PREFER_HIPBLASLT:
-		'https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/Context.h#L604',
-	AMDGCN_USE_BUFFER_OPS:
-		'https://github.com/triton-lang/triton/blob/main/python/triton/knobs.py#L525',
-	SAFETENSORS_FAST_GPU: 'https://github.com/safetensors/safetensors/releases/tag/v0.3.0',
-};
-const ENV_REFERENCES: Dictionary = {
-	ROCR: ROCM_ENV,
-	HSA: ROCM_ENV,
-	HIP: 'https://rocm.docs.amd.com/projects/HIP/en/latest/reference/env_variables.html',
-	HF: 'https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables',
-	NCCL: 'https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html',
-};
 const INDEX: Partial<
 	Record<
 		Tool,
@@ -155,34 +102,6 @@ function canonicalName(tool: Tool, name: string) {
 	);
 }
 
-function referencePage(tool: Tool, key: string) {
-	if (!key.startsWith('-')) {
-		const [prefix] = key.split('_', 1);
-		return ENV_REFERENCES[prefix] ?? (tool === 'SGLang' ? SGLANG_ENV : VLLM_ENV);
-	}
-	if (tool === 'vLLM' && key !== '--diffusion-config' && OMNI_OPTION.test(key)) {
-		return VLLM_OMNI;
-	}
-	if (LEGACY_VLLM.has(key)) {
-		return 'https://docs.vllm.ai/en/v0.12.0/cli/serve/';
-	}
-	return REFERENCES[tool];
-}
-
-function reference(tool: Tool, key: string) {
-	if (SOURCES[key]) {
-		return SOURCES[key];
-	}
-	if (key.startsWith('AITER_')) {
-		return `https://github.com/ROCm/aiter/search?q=${key}`;
-	}
-	if (tool === 'curl') {
-		return `${REFERENCES.curl}#${key}`;
-	}
-	const url = referencePage(tool, key);
-	return url.includes('#') ? url : `${url}#:~:text=${encodeURIComponent(key.split('.', 1)[0])}`;
-}
-
 // Keep the reference text out of the initial calculator bundle. A pending
 // lookup owns only its original hint, even if the user switches recipes.
 async function describeOption(
@@ -196,7 +115,7 @@ async function describeOption(
 	const primary = opposite ?? key;
 	const curated = DESCRIPTIONS[tool][key];
 	let description = curated ?? DESCRIPTIONS[tool][primary];
-	link.href = REFERENCES[tool];
+	link.hidden = true;
 	if (!description && key.startsWith('-') && (tool === 'SGLang' || tool === 'vLLM')) {
 		detail.textContent = `Looking up ${tool} help…`;
 		detail.setAttribute('aria-busy', 'true');
@@ -207,7 +126,7 @@ async function describeOption(
 					: (await import('@/data/recipes/vllm-reference.json')).default;
 			description = help[primary];
 		} catch {
-			detail.textContent = `Couldn’t load ${tool} help. Check the reference before running this option.`;
+			detail.textContent = `Couldn’t load ${tool} help. Check the command help before running this option.`;
 			return;
 		} finally {
 			detail.removeAttribute('aria-busy');
@@ -218,6 +137,7 @@ async function describeOption(
 		return;
 	}
 	link.href = reference(tool, primary);
+	link.hidden = false;
 	const notice = index?.deprecated[primary];
 	const effect =
 		opposite && !curated
@@ -347,7 +267,7 @@ function parameter(hints: HTMLElement, tool: Tool, name: string, text: string, m
 	const link = doc.createElement('a');
 	if (model) {
 		detail.textContent = MODEL;
-		link.href = REFERENCES[tool];
+		link.href = reference(tool, '--model');
 	} else {
 		void describeOption(tool, key, detail, link);
 	}

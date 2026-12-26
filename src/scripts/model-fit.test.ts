@@ -619,6 +619,99 @@ describe('Will it fit? parameter help placement', () => {
 });
 
 describe('Will it fit? command parameters', () => {
+	test('links vLLM options to the exact heading for their spelling and release', async () => {
+		const { site, field, doc } = page();
+		try {
+			const code = field('command');
+			const hints = doc.createElement('div');
+			hints.id = 'vllm-references';
+			doc.body.append(hints);
+			const stable = 'https://docs.vllm.ai/en/stable/cli/serve/';
+			const links = {
+				'org/model': `${stable}#-model`,
+				'--attention-backend': `${stable}#-attention-backend`,
+				'-tp': `${stable}#-tensor-parallel-size-tp`,
+				'--max_model_len': `${stable}#-max-model-len`,
+				'--disable-prefix-caching': `${stable}#-enable-prefix-caching-disable-prefix-caching`,
+				'--compilation-config.mode': `${stable}#-compilation-config-cc`,
+				'--api-server-count': `${stable}#-api-server-count-asc`,
+				'--disable-cascade-attn':
+					'https://docs.vllm.ai/en/v0.12.0/cli/serve/#-disable-cascade-attn-no-disable-cascade-attn',
+				'--max-seq-len-to-capture':
+					'https://docs.vllm.ai/en/v0.10.2/cli/serve.html#-max-seq-len-to-capture',
+				'--ring':
+					'https://docs.vllm.ai/projects/vllm-omni/en/latest/cli/serve/#-ring-ring-degree',
+			};
+			renderParameters(code, hints, `vllm serve ${Object.keys(links).join(' ')}`, 'vLLM');
+			await waitForReference(site);
+			for (const [option, href] of Object.entries(links)) {
+				expect(parameterHelp(code, option)?.querySelector('a')?.href).toBe(href);
+			}
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	for (const { engine, command, links } of [
+		{
+			engine: 'SGLang',
+			command:
+				'docker run --device /dev/kfd -e SGLANG_USE_AITER=1 --entrypoint python3 image -m sglang.launch_server --tp-size 2 --attention-backend triton',
+			links: {
+				'--device': 'https://docs.docker.com/reference/cli/docker/container/run/#device',
+				'-e': 'https://docs.docker.com/reference/cli/docker/container/run/#env',
+				SGLANG_USE_AITER:
+					'https://docs.sglang.io/docs/references/environment_variables#model-specific-options:~:text=SGLANG_USE_AITER',
+				'--entrypoint': 'https://docs.docker.com/engine/containers/run/#default-entrypoint',
+				'-m': 'https://docs.python.org/3/using/cmdline.html#cmdoption-m',
+				'--tp-size':
+					'https://docs.sglang.io/docs/advanced_features/server_arguments#runtime-options:~:text=--tensor-parallel-size',
+				'--attention-backend':
+					'https://docs.sglang.io/docs/advanced_features/server_arguments#kernel-backends-attention-sampling-grammar-gemm:~:text=--attention-backend',
+			},
+		},
+		{
+			engine: 'vLLM',
+			command: 'HF_HOME=/models VLLM_ROCM_USE_AITER=1 vllm serve org/model',
+			links: {
+				HF_HOME:
+					'https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfhome',
+				VLLM_ROCM_USE_AITER:
+					'https://docs.vllm.ai/en/v0.36.0/configuration/env_vars/#__codelineno-0-772',
+			},
+		},
+		{
+			engine: 'vLLM Router',
+			command: 'vllm-router --port 30000',
+			links: {
+				'--port':
+					'https://github.com/vllm-project/router/blob/45bfdfb88a7cff983f083f1ff7949bb6eace1a77/docs/cli_reference.md?plain=1#L52',
+			},
+		},
+		{
+			engine: 'curl',
+			command: 'curl --connect-timeout 5 localhost:8000/v1/models',
+			links: { '--connect-timeout': 'https://curl.se/docs/manpage.html#--connect-timeout' },
+		},
+	] as const) {
+		test(`links each part of a ${engine} command to its own reference`, async () => {
+			const { site, field, doc } = page();
+			try {
+				const code = field('command');
+				const hints = doc.createElement('div');
+				hints.id = 'command-references';
+				doc.body.append(hints);
+				renderParameters(code, hints, command, engine);
+				await waitForReference(site);
+				for (const [option, url] of Object.entries(links)) {
+					expect(parameterHelp(code, option)?.querySelector('a')?.href).toBe(url);
+				}
+			} finally {
+				await site.happyDOM.close();
+			}
+		});
+	}
+
 	for (const { engine, options } of [
 		{
 			engine: 'vLLM',
@@ -740,6 +833,7 @@ describe('Will it fit? command parameters', () => {
 			);
 			await waitForReference(site);
 			expect(parameterHelp(code, '--future-switch')?.textContent).toContain('Not verified');
+			expect(parameterHelp(code, '--future-switch')?.querySelector('a[href]')).toBeNull();
 			expect(parameterHelp(code, '--headless')).toBeNull();
 			expect(code.querySelector('img')).toBeNull();
 			expect(code.textContent).toContain('--headless or <img src=x>');

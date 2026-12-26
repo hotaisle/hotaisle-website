@@ -1,0 +1,185 @@
+import parameterIndex from '@/data/recipes/parameter-index.json';
+import parameterSources from '@/data/recipes/parameter-sources.json';
+import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+
+export type Tool = ServingRecipe['engine'] | 'vLLM Router' | 'Docker' | 'Python' | 'curl';
+type Dictionary = Readonly<Record<string, string>>;
+
+const DOCKER_RUN = 'https://docs.docker.com/reference/cli/docker/container/run/';
+const DOCKER_GUIDE = 'https://docs.docker.com/engine/containers/run/';
+const DOCKER: Dictionary = {
+	'--rm': `${DOCKER_RUN}#rm`,
+	'--device': `${DOCKER_RUN}#device`,
+	'--network': `${DOCKER_RUN}#network`,
+	'-p': `${DOCKER_RUN}#publish`,
+	'-e': `${DOCKER_RUN}#env`,
+	'--entrypoint': `${DOCKER_GUIDE}#default-entrypoint`,
+	'--group-add': `${DOCKER_GUIDE}#additional-groups`,
+	'--shm-size': `${DOCKER_GUIDE}#runtime-constraints-on-resources:~:text=--shm-size`,
+};
+
+// Pin line links to the revision containing the documented definition.
+const ROUTER_CLI =
+	'https://github.com/vllm-project/router/blob/45bfdfb88a7cff983f083f1ff7949bb6eace1a77/docs/cli_reference.md?plain=1';
+const ROUTER: Dictionary = {
+	'--host': `${ROUTER_CLI}#L51`,
+	'--port': `${ROUTER_CLI}#L52`,
+	'--worker-urls': `${ROUTER_CLI}#L77`,
+	'--worker-startup-timeout-secs': `${ROUTER_CLI}#L78`,
+	'--intra-node-data-parallel-size': `${ROUTER_CLI}#L80`,
+	'--policy': `${ROUTER_CLI}#L106`,
+};
+
+const SGLANG_SOURCE = 'https://github.com/sgl-project/sglang/blob/v0.5.22/python/sglang/srt';
+const SGLANG_ANCHORS: Dictionary = parameterIndex.SGLang.anchors;
+const SGLANG_EXTRA: Dictionary = {
+	'--cuda-graph-max-bs':
+		'https://github.com/sgl-project/sglang/blob/v0.5.13.post1/python/sglang/srt/server_args.py#L6507',
+	'--linear-attn-verify-backend': `${SGLANG_SOURCE}/arg_groups/fields/exec_.py#L501`,
+	'--min-free-slots-delay': `${SGLANG_SOURCE}/arg_groups/fields/schedule.py#L267`,
+};
+
+const VLLM_OMNI = 'https://docs.vllm.ai/projects/vllm-omni/en/latest/cli/serve/';
+const OMNI_OPTION =
+	/^--(?:cfg-parallel|deploy-config|diffusion-|dlo-|hsdp-|init-timeout|num-gpus|omni|replica-id|ring-degree|stage-|task-type|text-encoder-|ulysses-|use-hsdp|vae-)/u;
+const VLLM_ANCHORS: Dictionary = parameterIndex.vLLM.anchors;
+// Shared headings in vLLM-Omni and older releases aren't in the stable CLI index.
+const OTHER_VLLM_ANCHORS: Dictionary = {
+	'--calculate-kv-scales': '-calculate-kv-scales-no-calculate-kv-scales',
+	'--disable-cascade-attn': '-disable-cascade-attn-no-disable-cascade-attn',
+	'--diffusion-attention-config': '-diffusion-attention-config-dac',
+	'--omni-master-address': '-omni-master-address-oma',
+	'--omni-master-port': '-omni-master-port-omp',
+	'--omni-replica-address': '-omni-replica-address-ora',
+	'--ring-degree': '-ring-ring-degree',
+	'--ulysses-degree': '-usp-ulysses-degree',
+};
+const LEGACY_VLLM = new Set(['--calculate-kv-scales', '--disable-cascade-attn', '--swap-space']);
+
+function vllmReference(flag: string) {
+	if (flag === '--enable-reasoning') {
+		return 'https://docs.vllm.ai/en/v0.8.5/serving/engine_args.html#named-arguments:~:text=Whether%20to%20enable%20reasoning_content%20for%20the%20model';
+	}
+	if (flag === '--max-seq-len-to-capture') {
+		return 'https://docs.vllm.ai/en/v0.10.2/cli/serve.html#-max-seq-len-to-capture';
+	}
+	let page = parameterSources.vLLM;
+	if (flag !== '--diffusion-config' && OMNI_OPTION.test(flag)) {
+		page = VLLM_OMNI;
+	} else if (LEGACY_VLLM.has(flag)) {
+		page = 'https://docs.vllm.ai/en/v0.12.0/cli/serve/';
+	}
+	const anchor = VLLM_ANCHORS[flag] ?? OTHER_VLLM_ANCHORS[flag] ?? flag.slice(1);
+	return `${page}#${anchor}`;
+}
+
+const AITER = 'https://github.com/ROCm/aiter/blob/d6c9f04bed231c9df7c9abe04413d5975d995858/aiter';
+const HF = 'https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables';
+const HIP = 'https://rocm.docs.amd.com/projects/HIP/en/latest/reference/env_variables.html';
+const NCCL = 'https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html';
+const ROCR =
+	'https://rocm.docs.amd.com/projects/ROCR-Runtime/en/latest/api-reference/environment_variables.html#rocr-env';
+const NETWORK_INTERFACE =
+	'https://docs.pytorch.org/docs/2.16/distributed.html#choosing-the-network-interface-to-use';
+const SGLANG_ENV = 'https://docs.sglang.io/docs/references/environment_variables';
+const VLLM_ENV = 'https://docs.vllm.ai/en/v0.36.0/configuration/env_vars/#__codelineno-0-';
+const ENVIRONMENT: Dictionary = {
+	AITER_BYPASS_TUNE_CONFIG: `${AITER}/fused_moe.py#L5091`,
+	AITER_MOE_SORT_BACKEND: `${AITER}/moev2/segments/sort.py#L59`,
+	AITER_MXFP4_INTERMEDIATE: `${AITER}/moev2/envs.py#L111`,
+	AITER_ONLINE_TUNE: `${AITER}/fused_moe.py#L4714`,
+	AITER_TRITON_LOG_LEVEL: `${AITER}/ops/triton/utils/logger.py#L26`,
+	AITER_USE_FLYDSL_MOE_SORTING: `${AITER}/moev2/segments/sort.py#L57`,
+	AMDGCN_USE_BUFFER_OPS:
+		'https://github.com/triton-lang/triton/blob/v3.6.0/python/triton/knobs.py#L505',
+	CUDA_VISIBLE_DEVICES:
+		'https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html#cuda-visible-devices',
+	GLOO_SOCKET_IFNAME: `${NETWORK_INTERFACE}:~:text=GLOO_SOCKET_IFNAME`,
+	HEAD_IP:
+		'https://docs.vllm.ai/en/stable/serving/parallelism_scaling/#multi-node-deployment:~:text=HEAD_NODE_IP',
+	HF_HOME: `${HF}#hfhome`,
+	HF_HUB_OFFLINE: `${HF}#hfhuboffline`,
+	HF_TOKEN: `${HF}#hftoken`,
+	HIP_FORCE_DEV_KERNARG: `${HIP}#debug-variables:~:text=HIP_FORCE_DEV_KERNARG`,
+	HIP_VISIBLE_DEVICES: `${HIP}#gpu-isolation-variables:~:text=HIP_VISIBLE_DEVICES`,
+	HSA_NO_SCRATCH_RECLAIM: `${ROCR}:~:text=HSA_NO_SCRATCH_RECLAIM`,
+	IFACE_NAME: NETWORK_INTERFACE,
+	NCCL_DEBUG: `${NCCL}#nccl-debug`,
+	NCCL_IB_HCA: `${NCCL}#nccl-ib-hca`,
+	NCCL_SOCKET_IFNAME: `${NCCL}#nccl-socket-ifname`,
+	OMP_NUM_THREADS: 'https://www.openmp.org/spec-html/5.1/openmpse59.html#ompnumthreads',
+	ROCM_QUICK_REDUCE_QUANTIZATION: `${SGLANG_SOURCE}/distributed/device_communicators/quick_all_reduce.py#L175`,
+	ROCR_VISIBLE_DEVICES: `${ROCR}:~:text=ROCR_VISIBLE_DEVICES`,
+	SAFETENSORS_FAST_GPU:
+		'https://huggingface.co/docs/safetensors/speed#gpu-benchmark:~:text=SAFETENSORS_FAST_GPU',
+	SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK`,
+	SGLANG_DP_USE_GATHERV: `${SGLANG_SOURCE}/layers/dp_attention.py#L716`,
+	SGLANG_DSA_FUSE_TOPK: `${SGLANG_ENV}#dsa-backend-configuration-for-deepseek-v3-2:~:text=SGLANG_DSA_FUSE_TOPK`,
+	SGLANG_HACK_FLASHMLA_BACKEND: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_HACK_FLASHMLA_BACKEND`,
+	SGLANG_OPT_FUSED_KDA_VERIFY: `${SGLANG_SOURCE}/environ.py#L1419`,
+	SGLANG_OPT_FUSE_MHC_POST_PRE: `${SGLANG_SOURCE}/environ.py#L1619`,
+	SGLANG_OPT_USE_TOPK_V2: `${SGLANG_SOURCE}/environ.py#L1342`,
+	SGLANG_TIMEOUT_KEEP_ALIVE: `${SGLANG_ENV}#http-&-grpc-server:~:text=SGLANG_TIMEOUT_KEEP_ALIVE`,
+	SGLANG_USE_AITER: `${SGLANG_ENV}#model-specific-options:~:text=SGLANG_USE_AITER`,
+	SGLANG_USE_AITER_FP8_PER_TOKEN: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_USE_AITER_FP8_PER_TOKEN`,
+	SGLANG_USE_ROCM700A: `${SGLANG_SOURCE}/layers/dp_attention.py#L131`,
+	TORCH_BLAS_PREFER_HIPBLASLT:
+		'https://github.com/pytorch/pytorch/blob/v2.10.0/aten/src/ATen/Context.h#L494',
+	VLLM_ALLOW_LONG_MAX_MODEL_LEN: `${VLLM_ENV}591`,
+	VLLM_DISABLE_COMPILE_CACHE: `${VLLM_ENV}1030`,
+	VLLM_ENGINE_READY_TIMEOUT_S: `${VLLM_ENV}256`,
+	VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS: `${VLLM_ENV}1498`,
+	VLLM_FP8_MOE_REQUANT: `${VLLM_ENV}814`,
+	VLLM_HOST_IP: `${VLLM_ENV}166`,
+	VLLM_KV_CACHE_LAYOUT: `${VLLM_ENV}1514`,
+	VLLM_LOG_STATS_INTERVAL: `${VLLM_ENV}333`,
+	VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: `${VLLM_ENV}1880`,
+	VLLM_NIXL_SIDE_CHANNEL_PORT: `${VLLM_ENV}1351`,
+	VLLM_OMNI_VIDEO_SYNC_TIMEOUT:
+		'https://github.com/vllm-project/vllm-omni/blob/7696ef5851212d0923b0c5d4ec7d9ebacabb50f6/vllm_omni/entrypoints/openai/video/generation/helpers.py#L138',
+	VLLM_PP_LAYER_PARTITION: `${VLLM_ENV}351`,
+	VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16: `${VLLM_ENV}970`,
+	VLLM_ROCM_QUICK_REDUCE_MAX_SIZE_BYTES_MB: `${VLLM_ENV}980`,
+	VLLM_ROCM_QUICK_REDUCE_QUANTIZATION: `${VLLM_ENV}961`,
+	VLLM_ROCM_QUICK_REDUCE_QUANTIZATION_MIN_SIZE_KB: `${VLLM_ENV}994`,
+	VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT: `${VLLM_ENV}942`,
+	VLLM_ROCM_USE_AITER: `${VLLM_ENV}772`,
+	VLLM_ROCM_USE_AITER_FP4BMM: `${VLLM_ENV}914`,
+	VLLM_ROCM_USE_AITER_FP8BMM: `${VLLM_ENV}909`,
+	VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS: `${VLLM_ENV}924`,
+	VLLM_ROCM_USE_AITER_LINEAR: `${VLLM_ENV}802`,
+	VLLM_ROCM_USE_AITER_MHA: `${VLLM_ENV}877`,
+	VLLM_ROCM_USE_AITER_MLA: `${VLLM_ENV}858`,
+	VLLM_ROCM_USE_AITER_MOE: `${VLLM_ENV}823`,
+	VLLM_ROCM_USE_AITER_RMSNORM: `${VLLM_ENV}853`,
+	VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA: `${VLLM_ENV}884`,
+	VLLM_ROCM_USE_SKINNY_GEMM: `${VLLM_ENV}934`,
+	VLLM_SSM_CONV_STATE_LAYOUT: `${VLLM_ENV}1523`,
+	VLLM_USE_BREAKABLE_CUDAGRAPH: `${VLLM_ENV}214`,
+	VLLM_USE_FASTOKENS: `${VLLM_ENV}186`,
+	VLLM_USE_MODELSCOPE: `${VLLM_ENV}178`,
+	VLLM_USE_RUST_FRONTEND: `${VLLM_ENV}1038`,
+	VLLM_USE_V1: 'https://docs.vllm.ai/en/v0.9.2/configuration/env_vars.html#__codelineno-0-441',
+	VLLM_USE_V2_MODEL_RUNNER:
+		'https://docs.vllm.ai/en/v0.33.0/configuration/env_vars/#__codelineno-0-1569',
+	VLLM_VIDEO_LOADER_BACKEND: `${VLLM_ENV}531`,
+	VLLM_WORKER_MULTIPROC_METHOD: `${VLLM_ENV}397`,
+};
+
+const OPTIONS: Record<Tool, (flag: string) => string> = {
+	vLLM: vllmReference,
+	SGLang: (flag) => SGLANG_EXTRA[flag] ?? `${parameterSources.SGLang}#${SGLANG_ANCHORS[flag]}`,
+	Docker: (flag) => DOCKER[flag],
+	'vLLM Router': (flag) => ROUTER[flag],
+	Python: () => 'https://docs.python.org/3/using/cmdline.html#cmdoption-m',
+	curl: (flag) => `https://curl.se/docs/manpage.html#${flag}`,
+};
+
+export function reference(tool: Tool, key: string) {
+	if (!key.startsWith('-')) {
+		return ENVIRONMENT[key];
+	}
+	// Nested JSON arguments are documented on the parent option.
+	const [flag] = key.split('.', 1);
+	return OPTIONS[tool](flag);
+}
