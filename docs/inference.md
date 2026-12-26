@@ -14,6 +14,8 @@ The [GLM-5.2 FP8](https://huggingface.co/zai-org/GLM-5.2-FP8) and [FP8 PTPC](htt
 
 ### Checkpoint handling
 
+When the calculator can’t model the architecture or attention cache, it can still show the published weight size. Include `"supportsWeightsOnly": true` to accept a result with `id`, `revision` and `weightBytes` only. For example, [Hy4.1-flash](https://huggingface.co/tencent/Hy4.1-flash) has about 440.5 GB of weights. This is not a GPU memory requirement: the engine may offload weights to system RAM and needs additional memory to process requests. These results don’t include a GPU count, price or launch commands, and don’t establish MI300X compatibility.
+
 For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator uses published weight file sizes instead of converting parameter counts. Include `"supportsCheckpoints": true` in the lookup request to accept these results. GLM MoE DSA also requires `"supportsMla": true`. Otherwise the API asks older calculators to refresh rather than returning incompatible data. Apart from the two GLM recipes above, these checkpoints are estimate-only.
 
 - GLM-5.2 estimates assume tensor parallelism with a compressed BF16 cache on each GPU. Only layers with their own index store FP8 index keys and scales.

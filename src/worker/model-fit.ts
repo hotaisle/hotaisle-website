@@ -1,4 +1,4 @@
-import type { FitModel } from '@/lib/fit-models.ts';
+import type { LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REFRESH_MESSAGE, repositoryId } from '@/lib/fit-models.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { parseRecipeURL } from '@/lib/serving-recipes.ts';
@@ -16,7 +16,7 @@ export interface ModelFitBindings {
 
 function result(
 	status: number,
-	body?: { model: FitModel } | { recipe: ServingRecipe } | { error: string }
+	body?: { model: LookupModel } | { recipe: ServingRecipe } | { error: string }
 ) {
 	return Response.json(body ?? { accepted: false }, {
 		status,
@@ -84,6 +84,11 @@ export async function handleModelFit(
 			return result(400);
 		}
 		const model = await loadFitModel(id, hubFetch);
+		if ('weightBytes' in model) {
+			return body.supportsWeightsOnly === true
+				? result(200, { model })
+				: result(422, { error: MODEL_REFRESH_MESSAGE });
+		}
 		// Older calculators would treat a replicated MLA cache as standard KV heads.
 		if (
 			model.checkpoint &&

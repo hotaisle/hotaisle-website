@@ -78,6 +78,20 @@ const CONFIG = {
 	tie_word_embeddings: true,
 };
 
+const HY_FLASH = 'tencent/Hy4.1-flash';
+const hyFlashHub: HubFetch = (url) =>
+	Promise.resolve(
+		Response.json(
+			url.includes('/raw/')
+				? {
+						architectures: ['HYV4FlashForConditionalGeneration'],
+						vision_config: {},
+						text_config: { kv_lora_rank: 512 },
+					}
+				: { id: HY_FLASH, sha: SHA, safetensors: { totalFileSize: 440_534_097_179 } }
+		)
+	);
+
 const GLM = 'ginsongsong/GLM-5.2-FP8-PTPC';
 const GLM_CONFIG = {
 	architectures: ['GlmMoeDsaForCausalLM'],
@@ -405,13 +419,46 @@ describe('Model fit Worker', () => {
 		});
 	});
 
+	test('keeps weights-only results out of calculators expecting a cache layout', async () => {
+		const response = await handleModelFit(
+			request({ model: HY_FLASH, supportsCheckpoints: true, supportsMla: true }),
+			lookupBindings(),
+			hyFlashHub
+		);
+		expect(response.status).toBe(422);
+		expect(await response.json()).toEqual({ error: expect.stringContaining('Refresh') });
+	});
+
+	test.each([
+		{ architectures: ['OtherForCausalLM'] },
+		{ kv_lora_rank: 512 },
+		{ vision_config: {} },
+	])('counts pinned weight shards without assuming a text cache %#', async (layout) => {
+		const lookup: HubFetch = (url) => {
+			if (url.includes('/raw/')) {
+				return Promise.resolve(Response.json({ ...CONFIG, ...layout }));
+			}
+			if (url.includes(`/revision/${SHA}?`)) {
+				const siblings = [
+					{ rfilename: 'model-00001-of-00002.safetensors', size: 5_000_000_000 },
+					{ rfilename: 'model-00002-of-00002.safetensors', size: 3_045_000_000 },
+				];
+				return Promise.resolve(Response.json({ ...META, siblings }));
+			}
+			return Promise.resolve(Response.json(META));
+		};
+		const response = await handleModelFit(
+			request({ model: CUSTOM, supportsWeightsOnly: true }),
+			lookupBindings(),
+			lookup
+		);
+		expect(await response.json()).toEqual({
+			model: { id: CUSTOM, revision: SHA, weightBytes: 8_045_000_000 },
+		});
+	});
+
 	test.each([
 		{ bad: { num_key_value_heads: 7 }, reason: 'attention cache' },
-		{
-			bad: { architectures: ['OtherForCausalLM'] },
-			reason: 'calculator can’t estimate this architecture',
-		},
-		{ bad: { kv_lora_rank: 512 }, reason: 'attention cache' },
 		{ bad: { ...GLM_CONFIG, kv_lora_rank: 0 }, reason: 'attention cache' },
 		{ bad: { ...GLM_CONFIG, qk_rope_head_dim: null }, reason: 'attention cache' },
 		{ bad: { ...GLM_CONFIG, index_head_dim: 64 }, reason: 'attention cache' },
@@ -420,7 +467,6 @@ describe('Model fit Worker', () => {
 			bad: { ...GLM_CONFIG, indexer_types: new Array(78).fill('shared') },
 			reason: 'attention cache',
 		},
-		{ bad: { vision_config: {} }, reason: 'vision' },
 		{ bad: { hidden_size: -2 }, reason: 'dimensions' },
 		{ bad: { max_position_embeddings: null }, reason: 'context length' },
 		{ bad: { hybrid_layer_pattern: 'M*' }, reason: 'attention cache' },
@@ -2312,7 +2358,7 @@ describe('Model fit page to Worker', () => {
 			expect(field('bar-remaining').hidden).toBe(true);
 			expect(field('detail-cache').textContent).toBe('1374.4 GB · 89.5% of 1536 GB');
 			change('model', 'Qwen/Qwen3-8B', 'change');
-			expect(field('title').textContent).toBe('Fits on 4 × MI300X');
+			expect(field('title').textContent).toBe('Memory estimate: 4 × MI300X');
 			expect(field('bar-remaining').hidden).toBe(false);
 			expect(field('demo').getAttribute('href')).toBe('/private-inference/qwen3');
 			expect(field('launch').hidden).toBe(false);
