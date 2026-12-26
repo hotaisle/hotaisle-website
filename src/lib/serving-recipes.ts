@@ -59,10 +59,15 @@ export interface ServingRecipe {
 	trustRemoteCode: boolean;
 }
 
-export function recipeRuntime({ runtime }: ServingRecipe) {
-	return runtime === 'Docker'
-		? `${MACHINE_SETUP} Start the server over SSH and leave it running while you test the model in a second SSH session.`
-		: `Run the commands over SSH with ROCm and ${runtime} installed.`;
+export function recipeRuntime({ engine, runtime }: ServingRecipe) {
+	if (runtime !== 'Docker') {
+		return `Run the commands over SSH with ROCm and ${runtime} installed.`;
+	}
+	const start =
+		engine === 'SGLang'
+			? 'Run the Docker command over SSH. It pulls an AMD ROCm image with SGLang preinstalled, downloads the model and starts the server.'
+			: 'Start the server over SSH.';
+	return `${MACHINE_SETUP} ${start} Leave it running while you test the model in a second SSH session.`;
 }
 
 export function recipeRental({ commands, gpus }: ServingRecipe) {

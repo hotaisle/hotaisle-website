@@ -919,23 +919,59 @@ describe('Will it fit? model links', () => {
 		[`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`, 'openai/gpt-oss-120b', 1],
 		[`${SGLANG_ROOT}Qwen/Qwen3.8`, 'Qwen/Qwen3.8-2.4T-A95B-FP8', 1],
 		[`${SGLANG_ROOT}Qwen/Qwen3-Coder-Next#quantization=fp8`, 'Qwen/Qwen3-Coder-Next-FP8', 1],
-		['https://huggingface.co/unknown/repository', FIT_MODELS[0].id, 0],
-	] as const)('opens %s only when it is a known selection', async (model, expected, requests) => {
-		const { field, calls, site, settled } = page(
-			undefined,
-			true,
-			`#${new URLSearchParams({ model })}`
-		);
+	] as const)('reloads %s from the dropdown', async (model, expected, requests) => {
+		const original = page(undefined, true, '?source=guide');
+		const { location, history } = original.site;
+		const entries = history.length;
+		let hash: string;
+		try {
+			original.change('model', model, 'change');
+			if (requests) {
+				await original.settled();
+			}
+			expect(history.length).toBe(entries);
+			expect(location.search).toBe('?source=guide');
+			({ hash } = location);
+			expect(hash).toBe(`#${new URLSearchParams({ model })}`);
+		} finally {
+			await original.site.happyDOM.close();
+		}
+		const { field, calls, site, settled } = page(undefined, true, hash);
 		try {
 			if (requests) {
 				await settled();
 			}
+			expect(field('model').value).toBe(model);
 			expect(field('name').textContent).toBe(expected);
 			expect(calls).toHaveLength(requests);
 			if (model.includes('#quantization=fp8')) {
 				expect(field('cloud-init').hidden).toBe(true);
 				expect(field('serve').textContent).toContain(expected);
 			}
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('ignores unknown model links without making a lookup', async () => {
+		const model = 'https://huggingface.co/unknown/repository';
+		const { field, calls, site } = page(undefined, true, `#${new URLSearchParams({ model })}`);
+		try {
+			expect(field('name').textContent).toBe(FIT_MODELS[0].id);
+			expect(calls).toHaveLength(0);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('editing a recipe clears the saved selection without sharing the input', async () => {
+		const { change, site, settled, field } = page();
+		try {
+			change('model', RECIPE_URL, 'change');
+			await settled();
+			change('repo', 'https://huggingface.co/private/example');
+			expect(field('model').value).toBe('');
+			expect(site.location.hash).toBe('#serving-recipes');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -1486,12 +1522,41 @@ describe('MI300X SGLang recipes', () => {
 		}
 	});
 
+	test('copies a complete AMD Docker launch for DeepSeek R1 0528 FP8', async () => {
+		const { site, doc, field, change, settled } = page();
+		try {
+			initializeCopyCommandScript(doc);
+			change('model', `${SGLANG_ROOT}DeepSeek/DeepSeek-R1`, 'change');
+			await settled();
+			expect(field('runtime').textContent).toContain('Docker');
+			const command = field('serve').textContent;
+			expect(command).toStartWith('docker run --rm');
+			expect(command).toContain('--device=/dev/kfd');
+			expect(command).toContain('--device=/dev/dri');
+			expect(command).toContain('-p 127.0.0.1:30000:30000');
+			expect(command).toContain('--entrypoint python3 lmsysorg/sglang-rocm:');
+			expect(command).toMatch(PINNED_CONTAINER);
+			expect(command).toContain('-m sglang.launch_server');
+			expect(command).toContain('--model-path deepseek-ai/DeepSeek-R1-0528');
+			expect(command).toContain('--tp 8');
+			expect(command).toContain('--host 0.0.0.0 --port 30000');
+			expectParameterHelp(field('serve'));
+			field('serve-copy').click();
+			expect(await site.navigator.clipboard.readText()).toBe(command);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('shows and copies the selected Qwen machine’s launch command', async () => {
 		const { site, doc, field, change, settled } = page();
 		const checkCommand = async (rank: number, label: string) => {
 			const command = field('serve').textContent;
 			expect(field('serve-label').textContent).toContain(label);
 			expect(command).toContain(`--node-rank ${rank}`);
+			expect(command).toContain('--network host');
+			expect(command).toContain('--host 127.0.0.1 --port 30000');
+			expect(command).toContain('-e GLOO_SOCKET_IFNAME=');
 			expect(field('serve-copy').textContent).toBe('Copy');
 			field('serve-copy').click();
 			expect(await site.navigator.clipboard.readText()).toBe(command);

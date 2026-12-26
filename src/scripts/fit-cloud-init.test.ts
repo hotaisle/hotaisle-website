@@ -177,6 +177,12 @@ describe('Generated inference startup execution', () => {
 					'{"cudagraph_mode":"FULL_DECODE_ONLY"}'
 				);
 			}
+			if (id === 'Meta/Llama3.3-70B') {
+				expect(args).toContain('HF_TOKEN_PATH=/run/hf-token');
+				expect(args.some((arg) => arg.endsWith(',dst=/run/hf-token,readonly'))).toBe(true);
+				expect(args).not.toContain('hf_fixture_read_only');
+				expect(result.remainingFiles).toEqual([]);
+			}
 			if (id === 'Qwen/Qwen3.8') {
 				expect(args).toContain('GLOO_SOCKET_IFNAME=eth1');
 				expect(args).toContain('NCCL_SOCKET_IFNAME=eth1');

@@ -41,6 +41,7 @@ const INVALID_ID =
 const BROWSE_HELP = 'Open a model in the catalog, select MI300X and paste the model page URL here.';
 const COOKBOOK_HELP =
 	'Search for “mi300x” in the SGLang Cookbook, open a model and paste its URL here.';
+const CUSTOM_MODEL_HASH = '#serving-recipes';
 const DIRECTORY_SUFFIX = /\/?(?:[?#].*)?$/u;
 type Selection = FitModel | ServingRecipe;
 const MEMORY_KEYS = ['weights', 'cache', 'reserve', 'remaining'] as const;
@@ -333,6 +334,12 @@ function setupModelPicker(
 	};
 	const localRecipe = () => recipes.find(({ selection }) => selection === menu.value);
 	const choose = (userSelected = false) => {
+		if (userSelected) {
+			const hash = menu.value
+				? `#${new URLSearchParams({ model: menu.value })}`
+				: CUSTOM_MODEL_HASH;
+			site.history.replaceState(site.history.state, '', hash);
+		}
 		const featured = URL.canParse(menu.value);
 		form.hidden = !!menu.value && !featured;
 		paste.hidden = !form.hidden;
@@ -348,10 +355,16 @@ function setupModelPicker(
 			repo.focus();
 		}
 	};
-	paste.addEventListener('click', () => {
+	const editModel = () => {
+		if (!menu.value) {
+			clear();
+			return;
+		}
 		menu.value = '';
-		choose();
-	});
+		choose(true);
+	};
+	paste.addEventListener('click', editModel);
+	repo.addEventListener('input', editModel);
 	menu.addEventListener('change', () => choose(true));
 	for (const option of options ?? []) {
 		option.addEventListener('change', () => {
@@ -359,10 +372,6 @@ function setupModelPicker(
 			choose(true);
 		});
 	}
-	repo.addEventListener('input', () => {
-		menu.value = '';
-		clear();
-	});
 	const invalid = (message: string) => {
 		repo.setAttribute('aria-invalid', 'true');
 		repo.setAttribute('aria-describedby', status.id);
@@ -423,7 +432,7 @@ function setupModelPicker(
 	const initial = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
 	// Only a known picker option can trigger a lookup from a shared link.
 	menu.value = new URLSearchParams(hash.slice(1)).get('model') ?? '';
-	if (!menu.value && hash !== '#serving-recipes') {
+	if (!menu.value && hash !== CUSTOM_MODEL_HASH) {
 		menu.value = initial;
 	}
 	choose();
