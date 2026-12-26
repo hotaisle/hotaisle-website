@@ -5,7 +5,7 @@ import { initializeWebMcpScript } from '@/scripts/webmcp.ts';
 import type { WebMcpTool } from '@/scripts/webmcp-tools.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
-const DEMO_URL = /^https:\/\/hotaisle\.xyz\/recipes\/[\w-]+\.yaml$/u;
+const DEMO_URL = /^https:\/\/hotaisle\.xyz\/private-inference\/[\w-]+\.yaml$/u;
 
 function findTool(tools: WebMcpTool[], name: string) {
 	const tool = tools.find((item) => item.name === name);
@@ -17,7 +17,7 @@ function findTool(tools: WebMcpTool[], name: string) {
 
 describe('WebMCP', () => {
 	test('document tools can plan a private demo without navigating or accepting credentials', async () => {
-		const window = new Window({ url: `${ORIGIN}/recipes` });
+		const window = new Window({ url: `${ORIGIN}/private-inference` });
 		try {
 			const tools: WebMcpTool[] = [];
 			let ready: Promise<void> | undefined;
@@ -46,7 +46,7 @@ describe('WebMCP', () => {
 			const rejected = await search.execute({ token: 'private-token' });
 			expect(rejected.error).toBeString();
 			expect(JSON.stringify(rejected)).not.toContain('private-token');
-			expect(doc.location.href).toBe(`${ORIGIN}/recipes`);
+			expect(doc.location.href).toBe(`${ORIGIN}/private-inference`);
 		} finally {
 			await window.happyDOM.close();
 		}
@@ -88,7 +88,7 @@ describe('WebMCP', () => {
 			`${ORIGIN}/will-it-fit`,
 			`${ORIGIN}/contact`,
 			`${ORIGIN}/investors`,
-			`${ORIGIN}/recipes`,
+			`${ORIGIN}/private-inference`,
 			`${ORIGIN}/will-it-fit`,
 		]);
 	});

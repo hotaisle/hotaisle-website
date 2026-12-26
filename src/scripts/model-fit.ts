@@ -588,7 +588,7 @@ export function initializeModelFit(doc: Document) {
 		element(doc, 'estimate').hidden = isRecipe;
 		selected = isRecipe ? undefined : model;
 		const demo = demoLink(selected?.id);
-		element<HTMLAnchorElement>(doc, 'demo').href = demo.path;
+		element<HTMLAnchorElement>(doc, 'demo').href = demo.href;
 		element(doc, 'demo-name').textContent = demo.label;
 		if (isRecipe) {
 			element(doc, 'actions').hidden = true;

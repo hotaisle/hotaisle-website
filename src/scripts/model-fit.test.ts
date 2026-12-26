@@ -1445,7 +1445,7 @@ describe('MI300X SGLang recipes', () => {
 			await settled();
 			expect(field('title').textContent).toContain('SGLang recipe: 4 × MI300X');
 			expect(field('demo').hidden).toBe(false);
-			expect(field('demo').getAttribute('href')).toBe('/recipes');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference');
 			expect(field('title').querySelector('strong')?.textContent).toBe('4');
 			expect(field('rate').textContent).toBe('$11.96/hr');
 			expect(field('recipe-note').hidden).toBe(false);
@@ -2067,7 +2067,7 @@ describe('Model fit page to Worker', () => {
 		const { site, field, change } = page();
 		try {
 			expect(field('rate').textContent).toBe('$2.99/hr');
-			expect(field('demo').getAttribute('href')).toBe('/recipes/deepseek-r1');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference/deepseek-r1');
 			change('context', '32768');
 			expect(field('title').querySelector('strong')?.textContent).toBe('2');
 			expect(field('rate').textContent).toBe('$5.98/hr');
@@ -2086,7 +2086,7 @@ describe('Model fit page to Worker', () => {
 			change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(field('title').textContent).toBe('Fits on 4 × MI300X');
 			expect(field('bar-remaining').hidden).toBe(false);
-			expect(field('demo').getAttribute('href')).toBe('/recipes/qwen3');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference/qwen3');
 			expect(field('demo-name').textContent).toContain('Qwen3 8B');
 			expect(field('launch').hidden).toBe(false);
 			expect(field('command').textContent).toContain('vllm serve Qwen/Qwen3-8B');
@@ -2107,7 +2107,7 @@ describe('Model fit page to Worker', () => {
 			submit();
 			await settled();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
-			expect(field('demo').getAttribute('href')).toBe('/recipes');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference');
 			expect(field('name').textContent).toBe(CUSTOM);
 			expect(field('command').textContent).toContain(`--revision ${SHA}`);
 			expect(field('cloud-init').hidden).toBe(true);

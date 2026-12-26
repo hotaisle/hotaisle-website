@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { AppLink, SECONDARY_LINK } from '@/components/AppLink.tsx';
 import { InvestorInquiry } from '@/components/InvestorInquiry.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
+import { PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { createPageMetadata } from '@/lib/metadata.ts';
 
 const EXPANSION_STORY = '/blog/case-for-small-distributed-on-demand-ai-compute';
@@ -13,7 +14,7 @@ const INQUIRY_LINKS = [
 ] as const;
 const RESOURCE_LINKS = [
 	{ href: EXPANSION_STORY, label: 'Read our approach' },
-	{ href: '/recipes', label: 'Try the sovereign inference demo' },
+	PRIVATE_INFERENCE,
 ] as const;
 const OPERATING_PROOF = [
 	{ label: 'Building and operating Hot Aisle', value: '3 years' },

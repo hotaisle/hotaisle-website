@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { RECIPES, recipeURL } from '@/lib/inference-recipes.ts';
+import { PRIVATE_INFERENCE, RECIPES, recipeURL } from '@/lib/inference-recipes.ts';
 
 export const GET: APIRoute = () => {
 	const demos = RECIPES.map(
@@ -42,7 +42,7 @@ Direct MCP: ask for missing \`name\` and reply \`email\`. Include \`organization
 
 Confirm the team’s offers with \`hotaisle --json offers\` before renting. Run \`hotaisle skill\` for the installed CLI's offline guide. Use \`--agent\` for Markdown or \`--json\` for structured results. Never ask for credentials in chat.
 
-## Private inference demos
+## [${PRIVATE_INFERENCE.label}](https://hotaisle.xyz${PRIVATE_INFERENCE.href})
 
 Review the selected cloud-init YAML before passing its URL to \`--user-data-url\`. Get approval for the price, time limit and deletion of one new single-GPU MI300X VM. Run \`sudo hotaisle-demo\` over SSH. Delete the demo VM and confirm release even on failure or timeout. Stopping it does not end billing.
 

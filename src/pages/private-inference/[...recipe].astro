@@ -12,28 +12,29 @@ export function getStaticPaths() {
 	];
 }
 
-const DEMO_TITLE = "Run a private inference demo";
 const { recipe } = Astro.props;
 const { description, title, url } = recipePage(recipe);
 const metadata = createPageMetadata({ description, path: url, title: `${title} | Hot Aisle` });
 ---
 
 <BaseLayout metadata={metadata}>
-	<h1 class="mx-auto max-w-7xl px-5 pt-10 text-4xl font-semibold text-balance sm:text-6xl lg:px-8 lg:pt-16 lg:text-7xl">
-		{DEMO_TITLE}
+	<h1 class="mx-auto max-w-7xl px-5 pt-10 text-4xl font-semibold sm:text-5xl lg:px-8 lg:pt-16 xl:text-6xl">
+		{title}
 	</h1>
 	<div aria-hidden="true" class="recipe-title-bar pointer-events-none sticky z-30">
 		<div class="border-border bg-card border-b">
 			<p class="mx-auto flex h-full max-w-7xl items-center px-5 font-display text-base font-semibold sm:text-lg lg:px-8">
-				{DEMO_TITLE}
+				{title}
 			</p>
 		</div>
 	</div>
 	<InferenceRecipe recipe={recipe ?? RECIPES[0]} />
 	<InferenceFeedback placement="recipes" />
 	<script>
+		import { initializeDemoMethods } from "@/scripts/demo-methods.ts";
 		import { initializeInquiryForm } from "@/scripts/inquiry-form.ts";
 
+		initializeDemoMethods(document);
 		initializeInquiryForm(document);
 
 		if (!CSS.supports("container-type: scroll-state")) {
@@ -62,6 +63,20 @@ const metadata = createPageMetadata({ description, path: url, title: `${title} |
 		--recipe-bar-height: 2.75rem;
 		--recipe-header-height: calc(var(--nav-height) + var(--recipe-bar-height));
 		scroll-padding-block-start: var(--recipe-header-height);
+	}
+
+	@media (scripting: none) {
+		:global([data-demo-methods] [role="tablist"]) {
+			display: none;
+		}
+
+		/* Override Tailwind Preflight’s important [hidden] rule in its own layer. */
+		@layer base {
+			:global([data-demo-methods] [role="tabpanel"][hidden]) {
+				display: block !important;
+				margin-block-start: 2rem;
+			}
+		}
 	}
 
 	/* Overlap the title's last line without moving the content when the bar appears. */

@@ -54,9 +54,9 @@ The planning tools don’t fetch user-supplied URLs or access accounts. Before r
 
 ## Private inference demos
 
-[The demo page](https://hotaisle.xyz/recipes) and its model pages share [inference-recipes.ts](../src/lib/inference-recipes.ts). Astro generates the public `/recipes/*.yaml` cloud-init files using [demo-cloud-init.ts](../src/lib/demo-cloud-init.ts). Keep prompts synthetic and credentials out of these files. The provisioning service must be able to fetch the deployed URLs.
+[Run a model privately](https://hotaisle.xyz/private-inference) and its model pages share [inference-recipes.ts](../src/lib/inference-recipes.ts). Astro generates the public `/private-inference/*.yaml` cloud-init files using [demo-cloud-init.ts](../src/lib/demo-cloud-init.ts). Keep prompts synthetic and credentials out of these files. The provisioning service must be able to fetch the deployed URLs.
 
-The copied prompts use `hotaisle skill` offline and point directly to the selected cloud-init file. Agents can discover the [API skill](https://hotaisle.xyz/.well-known/agent-skills/hotaisle-api/SKILL.md) and each demo’s YAML through [llms.txt](https://hotaisle.xyz/llms.txt).
+The copied prompts tell the assistant to ask before installing the [Hot Aisle CLI](https://github.com/hotaisle/hotaisle-cli#installation), then use `hotaisle skill` offline and check team funding and SSH access before renting. The assistant runs only the sample prompt. Enter your own prompts directly over SSH. Agents can discover the [API skill](https://hotaisle.xyz/.well-known/agent-skills/hotaisle-api/SKILL.md) and each demo’s YAML through [llms.txt](https://hotaisle.xyz/llms.txt).
 
 Run `bun run test src/scripts/fit-cloud-init.test.ts src/lib/demo-cloud-init.test.ts src/components/pages/InferenceRecipe.test.ts` to execute the generated Bash with simulated container runtimes. The matrix covers each calculator preset with both engines, precisions and runtimes, each menu recipe, both cluster nodes, token cleanup, download failures and readiness failures. The demo handles cloud-init’s completed-with-warnings status and prints recent container logs if initialization stops.
 

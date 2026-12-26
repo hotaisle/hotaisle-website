@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import type { Connect } from 'vite';
 import { publishSitemap, SITE_URL } from './scripts/sitemap.ts';
 import { wtermSourceMaps } from './scripts/vite_wterm_sourcemaps.ts';
 
@@ -12,6 +13,8 @@ const LOCAL_TLS_CERT_PATH = path.resolve(import.meta.dirname, './.dev-localhost-
 const LOCAL_TLS_KEY_PATH = path.resolve(import.meta.dirname, './.dev-localhost-key.pem');
 const DEV_SERVER_PORT = 4174;
 const DEV_WORKER_PORT = 4175;
+const LEGACY_PAGE =
+	/^\/(?:(?<benchmarks>benchmarks-and-analysis)|recipes(?<model>\/[^/?]+)?)\/?(?<query>\?.*)?$/u;
 const hasLocalTlsCertificate = existsSync(LOCAL_TLS_CERT_PATH) && existsSync(LOCAL_TLS_KEY_PATH);
 const localHttpsOptions = hasLocalTlsCertificate
 	? {
@@ -19,6 +22,19 @@ const localHttpsOptions = hasLocalTlsCertificate
 			key: readFileSync(LOCAL_TLS_KEY_PATH),
 		}
 	: undefined;
+
+// Mirror public/_redirects in Astro dev, which doesn't serve Cloudflare rules.
+const redirectLegacyPages: Connect.NextHandleFunction = (request, response, next) => {
+	const parts = request.url?.match(LEGACY_PAGE)?.groups;
+	if (!parts) {
+		next();
+		return;
+	}
+	const { benchmarks, model = '', query = '' } = parts;
+	const destination = benchmarks ? '/will-it-fit' : `/private-inference${model}`;
+	response.writeHead(301, { Location: `${destination}${query}` });
+	response.end();
+};
 
 export default defineConfig({
 	build: {
@@ -53,7 +69,18 @@ export default defineConfig({
 			entries: ['!src/**/*.test.*'],
 			exclude: ['@wterm/core', '@wterm/dom', '@wterm/ghostty'],
 		},
-		plugins: [wtermSourceMaps(), tailwindcss()],
+		plugins: [
+			wtermSourceMaps(),
+			tailwindcss(),
+			{
+				configureServer: (server) => () => {
+					// Handle old bookmarks before Astro rejects trailing slashes.
+					server.middlewares.stack.unshift({ handle: redirectLegacyPages, route: '' });
+				},
+				enforce: 'post',
+				name: 'legacy-page-redirects',
+			},
+		],
 		resolve: {
 			alias: {
 				'@': path.resolve(import.meta.dirname, './src'),

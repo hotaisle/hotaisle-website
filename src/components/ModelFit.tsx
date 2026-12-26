@@ -7,7 +7,7 @@ import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
-import { demoLink } from '@/lib/inference-recipes.ts';
+import { demoLink, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
 import type { FitEstimate } from '@/lib/model-fit.ts';
 import {
@@ -290,7 +290,7 @@ function ModelChoices({
 					<span>{MAX_SEQUENCES}</span>
 				</div>
 			</div>
-			<AppLink className={`${BUTTON} mt-auto py-2`} href={demo.path} id="fit-demo">
+			<AppLink className={`${BUTTON} mt-auto py-2`} href={demo.href} id="fit-demo">
 				<span className="text-center text-balance" id="fit-demo-name">
 					{demo.label}
 				</span>
@@ -604,8 +604,8 @@ export function ModelFit({
 						</p>
 					) : null}
 					Enable JavaScript to use the calculator, or{' '}
-					<a className="underline" href="/recipes">
-						try a private inference recipe
+					<a className="underline" href={PRIVATE_INFERENCE.href}>
+						run a model privately
 					</a>
 					.
 				</noscript>

@@ -1,5 +1,6 @@
 import { INQUIRY_FIELDS } from '@/lib/agent-inquiry.ts';
 import { AGENT_TOOLS, callAgentTool } from '@/lib/agent-tools.ts';
+import { PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { isInvestorIntent } from '@/lib/inquiry.ts';
 import { webInquiryTool } from '@/scripts/webmcp-inquiry.ts';
 import { isRecord } from '@/worker/form-request.ts';
@@ -20,7 +21,7 @@ const PAGES = {
 	partnerships: '/partners',
 	pricing: '/pricing',
 	quickStart: '/quick-start',
-	recipes: '/recipes',
+	recipes: PRIVATE_INFERENCE.href,
 	willItFit: '/will-it-fit',
 };
 const API_REFERENCE = 'https://admin.hotaisle.app/api/docs/';

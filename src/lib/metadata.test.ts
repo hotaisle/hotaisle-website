@@ -27,10 +27,10 @@ describe('createPageMetadata', () => {
 		{ path: '/docs/api', filename: 'api' },
 		{ path: '/will-it-fit/', filename: 'will-it-fit' },
 		{ path: '/will-it-fit/gpt-oss-120b', filename: 'will-it-fit' },
-		{ path: '/recipes', filename: 'recipes' },
-		{ path: '/recipes/qwen3/', filename: 'recipes-qwen3' },
-		{ path: '/recipes/qwen3-coder', filename: 'recipes-qwen3-coder' },
-		{ path: '/recipes/deepseek-r1', filename: 'recipes-deepseek-r1' },
+		{ path: '/private-inference', filename: 'private-inference' },
+		{ path: '/private-inference/qwen3/', filename: 'private-inference-qwen3' },
+		{ path: '/private-inference/qwen3-coder', filename: 'private-inference-qwen3-coder' },
+		{ path: '/private-inference/deepseek-r1', filename: 'private-inference-deepseek-r1' },
 		{ path: '/blog/post-without-a-cover', filename: 'home' },
 	])('selects a branded preview for $path', ({ path, filename }) => {
 		const metadata = createPageMetadata({

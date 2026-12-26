@@ -1,0 +1,6 @@
+/benchmarks-and-analysis /will-it-fit 301
+/benchmarks-and-analysis/ /will-it-fit 301
+/recipes /private-inference 301
+/recipes/ /private-inference 301
+/recipes/:model/ /private-inference/:model 301
+/recipes/:model /private-inference/:model 301
