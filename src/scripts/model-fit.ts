@@ -296,6 +296,50 @@ async function lookupModel(
 	return failure;
 }
 
+function legacyModel(hash: string) {
+	if (hash === CUSTOM_MODEL_HASH) {
+		return '';
+	}
+	if (hash.startsWith('#model=')) {
+		return new URLSearchParams(hash.slice(1)).get('model') || null;
+	}
+	return null;
+}
+
+function saveModel(site: Window, menu: HTMLSelectElement) {
+	const id = menu.options[menu.selectedIndex]?.dataset.model;
+	if (!id) {
+		return;
+	}
+	const url = new URL(site.location.href);
+	url.searchParams.set('model', id);
+	if (legacyModel(url.hash) !== null) {
+		url.hash = '';
+	}
+	site.history.replaceState(site.history.state, '', url.href);
+}
+
+function restoreModel(site: Window, menu: HTMLSelectElement) {
+	const { hash, search } = site.location;
+	const id = new URLSearchParams(search).get('model');
+	const legacy = legacyModel(hash);
+	menu.value = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
+	if (id === null && legacy === null) {
+		return;
+	}
+	// Only a known picker option can trigger a lookup from a shared link.
+	for (const option of menu.options) {
+		const matches = id === null ? option.value === legacy : option.dataset.model === id;
+		if (matches) {
+			menu.value = option.value;
+			if (legacy !== null) {
+				saveModel(site, menu);
+			}
+			return;
+		}
+	}
+}
+
 function setupModelPicker(
 	doc: Document,
 	site: Window,
@@ -335,10 +379,7 @@ function setupModelPicker(
 	const localRecipe = () => recipes.find(({ selection }) => selection === menu.value);
 	const choose = (userSelected = false) => {
 		if (userSelected) {
-			const hash = menu.value
-				? `#${new URLSearchParams({ model: menu.value })}`
-				: CUSTOM_MODEL_HASH;
-			site.history.replaceState(site.history.state, '', hash);
+			saveModel(site, menu);
 		}
 		const featured = URL.canParse(menu.value);
 		form.hidden = !!menu.value && !featured;
@@ -428,13 +469,7 @@ function setupModelPicker(
 		analytics.lookup(source, 'success');
 		select(result, source);
 	});
-	const { hash } = site.location;
-	const initial = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
-	// Only a known picker option can trigger a lookup from a shared link.
-	menu.value = new URLSearchParams(hash.slice(1)).get('model') ?? '';
-	if (!menu.value && hash !== CUSTOM_MODEL_HASH) {
-		menu.value = initial;
-	}
+	restoreModel(site, menu);
 	choose();
 }
 

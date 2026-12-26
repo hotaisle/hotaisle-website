@@ -81,6 +81,25 @@ export const MODEL_PAGES = Array.from(collectModels(), modelPage).sort((a, b) =>
 );
 export type ModelPage = (typeof MODEL_PAGES)[number];
 
+// A checkpoint can have an estimate and a separate recipe for each engine.
+const selectionIds = new Map<string, string>();
+for (const { checkpoint, slug, estimate, recipes } of MODEL_PAGES) {
+	if (estimate) {
+		selectionIds.set(checkpoint, slug);
+	}
+	for (const { selection, recipe } of recipes) {
+		selectionIds.set(selection, `${recipe.engine.toLowerCase()}-${slug}`);
+	}
+}
+
+export function fitSelectionId(selection: string) {
+	const id = selectionIds.get(selection);
+	if (!id) {
+		throw new Error(`Unknown model selection: ${selection}`);
+	}
+	return id;
+}
+
 export const MODEL_SEARCH_PAGES: SearchResult[] = MODEL_PAGES.map(
 	({ name, title, description, url }) => ({
 		category: 'Recipe',

@@ -458,9 +458,9 @@ describe('Model fit Worker', () => {
 	);
 });
 
-function page(hubFetch: HubFetch = hub, standalone = true, hash = '', guide?: ModelPage) {
+function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: ModelPage) {
 	const path = guide?.url ?? '/will-it-fit';
-	const site = new Window({ url: standalone ? `${ORIGIN}${path}${hash}` : `${ORIGIN}/` });
+	const site = new Window({ url: standalone ? `${ORIGIN}${path}${suffix}` : `${ORIGIN}/` });
 	const actions: Record<string, string>[] = [];
 	const metrics: string[] = [];
 	const counts: RequestInit[] = [];
@@ -915,28 +915,48 @@ describe('Will it fit? model links', () => {
 	});
 
 	test.each([
-		['Qwen/Qwen3-8B', 'Qwen/Qwen3-8B', 0],
-		[`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`, 'openai/gpt-oss-120b', 1],
-		[`${SGLANG_ROOT}Qwen/Qwen3.8`, 'Qwen/Qwen3.8-2.4T-A95B-FP8', 1],
-		[`${SGLANG_ROOT}Qwen/Qwen3-Coder-Next#quantization=fp8`, 'Qwen/Qwen3-Coder-Next-FP8', 1],
-	] as const)('reloads %s from the dropdown', async (model, expected, requests) => {
+		['Qwen/Qwen3-8B', 'Qwen/Qwen3-8B', 0, 'qwen3-8b'],
+		[
+			`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`,
+			'openai/gpt-oss-120b',
+			1,
+			'vllm-gpt-oss-120b',
+		],
+		[
+			`${SGLANG_ROOT}DeepSeek/DeepSeek-R1`,
+			'deepseek-ai/DeepSeek-R1-0528',
+			1,
+			'sglang-deepseek-r1-0528',
+		],
+		[
+			`${SGLANG_ROOT}Qwen/Qwen3.8`,
+			'Qwen/Qwen3.8-2.4T-A95B-FP8',
+			1,
+			'sglang-qwen3-8-2-4t-a95b-fp8',
+		],
+		[
+			`${SGLANG_ROOT}Qwen/Qwen3-Coder-Next#quantization=fp8`,
+			'Qwen/Qwen3-Coder-Next-FP8',
+			1,
+			'sglang-qwen3-coder-next-fp8',
+		],
+	] as const)('reloads %s from the dropdown', async (model, expected, requests, id) => {
 		const original = page(undefined, true, '?source=guide');
 		const { location, history } = original.site;
 		const entries = history.length;
-		let hash: string;
+		const query = `?source=guide&model=${id}`;
 		try {
 			original.change('model', model, 'change');
 			if (requests) {
 				await original.settled();
 			}
 			expect(history.length).toBe(entries);
-			expect(location.search).toBe('?source=guide');
-			({ hash } = location);
-			expect(hash).toBe(`#${new URLSearchParams({ model })}`);
+			expect(location.search).toBe(query);
+			expect(location.hash).toBe('');
 		} finally {
 			await original.site.happyDOM.close();
 		}
-		const { field, calls, site, settled } = page(undefined, true, hash);
+		const { field, calls, site, settled } = page(undefined, true, query);
 		try {
 			if (requests) {
 				await settled();
@@ -953,12 +973,40 @@ describe('Will it fit? model links', () => {
 		}
 	});
 
-	test('ignores unknown model links without making a lookup', async () => {
-		const model = 'https://huggingface.co/unknown/repository';
-		const { field, calls, site } = page(undefined, true, `#${new URLSearchParams({ model })}`);
+	test.each([
+		['#model=Qwen%2FQwen3-8B', 'Qwen/Qwen3-8B', 'qwen3-8b'],
+		['#serving-recipes', '', 'custom'],
+	])('upgrades shared links using %s', async (hash, selection, id) => {
+		const { field, site } = page(undefined, true, hash);
 		try {
-			expect(field('name').textContent).toBe(FIT_MODELS[0].id);
-			expect(calls).toHaveLength(0);
+			expect(field('model').value).toBe(selection);
+			expect(site.location.href).toBe(`${ORIGIN}/will-it-fit?model=${id}`);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test.each(['?', '#'])(
+		'ignores unknown %smodel links without making a lookup',
+		async (prefix) => {
+			const model = 'https://huggingface.co/unknown/repository';
+			const suffix = `${prefix}${new URLSearchParams({ model })}`;
+			const { field, calls, site } = page(undefined, true, suffix);
+			try {
+				expect(field('name').textContent).toBe(FIT_MODELS[0].id);
+				expect(calls).toHaveLength(0);
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+
+	test('replaces the model without losing the page anchor or other query parameters', async () => {
+		const { site, change } = page(undefined, true, '?model=custom&source=guide#models');
+		try {
+			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(site.location.search).toBe('?model=qwen3-8b&source=guide');
+			expect(site.location.hash).toBe('#models');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -971,7 +1019,7 @@ describe('Will it fit? model links', () => {
 			await settled();
 			change('repo', 'https://huggingface.co/private/example');
 			expect(field('model').value).toBe('');
-			expect(site.location.hash).toBe('#serving-recipes');
+			expect(site.location.href).toBe(`${ORIGIN}/will-it-fit?model=custom`);
 		} finally {
 			await site.happyDOM.close();
 		}

@@ -6,6 +6,7 @@ import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
+import { fitSelectionId } from '@/lib/fit-catalog.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
 import { demoLink, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
@@ -171,7 +172,7 @@ function ModelChoices({
 				name="model"
 			>
 				{FIT_MODELS.map(({ id }) => (
-					<option key={id} value={id}>
+					<option data-model={fitSelectionId(id)} key={id} value={id}>
 						{id.split('/')[1]}
 					</option>
 				))}
@@ -179,7 +180,7 @@ function ModelChoices({
 					{Object.entries(vllm.recipes).map(([id, example]) => {
 						const { checkpoint, url } = vllmExample(id, example);
 						return (
-							<option key={id} value={url}>
+							<option data-model={fitSelectionId(url)} key={id} value={url}>
 								{checkpoint.split('/')[1]}
 							</option>
 						);
@@ -187,12 +188,14 @@ function ModelChoices({
 				</optgroup>
 				<optgroup label="SGLang recipes for MI300X">
 					{SGLANG_EXAMPLES.map(({ url, label }) => (
-						<option key={url} value={url}>
+						<option data-model={fitSelectionId(url)} key={url} value={url}>
 							{label}
 						</option>
 					))}
 				</optgroup>
-				<option value="">Other model or recipe…</option>
+				<option data-model="custom" value="">
+					Other model or recipe…
+				</option>
 			</SelectField>
 			{!!guide && <GuideConfigurations guide={guide} />}
 			<form
