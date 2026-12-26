@@ -41,7 +41,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 		links: [
 			{ href: '/mi300x', label: 'MI300X' },
 			{ href: '/mi355x', label: 'MI355X' },
-			{ href: '/benchmarks-and-analysis', label: 'Benchmarks' },
 		],
 	},
 	{

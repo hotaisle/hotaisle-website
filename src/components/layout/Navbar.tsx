@@ -1,7 +1,7 @@
 import {
-	BarChart3,
 	BookOpen,
 	Building,
+	Calculator,
 	Cpu,
 	DollarSign,
 	Handshake,
@@ -50,7 +50,7 @@ const ALL_NAV_ITEMS = [
 	{ href: '/cluster', icon: Server, label: 'Cluster Design' },
 	{ href: '/partners', icon: Handshake, label: 'Partners' },
 	{ href: '/investors', icon: Landmark, label: 'Investors' },
-	{ href: '/benchmarks-and-analysis', icon: BarChart3, label: 'Benchmarks' },
+	{ href: '/will-it-fit', icon: Calculator, label: 'Will It Fit?' },
 	{ href: '/mi300x', icon: Cpu, label: 'MI300X' },
 	{ href: '/mi355x', icon: Zap, label: 'MI355X' },
 	{ href: '/blog', icon: BookOpen, label: 'Blog' },

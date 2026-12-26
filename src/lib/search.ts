@@ -99,13 +99,6 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 	},
 	{
 		category: 'Page',
-		description: 'Performance analysis of AMD MI300x.',
-		title: 'Benchmarks',
-		type: 'Research',
-		url: '/benchmarks-and-analysis',
-	},
-	{
-		category: 'Page',
 		description: 'Technical specifications of the AMD MI300x Accelerator.',
 		title: 'MI300x Details',
 		type: 'Hardware',

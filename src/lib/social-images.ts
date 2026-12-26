@@ -33,11 +33,6 @@ export const SOCIAL_CARDS: Readonly<Record<string, SocialCard>> = {
 		lines: ['Infrastructure,', 'on command.'],
 		description: 'The Hot Aisle API. Put GPU compute into your workflow.',
 	},
-	'/benchmarks-and-analysis': {
-		slug: 'benchmarks',
-		lines: ['Real workloads.', 'Measured performance.'],
-		description: 'AMD GPU benchmarks, analysis, and community results.',
-	},
 	'/blog': {
 		slug: 'blog',
 		lines: ['From the people', 'running the platform.'],
