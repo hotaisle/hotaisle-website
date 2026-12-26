@@ -32,6 +32,7 @@ const FIELD =
 	'border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast min-h-12 w-full min-w-0 border px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark';
 const BUTTON =
 	'bg-foreground text-background focus-visible:outline-hot-orange-contrast inline-flex min-h-12 shrink-0 items-center justify-center gap-2 px-5 font-semibold hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60';
+const ACTION_BUTTON = `${BUTTON} py-2 text-center`;
 const LINK =
 	'text-hot-orange-contrast hover:text-foreground inline-flex min-h-12 items-center gap-2 font-medium underline underline-offset-4';
 const MI300X_MODELS_URL =
@@ -627,6 +628,7 @@ export function ModelFit({
 	const initial = initialSelection(guide);
 	const { fit, model, summary } = initial;
 	const checkpoint = guide?.checkpoint ?? DEFAULT_MODEL.id;
+	const directoryHref = standalone && !guide ? '#models' : '/will-it-fit#models';
 	return (
 		<section className="scroll-mt-20" id="will-it-fit">
 			<InlineCopyTemplate />
@@ -662,7 +664,7 @@ export function ModelFit({
 					recipe? Paste its link or{' '}
 					<a
 						className="text-hot-orange-contrast font-medium underline underline-offset-4"
-						href={standalone && !guide ? '#models' : '/will-it-fit#models'}
+						href={directoryHref}
 					>
 						browse all model guides
 					</a>
@@ -865,12 +867,12 @@ export function ModelFit({
 							</div>
 						</div>
 					</div>
-					<div className="mt-6 flex justify-end">
-						<AppLink
-							className={`${BUTTON} w-full py-2 text-center sm:w-auto`}
-							href={demoPath(model?.id)}
-							id="fit-demo"
-						>
+					<div className="mt-6 flex flex-col justify-between gap-3 md:flex-row">
+						<AppLink className={ACTION_BUTTON} href={directoryHref}>
+							Show all of the Will it Fit models
+							<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
+						</AppLink>
+						<AppLink className={ACTION_BUTTON} href={demoPath(model?.id)} id="fit-demo">
 							Run a demo with Hot Aisle
 							<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
 						</AppLink>
