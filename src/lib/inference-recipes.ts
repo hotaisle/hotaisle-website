@@ -52,9 +52,9 @@ export function recipePage(recipe?: DemoRecipe) {
 	};
 }
 
-export function demoLink(model?: string) {
+export function demoPath(model?: string) {
 	const recipe = model && RECIPES.find((item) => item.model === model);
-	return recipe ? { href: recipePath(recipe), label: modelTitle(recipe) } : PRIVATE_INFERENCE;
+	return recipe ? recipePath(recipe) : PRIVATE_INFERENCE.href;
 }
 
 export const recipeURL = (recipe: DemoRecipe) => `https://hotaisle.xyz${recipePath(recipe)}.yaml`;

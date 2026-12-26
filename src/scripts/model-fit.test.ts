@@ -2315,7 +2315,6 @@ describe('Model fit page to Worker', () => {
 			expect(field('title').textContent).toBe('Fits on 4 × MI300X');
 			expect(field('bar-remaining').hidden).toBe(false);
 			expect(field('demo').getAttribute('href')).toBe('/private-inference/qwen3');
-			expect(field('demo-name').textContent).toContain('Qwen3 8B');
 			expect(field('launch').hidden).toBe(false);
 			expect(field('command').textContent).toContain('vllm serve Qwen/Qwen3-8B');
 		} finally {

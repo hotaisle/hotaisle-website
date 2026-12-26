@@ -16,7 +16,7 @@ import {
 	presetModel,
 	repositoryId,
 } from '@/lib/fit-models.ts';
-import { demoLink } from '@/lib/inference-recipes.ts';
+import { demoPath } from '@/lib/inference-recipes.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
 import { contextOptions, DEFAULT_CONTEXT, estimateFit, formatGB } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
@@ -631,9 +631,7 @@ export function initializeModelFit(doc: Document) {
 		element(doc, 'settings').hidden = isRecipe;
 		element(doc, 'estimate').hidden = isRecipe;
 		selected = isRecipe ? undefined : model;
-		const demo = demoLink(selected?.id);
-		element<HTMLAnchorElement>(doc, 'demo').href = demo.href;
-		element(doc, 'demo-name').textContent = demo.label;
+		element<HTMLAnchorElement>(doc, 'demo').href = demoPath(selected?.id);
 		if (isRecipe) {
 			element(doc, 'actions').hidden = true;
 			latest = undefined;

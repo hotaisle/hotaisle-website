@@ -8,7 +8,7 @@ import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
 import { fitSelectionId } from '@/lib/fit-catalog.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
-import { demoLink, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
+import { demoPath, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
 import type { FitEstimate } from '@/lib/model-fit.ts';
 import {
@@ -225,9 +225,8 @@ function ModelChoices({
 	initial: ReturnType<typeof initialSelection>;
 }) {
 	const { model, recipe, selection } = initial;
-	const demo = demoLink(model?.id);
 	return (
-		<div className="flex min-w-0 flex-col self-stretch">
+		<div className="flex min-w-0 flex-col">
 			<div
 				className="flex flex-wrap items-center justify-between gap-x-2"
 				id="fit-model-label"
@@ -351,30 +350,28 @@ function ModelChoices({
 				/>
 				<div
 					aria-hidden="true"
-					className="text-muted-foreground mb-8 flex justify-between font-mono text-sm"
+					className="text-muted-foreground flex justify-between font-mono text-sm"
 				>
 					<span>1</span>
 					<span>{MAX_SEQUENCES}</span>
 				</div>
 			</div>
-			<AppLink className={`${BUTTON} mt-auto py-2`} href={demo.href} id="fit-demo">
-				<span className="text-center text-balance" id="fit-demo-name">
-					{demo.label}
-				</span>
-				<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
-			</AppLink>
 		</div>
 	);
 }
 
 function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 	return (
-		<div className="mt-6 mb-8" hidden={!recipe} id="fit-recipe-instructions">
+		<div className="mt-6" hidden={!recipe} id="fit-recipe-instructions">
 			<h3 className="text-xl font-semibold" id="fit-recipe-heading">
 				{recipe ? `Run the ${recipe.engine} recipe` : ''}
 			</h3>
 			<RecipeGuidance recipe={recipe} />
+			<p className="mt-3" id="fit-billing">
+				Confirm the price before renting. Release the machine to stop billing.
+			</p>
 			<a
+				aria-describedby="fit-billing"
 				className={`${BUTTON} mt-5 py-3`}
 				href="https://console.hotaisle.app"
 				id="fit-console"
@@ -383,9 +380,6 @@ function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 			>
 				Open Hot Aisle web console <ArrowRight aria-hidden="true" size={18} />
 			</a>
-			<p className="mt-3">
-				Confirm the price before renting. Release the machine to stop billing.
-			</p>
 		</div>
 	);
 }
@@ -413,8 +407,7 @@ function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 					original recipe
 					<span className="sr-only"> (opens in a new tab)</span>
 				</a>{' '}
-				and the model license. This setup uses the network to download weights. It’s not an
-				offline demo.
+				and the model license.
 			</p>
 			<p className="mt-3" hidden={!recipe?.trustRemoteCode} id="fit-trust">
 				This recipe runs code from the model repository. Only proceed if you trust the
@@ -655,8 +648,15 @@ export function ModelFit({
 					)}
 				</Title>
 				<p className="text-muted-foreground mt-4 text-lg">
-					Estimate memory and cost for a Hugging Face model, or run a vLLM or SGLang
-					recipe on MI300X.
+					Each AMD MI300X has 192 GB of memory. The GPU needs room for the model itself
+					and for keeping track of your prompts and replies. That’s why summarizing a long
+					report or handling several chats at once takes more memory than answering a
+					quick question.
+				</p>
+				<p className="text-muted-foreground mt-4 text-lg">
+					Pick a model below or paste a Hugging Face link. We’ll estimate how many GPUs
+					you’ll need and what they’d cost per hour. Already have a vLLM or SGLang recipe?
+					Paste its link to get the commands to run it on Hot Aisle.
 				</p>
 				<noscript>
 					{guide?.estimate ? (
@@ -836,6 +836,16 @@ export function ModelFit({
 								</div>
 							</div>
 						</div>
+					</div>
+					<div className="mt-6 flex justify-end">
+						<AppLink
+							className={`${BUTTON} w-full py-2 text-center sm:w-auto`}
+							href={demoPath(model?.id)}
+							id="fit-demo"
+						>
+							Run a demo with Hot Aisle
+							<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
+						</AppLink>
 					</div>
 				</div>
 			</div>
