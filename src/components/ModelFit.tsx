@@ -25,8 +25,6 @@ import {
 	RECIPE_URL_LIMIT,
 	recipeRuntime,
 	recipeSummary,
-	SGLANG_BROWSE,
-	VLLM_BROWSE,
 	vllmExample,
 } from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
@@ -35,9 +33,8 @@ const FIELD =
 	'border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast min-h-12 w-full min-w-0 border px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark';
 const BUTTON =
 	'bg-foreground text-background focus-visible:outline-hot-orange-contrast inline-flex min-h-12 shrink-0 items-center justify-center gap-2 px-5 font-semibold hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60';
-const LINK_BASE =
-	'text-hot-orange-contrast hover:text-foreground inline-flex min-h-12 items-center gap-2 font-medium underline-offset-4';
-const LINK = `${LINK_BASE} underline`;
+const LINK =
+	'text-hot-orange-contrast hover:text-foreground inline-flex min-h-12 items-center gap-2 font-medium underline underline-offset-4';
 const MI300X_MODELS_URL =
 	'https://huggingface.co/models?other=mi300x&pipeline_tag=text-generation&library=safetensors';
 const [DEFAULT_MODEL] = FIT_MODELS;
@@ -197,24 +194,11 @@ function ModelChoices({
 				</optgroup>
 				<option value="">Other model or recipe…</option>
 			</SelectField>
-			<div className="flex flex-wrap gap-x-3">
-				<a className={LINK} href={VLLM_BROWSE} rel="noopener" target="_blank">
-					vLLM Recipes
-					<span className="sr-only"> (opens in a new tab)</span>
-					<ArrowRight aria-hidden="true" size={17} />
-				</a>
-				<a className={LINK_BASE} href={SGLANG_BROWSE} rel="noopener" target="_blank">
-					<span className="underline">SGLang Cookbook</span>
-					<span className="text-muted-foreground font-normal">Search “mi300x”</span>
-					<span className="sr-only"> (opens in a new tab)</span>
-					<ArrowRight aria-hidden="true" className="shrink-0" size={17} />
-				</a>
-			</div>
 			{!!guide && <GuideConfigurations guide={guide} />}
 			<form
 				action={MODEL_LOOKUP_PATH}
 				aria-labelledby="fit-lookup-label"
-				className="mt-2"
+				className="mt-6"
 				hidden={!recipe}
 				id="fit-lookup"
 				method="post"
@@ -354,7 +338,7 @@ function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 				Review the{' '}
 				<a
 					className="underline underline-offset-4"
-					href={recipe?.source ?? VLLM_BROWSE}
+					href={recipe?.source}
 					id="fit-source"
 					rel="noopener"
 					target="_blank"
@@ -456,7 +440,7 @@ function MemoryChart({ fit }: { fit?: FitEstimate }) {
 
 function CommandBlock({ command, id, label }: { command: string; id: string; label: string }) {
 	return (
-		<div className="bg-background border-border mt-3 min-w-0 border px-3 pb-4">
+		<div className="fit-command bg-background border-border mt-3 min-w-0 border px-3 pb-4">
 			<div className="flex items-center justify-between gap-2">
 				<p className="font-medium" id={`${id}-label`}>
 					{label}
@@ -477,6 +461,7 @@ function CommandBlock({ command, id, label }: { command: string; id: string; lab
 			<pre className="font-mono text-sm wrap-anywhere whitespace-pre-wrap">
 				<code id={id}>{command}</code>
 			</pre>
+			<div id={`${id}-hints`} />
 		</div>
 	);
 }

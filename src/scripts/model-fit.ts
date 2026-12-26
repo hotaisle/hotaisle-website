@@ -17,7 +17,6 @@ import {
 	repositoryId,
 } from '@/lib/fit-models.ts';
 import { demoLink } from '@/lib/inference-recipes.ts';
-import { inlineCode } from '@/lib/inline-code.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
 import { contextOptions, DEFAULT_CONTEXT, estimateFit, formatGB } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
@@ -29,7 +28,8 @@ import {
 	SGLANG_BROWSE,
 	VLLM_BROWSE,
 } from '@/lib/serving-recipes.ts';
-import { addInlineCopy } from '@/scripts/copy-command.ts';
+import { renderParameters, setupHint } from '@/scripts/command-parameters.ts';
+import { renderInstruction } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
@@ -42,7 +42,6 @@ const BROWSE_HELP = 'Open a model in the catalog, select MI300X and paste the mo
 const COOKBOOK_HELP =
 	'Search for “mi300x” in the SGLang Cookbook, open a model and paste its URL here.';
 const DIRECTORY_SUFFIX = /\/?(?:[?#].*)?$/u;
-const NODE_RANK = /^ +--node[-_]rank[ =]\d+\b/mu;
 type Selection = FitModel | ServingRecipe;
 const MEMORY_KEYS = ['weights', 'cache', 'reserve', 'remaining'] as const;
 const DIMENSIONS = [
@@ -105,17 +104,7 @@ function element<T extends HTMLElement = HTMLElement>(doc: Document, id: string)
 
 function setupMemoryHints(doc: Document) {
 	for (const key of MEMORY_KEYS) {
-		const bar = element(doc, `bar-${key}`);
-		const hint = element(doc, `hint-${key}`);
-		hint.addEventListener('beforetoggle', ({ newState }) => {
-			// Browsers without hint support treat it as manual, disabling light dismiss.
-			if (newState === 'open' && hint.popover === 'manual') {
-				hint.popover = 'auto';
-			}
-		});
-		hint.addEventListener('toggle', ({ newState }) => {
-			bar.setAttribute('aria-expanded', String(newState === 'open'));
-		});
+		setupHint(element(doc, `bar-${key}`), element(doc, `hint-${key}`));
 	}
 }
 
@@ -141,42 +130,22 @@ function renderMemory(doc: Document, fit: FitEstimate) {
 	element(doc, 'value-remaining').classList.toggle('text-destructive', fit.remaining < 0);
 }
 
-function renderCommand(doc: Document, id: string, command: string) {
+function renderCommand(
+	doc: Document,
+	id: string,
+	command: string,
+	tool: ServingRecipe['engine'] | 'curl' | 'vLLM Router'
+) {
 	const button = element(doc, `${id}-copy`);
-	if (button.dataset.copyCommandText === command && id !== 'serve') {
+	const code = element(doc, id);
+	// Server-rendered commands already have copy text but no interactive parameters.
+	if (button.dataset.copyCommandText === command && code.firstElementChild) {
 		return;
 	}
-	const code = element(doc, id);
-	const rank = id === 'serve' && NODE_RANK.exec(command);
-	if (rank) {
-		const flag = doc.createElement('strong');
-		flag.className = 'text-hot-orange-contrast font-bold';
-		flag.textContent = rank[0];
-		code.replaceChildren(
-			command.slice(0, rank.index),
-			flag,
-			command.slice(rank.index + rank[0].length)
-		);
-	} else {
-		code.textContent = command;
-	}
+	renderParameters(code, element(doc, `${id}-hints`), command, tool);
 	button.dataset.copyCommandText = command;
 	delete button.dataset.copyStatus;
 	button.textContent = 'Copy';
-}
-
-function renderInstruction(target: HTMLElement, text: string) {
-	if (!text.includes('`')) {
-		target.textContent = text;
-		return;
-	}
-	const parts = inlineCode(text, (command) => {
-		const code = target.ownerDocument.createElement('code');
-		code.textContent = command;
-		addInlineCopy(code);
-		return code;
-	});
-	target.replaceChildren(...parts);
 }
 
 function renderCloudInit(
@@ -263,8 +232,8 @@ function renderResult(doc: Document, model: FitModel, settings: FitSettings) {
 	element(doc, 'command-label').textContent = `Start ${fit.engineName}`;
 	element(doc, 'instructions').textContent = fit.instructions;
 	renderInstruction(element(doc, 'launch-note'), fit.launchNote);
-	renderCommand(doc, 'command', fit.command);
-	renderCommand(doc, 'check', fit.checkCommand);
+	renderCommand(doc, 'command', fit.command, fit.engineName);
+	renderCommand(doc, 'check', fit.checkCommand, 'curl');
 	element(doc, 'gated').hidden = !model.gated;
 	renderMemory(doc, fit);
 	return fit;
@@ -534,7 +503,7 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 		element(doc, 'serve-label').textContent = cluster
 			? `${node.options[index].textContent} · ${start}`
 			: start;
-		renderCommand(doc, 'serve', commands[index]);
+		renderCommand(doc, 'serve', commands[index], engine);
 		renderCloudInit(
 			doc,
 			recipe.example && recipeCloudInitPath(recipe.example, index),
@@ -549,9 +518,9 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	showMachine();
 	element(doc, 'router-setup').hidden = !recipe.routerCommand;
 	if (recipe.routerCommand) {
-		renderCommand(doc, 'router', recipe.routerCommand);
+		renderCommand(doc, 'router', recipe.routerCommand, 'vLLM Router');
 	}
-	renderCommand(doc, 'verify', recipe.checkCommand);
+	renderCommand(doc, 'verify', recipe.checkCommand, 'curl');
 }
 
 function showCheckpoint(doc: Document, model?: Selection) {

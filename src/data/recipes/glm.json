@@ -10,11 +10,7 @@
 		"glm-ptpc": {
 			"checkpoint": "ginsongsong/GLM-5.2-FP8-PTPC",
 			"quantization": "w8a8_fp8",
-			"env": [
-				"SGLANG_USE_AITER=1",
-				"SGLANG_USE_AITER_FP8_PER_TOKEN=1",
-				"SGLANG_ADAPTIVE_FP8_DISPATCH=1"
-			],
+			"env": ["SGLANG_USE_AITER=1", "SGLANG_USE_AITER_FP8_PER_TOKEN=1"],
 			"flags": [
 				"--quantization w8a8_fp8",
 				"--attention-backend aiter",

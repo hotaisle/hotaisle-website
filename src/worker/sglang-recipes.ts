@@ -42,7 +42,7 @@ const UNSUPPORTED =
 	'This SGLang configuration isn’t available here. Choose an MI300X recipe from the model menu.';
 
 function glmProfile(
-	recipe: Extract<Recipe, { glm: boolean }>,
+	recipe: Extract<Recipe, { graphBatchFlag: string }>,
 	selection: URLSearchParams
 ): Profile | undefined {
 	const { glm } = cookbook;
@@ -51,7 +51,12 @@ function glmProfile(
 		return;
 	}
 	const options: Options = { ...glm.options, strategy };
-	const flags = [...glm.flags, ...glm.strategies[strategy], ...glm.suffix];
+	const profile = glm.strategies[strategy];
+	const flags = [...glm.flags, ...profile.flags, ...glm.suffix];
+	// SGLang 0.5.13 predates the separate decode and prefill graph limits.
+	if ('graphBatch' in profile) {
+		flags.push(`${recipe.graphBatchFlag} ${profile.graphBatch}`);
+	}
 	if ('parsers' in recipe) {
 		const parsers = selection.get('parsers') ?? Object.keys(recipe.parsers)[0];
 		if (!hasKey(recipe.parsers, parsers)) {
@@ -134,7 +139,7 @@ function variantProfile(recipe: Variants, selection: URLSearchParams): Profile |
 }
 
 function selectProfile(recipe: Recipe, selection: URLSearchParams): Profile | undefined {
-	if ('glm' in recipe) {
+	if ('graphBatchFlag' in recipe) {
 		return glmProfile(recipe, selection);
 	}
 	if ('attentionDP' in recipe) {

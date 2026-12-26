@@ -1,4 +1,6 @@
-export function addInlineCopy(code: HTMLElement): void {
+import { inlineCode } from '@/lib/inline-code.ts';
+
+function addInlineCopy(code: HTMLElement): void {
 	const doc = code.ownerDocument;
 	const template = doc.querySelector<HTMLTemplateElement>('#inline-command-copy');
 	if (!template) {
@@ -12,6 +14,20 @@ export function addInlineCopy(code: HTMLElement): void {
 	button.dataset.copyCommandText = code.textContent;
 	button.setAttribute('aria-label', `Copy command: ${code.textContent}`);
 	code.append(controls);
+}
+
+export function renderInstruction(target: HTMLElement, text: string) {
+	if (!text.includes('`')) {
+		target.textContent = text;
+		return;
+	}
+	const parts = inlineCode(text, (command) => {
+		const code = target.ownerDocument.createElement('code');
+		code.textContent = command;
+		addInlineCopy(code);
+		return code;
+	});
+	target.replaceChildren(...parts);
 }
 
 export function initializeCopyCommandScript(doc: Document = document): void {

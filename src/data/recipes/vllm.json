@@ -3,7 +3,6 @@
 		"gpt-oss": {
 			"env": {
 				"VLLM_ROCM_USE_AITER": "1",
-				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
 				"HSA_NO_SCRATCH_RECLAIM": "1",
 				"AMDGCN_USE_BUFFER_OPS": "0"
 			},
@@ -44,11 +43,9 @@
 	},
 	"recipes": {
 		"deepseek-ai/DeepSeek-OCR": {
-			"env": { "VLLM_ROCM_USE_AITER": "1", "SAFETENSORS_FAST_GPU": "1" },
+			"env": { "VLLM_ROCM_USE_AITER": "1" },
 			"args": [
 				"--trust-remote-code",
-				"--logits-processors",
-				"vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor",
 				"--mm-processor-cache-gb",
 				"0",
 				"--tensor-parallel-size",
@@ -162,7 +159,7 @@
 		"MiniMaxAI/MiniMax-M2.5": { "profile": "minimax-m2" },
 		"MiniMaxAI/MiniMax-M2.7": { "profile": "minimax-m2" },
 		"mistralai/Ministral-3-8B-Reasoning-2512": {
-			"env": { "VLLM_ROCM_USE_AITER": "1", "SAFETENSORS_FAST_GPU": "1" },
+			"env": { "VLLM_ROCM_USE_AITER": "1" },
 			"args": [
 				"--tokenizer_mode",
 				"mistral",
