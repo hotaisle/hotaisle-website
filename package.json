@@ -17,6 +17,7 @@
 		"fix": "bun ./node_modules/ultracite/dist/index.js fix && bun run scripts/fix_tailwind_lint.ts",
 		"generate:images": "bun run scripts/generate_image_variants.ts && bun run scripts/sync_blog_assets.ts",
 		"generate:mermaid": "FORCE_MERMAID_DIAGRAM_GENERATION=true astro sync && bun run scripts/sync_blog_assets.ts",
+		"generate:parameters": "bun run scripts/generate_parameters.ts",
 		"generate:social": "bun run scripts/generate_social_images.ts && FORCE_IMAGE_VARIANTS=true bun run generate:images",
 		"lighthouse": "bun run dev:tls && bun run scripts/run_lighthouse.ts",
 		"lint:tailwind": "bun run scripts/fix_tailwind_lint.ts --dry-run",

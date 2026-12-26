@@ -150,7 +150,7 @@ We also have more options for where to put the machines. If you’ve got half a 
 
 Say you have a batch of client documents to process every Friday. You want to run an open model close to where those files live.
 
-You can already use [Will it fit?](https://hotaisle.xyz/will-it-fit) to figure out how many MI300Xs you’ll need. Our [private inference recipes](https://hotaisle.xyz/recipes) give you a cloud-init configuration or instructions for your agent to run a model on one of our VMs.
+You can already use [Will it fit?](https://hotaisle.xyz/will-it-fit) to figure out how many MI300Xs you’ll need. To [run a model privately](https://hotaisle.xyz/private-inference) on one of our VMs, use the cloud-init configuration or copy the instructions for your agent.
 
 As we add locations, I want you to be able to pick where that VM runs. Your agent could start it with a dedicated GPU and the inference software already tuned for your model. You’d get the inference endpoint and SSH access to the machine behind it. You could see what’s running and set your own firewall rules.
 

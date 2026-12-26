@@ -35,7 +35,12 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		type: 'Tool',
 		url: '/will-it-fit',
 	},
-	{ category: 'Page', ...recipePage(), type: 'Guide' },
+	{
+		category: 'Page',
+		...recipePage(),
+		searchText: 'sovereign inference demos recipes',
+		type: 'Guide',
+	},
 	{
 		category: 'Page',
 		description: 'AMD Exclusive AI Cloud. Direct access to AMD MI300x GPUs.',
@@ -91,13 +96,6 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		title: 'Quick Start Guide',
 		type: 'Guide',
 		url: '/quick-start',
-	},
-	{
-		category: 'Page',
-		description: 'Performance analysis of AMD MI300x.',
-		title: 'Benchmarks',
-		type: 'Research',
-		url: '/benchmarks-and-analysis',
 	},
 	{
 		category: 'Page',
@@ -168,8 +166,8 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		(recipe): SearchResult => ({
 			category: 'Page',
 			...recipePage(recipe),
-			searchText: `${recipe.model} ${recipe.slug}`,
-			type: 'Recipe',
+			searchText: `${recipe.model} ${recipe.slug} private inference`,
+			type: 'Guide',
 		})
 	),
 ];

@@ -1,7 +1,7 @@
 /// <reference types="bun-types" />
 import { describe, expect, setSystemTime, test } from 'bun:test';
 import { spawnSync, YAML } from 'bun';
-import { Window } from 'happy-dom';
+import { DOMRect, Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ModelFit } from '@/components/ModelFit.tsx';
@@ -16,6 +16,7 @@ import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { SGLANG_ROOT, VLLM_ORIGIN, vllmExample } from '@/lib/serving-recipes.ts';
 import { METRICS_PATH } from '@/lib/site-counts.ts';
+import { parameterPosition, renderParameters } from '@/scripts/command-parameters.ts';
 import { initializeCopyCommandScript } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 import { initializeModelFit } from '@/scripts/model-fit.ts';
@@ -57,6 +58,7 @@ const RECIPE = {
 	],
 };
 const SHA = '1cfa9a7208912126459214e8b04321603b3df60c';
+const LAUNCH_OPTION = /(?<!\S)(?:--?[A-Za-z][\w.-]*|[A-Z][A-Z0-9_]*(?==))/gu;
 const PINNED_MODEL = /--revision [0-9a-f]{40}\s/u;
 const PINNED_CONTAINER = /--entrypoint \S+ \S+@sha256:[0-9a-f]{64}\s/u;
 const META = {
@@ -524,6 +526,230 @@ function page(hubFetch: HubFetch = hub, standalone = true, hash = '', guide?: Mo
 	return { field, calls, site, change, submit, settled, events, actions, doc, metrics, counts };
 }
 
+function helpTarget(trigger?: HTMLButtonElement) {
+	const id = trigger?.getAttribute('popovertarget');
+	return id ? trigger?.ownerDocument.querySelector(`#${id}`) : null;
+}
+
+function parameterHelp(code: HTMLElement, option: string) {
+	return helpTarget(
+		Array.from(code.querySelectorAll('button')).find((button) => button.textContent === option)
+	);
+}
+
+async function waitForReference(site: Window) {
+	const { document } = site;
+	const pending = () => document.querySelector('[popover] [aria-busy="true"]');
+	if (!pending()) {
+		return;
+	}
+	const { promise, resolve } = Promise.withResolvers<void>();
+	const observer = new site.MutationObserver(() => {
+		if (!pending()) {
+			observer.disconnect();
+			resolve();
+		}
+	});
+	observer.observe(document.body, {
+		attributes: true,
+		attributeFilter: ['aria-busy'],
+		subtree: true,
+	});
+	await promise;
+}
+
+function expectParameterHelp(code: HTMLElement) {
+	const explained = new Set<string>();
+	for (const button of code.querySelectorAll('button')) {
+		const help = helpTarget(button);
+		const description = help?.querySelector('p')?.textContent;
+		if (
+			description &&
+			!description.startsWith('Not verified') &&
+			!help?.querySelector('[aria-busy]') &&
+			!description.startsWith('Couldn’t load') &&
+			help?.querySelector('a[href]')
+		) {
+			explained.add(button.textContent.split(' ', 1)[0]);
+		}
+	}
+	const options = code.textContent.match(LAUNCH_OPTION) ?? [];
+	expect(options.filter((option) => !explained.has(option))).toEqual([]);
+}
+
+describe('Will it fit? parameter help placement', () => {
+	const viewport = { clientWidth: 1223, clientHeight: 1213 };
+	const hint = new DOMRect(0, 0, 352, 146);
+	for (const scroll of [0, 600, 740]) {
+		test(`--revision help stays beside the flag after scrolling ${scroll}px`, () => {
+			const command = new DOMRect(455, 747 - scroll, 632, 244);
+			const flag = new DOMRect(486, 895 - scroll, 84, 20);
+			const { left, top } = parameterPosition(flag, command, hint, viewport);
+			expect(left).toBeGreaterThan(0);
+			expect(left + hint.width).toBeLessThan(command.left);
+			expect(top).toBeGreaterThan(0);
+			expect(top).toBeLessThan(flag.top);
+			expect(top + hint.height).toBeGreaterThan(flag.bottom);
+		});
+	}
+
+	test('--port help sits below the last line when there is room', () => {
+		const command = new DOMRect(455, 747, 632, 244);
+		const flag = new DOMRect(640, 955, 50, 20);
+		const { left, top } = parameterPosition(flag, command, hint, viewport);
+		expect(top).toBeGreaterThan(command.bottom);
+		expect(top + hint.height).toBeLessThan(viewport.clientHeight);
+		expect(left).toBeLessThan(flag.left);
+		expect(left + hint.width).toBeGreaterThan(flag.right);
+	});
+
+	test('a tall command on a phone leaves the active line visible', () => {
+		const phone = { clientWidth: 390, clientHeight: 750 };
+		const command = new DOMRect(16, -300, 358, 1300);
+		for (const y of [120, 650]) {
+			const flag = new DOMRect(30, y, 84, 20);
+			const { left, top } = parameterPosition(flag, command, hint, phone);
+			expect(left).toBeGreaterThan(0);
+			expect(left + hint.width).toBeLessThan(phone.clientWidth);
+			expect(top).toBeGreaterThan(0);
+			expect(top + hint.height).toBeLessThan(phone.clientHeight);
+			expect(top > flag.bottom || top + hint.height < flag.top).toBe(true);
+		}
+	});
+});
+
+describe('Will it fit? command parameters', () => {
+	for (const { engine, options } of [
+		{
+			engine: 'vLLM',
+			options: {
+				'--enable-request-id-headers': 'X-Request-Id',
+				'--disable-request-id-headers': 'Sets --enable-request-id-headers to false',
+				'--disable-fastapi-docs': 'Swagger UI',
+				'--headless-client-handshake-address': 'Rust frontend',
+				'--max-cudagraph-capture-size': 'Deprecated with model runner V2',
+				'--ir-op-priority': 'Deprecated. Sets which kernel implementations',
+				'--disable-prefix-caching': 'prefix',
+				'--allow-deprecated-quantization': 'quantization',
+			},
+		},
+		{
+			engine: 'SGLang',
+			options: {
+				'--enable-cache-report': 'usage.prompt_tokens_details',
+				'--soft-watchdog-timeout': 'dump information',
+				'--enable-metrics': 'Prometheus',
+				'--dp-size': 'data-parallel replicas',
+				'--num-continuous-decode-steps': 'Deprecated. Has no effect.',
+				'--enable-shared-experts-attn-tp': '--shared-experts-tp-size',
+				'--forward-pass-metrics-ipc-name': 'IPC endpoint',
+				'--forward-pass-metrics-worker-id': 'distinguish workers',
+			},
+		},
+	] as const) {
+		test(`explains ${engine} reference flags, reversals and deprecations without changing the command`, async () => {
+			const { site, field, doc } = page();
+			try {
+				const code = field('command');
+				const hints = doc.createElement('div');
+				hints.id = 'external-options';
+				doc.body.append(hints);
+				const command = Object.keys(options).join(' ');
+				renderParameters(code, hints, command, engine);
+				await waitForReference(site);
+				expect(code.textContent).toBe(command);
+				for (const [name, expected] of Object.entries(options)) {
+					const hint = parameterHelp(code, name);
+					expect(hint?.querySelector('p')?.textContent).toContain(expected);
+					expect(hint?.querySelector('a')?.hostname).toBe(
+						engine === 'SGLang' ? 'docs.sglang.io' : 'docs.vllm.ai'
+					);
+				}
+				if (engine === 'vLLM') {
+					expect(
+						parameterHelp(code, '--disable-prefix-caching')?.textContent
+					).not.toContain('Sets --enable-prefix-caching');
+					expect(
+						parameterHelp(code, '--allow-deprecated-quantization')?.querySelector('p')
+							?.textContent
+					).not.toStartWith('Deprecated');
+				}
+			} finally {
+				await site.happyDOM.close();
+			}
+		});
+	}
+
+	test('explains SGLang aliases and memory limits without adding help to the copied command', async () => {
+		const { site, field, doc, change } = page();
+		try {
+			initializeCopyCommandScript(doc);
+			change('context', '32768');
+			field('sglang').click();
+			const code = field('command');
+			expectParameterHelp(code);
+			const tensor = parameterHelp(code, '--tp-size');
+			expect(tensor?.textContent).toContain('--tensor-parallel-size');
+			expect(tensor?.textContent).toContain('GPUs');
+			expect(tensor?.querySelector('a')?.hostname).toBe('docs.sglang.io');
+			expect(parameterHelp(code, '--context-length')?.textContent).toContain(
+				'prompt and generated tokens'
+			);
+			expect(code.textContent).toContain('--tp-size 2');
+			field('command-copy').click();
+			expect(await site.navigator.clipboard.readText()).toBe(code.textContent);
+			field('vllm').click();
+			expect(parameterHelp(code, '--tp-size')).toBeNull();
+			expect(
+				parameterHelp(code, '--tensor-parallel-size')?.querySelector('a')?.hostname
+			).toBe('docs.vllm.ai');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('handles external aliases, obsolete and unknown flags without interpreting quoted values', async () => {
+		const payload = JSON.stringify({ label: "don't parse --headless or <img src=x>" });
+		const argv = [
+			'vllm',
+			'serve',
+			INKLING,
+			'-tp',
+			'2',
+			'--max_model_len=4096',
+			'--additional-config',
+			payload,
+			'--disable-cascade-attn',
+			'--future-switch',
+		];
+		const { site, field, change, submit, settled } = page(() =>
+			Promise.resolve(Response.json({ ...RECIPE, argv }))
+		);
+		try {
+			field('paste').click();
+			change('repo', RECIPE_URL);
+			submit();
+			await settled();
+			const code = field('serve');
+			expect(parameterHelp(code, '-tp')?.textContent).toContain('--tensor-parallel-size');
+			expect(parameterHelp(code, '--max_model_len')?.textContent).toContain(
+				'--max-model-len'
+			);
+			expect(parameterHelp(code, '--disable-cascade-attn')?.textContent).toContain(
+				'no longer accepted'
+			);
+			await waitForReference(site);
+			expect(parameterHelp(code, '--future-switch')?.textContent).toContain('Not verified');
+			expect(parameterHelp(code, '--headless')).toBeNull();
+			expect(code.querySelector('img')).toBeNull();
+			expect(code.textContent).toContain('--headless or <img src=x>');
+			expect(field('serve-copy').dataset.copyCommandText).toBe(code.textContent);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
+
 describe('Will it fit? model links', () => {
 	test.each(MODEL_PAGES)('opens $slug on its own checkpoint without a lookup', async (guide) => {
 		const { field, doc, calls, site, change } = page(undefined, true, '', guide);
@@ -536,6 +762,8 @@ describe('Will it fit? model links', () => {
 			expect(field('recipe').hidden).toBe(!!estimate);
 			if (estimate) {
 				expect(field('command').textContent).toBe(estimate.command);
+				expectParameterHelp(field('command'));
+				expectParameterHelp(field('check'));
 				const total = field('total').textContent;
 				change('sequences', '32');
 				expect(field('total').textContent).not.toBe(total);
@@ -551,12 +779,15 @@ describe('Will it fit? model links', () => {
 				expect(field('recipe').hidden).toBe(false);
 				expect(field('serve').textContent).toBe(recipe.commands[0]);
 				expect(field('verify').textContent).toBe(recipe.checkCommand);
+				expectParameterHelp(field('serve'));
+				expectParameterHelp(field('verify'));
 				if (new URL(selection).hash) {
 					expect(field('cloud-init').hidden).toBe(true);
 				}
 				if (recipe.commands.length > 1) {
 					change('node', '1', 'change');
 					expect(field('serve').textContent).toBe(recipe.commands[1]);
+					expectParameterHelp(field('serve'));
 				}
 			}
 			expect(calls).toHaveLength(0);
@@ -1214,7 +1445,7 @@ describe('MI300X SGLang recipes', () => {
 			await settled();
 			expect(field('title').textContent).toContain('SGLang recipe: 4 × MI300X');
 			expect(field('demo').hidden).toBe(false);
-			expect(field('demo').getAttribute('href')).toBe('/recipes');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference');
 			expect(field('title').querySelector('strong')?.textContent).toBe('4');
 			expect(field('rate').textContent).toBe('$11.96/hr');
 			expect(field('recipe-note').hidden).toBe(false);
@@ -1242,6 +1473,8 @@ describe('MI300X SGLang recipes', () => {
 
 	for (const [link, checkpoint, gpus, flag] of [
 		['GLM/GLM-5.3-Flash', 'zai-org/GLM-5.3-Flash', 4, '--ep-size 4'],
+		['GLM/GLM-5.2', 'zai-org/GLM-5.2-FP8', 8, '--cuda-graph-max-bs 128'],
+		['GLM/GLM-5.3', 'zai-org/GLM-5.3', 8, '--cuda-graph-max-bs-decode 128'],
 		[
 			'GLM/GLM-5.3#hw=mi300x&strategy=low-latency',
 			'zai-org/GLM-5.3',
@@ -1434,6 +1667,7 @@ describe('MI300X vLLM recipes', () => {
 			submit();
 			await settled();
 			expect(field('router-setup').hidden).toBe(false);
+			expectParameterHelp(field('router'));
 			expect(field('cloud-init').hidden).toBe(true);
 			expect(field('serve').textContent).toContain('127.0.0.1:8100:8100');
 			const router = field('router-copy').dataset.copyCommandText;
@@ -1485,6 +1719,7 @@ describe('MI300X vLLM recipes', () => {
 			const command = field('serve').textContent;
 			expect(command).toContain('--node-rank 1');
 			expect(command).toContain('--headless');
+			expectParameterHelp(field('serve'));
 			expect(field('serve-copy').dataset.copyCommandText).toBe(command);
 		} finally {
 			await site.happyDOM.close();
@@ -1672,6 +1907,7 @@ describe('Model fit page to Worker', () => {
 			expect(command).not.toContain('--trust-remote-code');
 			expect(field('command-copy').dataset.copyCommandText).toBe(command);
 			expect(field('launch-note').textContent).toContain('SPX');
+			expectParameterHelp(field('command'));
 			expect(field('launch-note').querySelector('code')?.textContent).toBe(
 				'rocm-smi --showcomputepartition'
 			);
@@ -1717,9 +1953,11 @@ describe('Model fit page to Worker', () => {
 			expect(command).toContain('--max-running-requests 6');
 			expect(command).toContain('--quantization fp8');
 			expect(check).toContain('localhost:30000/v1/models');
+			expectParameterHelp(field('command'));
 			expect(field('check-copy').dataset.copyCommandText).toBe(check);
 			field('vllm').click();
 			expect(field('command-copy').dataset.copyCommandText).toContain('fp8_per_tensor');
+			expectParameterHelp(field('command'));
 			expect(field('check-copy').dataset.copyCommandText).toContain('localhost:8000/');
 		} finally {
 			await site.happyDOM.close();
@@ -1829,7 +2067,7 @@ describe('Model fit page to Worker', () => {
 		const { site, field, change } = page();
 		try {
 			expect(field('rate').textContent).toBe('$2.99/hr');
-			expect(field('demo').getAttribute('href')).toBe('/recipes/deepseek-r1');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference/deepseek-r1');
 			change('context', '32768');
 			expect(field('title').querySelector('strong')?.textContent).toBe('2');
 			expect(field('rate').textContent).toBe('$5.98/hr');
@@ -1848,7 +2086,7 @@ describe('Model fit page to Worker', () => {
 			change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(field('title').textContent).toBe('Fits on 4 × MI300X');
 			expect(field('bar-remaining').hidden).toBe(false);
-			expect(field('demo').getAttribute('href')).toBe('/recipes/qwen3');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference/qwen3');
 			expect(field('demo-name').textContent).toContain('Qwen3 8B');
 			expect(field('launch').hidden).toBe(false);
 			expect(field('command').textContent).toContain('vllm serve Qwen/Qwen3-8B');
@@ -1869,7 +2107,7 @@ describe('Model fit page to Worker', () => {
 			submit();
 			await settled();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
-			expect(field('demo').getAttribute('href')).toBe('/recipes');
+			expect(field('demo').getAttribute('href')).toBe('/private-inference');
 			expect(field('name').textContent).toBe(CUSTOM);
 			expect(field('command').textContent).toContain(`--revision ${SHA}`);
 			expect(field('cloud-init').hidden).toBe(true);

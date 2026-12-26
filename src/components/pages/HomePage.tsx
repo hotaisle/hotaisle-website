@@ -102,7 +102,7 @@ export default function Home() {
 						<h1 className="max-w-2xl text-6xl leading-[1.02] font-semibold sm:text-7xl lg:text-8xl">
 							Your GPUs can take the night shift
 						</h1>
-						<div className="mt-9 grid max-w-lg gap-3 sm:grid-cols-2">
+						<div className="mt-9 grid max-w-lg grid-cols-[repeat(auto-fit,minmax(min(100%,14.5rem),1fr))] gap-3">
 							<AppLink
 								className="bg-foreground text-background inline-flex min-h-12 items-center justify-center px-4 py-3 text-base font-medium transition-opacity hover:opacity-80"
 								href="/quick-start"

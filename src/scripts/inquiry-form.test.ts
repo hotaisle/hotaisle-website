@@ -18,7 +18,7 @@ const INQUIRY_PAGES = {
 	'/investors': InvestorsPage,
 	'/quick-start': QuickStartPage,
 	'/will-it-fit': () => createElement(InferenceFeedback, { placement: 'will_it_fit' }),
-	'/recipes': () => createElement(InferenceFeedback, { placement: 'recipes' }),
+	'/private-inference': () => createElement(InferenceFeedback, { placement: 'recipes' }),
 } as const;
 const ORIGIN = 'https://hotaisle.xyz';
 const DEV_ORIGIN = 'https://localhost:4174';
@@ -217,7 +217,7 @@ describe('WebMCP inquiry drafts', () => {
 		['/contact', 'partnerships', 'Partnerships'],
 		['/quick-start', 'support', 'Customer support'],
 		['/investors', 'investment', 'Interest in investing'],
-		['/recipes', 'recipes', 'Private inference demo feedback'],
+		['/private-inference', 'recipes', 'Private inference demo feedback'],
 		['/will-it-fit', 'will_it_fit', 'Will it fit? Feedback'],
 	] as const) {
 		test(`fills ${page} without sending and submits only the user’s edits`, async () => {
@@ -225,7 +225,7 @@ describe('WebMCP inquiry drafts', () => {
 			try {
 				f.form.reset();
 				const message = 'What about <b>this</b>?';
-				const feedback = page === '/recipes' || page === '/will-it-fit';
+				const feedback = page === '/private-inference' || page === '/will-it-fit';
 				const organization = 'Example Co';
 				const result = await fillTool(f.doc).execute({
 					topic,
@@ -357,7 +357,7 @@ describe('Contact form', () => {
 		['/contact', 'contact'],
 		['/quick-start', 'quick_start'],
 		['/will-it-fit', 'will_it_fit'],
-		['/recipes', 'recipes'],
+		['/private-inference', 'recipes'],
 	] as const)('tracks two clicks and one lead on %s after retry', async (path, placement) => {
 		const f = createFixture('', path);
 		try {
@@ -387,7 +387,7 @@ describe('Contact form', () => {
 			expect(f.mail[0].replyTo).toBe(EMAIL);
 			if (path === '/will-it-fit') {
 				expect(f.mail[0].subject).toContain('Will it fit?');
-			} else if (path === '/recipes') {
+			} else if (path === '/private-inference') {
 				expect(f.mail[0].subject).toContain('Private inference demo');
 			}
 			expect(f.mail[0].text).toContain('Private text');

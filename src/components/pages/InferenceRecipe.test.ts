@@ -125,7 +125,11 @@ ${DEMO_INSPECT}`;
 					engine: 'vllm',
 				}).gpus
 			).toBe(1);
-			expect(prompt.match(PROMPT_URL)).toEqual([recipeURL(recipe)]);
+			expect(prompt.match(PROMPT_URL)).toEqual([
+				'https://github.com/hotaisle/hotaisle-cli#installation',
+				recipeURL(recipe),
+			]);
+			expect(prompt).toContain('brew install hotaisle/tap/hotaisle');
 			expect(prompt).toContain(recipe.model);
 			expect(prompt).toContain(`${recipe.minutes} minutes`);
 			expect(prompt).toContain(recipeCost(recipe.minutes));

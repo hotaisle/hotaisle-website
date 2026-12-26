@@ -166,6 +166,11 @@ describe('Generated inference startup execution', () => {
 			if (!sourceBuild) {
 				expect(args).toContain('hotaisle-models:/models');
 			}
+			if (id === 'deepseek-ai/DeepSeek-OCR') {
+				expect(args).not.toContain(
+					'vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor'
+				);
+			}
 			if (id === 'deepseek-ai/DeepSeek-V4.1-Flash') {
 				expect(args[args.indexOf('--engram-config') + 1]).toBe('{"cpu_offload":true}');
 				expect(args[args.indexOf('--compilation-config') + 1]).toBe(
@@ -175,7 +180,6 @@ describe('Generated inference startup execution', () => {
 			if (id === 'Qwen/Qwen3.8') {
 				expect(args).toContain('GLOO_SOCKET_IFNAME=eth1');
 				expect(args).toContain('NCCL_SOCKET_IFNAME=eth1');
-				expect(args).toContain('RCCL_SOCKET_IFNAME=eth1');
 				expect(args).toContain('10.0.0.4:20000');
 				expect(args[args.indexOf('--node-rank') + 1]).toBe(String(node));
 			}

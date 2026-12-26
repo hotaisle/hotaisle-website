@@ -17,21 +17,27 @@
 			"--dsa-decode-backend tilelang"
 		],
 		"strategies": {
-			"balanced": [
-				"--chunked-prefill-size 32768",
-				"--mem-fraction-static 0.85",
-				"--cuda-graph-max-bs-decode 128",
-				"--max-running-requests 80"
-			],
-			"low-latency": [
-				"--chunked-prefill-size 131072",
-				"--mem-fraction-static 0.80"
-			],
-			"high-throughput": [
-				"--mem-fraction-static 0.85",
-				"--cuda-graph-max-bs-decode 256",
-				"--max-running-requests 256"
-			]
+			"balanced": {
+				"graphBatch": 128,
+				"flags": [
+					"--chunked-prefill-size 32768",
+					"--mem-fraction-static 0.85",
+					"--max-running-requests 80"
+				]
+			},
+			"low-latency": {
+				"flags": [
+					"--chunked-prefill-size 131072",
+					"--mem-fraction-static 0.80"
+				]
+			},
+			"high-throughput": {
+				"graphBatch": 256,
+				"flags": [
+					"--mem-fraction-static 0.85",
+					"--max-running-requests 256"
+				]
+			}
 		},
 		"suffix": ["--watchdog-timeout 1200"]
 	},
@@ -112,7 +118,7 @@
 		},
 		"GLM/GLM-5.3": {
 			"label": "GLM-5.3",
-			"glm": true,
+			"graphBatchFlag": "--cuda-graph-max-bs-decode",
 			"checkpoint": "zai-org/GLM-5.3",
 			"image": "lmsysorg/sglang-rocm:v0.5.20-rocm720-mi30x-20260920@sha256:daa8667bb8226bcd54a2e1b013336cfb7426f819149f544b533cd4c4f86b13b9",
 			"parsers": {
@@ -122,7 +128,7 @@
 		},
 		"GLM/GLM-5.2": {
 			"label": "GLM-5.2 FP8",
-			"glm": true,
+			"graphBatchFlag": "--cuda-graph-max-bs",
 			"checkpoint": "zai-org/GLM-5.2-FP8",
 			"image": "lmsysorg/sglang-rocm:v0.5.13.post1-rocm700-mi30x-20260616@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19"
 		},
@@ -192,16 +198,9 @@
 			"env": ["SGLANG_USE_ROCM700A=0", "TORCH_BLAS_PREFER_HIPBLASLT=1"],
 			"attentionDP": {
 				"env": ["SGLANG_DP_USE_GATHERV=1"],
-				"flags": [
-					"--attn-dp-size 8",
-					"--enable-prefill-delayer",
-					"--prefill-delayer-max-delay-ms 5000"
-				]
+				"flags": ["--attn-dp-size 8", "--enable-prefill-delayer"]
 			},
-			"envSuffix": [
-				"SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton",
-				"AITER_BF16_FP8_MOE_BOUND=0"
-			],
+			"envSuffix": ["SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton"],
 			"flags": ["--trust-remote-code", "--tp 8"],
 			"attentionFlags": [
 				"--attention-backend dsv4",
@@ -471,8 +470,7 @@
 			"env": [
 				"SGLANG_USE_AITER=1",
 				"GLOO_SOCKET_IFNAME=\"${IFACE_NAME:?Set IFACE_NAME}\"",
-				"NCCL_SOCKET_IFNAME=\"$IFACE_NAME\"",
-				"RCCL_SOCKET_IFNAME=\"$IFACE_NAME\""
+				"NCCL_SOCKET_IFNAME=\"$IFACE_NAME\""
 			],
 			"flags": [
 				"--trust-remote-code",

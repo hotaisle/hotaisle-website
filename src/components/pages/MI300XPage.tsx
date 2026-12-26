@@ -105,9 +105,9 @@ export default function MI300XPage() {
 								</AppLink>
 								<AppLink
 									className="border-border text-foreground hover:bg-muted border px-5 py-3 font-medium transition-colors"
-									href="/benchmarks-and-analysis"
+									href="/will-it-fit"
 								>
-									View benchmarks
+									Will It Fit?
 								</AppLink>
 							</div>
 						</div>

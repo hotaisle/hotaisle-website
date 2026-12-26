@@ -4,12 +4,12 @@
 
 The Contact Us form posts JSON to `POST /api/contact-inquiry`. Contact Us and Quick Start let visitors choose a topic. The calculator and private inference demos use fixed feedback subjects instead.
 
-| Page                           | Website CTA placement | Subject                         |
-| ------------------------------ | --------------------- | ------------------------------- |
-| `/contact`                     | `contact`             | Selected topic                  |
-| `/quick-start`                 | `quick_start`         | Selected topic                  |
-| `/will-it-fit`                 | `will_it_fit`         | Will it fit? Feedback           |
-| `/recipes` and its model pages | `recipes`             | Private inference demo feedback |
+| Page                                     | Website CTA placement | Subject                         |
+| ---------------------------------------- | --------------------- | ------------------------------- |
+| `/contact`                               | `contact`             | Selected topic                  |
+| `/quick-start`                           | `quick_start`         | Selected topic                  |
+| `/will-it-fit`                           | `will_it_fit`         | Will it fit? Feedback           |
+| `/private-inference` and its model pages | `recipes`             | Private inference demo feedback |
 
 `/investors` uses a separate form and `POST /api/investor-inquiry`. Only investor inquiries include campaign and audience details.
 

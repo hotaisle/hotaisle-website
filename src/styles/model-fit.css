@@ -27,12 +27,63 @@
 	}
 }
 
-.fit-memory-bar {
+.fit-memory-bar,
+.fit-command {
 	--interest-delay: 100ms 150ms;
 }
 
-.fit-memory-bar:has([aria-expanded="true"]) {
+:is(.fit-memory-bar, .fit-command):has([aria-expanded="true"]) {
 	--interest-delay: 0s 150ms;
+}
+
+.fit-command code button {
+	max-width: 100%;
+	font-family: inherit;
+	text-align: start;
+	overflow-wrap: anywhere;
+	text-decoration: underline dotted var(--muted-foreground);
+	text-underline-offset: 0.2em;
+	cursor: help;
+	user-select: text;
+}
+
+.fit-command code button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+	color: var(--hot-orange-contrast);
+	text-decoration-style: solid;
+	text-decoration-color: currentColor;
+}
+
+.fit-command code button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.fit-command [popover] {
+	position: fixed;
+	inset: 100% auto auto 0;
+	width: min(22rem, 100vw - 2rem);
+	max-height: 40dvh;
+	padding: 0.875rem 1rem;
+	margin: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--background);
+	overflow-wrap: anywhere;
+	background: var(--foreground);
+}
+
+.fit-command [popover] p {
+	margin-block: 0.375rem;
+	font: inherit;
+	color: inherit;
+}
+
+.fit-command [popover] a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 @supports (position-area: block-start) {
@@ -45,7 +96,7 @@
 }
 
 @supports not selector(:popover-open) {
-	.fit-memory-bar [popover]:not(.\:popover-open) {
+	:is(.fit-memory-bar, .fit-command) [popover]:not(.\:popover-open) {
 		display: none;
 	}
 }

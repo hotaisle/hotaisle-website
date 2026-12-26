@@ -1,4 +1,4 @@
-import { RECIPES, recipePath } from '@/lib/inference-recipes.ts';
+import { PRIVATE_INFERENCE, RECIPES, recipePath } from '@/lib/inference-recipes.ts';
 
 const DIAGRAM_DESCRIPTIONS = {
 	memory: 'The memory bar compares model weights, KV cache, reserved memory and free space on an MI300X.',
@@ -32,11 +32,6 @@ export const SOCIAL_CARDS: Readonly<Record<string, SocialCard>> = {
 		slug: 'api',
 		lines: ['Infrastructure,', 'on command.'],
 		description: 'The Hot Aisle API. Put GPU compute into your workflow.',
-	},
-	'/benchmarks-and-analysis': {
-		slug: 'benchmarks',
-		lines: ['Real workloads.', 'Measured performance.'],
-		description: 'AMD GPU benchmarks, analysis, and community results.',
 	},
 	'/blog': {
 		slug: 'blog',
@@ -109,9 +104,9 @@ export const SOCIAL_CARDS: Readonly<Record<string, SocialCard>> = {
 		description: 'Estimate memory, GPU count and hourly cost for your model.',
 		diagram: 'memory',
 	},
-	'/recipes': {
-		slug: 'recipes',
-		lines: ['Private inference demos'],
+	[PRIVATE_INFERENCE.href]: {
+		slug: 'private-inference',
+		lines: [PRIVATE_INFERENCE.label],
 		description: 'Run Qwen or DeepSeek on your own AMD MI300X virtual machine.',
 		diagram: 'isolation',
 	},
@@ -119,7 +114,7 @@ export const SOCIAL_CARDS: Readonly<Record<string, SocialCard>> = {
 		RECIPES.map((recipe) => [
 			recipePath(recipe),
 			{
-				slug: `recipes-${recipe.slug}`,
+				slug: `private-inference-${recipe.slug}`,
 				lines: [recipe.name],
 				description: `${recipe.task} in a ${recipe.minutes}-minute private inference demo.`,
 				diagram: 'isolation',

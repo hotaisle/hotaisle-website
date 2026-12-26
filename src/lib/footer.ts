@@ -1,3 +1,5 @@
+import { PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
+
 export const SITE_BASE_URL = 'https://hotaisle.xyz' as const;
 export const LIGHTHOUSE_INDEX_URL = '/lighthouse' as const;
 const ABSOLUTE_URL_REGEX = /^https?:\/\//u;
@@ -18,7 +20,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 		links: [
 			{ href: '/quick-start', label: 'Quick Start' },
 			{ href: '/will-it-fit', label: 'Will It Fit?' },
-			{ href: '/recipes', label: 'Sovereign Inference Demo' },
+			PRIVATE_INFERENCE,
 			{ href: '/docs/api', label: 'API Docs' },
 			{ href: '/llms.txt', label: 'AI agent tools' },
 			{ href: '/pricing', label: 'Pricing' },
@@ -39,7 +41,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 		links: [
 			{ href: '/mi300x', label: 'MI300X' },
 			{ href: '/mi355x', label: 'MI355X' },
-			{ href: '/benchmarks-and-analysis', label: 'Benchmarks' },
 		],
 	},
 	{

@@ -15,6 +15,7 @@
 						"slug": "deepseek-r1",
 						"name": "DeepSeek R1 Distill 70B",
 						"task": "Plan a batch run",
+						"goal": "find the fastest way for two people to finish three jobs",
 						"minutes": 45,
 						"sample": "Three jobs take 18, 12 and 9 minutes. Two identical workers can each run one job at a time. Find the shortest schedule without splitting jobs and explain why it is optimal."
 					}
@@ -42,6 +43,7 @@
 						"slug": "qwen3",
 						"name": "Qwen3 8B",
 						"task": "Summarize a handoff",
+						"goal": "turn a few notes about an overnight repair into a short update for the morning shift",
 						"minutes": 15,
 						"sample": "Write a two-line handoff for the morning shift. At 02:15 a fan alert fired on rack 7. Sam replaced the fan at 02:40. Temperatures are normal. Check again at 08:00. /no_think"
 					}
@@ -78,6 +80,7 @@
 						"slug": "qwen3-coder",
 						"name": "Qwen3 Coder 30B",
 						"task": "Review a function",
+						"goal": "spot a bug in a few lines of code and suggest a fix",
 						"minutes": 30,
 						"sample": "Review this TypeScript function. Explain the edge case and suggest a fix with two tests. const average = (xs: number[]) => xs.reduce((a,b) => a+b, 0) / xs.length"
 					}
