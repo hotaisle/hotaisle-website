@@ -41,28 +41,18 @@ export function SearchControl() {
 					className="border-border bg-background relative mx-auto mt-[max(4rem,12vh)] w-[min(calc(100vw-1.5rem),52rem)] overflow-hidden border shadow-2xl"
 					role="dialog"
 				>
-					<div className="border-border border-b px-5 py-5 sm:px-6">
-						<div className="flex items-start justify-end gap-4">
-							<button
-								aria-label="Close search"
-								className="border-border text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors"
-								data-site-search-close
-								type="button"
-							>
-								<X aria-hidden="true" className="h-4 w-4" />
-							</button>
-						</div>
+					<div className="border-border flex items-center gap-3 border-b px-5 py-3 sm:px-6">
 						<h2 className="sr-only" id={SEARCH_DIALOG_TITLE_ID}>
 							Site search
 						</h2>
-						<search className="mt-5 block min-w-0">
+						<search className="min-w-0 flex-1">
 							<form data-site-search-form>
 								<label className="sr-only" htmlFor={SEARCH_INPUT_ID}>
 									Search Hot Aisle
 								</label>
 								<input
 									autoComplete="off"
-									className="font-display text-foreground placeholder:text-muted-foreground h-12 w-full border-0 bg-transparent text-2xl outline-none sm:text-3xl"
+									className="font-display text-foreground placeholder:text-muted-foreground h-12 w-full border-0 bg-transparent text-xl outline-none sm:text-3xl"
 									data-site-search-input
 									id={SEARCH_INPUT_ID}
 									inputMode="search"
@@ -71,6 +61,14 @@ export function SearchControl() {
 								/>
 							</form>
 						</search>
+						<button
+							aria-label="Close search"
+							className="border-border text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors"
+							data-site-search-close
+							type="button"
+						>
+							<X aria-hidden="true" className="h-4 w-4" />
+						</button>
 					</div>
 
 					<div className="max-h-[min(30rem,calc(100vh-14rem))] overflow-y-auto">
