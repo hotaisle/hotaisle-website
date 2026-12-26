@@ -42,7 +42,10 @@ describe('findSearchResults', () => {
 		['Qwen3 Coder Next FP8', '/will-it-fit/qwen3-coder-next-fp8'],
 		['zai-org/GLM-5.2-FP8', '/will-it-fit/glm-5-2-fp8'],
 	])('finds the model guide for %s', (query, url) => {
-		expect(findSearchResults(MODEL_SEARCH_PAGES, query)[0]?.url).toBe(url);
+		expect(findSearchResults(MODEL_SEARCH_PAGES, query)[0]).toMatchObject({
+			category: 'Recipe',
+			url,
+		});
 	});
 
 	it('keeps different weights on distinct URLs and groups engines for the same weights', () => {
