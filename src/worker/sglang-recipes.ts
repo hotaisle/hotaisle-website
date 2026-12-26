@@ -89,7 +89,6 @@ function attentionProfile(
 	return {
 		checkpoint: recipe.checkpoint,
 		gpus: recipe.gpus,
-		image: recipe.defaultImage ? images.sglang : undefined,
 		options: { ...recipe.options, strategy },
 		env: [...recipe.env, ...(dp?.env ?? []), ...recipe.envSuffix],
 		flags: [
@@ -151,14 +150,18 @@ function selectProfile(recipe: Recipe, selection: URLSearchParams): Profile | un
 	return recipe;
 }
 
-function launch({ checkpoint, env = [], flags, image }: Profile, rank?: number) {
-	const parts = image
-		? [
-				dockerRun(PORT),
+function launch(
+	{ checkpoint, env = [], flags, image = images.sglang, sourceSetup }: Profile,
+	rank?: number
+) {
+	const publishPort = !sourceSetup && rank === undefined;
+	const parts = sourceSetup
+		? [...env, 'python3 -m sglang.launch_server']
+		: [
+				dockerRun(publishPort ? PORT : null),
 				...env.map((item) => `-e ${item}`),
 				`--entrypoint python3 ${pinnedImage(image)} -m sglang.launch_server`,
-			]
-		: [...env, 'python3 -m sglang.launch_server'];
+			];
 	if (rank !== undefined) {
 		parts.push(
 			`--node-rank ${rank}`,
@@ -167,7 +170,7 @@ function launch({ checkpoint, env = [], flags, image }: Profile, rank?: number) 
 		);
 	}
 	parts.push(`--model-path ${checkpoint}`, `--revision ${pinnedRevision(checkpoint)}`, ...flags);
-	parts.push(`--host ${image ? '0.0.0.0' : '127.0.0.1'} --port ${PORT}`);
+	parts.push(`--host ${publishPort ? '0.0.0.0' : '127.0.0.1'} --port ${PORT}`);
 	return parts.join(LINE);
 }
 
@@ -239,7 +242,7 @@ export function loadSglangRecipe({ id, page }: RecipeLink): ServingRecipe {
 			profile.options.nodes === 'multi-2'
 				? [launch(profile, 0), launch(profile, 1)]
 				: [launch(profile)],
-		runtime: profile.image ? 'Docker' : 'SGLang',
+		runtime: profile.sourceSetup ? 'SGLang' : 'Docker',
 		trustRemoteCode: profile.flags.includes(TRUST),
 		checkCommand: checkModels(PORT),
 	};

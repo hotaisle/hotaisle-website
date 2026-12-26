@@ -172,7 +172,6 @@
 			"label": "DeepSeek V4 Flash FP8",
 			"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
 			"gpus": 8,
-			"defaultImage": true,
 			"options": {
 				"hw": "mi300x",
 				"variant": "flash",

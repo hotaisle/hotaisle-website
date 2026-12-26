@@ -25,7 +25,9 @@ const SPX_CHECK = `if [[ $(rocm-smi --showcomputepartition | grep -cw SPX) != 8 
   echo 'Expected eight GPUs in SPX mode. Check rocm-smi --showcomputepartition.' >&2
   exit 1
 fi`;
-const CACHE = 'docker run --rm -v hotaisle-models:/models -e HF_HOME=/models';
+const CACHED_RUN = '"$runtime" run --rm -v hotaisle-models:/models -e HF_HOME=/models';
+const TOKEN_MOUNT =
+	'--mount "type=bind,src=$token_file,dst=/run/hf-token,readonly" -e HF_TOKEN_PATH=/run/hf-token';
 const SERVICE = `  - path: /etc/systemd/system/hotaisle-fit.service
     permissions: '0644'
     content: |
@@ -53,20 +55,12 @@ interface Launch {
 	trustRemoteCode?: boolean;
 }
 
-// Only local menu definitions reach this wrapper. The API is reachable on the
-// machine's loopback interface; distributed ranks use a separate private network.
-function inContainer(command: string, image: string, port: number | null, gated: boolean) {
-	const parts = [dockerRun(port)];
-	if (gated) {
-		parts.push(
-			'--mount "type=bind,src=$token_file,dst=/run/hf-token,readonly" -e HF_TOKEN_PATH=/run/hf-token'
-		);
-	}
-	parts.push(
+function inContainer(command: string, image: string, port: number) {
+	return [
+		dockerRun(port),
 		`--entrypoint /usr/bin/env ${pinnedImage(image)}`,
-		port ? command.replace('--host 127.0.0.1', '--host 0.0.0.0') : command
-	);
-	return parts.join(LINE);
+		command.replace('--host 127.0.0.1', '--host 0.0.0.0'),
+	].join(LINE);
 }
 
 function modelLaunch(params: URLSearchParams): Launch | undefined {
@@ -90,7 +84,7 @@ function modelLaunch(params: URLSearchParams): Launch | undefined {
 	const image = images[settings.engine];
 	return {
 		checkpoint: model.id,
-		command: inContainer(fit.command, image, ENGINES[settings.engine].port, !!model.gated),
+		command: inContainer(fit.command, image, ENGINES[settings.engine].port),
 		gpus: fit.gpus,
 		check: fit.checkCommand,
 		note: fit.launchNote,
@@ -108,26 +102,15 @@ function recipeLaunch(params: URLSearchParams): Launch | undefined {
 	if (!(recipe?.gpus && recipe.commands[node])) {
 		return;
 	}
-	const { checkpoint, commands, checkCommand, runtime, note } = recipe;
-	const cluster = commands.length > 1;
-	const sourceBuild = !!recipe.sourceSetup;
-	let command = commands[node];
-	if (runtime === 'SGLang' && !sourceBuild) {
-		command = inContainer(
-			command,
-			images.sglang,
-			cluster ? null : ENGINES.sglang.port,
-			!!presetModel(checkpoint)?.gated
-		);
-	}
+	const { checkpoint, commands, checkCommand, note } = recipe;
 	return {
 		checkpoint,
-		command,
+		command: commands[node],
 		check: checkCommand,
 		gpus: recipe.gpus / commands.length,
 		note,
-		node: cluster ? node : undefined,
-		sourceBuild,
+		node: commands.length > 1 ? node : undefined,
+		sourceBuild: !!recipe.sourceSetup,
 		spx: recipe.spx,
 		trustRemoteCode: recipe.trustRemoteCode,
 	};
@@ -169,11 +152,8 @@ function cloudConfig(launch: Launch) {
 	}
 	comments.push(`# Check over SSH${node === undefined ? '' : ' on the head node'}: ${check}`);
 	// Keep downloaded weights across server restarts on this machine.
-	script.push(
-		sourceBuild
-			? command
-			: command.replace('docker run --rm', CACHE).replace('docker run', '"$runtime" run')
-	);
+	const run = gated ? `${CACHED_RUN}${LINE}${TOKEN_MOUNT}` : CACHED_RUN;
+	script.push(sourceBuild ? command : command.replace('docker run --rm', run));
 	return [
 		'#cloud-config',
 		...comments,

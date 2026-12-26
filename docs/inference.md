@@ -25,6 +25,8 @@ Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by che
 
 Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit#serving-recipes) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
 
+For SGLang recipes such as DeepSeek R1 0528 FP8, run the Docker command over SSH. It pulls an [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu) with SGLang installed and starts the model. Leave it running and use the check command in a second SSH session. LFM3 requires a source build instead.
+
 - [vLLM Recipes](https://recipes.vllm.ai/browse?q=mi300x): paste a link to load current commands from the [vLLM Recipes API](https://recipes.vllm.ai/api). Example: [Inkling 2 Small MXFP8](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small-MXFP8?hardware=mi300x).
 - [SGLang Cookbook](https://docs.sglang.io/cookbook/browse/by-modality): search for `mi300x` and open a model before copying the URL. For [GLM-5.3-Flash](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3-Flash#mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex), use the four-GPU setup below the hardware selector, not the B300 settings.
 
