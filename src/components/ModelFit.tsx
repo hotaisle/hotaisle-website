@@ -1,12 +1,11 @@
 import '@/styles/model-fit.css';
-import { ArrowLeft, ArrowRight, ChevronDown, CircleQuestionMark } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, CircleQuestionMark, Search } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
-import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
-import { fitSelectionId } from '@/lib/fit-catalog.ts';
+import { LIVE_RECIPE_HELP, MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
 import { demoPath, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
@@ -27,9 +26,7 @@ import {
 	RECIPE_URL_LIMIT,
 	recipeRuntime,
 	recipeSummary,
-	vllmExample,
 } from '@/lib/serving-recipes.ts';
-import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 
 const FIELD =
 	'border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast min-h-12 w-full min-w-0 border px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark';
@@ -40,11 +37,12 @@ const LINK =
 const MI300X_MODELS_URL =
 	'https://huggingface.co/models?other=mi300x&pipeline_tag=text-generation&library=safetensors';
 const [DEFAULT_MODEL] = FIT_MODELS;
+const SEARCH_CHOICES = JSON.stringify(MODEL_CHOICES);
 const DEFAULT_ESTIMATE = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
 const SETTINGS = {
 	model: {
-		label: 'Model',
-		help: 'Pick a model to estimate how much GPU memory it needs. Choose a vLLM or SGLang recipe for ready-to-run commands with preset settings.',
+		label: 'Search models',
+		help: `Search by model, publisher or engine. Choose a memory estimate to adjust settings or a recipe for launch commands. ${LIVE_RECIPE_HELP}`,
 	},
 	configuration: {
 		label: 'Configuration',
@@ -236,38 +234,42 @@ function ModelChoices({
 					Paste a model or recipe URL
 				</button>
 			</div>
-			<SelectField
-				data-recipes={guide?.recipes.length ? JSON.stringify(guide.recipes) : undefined}
-				defaultValue={selection}
-				id="fit-model"
-				name="model"
-			>
-				{FIT_MODELS.map(({ id }) => (
-					<option data-model={fitSelectionId(id)} key={id} value={id}>
-						{id.split('/')[1]}
-					</option>
-				))}
-				<optgroup label="vLLM recipes for MI300X">
-					{Object.entries(vllm.recipes).map(([id, example]) => {
-						const { checkpoint, url } = vllmExample(id, example);
-						return (
-							<option data-model={fitSelectionId(url)} key={id} value={url}>
-								{checkpoint.split('/')[1]}
-							</option>
-						);
-					})}
-				</optgroup>
-				<optgroup label="SGLang recipes for MI300X">
-					{SGLANG_EXAMPLES.map(({ url, label }) => (
-						<option data-model={fitSelectionId(url)} key={url} value={url}>
-							{label}
-						</option>
-					))}
-				</optgroup>
-				<option data-model="custom" value="">
-					Other model or recipe…
-				</option>
-			</SelectField>
+			<div className="relative" id="fit-model-search">
+				<Search
+					aria-hidden="true"
+					className="text-muted-foreground pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2"
+					size={18}
+				/>
+				<input
+					aria-autocomplete="list"
+					aria-controls="fit-model-options"
+					aria-expanded="false"
+					autoCapitalize="none"
+					autoComplete="off"
+					autoCorrect="off"
+					className={`${FIELD} ps-10 text-ellipsis`}
+					data-choices={SEARCH_CHOICES}
+					data-initial={selection}
+					data-recipes={guide?.recipes.length ? JSON.stringify(guide.recipes) : undefined}
+					defaultValue={MODEL_CHOICES.find((choice) => choice.value === selection)?.label}
+					id="fit-model"
+					placeholder="Search by model, publisher or engine"
+					role="combobox"
+					spellCheck={false}
+					type="text"
+				/>
+				<div
+					className="bg-card border-border absolute inset-x-0 top-full z-30 mt-1 max-h-[min(22rem,40dvh)] overflow-y-auto overscroll-contain border shadow-lg"
+					hidden
+					id="fit-model-popup"
+				>
+					<div aria-labelledby="fit-label-model" id="fit-model-options" role="listbox" />
+					<p className="p-3 text-sm">
+						No matches. Try another name or paste a model URL.
+					</p>
+				</div>
+				<span aria-live="polite" className="sr-only" id="fit-model-status" />
+			</div>
 			{!!guide && <GuideConfigurations guide={guide} />}
 			<form
 				action={MODEL_LOOKUP_PATH}
@@ -654,9 +656,17 @@ export function ModelFit({
 					quick question.
 				</p>
 				<p className="text-muted-foreground mt-4 text-lg">
-					Pick a model below or paste a Hugging Face link. We’ll estimate how many GPUs
-					you’ll need and what they’d cost per hour. Already have a vLLM or SGLang recipe?
-					Paste its link to get the commands to run it on Hot Aisle.
+					Search for a model or paste a Hugging Face link. We’ll show you the size of the
+					model’s weights and, when we can estimate the rest of its memory needs, how many
+					GPUs you’d need and what they’d cost per hour. Already have a vLLM or SGLang
+					recipe? Paste its link or{' '}
+					<a
+						className="text-hot-orange-contrast font-medium underline underline-offset-4"
+						href={standalone && !guide ? '#models' : '/will-it-fit#models'}
+					>
+						browse all model guides
+					</a>
+					.
 				</p>
 				<noscript>
 					{guide?.estimate ? (
@@ -736,6 +746,24 @@ export function ModelFit({
 									</p>
 								</div>
 								<RecipeCommands initial={initial} />
+								<div className="mt-4 space-y-3 pb-3" hidden id="fit-weights-only">
+									<p>
+										That’s the size of the weight files on Hugging Face. If you
+										keep all the weights on the GPUs at their published
+										precision, you’ll need about that much memory just to load
+										them. Some engines can keep part of the model in system RAM
+										instead.
+									</p>
+									<p>
+										We can’t yet estimate the extra memory this model needs to
+										process your requests, so we can’t recommend a GPU count or
+										quote an hourly price.
+									</p>
+									<p>
+										We haven’t verified that vLLM or SGLang can run this model
+										on MI300X, so we’re not showing launch commands.
+									</p>
+								</div>
 								<div hidden={!fit} id="fit-estimate">
 									<p
 										className="text-muted-foreground mt-3 text-sm"

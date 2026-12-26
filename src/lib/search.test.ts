@@ -39,6 +39,8 @@ const SEARCH_RESULTS: SearchResult[] = [
 describe('findSearchResults', () => {
 	it.each([
 		['openai/gpt-oss-120b', '/will-it-fit/gpt-oss-120b'],
+		['Qwen4 35B A3B', '/will-it-fit/qwen4-35b-a3b'],
+		['MiniMax-H3-Image DLO', '/will-it-fit?model=vllm-minimaxai-minimax-h3-image-dlo'],
 		['Qwen3 Coder Next FP8', '/will-it-fit/qwen3-coder-next-fp8'],
 		['zai-org/GLM-5.2-FP8', '/will-it-fit/glm-5-2-fp8'],
 	])('finds the model guide for %s', (query, url) => {

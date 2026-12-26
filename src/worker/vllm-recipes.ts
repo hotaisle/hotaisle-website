@@ -12,7 +12,7 @@ const WRONG_GPU =
 	'This recipe doesn’t offer the selected configuration on MI300X. Choose MI300X on vLLM Recipes and copy the new link.';
 const IMAGE = /^(?:docker\.io\/)?vllm\/vllm-openai-rocm(?::[\w.-]+|@sha256:[0-9a-f]{64})$/u;
 const ENV_NAME =
-	/^(?:VLLM|HSA|ROCR|HIP|AITER|NCCL|GLOO|TORCH|PYTORCH|AMDGCN|INKLING|SAFETENSORS)_[A-Z0-9_]+$/u;
+	/^(?:GPU_MAX_HW_QUEUES|(?:VLLM|HSA|ROCR|HIP|AITER|NCCL|GLOO|TORCH|PYTORCH|AMDGCN|INKLING|SAFETENSORS)_[A-Z0-9_]+)$/u;
 const PLAIN = /^[\w./,:=+@-]+$/u;
 const PRINTABLE = /^[ -~]+$/u;
 const CONTINUATION = /\\\n/gu;
@@ -23,6 +23,7 @@ const INSPECTED_OPTIONS = [
 	'--trust-remote-code',
 	'--tensor-parallel-size',
 	'--pipeline-parallel-size',
+	'--num-gpus',
 	'--data-parallel-size',
 	'--port',
 	'--host',
@@ -57,21 +58,56 @@ function serveArgs(value: unknown): string[] {
 	return value;
 }
 
-function nodeCommands(data: Record<string, unknown>) {
+// Omni publishes shell text, not argv. Accept only plain words or single-quoted
+// JSON objects, then quote the parsed arguments ourselves when rendering.
+function omniArgument(arg: string) {
+	if (PLAIN.test(arg)) {
+		return arg;
+	}
+	const json = arg.slice(1, -1);
+	requireRecipe(arg.startsWith("'{") && arg.endsWith("}'") && !json.includes("'"));
+	try {
+		requireRecipe(isRecord(JSON.parse(json)));
+	} catch (cause) {
+		throw new ModelLookupError(UNSUPPORTED, { cause });
+	}
+	return json;
+}
+
+// Omni leaves the task null for models without a task selector.
+function isOmni(
+	data: Record<string, unknown>
+): data is Record<string, unknown> & { command: string } {
+	return (
+		data.deploy_type === undefined &&
+		(data.task === null || typeof data.task === 'string') &&
+		typeof data.command === 'string'
+	);
+}
+
+function nodeCommands(data: Record<string, unknown>): { nodes: string[][]; directory?: string } {
 	if (data.deploy_type === 'single_node' && data.node_count === 1) {
-		return [serveArgs(data.argv)];
+		return { nodes: [serveArgs(data.argv)] };
 	}
 	if (data.deploy_type === 'multi_node') {
 		const workers = data.worker_argvs;
 		requireRecipe(Array.isArray(workers) && workers.length > 0 && workers.length < MAX_NODES);
 		requireRecipe(workers.length + 1 === data.node_count);
-		return [serveArgs(data.head_argv), ...workers.map(serveArgs)];
+		return { nodes: [serveArgs(data.head_argv), ...workers.map(serveArgs)] };
 	}
-	// Omni currently publishes only a command. Accept plain tokens, never shell syntax.
-	requireRecipe(typeof data.task === 'string' && typeof data.command === 'string');
-	const args = data.command.replaceAll(CONTINUATION, ' ').trim().split(SPACES);
-	requireRecipe(args.includes('--omni') && args.every((arg) => PLAIN.test(arg)));
-	return [serveArgs(args)];
+	requireRecipe(isOmni(data));
+	const args = data.command.replaceAll(CONTINUATION, ' ').trim().split(SPACES).map(omniArgument);
+	requireRecipe(args.includes('--omni'));
+	// Some Omni recipes require a local download. Only substitute the documented
+	// placeholder for this repository, never a path supplied by a remote command.
+	const id = repositoryId(data.hf_id);
+	const directory = id?.split('/')[1];
+	if (id && directory && args[2] === `/path/to/${directory}`) {
+		requireRecipe(!data.docker_image);
+		args[2] = id;
+		return { nodes: [serveArgs(args)], directory };
+	}
+	return { nodes: [serveArgs(args)] };
 }
 
 function optionName(arg: string) {
@@ -94,7 +130,7 @@ function numericFlag(args: string[], names: string[], fallback: number) {
 
 function gpuCount(args: string[]) {
 	if (args.includes('--omni')) {
-		return null;
+		return numericFlag(args, ['--num-gpus'], 0) || null;
 	}
 	const tensor = numericFlag(args, ['--tensor-parallel-size', '-tp'], 1);
 	const pipeline = numericFlag(args, ['--pipeline-parallel-size', '-pp'], 1);
@@ -119,10 +155,11 @@ function environment(env: unknown, docker: boolean) {
 
 // Rebuild from argv rather than trusting shell text or the privileged, publicly
 // published ports in the upstream Docker examples. Bind only on host loopback.
-function launch(args: string[], env: string[], image: string, port: number) {
+function launch(args: string[], env: string[], image: string, port: number, directory?: string) {
+	const model = directory ? `./${directory}` : args[2];
 	const parts = image
-		? [dockerRun(port), ...env, `--entrypoint vllm ${image} serve ${args[2]}`]
-		: [...env, `vllm serve ${args[2]}`];
+		? [dockerRun(port), ...env, `--entrypoint vllm ${image} serve ${model}`]
+		: [...env, `vllm serve ${model}`];
 	for (let i = 3; i < args.length; i += 1) {
 		const arg = args[i];
 		if (arg === '--host' || arg.startsWith('--host=')) {
@@ -172,7 +209,7 @@ function routerCommand(companions: unknown, head: string[], port: number) {
 }
 
 export function buildRecipe(data: Record<string, unknown>, source: string): ServingRecipe {
-	const nodes = nodeCommands(data);
+	const { nodes, directory } = nodeCommands(data);
 	const [head] = nodes;
 	const port = numericFlag(head, ['--port', '-p'], DEFAULT_PORT);
 	const router = routerCommand(data.companions, head, port);
@@ -190,7 +227,10 @@ export function buildRecipe(data: Record<string, unknown>, source: string): Serv
 		engine: 'vLLM',
 		source,
 		checkpoint: head[2],
-		commands: nodes.map((args) => launch(args, env, image, port)),
+		commands: nodes.map((args) => launch(args, env, image, port, directory)),
+		note: directory
+			? `Request access on Hugging Face, then download the complete model with \`hf download ${head[2]} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`
+			: undefined,
 		routerCommand: router,
 		checkCommand: checkModels(checkPort),
 		gpus: gpuCount(head),
@@ -225,10 +265,15 @@ export async function loadVllmRecipe(
 	// An unsupported query can return HTTP 200 with a different GPU or topology.
 	const { selection } = data;
 	requireRecipe(data.hardware === 'mi300x' && selection.hardware === 'mi300x', WRONG_GPU);
+	const variant = page.searchParams.get('variant');
 	requireRecipe(
-		(selection.adjusted === undefined && typeof data.task === 'string') ||
-			(Array.isArray(selection.adjusted) && selection.adjusted.length === 0),
+		(!variant || selection.variant === variant) &&
+			((selection.adjusted === undefined && isOmni(data)) ||
+				(Array.isArray(selection.adjusted) && selection.adjusted.length === 0)),
 		'vLLM substituted different settings. Check your MI300X configuration and copy the updated link.'
 	);
-	return buildRecipe(data, page.href);
+	const recipe = buildRecipe(data, page.href);
+	recipe.note ??=
+		'These commands come from vLLM’s live recipe builder. Check the original recipe for MI300X test results and setup requirements.';
+	return recipe;
 }

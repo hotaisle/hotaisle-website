@@ -2,13 +2,40 @@
 	[data-fit-calculator][inert],
 	[data-fit-calculator] [data-copy-command-button],
 	#fit-model-label,
-	span:has(> #fit-model),
+	#fit-model-search,
 	#fit-settings,
 	#fit-lookup,
 	#fit-node-picker,
 	#fit-configuration {
 		display: none;
 	}
+}
+
+:where(#fit-model-options:not([hidden])) + p {
+	display: none;
+}
+
+#fit-model-options [role="option"] {
+	padding: 0.625rem 0.75rem;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+#fit-model-options [role="option"] span {
+	display: block;
+	font-size: 0.875rem;
+	font-weight: 400;
+	color: var(--muted-foreground);
+}
+
+#fit-model-options [role="option"]:hover {
+	background: var(--muted);
+}
+
+#fit-model-options [aria-selected="true"] {
+	background: color-mix(in srgb, var(--hot-orange-contrast) 10%, var(--card));
+	box-shadow: inset 3px 0 var(--hot-orange-contrast);
 }
 
 #fit-hardware strong {
@@ -96,6 +123,21 @@
 }
 
 @supports (position-area: block-start) {
+	#fit-model {
+		anchor-name: --model-search;
+	}
+
+	#fit-model-popup {
+		position: fixed;
+		inset: auto;
+		width: anchor-size(width);
+		margin-block: 0.25rem;
+		position-area: block-end;
+		position-anchor: --model-search;
+		position-try-fallbacks: flip-block;
+		position-visibility: anchors-visible;
+	}
+
 	:is(.fit-memory-bar, .fit-setting-heading) [popover] {
 		inset: auto;
 		margin: 0 0.5rem;

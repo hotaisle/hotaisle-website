@@ -14,6 +14,8 @@ The [GLM-5.2 FP8](https://huggingface.co/zai-org/GLM-5.2-FP8) and [FP8 PTPC](htt
 
 ### Checkpoint handling
 
+When the calculator can’t model the architecture or attention cache, it can still show the published weight size. Include `"supportsWeightsOnly": true` to accept a result with `id`, `revision` and `weightBytes` only. For example, [Hy4.1-flash](https://huggingface.co/tencent/Hy4.1-flash) has about 440.5 GB of weights. This is not a GPU memory requirement: the engine may offload weights to system RAM and needs additional memory to process requests. These results don’t include a GPU count, price or launch commands, and don’t establish MI300X compatibility.
+
 For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator uses published weight file sizes instead of converting parameter counts. Include `"supportsCheckpoints": true` in the lookup request to accept these results. GLM MoE DSA also requires `"supportsMla": true`. Otherwise the API asks older calculators to refresh rather than returning incompatible data. Apart from the two GLM recipes above, these checkpoints are estimate-only.
 
 - GLM-5.2 estimates assume tensor parallelism with a compressed BF16 cache on each GPU. Only layers with their own index store FP8 index keys and scales.
@@ -21,9 +23,13 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 
 ## Serving recipes
 
-Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by checkpoint. Each guide opens Will it fit? with that model selected. Adjust the estimate or switch between available recipes on the same page.
+Search the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by name, publisher or engine. Recent models appear first, based on when their Hugging Face repositories were created. Browse by family below them. Each guide opens Will it fit? with that model selected.
 
-Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit?model=custom) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
+Use **Search models** to pick a memory estimate or a recipe, or [paste a model page URL](https://hotaisle.xyz/will-it-fit?model=custom). Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
+
+We verified that [Qwen4 35B A3B](https://hotaisle.xyz/will-it-fit/qwen4-35b-a3b) answered a chat request on one MI300X with BF16 weights and an 8,192-token context window. The `--monokernel` decoder in [vLLM’s recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16) requires `gfx950`, but MI300X uses `gfx942`. Our command pins a newer ROCm image and uses the Python frontend without MXFP4 conversion or speculative decoding.
+
+Recipes marked **Live** load the selected variant from vLLM when you choose it. Review the commands before running them. Live recipes don’t get cloud-init files. Run `bun run generate:vllm` to refresh the available models and release dates.
 
 For SGLang recipes such as DeepSeek R1 0528 FP8, run the Docker command over SSH. It pulls an [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu) with SGLang installed and starts the model. Leave it running and use the check command in a second SSH session. LFM3 requires a source build instead.
 

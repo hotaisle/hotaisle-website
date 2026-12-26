@@ -57,6 +57,15 @@ interface CheckpointModel extends ModelShape {
 
 export type FitModel = ParameterModel | CheckpointModel;
 
+// File sizes alone can't establish a cache layout or a launch configuration.
+export interface WeightSummary {
+	id: string;
+	revision: string;
+	weightBytes: number;
+}
+
+export type LookupModel = FitModel | WeightSummary;
+
 // Snapshots of the Hugging Face safetensors totals and transformer configs.
 // Use total parameters, including inactive MoE experts, for resident weights.
 export const FIT_MODELS: readonly ParameterModel[] = presets.shapes.flatMap(

@@ -1,5 +1,5 @@
 import glm from '@/data/recipes/glm.json';
-import type { FitModel, HybridCache } from '@/lib/fit-models.ts';
+import type { FitModel, HybridCache, LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REVISION, presetModel, repositoryId } from '@/lib/fit-models.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 
@@ -293,9 +293,9 @@ async function hubJson(path: string, signal: AbortSignal, request: HubFetch) {
 	}
 }
 
-function validateArchitecture(config: Record<string, unknown>, native: boolean) {
+function modelLayout(config: Record<string, unknown>, native: boolean) {
 	if (config.vision_config || (config.vision_encoder && !config.hybrid_layer_pattern)) {
-		throw new ModelLookupError('We can’t size this vision model. Try a text-only checkpoint.');
+		return;
 	}
 	const architecture: unknown =
 		!native && Array.isArray(config.architectures) ? config.architectures[0] : undefined;
@@ -303,18 +303,20 @@ function validateArchitecture(config: Record<string, unknown>, native: boolean) 
 		!native &&
 		(typeof architecture !== 'string' || !Object.hasOwn(ARCHITECTURES, architecture))
 	) {
-		throw new ModelLookupError(
-			'The calculator can’t estimate this architecture yet. Check the model card for MI300X support.'
-		);
+		return;
 	}
 	if (
 		(architecture === GLM_DSA ? config.hybrid_layer_pattern : config.kv_lora_rank) ||
 		config.kv_sharing ||
 		(!config.hybrid_layer_pattern && (config.dsa || config.gdp))
 	) {
-		throw new ModelLookupError(UNSUPPORTED_CACHE);
+		return;
 	}
-	return architecture;
+	const shape = modelShape(config, native);
+	const hybrid = config.hybrid_layer_pattern ? hybridCache(config, shape) : undefined;
+	const mlaBytesPerTokenPerGpu =
+		architecture === GLM_DSA ? glmCacheBytes(config, shape.layers) : undefined;
+	return { architecture, shape, hybrid, mlaBytesPerTokenPerGpu };
 }
 
 function floatParameters(tensors: unknown) {
@@ -367,7 +369,10 @@ async function modelConfig(root: string, signal: AbortSignal, request: HubFetch)
 	return { config, native: !standard };
 }
 
-export async function loadFitModel(input: unknown, request: HubFetch = fetch): Promise<FitModel> {
+export async function loadFitModel(
+	input: unknown,
+	request: HubFetch = fetch
+): Promise<LookupModel> {
 	const requested = repositoryId(input);
 	if (!requested) {
 		throw new ModelLookupError(UNAVAILABLE_MODEL);
@@ -379,14 +384,15 @@ export async function loadFitModel(input: unknown, request: HubFetch = fetch): P
 	const signal = AbortSignal.timeout(8000);
 	const { id, revision, safetensors } = await modelRevision(requested, signal, request);
 	const { config, native } = await modelConfig(`${id}/raw/${revision}`, signal, request);
-	const architecture = validateArchitecture(config, native);
-	const shape = modelShape(config, native);
-	const hybrid = config.hybrid_layer_pattern ? hybridCache(config, shape) : undefined;
-	const mlaBytesPerTokenPerGpu =
-		architecture === GLM_DSA ? glmCacheBytes(config, shape.layers) : undefined;
+	const layout = modelLayout(config, native);
 	const quantized = config.quantization_config || config.quantization;
-	const parameters = floatParameters(safetensors);
-	if (parameters && !(native || hybrid || mlaBytesPerTokenPerGpu || quantized)) {
+	const parameters = layout && floatParameters(safetensors);
+	if (
+		layout &&
+		parameters &&
+		!(native || layout.hybrid || layout.mlaBytesPerTokenPerGpu || quantized)
+	) {
+		const { shape } = layout;
 		if (parameters < shape.vocab * shape.hidden * (shape.tied ? 1 : 2)) {
 			throw new ModelLookupError(
 				'The published parameter count is too small for this configuration. Try the full model rather than an adapter.'
@@ -410,6 +416,10 @@ export async function loadFitModel(input: unknown, request: HubFetch = fetch): P
 		}
 		bytes = checkpointBytes(listing.siblings, native);
 	}
+	if (!layout) {
+		return { id, revision, weightBytes: bytes };
+	}
+	const { architecture, shape, hybrid, mlaBytesPerTokenPerGpu } = layout;
 	return {
 		id,
 		revision,

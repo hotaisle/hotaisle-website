@@ -26,7 +26,7 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 		const recipe = vllm.recipes[id];
 		const { checkpoint, url } = vllmExample(id, recipe);
 		const { env, args } = 'profile' in recipe ? launchProfile(recipe.profile) : recipe;
-		return buildRecipe(
+		const launch = buildRecipe(
 			{
 				deploy_type: 'single_node',
 				node_count: 1,
@@ -43,5 +43,9 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 			},
 			url
 		);
+		if ('note' in recipe) {
+			launch.note = recipe.note;
+		}
+		return launch;
 	}
 }

@@ -4,7 +4,7 @@ import { MI300X_BARE_METAL_CENTS, MI300X_MINIMUM_HOURS, MI300X_VM_CENTS } from '
 
 const GPU_COUNTS = [1, 2, 4, 8] as const;
 const GPU_GB = 192;
-const GB = 1_000_000_000;
+export const GB = 1_000_000_000;
 const VLLM_UTILIZATION = 0.9;
 const WORKSPACE_GB = 8;
 const SGLANG_STATIC_FRACTION = 0.85;
@@ -198,18 +198,19 @@ export function estimateFit(model: FitModel, settings: FitSettings) {
 	const fit = options.find((option) => option.remaining >= 0);
 	const memory = fit ?? options.at(-1) ?? memoryFor(model, settings, 1);
 	const { gpus } = memory;
-	const label = model.checkpoint ? 'Memory estimate:' : 'Fits on';
 	const { name, note, port } = ENGINES[settings.engine];
 	const command = fit ? launchCommand(model, settings, gpus) : '';
 	return {
 		...memory,
-		title: fit ? { label, gpus } : { label: 'No single machine fits', gpus: null },
+		title: fit
+			? { label: 'Memory estimate:', gpus }
+			: { label: 'No single machine fits', gpus: null },
 		...(mi300xRental(fit?.gpus ?? null) ?? {
 			rate: '',
 			terms: `Largest compatible layout is ${gpus} × MI300X. Try fewer requests or a shorter context.`,
 		}),
 		engineName: name,
-		estimateNote: `We use decimal GB and assume every request fills its context, including output tokens. ${note} Actual usage varies with the workload.`,
+		estimateNote: `This estimates memory, not whether ${name} can run this model on MI300X. We use decimal GB and assume every request fills its context, including output tokens. ${note} Actual usage varies with the workload.`,
 		instructions: `Run these over SSH in a ROCm environment with ${name} installed and port ${port} free. Review the model and its license first.`,
 		launchNote: launchNote(model, settings),
 		command,

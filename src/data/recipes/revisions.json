@@ -28,6 +28,7 @@
 	"Qwen/Qwen3.6-35B-A3B-FP8": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
 	"Qwen/Qwen3.8-2.4T-A95B-FP8": "20eb193648df645e73f4572dbf53df50cb4d9fdd",
 	"Qwen/Qwen3.8-27B-FP8": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+	"Qwen/Qwen4-35B-A3B": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
 	"sgl-project/DeepSeek-V4-Flash-FP8": "ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17",
 	"thinkingmachines/Inkling-2-Small-MXFP8": "14f2cb29a5d0f4c1fda8f645fa339e936c2147a2",
 	"zai-org/GLM-4.7": "602d01efcdd332c5238ca4bcede555defbe83eb7",
