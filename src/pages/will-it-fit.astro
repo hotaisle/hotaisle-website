@@ -1,7 +1,8 @@
 ---
+import { ModelDirectory } from "@/components/ModelDirectory.tsx";
 import WillItFit from "@/components/pages/WillItFit.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { MODEL_PAGES } from "@/lib/fit-catalog.ts";
+import { MODEL_DIRECTORY } from "@/lib/fit-directory.ts";
 import { createPageMetadata } from "@/lib/metadata.ts";
 
 const metadata = createPageMetadata({
@@ -14,25 +15,12 @@ const metadata = createPageMetadata({
 
 <BaseLayout metadata={metadata}>
 	<WillItFit>
-		<nav aria-labelledby="models" class="mx-auto max-w-7xl px-5 pb-12 lg:px-8 lg:pb-16">
-			<h2
-				class="border-border scroll-mt-24 border-t pt-10 text-3xl font-semibold sm:text-4xl"
-				id="models"
-			>
-				MI300X model guides
-			</h2>
-			<ul class="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-				{MODEL_PAGES.map(({ name, url }) => (
-					<li class="min-w-0">
-						<a
-							class="text-hot-orange-contrast hover:text-foreground inline-flex min-h-12 items-center py-2 font-medium wrap-anywhere underline underline-offset-4"
-							href={url}
-						>
-							{name}
-						</a>
-					</li>
-				))}
-			</ul>
-		</nav>
+		<ModelDirectory entries={MODEL_DIRECTORY} />
 	</WillItFit>
 </BaseLayout>
+
+<script>
+	import { initializeModelDirectory } from "@/scripts/model-directory.ts";
+
+	initializeModelDirectory(document);
+</script>

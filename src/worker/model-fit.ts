@@ -46,7 +46,10 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 	}
 	if (body.example === true) {
 		const recipe = fitExample(link.id);
-		if (recipe?.engine !== link.engine) {
+		if (
+			recipe?.engine !== link.engine ||
+			(link.engine === 'vLLM' && recipe.source !== link.page.href)
+		) {
 			throw new ModelLookupError('Choose a recipe from the model menu.');
 		}
 		return { ...recipe, example: link.id };

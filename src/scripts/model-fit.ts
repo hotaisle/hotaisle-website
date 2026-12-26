@@ -9,7 +9,8 @@ import {
 	recipeCloudInitPath,
 	supportsCloudInit,
 } from '@/lib/fit-cloud-init.ts';
-import type { FitModel } from '@/lib/fit-models.ts';
+import type { ModelChoice } from '@/lib/fit-directory.ts';
+import type { FitModel, LookupModel, WeightSummary } from '@/lib/fit-models.ts';
 import {
 	MODEL_REFRESH_MESSAGE,
 	MODEL_REVISION,
@@ -18,8 +19,8 @@ import {
 } from '@/lib/fit-models.ts';
 import { demoPath } from '@/lib/inference-recipes.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
-import { contextOptions, DEFAULT_CONTEXT, estimateFit, formatGB } from '@/lib/model-fit.ts';
-import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+import { contextOptions, DEFAULT_CONTEXT, estimateFit, formatGB, GB } from '@/lib/model-fit.ts';
+import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
 	nodeLabel,
 	parseRecipeURL,
@@ -31,6 +32,7 @@ import {
 import { renderParameters, setupHint } from '@/scripts/command-parameters.ts';
 import { renderInstruction } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
+import { setupModelSearch } from '@/scripts/model-picker.ts';
 
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
 const LOOKUP_FAILURE = 'Hugging Face is unavailable. Try again or select a preset.';
@@ -42,8 +44,15 @@ const BROWSE_HELP = 'Open a model in the catalog, select MI300X and paste the mo
 const COOKBOOK_HELP =
 	'Search for “mi300x” in the SGLang Cookbook, open a model and paste its URL here.';
 const CUSTOM_MODEL_HASH = '#serving-recipes';
+const CUSTOM_MODEL: ModelChoice = {
+	id: 'custom',
+	value: '',
+	label: '',
+	detail: '',
+	checkpoint: '',
+};
 const DIRECTORY_SUFFIX = /\/?(?:[?#].*)?$/u;
-type Selection = FitModel | ServingRecipe;
+type Selection = LookupModel | ServingRecipe;
 const MEMORY_KEYS = ['weights', 'cache', 'reserve', 'remaining'] as const;
 const DIMENSIONS = [
 	'headDim',
@@ -65,12 +74,20 @@ function lookupHelp(input: string) {
 	return input === VLLM_BROWSE ? BROWSE_HELP : INVALID_ID;
 }
 
-function isLookupModel(model: Partial<FitModel> | undefined, id: string): model is FitModel {
+function isLookupModel(model: Partial<LookupModel> | undefined, id: string): model is LookupModel {
 	if (
 		typeof model?.id !== 'string' ||
 		model.id.toLowerCase() !== id.toLowerCase() ||
 		typeof model.revision !== 'string' ||
-		!MODEL_REVISION.test(model.revision) ||
+		!MODEL_REVISION.test(model.revision)
+	) {
+		return false;
+	}
+	if ('weightBytes' in model) {
+		return positiveInteger(model.weightBytes);
+	}
+	if (
+		!('tied' in model) ||
 		typeof model.tied !== 'boolean' ||
 		!DIMENSIONS.every((key) => positiveInteger(model[key]))
 	) {
@@ -207,6 +224,16 @@ function renderTitle(doc: Document, { label, gpus }: FitEstimate['title']) {
 	hardware.replaceChildren(' ', count, ' × MI300X');
 }
 
+function renderWeightsOnly(doc: Document, model: WeightSummary) {
+	renderTitle(doc, { label: `${formatGB(model.weightBytes / GB)} of model weights`, gpus: null });
+	element(doc, 'terms').textContent = 'MI300X compatibility: unverified';
+	element(doc, 'rate').textContent = '';
+	element(doc, 'launch').hidden = true;
+	renderCommand(doc, 'command', '', 'vLLM');
+	renderCommand(doc, 'check', '', 'curl');
+	renderCloudInit(doc, undefined, model.id, null);
+}
+
 function renderResult(doc: Document, model: FitModel, settings: FitSettings) {
 	const fit = estimateFit(model, settings);
 	renderTitle(doc, fit.title);
@@ -261,7 +288,12 @@ async function lookupModel(
 	try {
 		const lookup = page
 			? { recipe: page.href, example }
-			: { model: id, supportsCheckpoints: true, supportsMla: true };
+			: {
+					model: id,
+					supportsCheckpoints: true,
+					supportsMla: true,
+					supportsWeightsOnly: true,
+				};
 		const response = await post(site, form, lookup);
 		if (response.status === 429) {
 			return RATE_LIMIT;
@@ -271,7 +303,7 @@ async function lookupModel(
 			return typeof error === 'string' ? error : failure;
 		}
 		if (response.ok) {
-			const { model, recipe }: { model?: Partial<FitModel>; recipe?: ServingRecipe } =
+			const { model, recipe }: { model?: Partial<LookupModel>; recipe?: ServingRecipe } =
 				await response.json();
 			if (page) {
 				return recipe?.commands?.length &&
@@ -300,11 +332,7 @@ function legacyModel(hash: string) {
 	return null;
 }
 
-function saveModel(site: Window, menu: HTMLSelectElement) {
-	const id = menu.options[menu.selectedIndex]?.dataset.model;
-	if (!id) {
-		return;
-	}
+function saveModel(site: Window, id: string) {
 	const url = new URL(site.location.href);
 	url.searchParams.set('model', id);
 	if (legacyModel(url.hash) !== null) {
@@ -313,25 +341,23 @@ function saveModel(site: Window, menu: HTMLSelectElement) {
 	site.history.replaceState(site.history.state, '', url.href);
 }
 
-function restoreModel(site: Window, menu: HTMLSelectElement) {
+function restoreModel(site: Window, choices: ModelChoice[], initial?: string) {
 	const { hash, search } = site.location;
 	const id = new URLSearchParams(search).get('model');
 	const legacy = legacyModel(hash);
-	menu.value = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
-	if (id === null && legacy === null) {
-		return;
-	}
 	// Only a known picker option can trigger a lookup from a shared link.
-	for (const option of menu.options) {
-		const matches = id === null ? option.value === legacy : option.dataset.model === id;
-		if (matches) {
-			menu.value = option.value;
+	if (id !== null || legacy !== null) {
+		const matches = (choice: ModelChoice) =>
+			id === null ? choice.value === legacy : choice.id === id;
+		const shared = matches(CUSTOM_MODEL) ? CUSTOM_MODEL : choices.find(matches);
+		if (shared) {
 			if (legacy !== null) {
-				saveModel(site, menu);
+				saveModel(site, shared.id);
 			}
-			return;
+			return shared;
 		}
 	}
+	return choices.find((choice) => choice.value === initial) ?? CUSTOM_MODEL;
 }
 
 function setupModelPicker(
@@ -340,10 +366,20 @@ function setupModelPicker(
 	analytics: ReturnType<typeof initializeFitAnalytics>,
 	select: (value?: Selection, selection?: FitSelection) => void
 ) {
-	const menu = element<HTMLSelectElement>(doc, 'model');
-	const recipes: ModelPage['recipes'] = menu.dataset.recipes
-		? JSON.parse(menu.dataset.recipes)
+	const search = element<HTMLInputElement>(doc, 'model');
+	const choices: ModelChoice[] = JSON.parse(search.dataset.choices ?? '[]');
+	const recipes: ModelPage['recipes'] = search.dataset.recipes
+		? JSON.parse(search.dataset.recipes)
 		: [];
+	let current = restoreModel(site, choices, search.dataset.initial);
+	const display = setupModelSearch(
+		search,
+		element(doc, 'model-popup'),
+		element(doc, 'model-options'),
+		element(doc, 'model-status'),
+		choices,
+		(choice) => choose(choice)
+	);
 	const configurations = doc.querySelector<HTMLFieldSetElement>('#fit-configuration');
 	const options = configurations?.querySelectorAll('input');
 	const paste = element<HTMLButtonElement>(doc, 'paste');
@@ -363,26 +399,28 @@ function setupModelPicker(
 		if (configurations && options) {
 			let matched = false;
 			for (const option of options) {
-				option.checked = option.value === menu.value;
+				option.checked = option.value === current.value;
 				matched ||= option.checked;
 			}
 			configurations.hidden = !matched;
 		}
-		select(recipe ?? presetModel(menu.value), selection);
+		select(recipe ?? presetModel(current.value), selection);
 	};
-	const localRecipe = () => recipes.find(({ selection }) => selection === menu.value);
-	const choose = (userSelected = false) => {
+	const localRecipe = () => recipes.find(({ selection }) => selection === current.value);
+	const choose = (choice: ModelChoice, userSelected = true) => {
+		current = choice;
+		display(choice);
 		if (userSelected) {
-			saveModel(site, menu);
+			saveModel(site, choice.id);
 		}
-		const featured = URL.canParse(menu.value);
-		form.hidden = !!menu.value && !featured;
+		const isRecipe = URL.canParse(choice.value);
+		form.hidden = !!choice.value && !isRecipe;
 		paste.hidden = !form.hidden;
 		const local = localRecipe();
 		const source = local ? 'recipe' : 'preset';
 		clear(userSelected ? source : undefined, local?.recipe);
-		if (featured) {
-			repo.value = menu.value;
+		if (isRecipe) {
+			repo.value = choice.value;
 			if (!local) {
 				form.requestSubmit();
 			}
@@ -391,32 +429,37 @@ function setupModelPicker(
 		}
 	};
 	const editModel = () => {
-		if (!menu.value) {
+		if (!current.value) {
 			clear();
 			return;
 		}
-		menu.value = '';
-		choose(true);
+		choose(CUSTOM_MODEL);
 	};
 	paste.addEventListener('click', editModel);
 	repo.addEventListener('input', editModel);
-	menu.addEventListener('change', () => choose(true));
 	for (const option of options ?? []) {
-		option.addEventListener('change', () => {
-			menu.value = option.value;
-			choose(true);
-		});
+		const choice = choices.find(({ value }) => value === option.value);
+		if (choice) {
+			option.addEventListener('change', () => choose(choice));
+		}
 	}
 	const invalid = (message: string) => {
 		repo.setAttribute('aria-invalid', 'true');
 		repo.setAttribute('aria-describedby', status.id);
 		status.textContent = message;
 	};
-	const showError = (message: string) => {
+	const showError = (message: string, recipe?: RecipeLink) => {
 		if (LOOKUP_ERRORS.has(message)) {
 			status.textContent = message;
 		} else {
 			invalid(message);
+		}
+		if (recipe?.engine === 'vLLM') {
+			const link = doc.createElement('a');
+			link.href = recipe.page.href;
+			link.className = 'underline underline-offset-4';
+			link.textContent = 'Open the original vLLM recipe';
+			status.append(' ', link);
 		}
 	};
 	repo.addEventListener('invalid', () => {
@@ -438,33 +481,32 @@ function setupModelPicker(
 			return;
 		}
 		if (localRecipe()) {
-			choose(true);
+			choose(current);
 			return;
 		}
 		clear();
-		const current = version;
+		const requestVersion = version;
 		button.disabled = true;
 		status.textContent = recipe ? `Loading ${recipe.engine} recipe…` : 'Loading model details…';
 		const source = recipe ? 'recipe' : 'hugging_face';
 		analytics.lookup(source, 'started');
-		// A pinned boot file is keyed by recipe ID, not by SGLang variant.
-		const example = menu.value === input && !recipe?.page.hash;
+		// A pinned boot file is keyed by recipe ID, not by variant.
+		const example = current.value === input && !recipe?.page.hash && !current.live;
 		const result = await lookupModel(site, form, id, example, recipe?.page);
-		if (current !== version) {
+		if (requestVersion !== version) {
 			return;
 		}
 		button.disabled = false;
 		if (typeof result === 'string') {
 			analytics.lookup(source, result === RATE_LIMIT ? 'rate_limited' : 'error');
-			showError(result);
+			showError(result, recipe);
 			return;
 		}
 		status.textContent = '';
 		analytics.lookup(source, 'success');
 		select(result, source);
 	});
-	restoreModel(site, menu);
-	choose();
+	choose(current, false);
 }
 
 function setChoice(doc: Document, name: string, value?: string) {
@@ -626,18 +668,25 @@ export function initializeModelFit(doc: Document) {
 		}
 		showCheckpoint(doc, model);
 		const isRecipe = !!model && 'commands' in model;
+		const weightsOnly = !!model && 'weightBytes' in model;
+		const fixed = isRecipe || weightsOnly;
 		element(doc, 'recipe').hidden = !isRecipe;
 		element(doc, 'recipe-instructions').hidden = !isRecipe;
-		element(doc, 'settings').hidden = isRecipe;
-		element(doc, 'estimate').hidden = isRecipe;
-		selected = isRecipe ? undefined : model;
+		element(doc, 'weights-only').hidden = !weightsOnly;
+		element(doc, 'settings').hidden = fixed;
+		element(doc, 'estimate').hidden = fixed;
+		selected = fixed ? undefined : model;
 		element<HTMLAnchorElement>(doc, 'demo').href = demoPath(selected?.id);
-		if (isRecipe) {
+		if (fixed) {
 			element(doc, 'actions').hidden = true;
 			latest = undefined;
 			element(doc, 'result').hidden = false;
 			element(doc, 'wait').hidden = true;
-			renderRecipe(doc, model);
+			if (isRecipe) {
+				renderRecipe(doc, model);
+			} else {
+				renderWeightsOnly(doc, model);
+			}
 			return;
 		}
 		updateOptions(model);

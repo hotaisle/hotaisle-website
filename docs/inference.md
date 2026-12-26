@@ -23,9 +23,13 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 
 ## Serving recipes
 
-Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by checkpoint. Each guide opens Will it fit? with that model selected. Adjust the estimate or switch between available recipes on the same page.
+Search the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by name, publisher or engine. Recent models appear first, based on when their Hugging Face repositories were created. Browse by family below them. Each guide opens Will it fit? with that model selected.
 
-Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit?model=custom) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
+Use **Search models** to pick a memory estimate or a recipe, or [paste a model page URL](https://hotaisle.xyz/will-it-fit?model=custom). Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
+
+We verified that [Qwen4 35B A3B](https://hotaisle.xyz/will-it-fit/qwen4-35b-a3b) answered a chat request on one MI300X with BF16 weights and an 8,192-token context window. The `--monokernel` decoder in [vLLM’s recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16) requires `gfx950`, but MI300X uses `gfx942`. Our command pins a newer ROCm image and uses the Python frontend without MXFP4 conversion or speculative decoding.
+
+Recipes marked **Live** load the selected variant from vLLM when you choose it. Review the commands before running them. Live recipes don’t get cloud-init files. Run `bun run generate:vllm` to refresh the available models and release dates.
 
 For SGLang recipes such as DeepSeek R1 0528 FP8, run the Docker command over SSH. It pulls an [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu) with SGLang installed and starts the model. Leave it running and use the check command in a second SSH session. LFM3 requires a source build instead.
 

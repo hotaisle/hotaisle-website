@@ -6,6 +6,7 @@ import type { SearchResult } from '@/lib/search.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { vllmExample } from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
+import { LIVE_VLLM_RECIPES } from '@/lib/vllm-catalog.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
 import { loadSglangRecipe } from '@/worker/sglang-recipes.ts';
 
@@ -110,3 +111,14 @@ export const MODEL_SEARCH_PAGES: SearchResult[] = MODEL_PAGES.map(
 		url,
 	})
 );
+
+for (const { checkpoint, label, model } of LIVE_VLLM_RECIPES) {
+	MODEL_SEARCH_PAGES.push({
+		category: 'Recipe',
+		description: `Load the live vLLM recipe for ${checkpoint} on MI300X.`,
+		searchText: label.replaceAll('-', ' '),
+		title: label,
+		type: 'Model',
+		url: `/will-it-fit?model=${model}`,
+	});
+}

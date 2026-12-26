@@ -1,4 +1,5 @@
 /// <reference types="bun-types" />
+
 import { describe, expect, setSystemTime, test } from 'bun:test';
 import { spawnSync, YAML } from 'bun';
 import { DOMRect, Window } from 'happy-dom';
@@ -10,6 +11,7 @@ import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
 import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
+import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
@@ -504,6 +506,14 @@ describe('Model fit Worker', () => {
 	);
 });
 
+function modelChoice(value: string) {
+	const choice = MODEL_CHOICES.find((entry) => entry.value === value);
+	if (!choice) {
+		throw new Error(`Missing model choice for ${value}`);
+	}
+	return choice;
+}
+
 function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: ModelPage) {
 	const path = guide?.url ?? '/will-it-fit';
 	const site = new Window({ url: standalone ? `${ORIGIN}${path}${suffix}` : `${ORIGIN}/` });
@@ -547,8 +557,19 @@ function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: 
 		return node;
 	};
 	const change = (id: string, value: string, event = 'input') => {
-		field(id).value = value;
-		field(id).dispatchEvent(new site.Event(event, { bubbles: true }) as unknown as Event);
+		const choice = id === 'model' && event === 'change' ? modelChoice(value) : undefined;
+		const input = field(id);
+		input.value = choice?.label ?? value;
+		input.dispatchEvent(
+			new site.Event(choice ? 'input' : event, { bubbles: true }) as unknown as Event
+		);
+		if (choice) {
+			const option = doc.querySelector<HTMLElement>(`[id="fit-option-${choice.id}"]`);
+			if (!option || option.hidden) {
+				throw new Error(`No search result for ${value}`);
+			}
+			option.click();
+		}
 	};
 	const submit = () =>
 		field('lookup').dispatchEvent(
@@ -890,6 +911,57 @@ describe('Will it fit? command parameters', () => {
 	});
 });
 
+describe('Will it fit? model search', () => {
+	test('matches a full checkpoint ID and an engine or estimate without requesting anything while typing', async () => {
+		const { field, change, calls, site } = page();
+		try {
+			const input = field('model');
+			input.focus();
+			change('model', 'QWEN/Qwen3-8b estimate');
+			expect(input.getAttribute('aria-activedescendant')).toBe('fit-option-qwen3-8b');
+			expect(site.location.search).toBe('');
+			input.dispatchEvent(
+				new site.KeyboardEvent('keydown', { key: 'Enter' }) as unknown as Event
+			);
+			expect(input.getAttribute('aria-expanded')).toBe('false');
+			expect(field('name').textContent).toBe('Qwen/Qwen3-8B');
+			expect(site.location.search).toBe('?model=qwen3-8b');
+			expect(calls).toHaveLength(0);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('navigates only matching models and restores the previous choice when a search is canceled', async () => {
+		const { field, change, calls, doc, site } = page();
+		try {
+			const input = field('model');
+			const selected = input.value;
+			const press = (key: string) =>
+				input.dispatchEvent(new site.KeyboardEvent('keydown', { key }) as unknown as Event);
+			input.focus();
+			change('model', 'qwen3 SGLang');
+			const results = doc.querySelectorAll('[role="option"]:not([hidden])');
+			expect(results[1].textContent).toContain('SGLang');
+			press('ArrowDown');
+			expect(input.getAttribute('aria-activedescendant')).toBe(results[1].id);
+			press('ArrowUp');
+			expect(input.getAttribute('aria-activedescendant')).toBe(results[0].id);
+			change('model', 'nonexistent checkpoint');
+			expect(field('model-options').hidden).toBe(true);
+			expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+			press('Enter');
+			press('Escape');
+			expect(field('model-popup').hidden).toBe(true);
+			expect(input.value).toBe(selected);
+			expect(site.location.search).toBe('');
+			expect(calls).toHaveLength(0);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
+
 describe('Will it fit? model links', () => {
 	test.each(MODEL_PAGES)('opens $slug on its own checkpoint without a lookup', async (guide) => {
 		const { field, doc, calls, site, change } = page(undefined, true, '', guide);
@@ -897,7 +969,9 @@ describe('Will it fit? model links', () => {
 			const { checkpoint, estimate, recipes } = guide;
 			expect(field('name').textContent).toBe(checkpoint);
 			expect(field('name').getAttribute('href')).toBe(`https://huggingface.co/${checkpoint}`);
-			expect(field('model').value).toBe(estimate ? checkpoint : recipes[0].selection);
+			expect(field('model').value).toBe(
+				modelChoice(estimate ? checkpoint : recipes[0].selection).label
+			);
 			expect(field('estimate').hidden).toBe(!estimate);
 			expect(field('recipe').hidden).toBe(!!estimate);
 			if (estimate) {
@@ -909,7 +983,7 @@ describe('Will it fit? model links', () => {
 				expect(field('total').textContent).not.toBe(total);
 			}
 			for (const { recipe, selection } of recipes) {
-				if (selection !== field('model').value) {
+				if (selection !== field('repo').value) {
 					const option = Array.from(
 						doc.querySelectorAll<HTMLInputElement>('input[name="configuration"]')
 					).find((input) => input.value === selection);
@@ -986,7 +1060,7 @@ describe('Will it fit? model links', () => {
 			1,
 			'sglang-qwen3-coder-next-fp8',
 		],
-	] as const)('reloads %s from the dropdown', async (model, expected, requests, id) => {
+	] as const)('reloads %s from the search picker', async (model, expected, requests, id) => {
 		const original = page(undefined, true, '?source=guide');
 		const { location, history } = original.site;
 		const entries = history.length;
@@ -1007,7 +1081,7 @@ describe('Will it fit? model links', () => {
 			if (requests) {
 				await settled();
 			}
-			expect(field('model').value).toBe(model);
+			expect(field('model').value).toBe(modelChoice(model).label);
 			expect(field('name').textContent).toBe(expected);
 			expect(calls).toHaveLength(requests);
 			if (model.includes('#quantization=fp8')) {
@@ -1020,7 +1094,7 @@ describe('Will it fit? model links', () => {
 	});
 
 	test.each([
-		['#model=Qwen%2FQwen3-8B', 'Qwen/Qwen3-8B', 'qwen3-8b'],
+		['#model=Qwen%2FQwen3-8B', 'Qwen3-8B', 'qwen3-8b'],
 		['#serving-recipes', '', 'custom'],
 	])('upgrades shared links using %s', async (hash, selection, id) => {
 		const { field, site } = page(undefined, true, hash);
@@ -1103,7 +1177,7 @@ describe('Will it fit? analytics', () => {
 					}
 				},
 			});
-			doc.body.innerHTML = '<select id="fit-model"></select>';
+			doc.body.innerHTML = '<input id="fit-model" />';
 			if (!doc.defaultView) {
 				throw new Error('Missing window');
 			}
@@ -1806,6 +1880,90 @@ describe('MI300X SGLang recipes', () => {
 });
 
 describe('MI300X vLLM recipes', () => {
+	test('uses the tested Qwen4 BF16 launch instead of the upstream gfx950 decoder on MI300X', async () => {
+		const { site, field, change, settled } = page();
+		try {
+			const url = `${VLLM_ORIGIN}/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16`;
+			change('model', url, 'change');
+			await settled();
+			expect(field('source').getAttribute('href')).toBe(url);
+			expect(field('title').textContent).toContain('1 × MI300X');
+			expect(field('trust').hidden).toBe(false);
+			expect(field('recipe-note').textContent).toContain(
+				'tested text generation on one MI300X'
+			);
+			const command = field('serve').textContent;
+			expect(command).toContain('vllm/vllm-openai-rocm@sha256:');
+			expect(command).toContain('serve Qwen/Qwen4-35B-A3B');
+			expect(command).toContain('--max-model-len 8192');
+			expect(command).toContain('--reasoning-parser qwen4');
+			expect(command).not.toContain('VLLM_USE_RUST_FRONTEND');
+			expect(command).not.toContain('--monokernel');
+			expect(command).not.toContain('--quantization');
+			expect(command).not.toContain('--speculative-config');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('a live variant of a reviewed recipe reloads without using the pinned FP8 boot file', async () => {
+		const id = 'Qwen/Qwen3.8-27B';
+		const url = `${VLLM_ORIGIN}/${id}?hardware=mi300x&variant=default`;
+		const fetchRecipe = () =>
+			Promise.resolve(
+				Response.json({
+					...RECIPE,
+					hf_id: id,
+					selection: { ...RECIPE.selection, variant: 'default' },
+					argv: ['vllm', 'serve', id],
+				})
+			);
+		const original = page(fetchRecipe);
+		let query: string;
+		try {
+			original.change('model', url, 'change');
+			await original.settled();
+			query = original.site.location.search;
+			expect(original.field('name').textContent).toBe(id);
+		} finally {
+			await original.site.happyDOM.close();
+		}
+		const { site, field, settled } = page(fetchRecipe, true, query);
+		try {
+			await settled();
+			expect(field('repo').value).toBe(url);
+			expect(field('model').value).toContain('Qwen3.8-27B');
+			expect(field('name').textContent).toBe(id);
+			expect(field('serve').textContent).not.toContain(`${id}-FP8`);
+			expect(field('cloud-init').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('links to the source instead of serving a substituted variant', async () => {
+		const id = 'Qwen/Qwen3.8-27B';
+		const url = `${VLLM_ORIGIN}/${id}?hardware=mi300x&variant=default`;
+		const { site, field, change, settled } = page(() =>
+			Promise.resolve(
+				Response.json({
+					...RECIPE,
+					hf_id: id,
+					selection: { ...RECIPE.selection, variant: 'fp8' },
+				})
+			)
+		);
+		try {
+			change('model', url, 'change');
+			await settled();
+			expect(field('lookup-status').textContent).toContain('substituted');
+			expect(field('lookup-status').querySelector('a')?.href).toBe(url);
+			expect(field('recipe').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('loads the configured Inkling recipe, not a memory estimate, and copies intact arguments', async () => {
 		const urls: string[] = [];
 		const { site, field, change, submit, settled } = page((url) => {
@@ -1863,6 +2021,7 @@ describe('MI300X vLLM recipes', () => {
 				Response.json({
 					...RECIPE,
 					hf_id: 'zai-org/GLM-5.2',
+					selection: { ...RECIPE.selection, variant: 'default' },
 					env: { VLLM_ROCM_USE_AITER: '1' },
 					argv: [
 						'vllm',
@@ -2091,8 +2250,71 @@ describe('MI300X vLLM recipes', () => {
 		expect(urls).toEqual([`https://recipes.vllm.ai/${INKLING}.json?hardware=mi300x`]);
 	});
 
-	test('keeps Omni commands local without inventing a GPU count', async () => {
-		const model = 'Qwen/Qwen-Image';
+	test('respects explicit Omni GPU counts and keeps quoted JSON a single argument', async () => {
+		const model = 'MiniMaxAI/MiniMax-H3-Image';
+		const config = '{"mode":"layer","components":["dit","text_encoder"]}';
+		const response = await handleModelFit(
+			request({ recipe: `${VLLM_ORIGIN}/${model}?hardware=mi300x&variant=dlo` }),
+			lookupBindings(),
+			() =>
+				Promise.resolve(
+					Response.json({
+						hf_id: model,
+						hardware: 'mi300x',
+						selection: { hardware: 'mi300x', variant: 'dlo' },
+						task: 't2i',
+						env: {},
+						command: `vllm serve ${model} --num-gpus 1 --diffusion-offload-config '${config}' --omni`,
+					})
+				)
+		);
+		expect(await response.json()).toMatchObject({
+			recipe: {
+				gpus: 1,
+				commands: [expect.stringContaining(`--diffusion-offload-config '${config}'`)],
+			},
+		});
+	});
+
+	test.each([
+		['/path/to/MiniMax-H3', 200],
+		['/path/to/another-model', 422],
+		['/var/private', 422],
+	] as const)('handles the Omni model directory %s', async (path, status) => {
+		const model = 'MiniMaxAI/MiniMax-H3';
+		const response = await handleModelFit(
+			request({ recipe: `${VLLM_ORIGIN}/${model}?hardware=mi300x&variant=default` }),
+			lookupBindings(),
+			() =>
+				Promise.resolve(
+					Response.json({
+						hf_id: model,
+						hardware: 'mi300x',
+						selection: { hardware: 'mi300x', variant: 'default' },
+						task: 't2va',
+						env: {},
+						command: `vllm serve ${path} --trust-remote-code --num-gpus 4 --omni`,
+					})
+				)
+		);
+		expect(response.status).toBe(status);
+		if (status === 200) {
+			expect(await response.json()).toMatchObject({
+				recipe: {
+					checkpoint: model,
+					gpus: 4,
+					trustRemoteCode: true,
+					note: expect.stringContaining(`hf download ${model} --local-dir ./MiniMax-H3`),
+					commands: [expect.stringContaining('vllm serve ./MiniMax-H3')],
+				},
+			});
+		}
+	});
+
+	test.each([
+		{ model: 'Qwen/Qwen-Image', task: 't2i' },
+		{ model: 'GensPI/Vidu-S3', task: null },
+	])('keeps $model local without inventing an Omni GPU count', async ({ model, task }) => {
 		const response = await handleModelFit(
 			request({ recipe: `https://recipes.vllm.ai/${model}` }),
 			lookupBindings(),
@@ -2101,8 +2323,8 @@ describe('MI300X vLLM recipes', () => {
 					Response.json({
 						hf_id: model,
 						hardware: 'mi300x',
-						selection: { hardware: 'mi300x', task: 't2i' },
-						task: 't2i',
+						selection: { hardware: 'mi300x', task },
+						task,
 						env: {},
 						command: `vllm serve ${model} \\\n  --omni`,
 					})
@@ -2217,6 +2439,40 @@ describe('Model fit page to Worker', () => {
 		}
 	});
 
+	test('shows Hy4.1-flash weights without claiming a fit or offering a launch', async () => {
+		const { site, field, change, submit, settled } = page(hyFlashHub);
+		try {
+			field('paste').click();
+			change('repo', `https://huggingface.co/${HY_FLASH}`);
+			submit();
+			await settled();
+			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
+			expect(field('lookup-status').textContent).toBe('');
+			expect(field('result').hidden).toBe(false);
+			expect(field('name').textContent).toBe(HY_FLASH);
+			expect(field('title').textContent).toBe('440.5 GB of model weights');
+			expect(field('terms').textContent).toContain('MI300X compatibility: unverified');
+			expect(field('rate').textContent).toBe('');
+			expect(field('weights-only').hidden).toBe(false);
+			expect(field('settings').hidden).toBe(true);
+			expect(field('estimate').hidden).toBe(true);
+			expect(field('recipe').hidden).toBe(true);
+			expect(field('command-copy').dataset.copyCommandText).toBe('');
+			expect(field('cloud-init').hidden).toBe(true);
+			expect(field('cloud-view').hasAttribute('href')).toBe(false);
+			expect(field('actions').hidden).toBe(true);
+
+			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(field('weights-only').hidden).toBe(true);
+			expect(field('settings').hidden).toBe(false);
+			expect(field('estimate').hidden).toBe(false);
+			expect(field('command').textContent).toContain('vllm serve Qwen/Qwen3-8B');
+			expect(field('cloud-init').hidden).toBe(false);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('sizes NemoChonk text inference without offering an unverified launch', async () => {
 		const lookup = nativeHub(PARAMS, [
 			...SHARDS,
@@ -2269,6 +2525,7 @@ describe('Model fit page to Worker', () => {
 	test.each([
 		{ parameters: undefined },
 		{ parameters: null },
+		{ weightBytes: -1 },
 		{ headDim: undefined },
 		{ revision: 'main; echo not-a-revision' },
 		{ checkpoint: { precision: 'FP8' } },
