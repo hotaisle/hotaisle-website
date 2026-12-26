@@ -28,6 +28,7 @@
 }
 
 .fit-memory-bar,
+.fit-setting-heading,
 .fit-command {
 	--interest-delay: 100ms 150ms;
 }
@@ -59,12 +60,15 @@
 }
 
 .fit-command [popover] {
-	position: fixed;
 	inset: 100% auto auto 0;
+	margin: 0;
+}
+
+:is(.fit-command, .fit-setting-heading) [popover] {
+	position: fixed;
 	width: min(22rem, 100vw - 2rem);
 	max-height: 40dvh;
 	padding: 0.875rem 1rem;
-	margin: 0;
 	overflow: auto;
 	overscroll-behavior: contain;
 	font-size: 0.875rem;
@@ -92,7 +96,7 @@
 }
 
 @supports (position-area: block-start) {
-	.fit-memory-bar [popover] {
+	:is(.fit-memory-bar, .fit-setting-heading) [popover] {
 		inset: auto;
 		margin: 0 0.5rem;
 		position-area: block-start;
@@ -101,7 +105,8 @@
 }
 
 @supports not selector(:popover-open) {
-	:is(.fit-memory-bar, .fit-command) [popover]:not(.\:popover-open) {
+	:is(.fit-memory-bar, .fit-setting-heading, .fit-command)
+		[popover]:not(.\:popover-open) {
 		display: none;
 	}
 }

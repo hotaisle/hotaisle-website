@@ -23,7 +23,7 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 
 Browse the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by checkpoint. Each guide opens Will it fit? with that model selected. Adjust the estimate or switch between available recipes on the same page.
 
-Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit#serving-recipes) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
+Pick a reviewed MI300X configuration from the [recipe menu](https://hotaisle.xyz/will-it-fit?model=custom) or paste a model page URL. Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
 
 For SGLang recipes such as DeepSeek R1 0528 FP8, run the Docker command over SSH. It pulls an [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu) with SGLang installed and starts the model. Leave it running and use the check command in a second SSH session. LFM3 requires a source build instead.
 

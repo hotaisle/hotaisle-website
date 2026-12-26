@@ -1,13 +1,14 @@
 import '@/styles/model-fit.css';
-import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, CircleQuestionMark } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
+import { fitSelectionId } from '@/lib/fit-catalog.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
-import { demoLink, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
+import { demoPath, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
 import type { FitEstimate } from '@/lib/model-fit.ts';
 import {
@@ -15,6 +16,7 @@ import {
 	DEFAULT_CONTEXT,
 	DEFAULT_FIT_SETTINGS,
 	DEFAULT_SEQUENCES,
+	ENGINES,
 	estimateFit,
 	formatGB,
 	MAX_SEQUENCES,
@@ -39,6 +41,41 @@ const MI300X_MODELS_URL =
 	'https://huggingface.co/models?other=mi300x&pipeline_tag=text-generation&library=safetensors';
 const [DEFAULT_MODEL] = FIT_MODELS;
 const DEFAULT_ESTIMATE = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
+const SETTINGS = {
+	model: {
+		label: 'Model',
+		help: 'Pick a model to estimate how much GPU memory it needs. Choose a vLLM or SGLang recipe for ready-to-run commands with preset settings.',
+	},
+	configuration: {
+		label: 'Configuration',
+		help: 'A recipe gives you launch commands for a specific engine and GPU count. When a memory estimate is available, you can also try different settings to see what fits.',
+	},
+	repo: {
+		label: 'Hugging Face model ID or URL, vLLM or SGLang recipe URL',
+		help: 'Paste a Hugging Face ID like Qwen/Qwen3-8B or a link to the model page. For a recipe, paste the link to the specific recipe, not the search results.',
+	},
+	engine: {
+		label: 'Inference engine',
+		help: `Both run the model and serve replies. vLLM manages memory in blocks to reduce waste. SGLang can reuse work when prompts start with the same instructions. Our estimate reserves ${formatGB(ENGINES.vllm.reserve)} per GPU for vLLM and ${formatGB(ENGINES.sglang.reserve)} for SGLang.`,
+	},
+	precision: {
+		label: 'Weight precision',
+		help: 'Weights are the numbers a model learns during training. FP8 uses roughly half as much memory for weights as BF16, so you may need fewer GPUs. BF16 keeps more detail, which can help preserve answer quality.',
+	},
+	context: {
+		label: 'Context per request',
+		help: 'Your prompt, chat history and reply share one token budget. With 8,192 tokens, a 6,000-token input leaves 2,192 for the reply. A longer context needs more GPU memory.',
+	},
+	sequences: {
+		label: 'Concurrent requests',
+		help: 'How many requests the model handles at once. Each needs memory for its own context. If you’re trying one chat at a time, start with 1.',
+	},
+	node: {
+		label: 'Machine',
+		help: 'This model runs across multiple machines. Select each machine to see its command. Run the head node command on the first machine and each worker command on its own machine.',
+	},
+};
+
 const SEGMENTS = [
 	[
 		'weights',
@@ -85,18 +122,58 @@ function SelectField({
 	);
 }
 
+function SettingHeading({
+	name,
+	className = 'text-lg font-semibold',
+	group = false,
+}: {
+	name: keyof typeof SETTINGS;
+	className?: string;
+	group?: boolean;
+}) {
+	const { label, help } = SETTINGS[name];
+	const helpId = `fit-help-${name}`;
+	const labelId = `fit-label-${name}`;
+	return (
+		<span className={`fit-setting-heading flex items-center gap-1 ${className}`}>
+			{group ? (
+				<span id={labelId}>{label}</span>
+			) : (
+				<label htmlFor={`fit-${name}`} id={labelId}>
+					{label}
+				</label>
+			)}
+			<button
+				aria-describedby={helpId}
+				aria-expanded="false"
+				aria-label={`Help with ${label}`}
+				className="text-muted-foreground hover:text-hot-orange-contrast aria-expanded:text-hot-orange-contrast focus-visible:outline-hot-orange-contrast inline-flex size-6 shrink-0 cursor-help items-center justify-center [interest-delay:var(--interest-delay)] focus-visible:outline-2 pointer-coarse:size-11"
+				{...{ interestfor: helpId }}
+				popoverTarget={helpId}
+				popoverTargetAction="show"
+				type="button"
+			>
+				<CircleQuestionMark aria-hidden="true" size={16} />
+			</button>
+			<span className="font-normal" id={helpId} popover="hint" role="tooltip">
+				{help}
+			</span>
+		</span>
+	);
+}
+
 function ChoiceGroup({
 	name,
-	label,
 	options,
 }: {
-	name: string;
-	label: string;
+	name: 'configuration' | 'engine' | 'precision';
 	options: readonly [string, string, string?][];
 }) {
 	return (
-		<fieldset className="mt-6 min-w-0" id={`fit-${name}`}>
-			<legend className="text-lg font-semibold">{label}</legend>
+		<fieldset aria-labelledby={`fit-label-${name}`} className="mt-6 min-w-0" id={`fit-${name}`}>
+			<legend>
+				<SettingHeading group name={name} />
+			</legend>
 			<p className="text-muted-foreground mt-2" hidden id={`fit-${name}-fixed`} />
 			<div className="mt-2 grid grid-cols-2 gap-2" id={`fit-${name}-options`}>
 				{options.map(([value, text, id = value]) => (
@@ -137,9 +214,7 @@ function GuideConfigurations({ guide }: { guide: ModelPage }) {
 	for (const { selection, recipe } of guide.recipes) {
 		options.push([selection, `${recipe.engine} recipe`, `${recipe.engine}-option`]);
 	}
-	return options.length > 1 ? (
-		<ChoiceGroup label="Configuration" name="configuration" options={options} />
-	) : null;
+	return options.length > 1 ? <ChoiceGroup name="configuration" options={options} /> : null;
 }
 
 function ModelChoices({
@@ -150,16 +225,13 @@ function ModelChoices({
 	initial: ReturnType<typeof initialSelection>;
 }) {
 	const { model, recipe, selection } = initial;
-	const demo = demoLink(model?.id);
 	return (
-		<div className="flex min-w-0 flex-col self-stretch">
+		<div className="flex min-w-0 flex-col">
 			<div
 				className="flex flex-wrap items-center justify-between gap-x-2"
 				id="fit-model-label"
 			>
-				<label className="text-lg font-semibold" htmlFor="fit-model">
-					Model
-				</label>
+				<SettingHeading name="model" />
 				<button className={LINK} hidden={!!recipe} id="fit-paste" type="button">
 					Paste a model or recipe URL
 				</button>
@@ -171,7 +243,7 @@ function ModelChoices({
 				name="model"
 			>
 				{FIT_MODELS.map(({ id }) => (
-					<option key={id} value={id}>
+					<option data-model={fitSelectionId(id)} key={id} value={id}>
 						{id.split('/')[1]}
 					</option>
 				))}
@@ -179,7 +251,7 @@ function ModelChoices({
 					{Object.entries(vllm.recipes).map(([id, example]) => {
 						const { checkpoint, url } = vllmExample(id, example);
 						return (
-							<option key={id} value={url}>
+							<option data-model={fitSelectionId(url)} key={id} value={url}>
 								{checkpoint.split('/')[1]}
 							</option>
 						);
@@ -187,25 +259,25 @@ function ModelChoices({
 				</optgroup>
 				<optgroup label="SGLang recipes for MI300X">
 					{SGLANG_EXAMPLES.map(({ url, label }) => (
-						<option key={url} value={url}>
+						<option data-model={fitSelectionId(url)} key={url} value={url}>
 							{label}
 						</option>
 					))}
 				</optgroup>
-				<option value="">Other model or recipe…</option>
+				<option data-model="custom" value="">
+					Other model or recipe…
+				</option>
 			</SelectField>
 			{!!guide && <GuideConfigurations guide={guide} />}
 			<form
 				action={MODEL_LOOKUP_PATH}
-				aria-labelledby="fit-lookup-label"
+				aria-labelledby="fit-label-repo"
 				className="mt-6"
 				hidden={!recipe}
 				id="fit-lookup"
 				method="post"
 			>
-				<label className="font-semibold" htmlFor="fit-repo" id="fit-lookup-label">
-					Hugging Face model ID or URL, vLLM or SGLang recipe URL
-				</label>
+				<SettingHeading className="font-semibold" name="repo" />
 				<div className="mt-2 flex flex-wrap gap-2">
 					<input
 						aria-invalid="false"
@@ -235,7 +307,6 @@ function ModelChoices({
 			<RecipeInstructions recipe={recipe} />
 			<div hidden={!!recipe} id="fit-settings">
 				<ChoiceGroup
-					label="Inference engine"
 					name="engine"
 					options={[
 						['vllm', 'vLLM'],
@@ -243,16 +314,13 @@ function ModelChoices({
 					]}
 				/>
 				<ChoiceGroup
-					label="Weight precision"
 					name="precision"
 					options={[
 						['bf16', 'BF16 · 16 bit'],
 						['fp8', 'FP8 · 8 bit'],
 					]}
 				/>
-				<label className="mt-6 block text-lg font-semibold" htmlFor="fit-context">
-					Context per request
-				</label>
+				<SettingHeading className="mt-6 text-lg font-semibold" name="context" />
 				<SelectField
 					className="mt-2"
 					defaultValue={DEFAULT_CONTEXT}
@@ -265,10 +333,8 @@ function ModelChoices({
 						</option>
 					))}
 				</SelectField>
-				<div className="mt-6 flex items-baseline justify-between gap-3">
-					<label className="text-lg font-semibold" htmlFor="fit-sequences">
-						Concurrent requests
-					</label>
+				<div className="mt-6 flex items-center justify-between gap-3">
+					<SettingHeading name="sequences" />
 					<span className="text-hot-orange-contrast font-mono text-xl" id="fit-count">
 						{DEFAULT_SEQUENCES}
 					</span>
@@ -284,30 +350,28 @@ function ModelChoices({
 				/>
 				<div
 					aria-hidden="true"
-					className="text-muted-foreground mb-8 flex justify-between font-mono text-sm"
+					className="text-muted-foreground flex justify-between font-mono text-sm"
 				>
 					<span>1</span>
 					<span>{MAX_SEQUENCES}</span>
 				</div>
 			</div>
-			<AppLink className={`${BUTTON} mt-auto py-2`} href={demo.href} id="fit-demo">
-				<span className="text-center text-balance" id="fit-demo-name">
-					{demo.label}
-				</span>
-				<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
-			</AppLink>
 		</div>
 	);
 }
 
 function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 	return (
-		<div className="mt-6 mb-8" hidden={!recipe} id="fit-recipe-instructions">
+		<div className="mt-6" hidden={!recipe} id="fit-recipe-instructions">
 			<h3 className="text-xl font-semibold" id="fit-recipe-heading">
 				{recipe ? `Run the ${recipe.engine} recipe` : ''}
 			</h3>
 			<RecipeGuidance recipe={recipe} />
+			<p className="mt-3" id="fit-billing">
+				Confirm the price before renting. Release the machine to stop billing.
+			</p>
 			<a
+				aria-describedby="fit-billing"
 				className={`${BUTTON} mt-5 py-3`}
 				href="https://console.hotaisle.app"
 				id="fit-console"
@@ -316,9 +380,6 @@ function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 			>
 				Open Hot Aisle web console <ArrowRight aria-hidden="true" size={18} />
 			</a>
-			<p className="mt-3">
-				Confirm the price before renting. Release the machine to stop billing.
-			</p>
 		</div>
 	);
 }
@@ -346,8 +407,7 @@ function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 					original recipe
 					<span className="sr-only"> (opens in a new tab)</span>
 				</a>{' '}
-				and the model license. This setup uses the network to download weights. It’s not an
-				offline demo.
+				and the model license.
 			</p>
 			<p className="mt-3" hidden={!recipe?.trustRemoteCode} id="fit-trust">
 				This recipe runs code from the model repository. Only proceed if you trust the
@@ -484,15 +544,10 @@ function RecipeCommands({ initial }: { initial: ReturnType<typeof initialSelecti
 	const cluster = !!recipe && recipe.commands.length > 1;
 	return (
 		<div className="pb-3" hidden={!recipe} id="fit-recipe">
-			<label
-				className="mt-4 block font-medium"
-				hidden
-				htmlFor="fit-node"
-				id="fit-node-picker"
-			>
-				Machine
+			<div className="mt-4" hidden id="fit-node-picker">
+				<SettingHeading className="font-medium" name="node" />
 				<SelectField className="mt-2" id="fit-node" />
-			</label>
+			</div>
 			<CommandBlock
 				command={recipe?.commands[0] ?? ''}
 				id="fit-serve"
@@ -593,8 +648,15 @@ export function ModelFit({
 					)}
 				</Title>
 				<p className="text-muted-foreground mt-4 text-lg">
-					Estimate memory and cost for a Hugging Face model, or run a vLLM or SGLang
-					recipe on MI300X.
+					Each AMD MI300X has 192 GB of memory. The GPU needs room for the model itself
+					and for keeping track of your prompts and replies. That’s why summarizing a long
+					report or handling several chats at once takes more memory than answering a
+					quick question.
+				</p>
+				<p className="text-muted-foreground mt-4 text-lg">
+					Pick a model below or paste a Hugging Face link. We’ll estimate how many GPUs
+					you’ll need and what they’d cost per hour. Already have a vLLM or SGLang recipe?
+					Paste its link to get the commands to run it on Hot Aisle.
 				</p>
 				<noscript>
 					{guide?.estimate ? (
@@ -774,6 +836,16 @@ export function ModelFit({
 								</div>
 							</div>
 						</div>
+					</div>
+					<div className="mt-6 flex justify-end">
+						<AppLink
+							className={`${BUTTON} w-full py-2 text-center sm:w-auto`}
+							href={demoPath(model?.id)}
+							id="fit-demo"
+						>
+							Run a demo with Hot Aisle
+							<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
+						</AppLink>
 					</div>
 				</div>
 			</div>

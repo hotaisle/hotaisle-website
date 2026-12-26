@@ -16,7 +16,7 @@ import {
 	presetModel,
 	repositoryId,
 } from '@/lib/fit-models.ts';
-import { demoLink } from '@/lib/inference-recipes.ts';
+import { demoPath } from '@/lib/inference-recipes.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
 import { contextOptions, DEFAULT_CONTEXT, estimateFit, formatGB } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
@@ -101,12 +101,6 @@ function element<T extends HTMLElement = HTMLElement>(doc: Document, id: string)
 		throw new Error(`Missing model calculator element: ${id}`);
 	}
 	return node;
-}
-
-function setupMemoryHints(doc: Document) {
-	for (const key of MEMORY_KEYS) {
-		setupHint(element(doc, `bar-${key}`), element(doc, `hint-${key}`));
-	}
 }
 
 function renderMemory(doc: Document, fit: FitEstimate) {
@@ -296,6 +290,50 @@ async function lookupModel(
 	return failure;
 }
 
+function legacyModel(hash: string) {
+	if (hash === CUSTOM_MODEL_HASH) {
+		return '';
+	}
+	if (hash.startsWith('#model=')) {
+		return new URLSearchParams(hash.slice(1)).get('model') || null;
+	}
+	return null;
+}
+
+function saveModel(site: Window, menu: HTMLSelectElement) {
+	const id = menu.options[menu.selectedIndex]?.dataset.model;
+	if (!id) {
+		return;
+	}
+	const url = new URL(site.location.href);
+	url.searchParams.set('model', id);
+	if (legacyModel(url.hash) !== null) {
+		url.hash = '';
+	}
+	site.history.replaceState(site.history.state, '', url.href);
+}
+
+function restoreModel(site: Window, menu: HTMLSelectElement) {
+	const { hash, search } = site.location;
+	const id = new URLSearchParams(search).get('model');
+	const legacy = legacyModel(hash);
+	menu.value = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
+	if (id === null && legacy === null) {
+		return;
+	}
+	// Only a known picker option can trigger a lookup from a shared link.
+	for (const option of menu.options) {
+		const matches = id === null ? option.value === legacy : option.dataset.model === id;
+		if (matches) {
+			menu.value = option.value;
+			if (legacy !== null) {
+				saveModel(site, menu);
+			}
+			return;
+		}
+	}
+}
+
 function setupModelPicker(
 	doc: Document,
 	site: Window,
@@ -312,7 +350,7 @@ function setupModelPicker(
 	const form = element<HTMLFormElement>(doc, 'lookup');
 	const repo = element<HTMLInputElement>(doc, 'repo');
 	const status = element(doc, 'lookup-status');
-	const button = form.querySelector('button');
+	const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 	let version = 0;
 	const clear = (selection?: FitSelection, recipe?: ServingRecipe) => {
 		version += 1;
@@ -335,10 +373,7 @@ function setupModelPicker(
 	const localRecipe = () => recipes.find(({ selection }) => selection === menu.value);
 	const choose = (userSelected = false) => {
 		if (userSelected) {
-			const hash = menu.value
-				? `#${new URLSearchParams({ model: menu.value })}`
-				: CUSTOM_MODEL_HASH;
-			site.history.replaceState(site.history.state, '', hash);
+			saveModel(site, menu);
 		}
 		const featured = URL.canParse(menu.value);
 		form.hidden = !!menu.value && !featured;
@@ -428,13 +463,7 @@ function setupModelPicker(
 		analytics.lookup(source, 'success');
 		select(result, source);
 	});
-	const { hash } = site.location;
-	const initial = menu.querySelector('option[selected]')?.getAttribute('value') ?? menu.value;
-	// Only a known picker option can trigger a lookup from a shared link.
-	menu.value = new URLSearchParams(hash.slice(1)).get('model') ?? '';
-	if (!menu.value && hash !== CUSTOM_MODEL_HASH) {
-		menu.value = initial;
-	}
+	restoreModel(site, menu);
 	choose();
 }
 
@@ -557,7 +586,13 @@ export function initializeModelFit(doc: Document) {
 	const sglang = element<HTMLInputElement>(doc, 'sglang');
 	context.value = String(DEFAULT_CONTEXT);
 	const updateOptions = setupModelOptions(doc);
-	setupMemoryHints(doc);
+	const triggers = calculator.querySelectorAll<HTMLButtonElement>('button[popovertarget]');
+	for (const trigger of triggers) {
+		const hint = doc.querySelector<HTMLElement>(`#${trigger.getAttribute('popovertarget')}`);
+		if (hint) {
+			setupHint(trigger, hint);
+		}
+	}
 	const analytics = initializeFitAnalytics(calculator, site);
 	let selected: FitModel | undefined;
 	let latest: { fit: FitEstimate; engine: FitSettings['engine'] } | undefined;
@@ -596,9 +631,7 @@ export function initializeModelFit(doc: Document) {
 		element(doc, 'settings').hidden = isRecipe;
 		element(doc, 'estimate').hidden = isRecipe;
 		selected = isRecipe ? undefined : model;
-		const demo = demoLink(selected?.id);
-		element<HTMLAnchorElement>(doc, 'demo').href = demo.href;
-		element(doc, 'demo-name').textContent = demo.label;
+		element<HTMLAnchorElement>(doc, 'demo').href = demoPath(selected?.id);
 		if (isRecipe) {
 			element(doc, 'actions').hidden = true;
 			latest = undefined;

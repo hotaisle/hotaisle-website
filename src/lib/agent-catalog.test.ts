@@ -120,6 +120,12 @@ describe('Agent model catalog', () => {
 		}
 	});
 
+	test.each(['vllm', 'sglang'] as const)('links to the selected %s recipe for GLM', (engine) => {
+		expect(getRecipe('glm-5-2-fp8', engine).calculatorUrl).toBe(
+			`${FIT_ORIGIN}/will-it-fit?model=${engine}-glm-5-2-fp8`
+		);
+	});
+
 	test('keeps nondefault cookbook weights on a manual path, even with a preset', () => {
 		for (const model of [CODER, `${CODER}-FP8`]) {
 			const result = getRecipe(model, 'sglang');

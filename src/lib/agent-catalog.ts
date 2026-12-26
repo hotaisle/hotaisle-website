@@ -1,5 +1,5 @@
 import type { ModelPage } from '@/lib/fit-catalog.ts';
-import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
+import { fitSelectionId, MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import {
 	FIT_ORIGIN,
 	modelCloudInitPath,
@@ -74,8 +74,8 @@ function findModel(model: string) {
 	return CATALOG.find(({ info }) => info.slug === id || info.checkpoint.toLowerCase() === id);
 }
 
-const calculatorUrl = (model: string) =>
-	`${FIT_ORIGIN}/will-it-fit#${new URLSearchParams({ model })}`;
+const calculatorUrl = (selection: string) =>
+	`${FIT_ORIGIN}/will-it-fit?model=${fitSelectionId(selection)}`;
 
 function cloudInit(path: string, manual: boolean) {
 	return {
