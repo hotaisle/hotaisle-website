@@ -195,7 +195,7 @@ export TEAM_SLUG="your-team"
 curl -X 'POST' \
   "${API_BASE}/teams/${TEAM_SLUG}/virtual_machines/" \
   -H 'accept: application/json' \
-  -H "Authorization: Token ${API_TOKEN}" \
+  -H "Authorization: Bearer ${API_TOKEN}" \
   -H 'Content-Type: application/json' \
   -d '{
     "gpus": [
