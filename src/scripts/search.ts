@@ -9,7 +9,7 @@ interface ScoredSearchResult {
 	score: number;
 }
 
-const SEARCH_RESULT_CATEGORIES = new Set(['Page', 'Blog', 'Policy']);
+const SEARCH_RESULT_CATEGORIES = new Set(['Page', 'Blog', 'Policy', 'Recipe']);
 const SEARCH_UNAVAILABLE_MESSAGE = 'Search is temporarily unavailable.';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

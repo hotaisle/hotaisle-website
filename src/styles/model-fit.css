@@ -72,6 +72,11 @@
 	color: var(--background);
 	overflow-wrap: anywhere;
 	background: var(--foreground);
+	border: 1px solid var(--hot-orange);
+	border-radius: var(--radius);
+	box-shadow:
+		0 2px 6px rgb(0 0 0 / 0.2),
+		0 12px 28px rgb(0 0 0 / 0.24);
 }
 
 .fit-command [popover] p {

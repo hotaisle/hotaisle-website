@@ -2,7 +2,7 @@ import { RECIPES, recipePage } from '@/lib/inference-recipes.ts';
 import { MI300X_VM_PRICE } from '@/lib/pricing.ts';
 
 export interface SearchResult {
-	category: 'Page' | 'Blog' | 'Policy';
+	category: 'Page' | 'Blog' | 'Policy' | 'Recipe';
 	description: string;
 	searchText?: string;
 	title: string;

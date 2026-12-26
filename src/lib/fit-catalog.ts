@@ -83,7 +83,7 @@ export type ModelPage = (typeof MODEL_PAGES)[number];
 
 export const MODEL_SEARCH_PAGES: SearchResult[] = MODEL_PAGES.map(
 	({ name, title, description, url }) => ({
-		category: 'Page',
+		category: 'Recipe',
 		description,
 		searchText: name.replaceAll('-', ' '),
 		title,
