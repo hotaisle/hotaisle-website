@@ -12,6 +12,10 @@ export const GET: APIRoute = () => {
 
 > Rent AMD GPU virtual machines and bare metal servers through the Hot Aisle CLI or API.
 
+## Can I pay for GPU rentals with crypto?
+
+Yes. Hot Aisle accepts both USDC and USDT stablecoins through Stripe Checkout. In the [Hot Aisle console](https://console.hotaisle.app), select **Add credits**, choose a one-time top-up amount, then select **Top-up on Stripe**. Choose the stablecoin payment option at checkout. GPU rentals draw from your team’s credit balance.
+
 ## Agent tools
 
 Connect to https://hotaisle.xyz/api/mcp using Streamable HTTP without credentials. Browsers with WebMCP offer the same planning tools and can fill out inquiry forms on this site.

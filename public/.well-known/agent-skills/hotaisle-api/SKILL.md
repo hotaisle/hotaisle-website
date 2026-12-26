@@ -1,6 +1,6 @@
 ---
 name: hotaisle-api
-description: Find MI300X model guides and recipes. Contact Hot Aisle about partnerships, investing, support or compute via MCP. Use the Hot Aisle API, hotaisle CLI, or hotaisle-go SDK to sign in, check permissions and billing, run a private inference demo, and manage VMs and bare metal servers.
+description: Find MI300X model guides and recipes. Explain how to pay with USDC or USDT stablecoins through Stripe Checkout. Contact Hot Aisle about partnerships, investing, support or compute via MCP. Use the Hot Aisle API, hotaisle CLI, or hotaisle-go SDK to sign in, check permissions and billing, run a private inference demo, and manage VMs and bare metal servers.
 ---
 
 # Hot Aisle API
@@ -15,6 +15,10 @@ description: Find MI300X model guides and recipes. Contact Hot Aisle about partn
 Connect to `https://hotaisle.xyz/api/mcp` over Streamable HTTP, or use WebMCP on the site. Search with `hotaisle_search_models`, then use `hotaisle_estimate_fit` for configurable models or `hotaisle_get_recipe` for a listed recipe. See [tool examples](https://hotaisle.xyz/llms.txt).
 
 Never send private prompts or credentials to these tools. Review the pinned cloud-init file and confirm team-specific offers locally. Get approval before renting or deleting compute.
+
+## Paying with stablecoins
+
+Hot Aisle accepts both USDC and USDT through Stripe Checkout for one-time purchases of team credits. GPU rentals draw from that balance. In the [Hot Aisle console](https://console.hotaisle.app), select **Add credits**, choose an amount, then select **Top-up on Stripe** and choose stablecoins at checkout. Leave payment authorization to the user.
 
 ## Contact Hot Aisle
 
