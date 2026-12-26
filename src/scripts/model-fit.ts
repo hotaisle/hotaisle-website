@@ -103,12 +103,6 @@ function element<T extends HTMLElement = HTMLElement>(doc: Document, id: string)
 	return node;
 }
 
-function setupMemoryHints(doc: Document) {
-	for (const key of MEMORY_KEYS) {
-		setupHint(element(doc, `bar-${key}`), element(doc, `hint-${key}`));
-	}
-}
-
 function renderMemory(doc: Document, fit: FitEstimate) {
 	const used = fit.weights + fit.cache + fit.reserve;
 	element(doc, 'total').textContent = `${formatGB(used)} of ${fit.capacity} GB`;
@@ -356,7 +350,7 @@ function setupModelPicker(
 	const form = element<HTMLFormElement>(doc, 'lookup');
 	const repo = element<HTMLInputElement>(doc, 'repo');
 	const status = element(doc, 'lookup-status');
-	const button = form.querySelector('button');
+	const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 	let version = 0;
 	const clear = (selection?: FitSelection, recipe?: ServingRecipe) => {
 		version += 1;
@@ -592,7 +586,13 @@ export function initializeModelFit(doc: Document) {
 	const sglang = element<HTMLInputElement>(doc, 'sglang');
 	context.value = String(DEFAULT_CONTEXT);
 	const updateOptions = setupModelOptions(doc);
-	setupMemoryHints(doc);
+	const triggers = calculator.querySelectorAll<HTMLButtonElement>('button[popovertarget]');
+	for (const trigger of triggers) {
+		const hint = doc.querySelector<HTMLElement>(`#${trigger.getAttribute('popovertarget')}`);
+		if (hint) {
+			setupHint(trigger, hint);
+		}
+	}
 	const analytics = initializeFitAnalytics(calculator, site);
 	let selected: FitModel | undefined;
 	let latest: { fit: FitEstimate; engine: FitSettings['engine'] } | undefined;

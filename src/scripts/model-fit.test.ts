@@ -2250,6 +2250,27 @@ describe('Model fit page to Worker', () => {
 		}
 	});
 
+	test('opening model help does not submit a lookup or disable help while loading', async () => {
+		const { site, field, calls, change, submit, settled } = page();
+		try {
+			field('paste').click();
+			change('repo', CUSTOM);
+			const form = field('lookup');
+			const help = form.querySelector<HTMLButtonElement>('button[popovertarget]');
+			const load = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+			help?.click();
+			expect(calls).toHaveLength(0);
+			submit();
+			expect(load?.disabled).toBe(true);
+			expect(help?.disabled).toBe(false);
+			await settled();
+			expect(load?.disabled).toBe(false);
+			expect(field('name').textContent).toBe(CUSTOM);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('associates the specific lookup failure with the field until it changes', async () => {
 		const { site, field, change, submit, settled } = page(nativeHub(PARAMS, []));
 		try {
