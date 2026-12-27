@@ -886,6 +886,10 @@ function renderRecipe(doc: Document, recipe: ServingRecipe, sharedNode?: string)
 function showCheckpoint(doc: Document, model?: Selection) {
 	const checkpoint = model && 'commands' in model ? model.checkpoint : model?.id;
 	const worldflow = checkpoint === WORLDFLOW_MODEL;
+	const id = checkpoint?.toLowerCase();
+	for (const notice of doc.querySelectorAll<HTMLElement>('[data-fit-license]')) {
+		notice.hidden = notice.dataset.fitLicense !== id;
+	}
 	const heading = doc.querySelector('#fit-heading');
 	const title = checkpoint?.split('/')[1] ?? 'Inference';
 	const sample = element(doc, 'sample');
