@@ -24,6 +24,7 @@ import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
 	nodeLabel,
 	parseRecipeURL,
+	recipeName,
 	recipeRuntime,
 	recipeSummary,
 	SGLANG_BROWSE,
@@ -555,8 +556,9 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	const cluster = commands.length > 1;
 	const { title, rate, terms, checkLabel } = recipeSummary(recipe);
 	renderTitle(doc, title);
-	element(doc, 'recipe-heading').textContent = `Run the ${engine} recipe`;
-	const start = `Start ${engine}`;
+	const name = recipeName(recipe);
+	element(doc, 'recipe-heading').textContent = `Run the ${name} recipe`;
+	const start = `Start ${name}`;
 	const note = element(doc, 'recipe-note');
 	renderInstruction(note, recipe.note ?? '');
 	note.hidden = !recipe.note;
@@ -670,6 +672,7 @@ export function initializeModelFit(doc: Document) {
 		const isRecipe = !!model && 'commands' in model;
 		const weightsOnly = !!model && 'weightBytes' in model;
 		const fixed = isRecipe || weightsOnly;
+		element(doc, 'tested').hidden = !(isRecipe && model.tested);
 		element(doc, 'recipe').hidden = !isRecipe;
 		element(doc, 'recipe-instructions').hidden = !isRecipe;
 		element(doc, 'weights-only').hidden = !weightsOnly;

@@ -17,7 +17,6 @@ import { inlineCode } from '@/lib/inline-code.ts';
 import {
 	contextOptions,
 	DEFAULT_FIT_SETTINGS,
-	ENGINES,
 	estimateFit,
 	MAX_SEQUENCES,
 	parseSettings,
@@ -36,21 +35,45 @@ const GATED =
 const REMOTE_CODE =
 	'This recipe runs publisher code. Review the pinned revision and proceed only if you trust it.';
 
-const CATALOG = MODEL_PAGES.map((page) => {
-	const { slug, checkpoint, recipes, url } = page;
+type RecipeChoice = ModelPage['recipes'][number];
+
+const calculatorUrl = (selection: string) =>
+	`${FIT_ORIGIN}/will-it-fit?model=${fitSelectionId(selection)}`;
+
+function recipeInfo({ recipe, selection }: RecipeChoice) {
+	return {
+		engine: recipe.engine.toLowerCase(),
+		...(recipe.variant && { variant: recipe.variant }),
+		tested: !!recipe.tested,
+		calculatorUrl: calculatorUrl(selection),
+	};
+}
+
+const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes, url }) => {
 	const demo = RECIPES.find((item) => item.model === checkpoint);
 	const preset = presetModel(checkpoint);
-	const recipeEngines = recipes.map(({ recipe }) => recipe.engine.toLowerCase());
+	const byEngine = Object.groupBy(recipes, ({ recipe }) => recipe.engine.toLowerCase());
+	const recipeEngines = Object.keys(byEngine);
 	if (demo) {
 		recipeEngines.push('demo');
 	}
+	let searchText = `${slug} ${checkpoint} ${recipeEngines.join(' ')}`;
+	for (const { recipe } of recipes) {
+		if (recipe.variant) {
+			searchText += ` ${recipe.variant}`;
+		}
+		if (recipe.tested) {
+			searchText += ' tested';
+		}
+	}
 	return {
-		page,
+		byEngine,
 		demo,
 		preset,
 		info: { slug, checkpoint, url: `${FIT_ORIGIN}${url}` },
 		recipeEngines,
-		searchText: `${slug} ${checkpoint} ${recipeEngines.join(' ')}`.toLowerCase(),
+		recipes: recipes.map(recipeInfo),
+		searchText: searchText.toLowerCase(),
 	};
 });
 
@@ -60,11 +83,12 @@ export function searchModels(query: string, offset: number) {
 		? CATALOG.filter(({ searchText }) => terms.every((term) => searchText.includes(term)))
 		: CATALOG;
 	const end = offset + PAGE_SIZE;
-	const models = matches.slice(offset, end).map(({ info, preset, recipeEngines }) => ({
+	const models = matches.slice(offset, end).map(({ info, preset, recipeEngines, recipes }) => ({
 		...info,
 		canEstimate: !!preset,
 		...(preset && { maxContext: preset.maxContext }),
 		recipeEngines,
+		recipes,
 	}));
 	return { models, total: matches.length, nextOffset: end < matches.length ? end : null };
 }
@@ -73,9 +97,6 @@ function findModel(model: string) {
 	const id = model.trim().toLowerCase();
 	return CATALOG.find(({ info }) => info.slug === id || info.checkpoint.toLowerCase() === id);
 }
-
-const calculatorUrl = (selection: string) =>
-	`${FIT_ORIGIN}/will-it-fit?model=${fitSelectionId(selection)}`;
 
 function cloudInit(path: string, manual: boolean) {
 	return {
@@ -135,7 +156,7 @@ export function estimateModel(model: string, options: Record<string, unknown>) {
 	};
 }
 
-function recipeSetup({ recipe }: ModelPage['recipes'][number], gated: boolean) {
+function recipeSetup({ recipe }: RecipeChoice, gated: boolean) {
 	if (recipe.example && recipe.commands.length === 1 && supportsCloudInit(recipe.gpus)) {
 		return cloudInit(
 			recipeCloudInitPath(recipe.example, 0),
@@ -143,6 +164,23 @@ function recipeSetup({ recipe }: ModelPage['recipes'][number], gated: boolean) {
 		);
 	}
 	return { cloudInitUrl: null, automaticStart: false, setup: recipeRuntime(recipe) };
+}
+
+function recipeDetails(choice: RecipeChoice, gated: boolean) {
+	const { commands, gpus, note, source, trustRemoteCode } = choice.recipe;
+	const warnings = gated ? [GATED] : [];
+	if (trustRemoteCode) {
+		warnings.push(REMOTE_CODE);
+	}
+	if (commands.length > 1) {
+		warnings.push(
+			'Use an isolated private network and start the head node before the workers.'
+		);
+	}
+	if (note) {
+		warnings.push(inlineCode(note, () => 'the check in the model guide').join(''));
+	}
+	return { ...recipeInfo(choice), sourceUrl: source, gpus, trustRemoteCode, warnings };
 }
 
 export function getRecipe(
@@ -153,7 +191,7 @@ export function getRecipe(
 	if (!entry) {
 		return { error: UNKNOWN_MODEL };
 	}
-	const { info, page, preset, demo } = entry;
+	const { info, byEngine, preset, demo } = entry;
 	if (engine === 'demo') {
 		if (!demo) {
 			return { error: NO_RECIPE };
@@ -176,38 +214,28 @@ export function getRecipe(
 			],
 		};
 	}
-	const selected = page.recipes.find((item) => item.recipe.engine === ENGINES[engine].name);
-	if (!selected) {
+	const choices = byEngine[engine];
+	if (!choices) {
 		return { error: NO_RECIPE };
 	}
-	const { recipe, selection } = selected;
-	const { gpus, commands, trustRemoteCode, note } = recipe;
+	// Keep the original cookbook selection as the default for existing clients.
+	const [selected, ...alternatives] = choices;
+	const { recipe } = selected;
 	const gated = !!preset?.gated;
-	const warnings = gated ? [GATED] : [];
-	if (trustRemoteCode) {
-		warnings.push(REMOTE_CODE);
-	}
-	if (commands.length > 1) {
-		warnings.push(
-			'Use an isolated private network and start the head node before the workers.'
-		);
-	}
-	if (note) {
-		warnings.push(inlineCode(note, () => 'the check in the model guide').join(''));
-	}
 	return {
 		...info,
-		engine,
+		...recipeDetails(selected, gated),
 		revision: pinnedRevision(info.checkpoint),
-		sourceUrl: recipe.source,
-		calculatorUrl: calculatorUrl(selection),
 		gpu: GPU,
-		gpus,
-		machines: commands.length,
+		machines: recipe.commands.length,
 		gated,
-		trustRemoteCode,
 		sourceBuild: !!recipe.sourceSetup,
-		warnings,
 		...recipeSetup(selected, gated),
+		...(alternatives.length > 0 && {
+			alternatives: alternatives.map((choice) => ({
+				...recipeDetails(choice, gated),
+				setup: 'Open this alternative’s calculatorUrl and review the commands. Run the launch command over SSH, then run the check in a second SSH session.',
+			})),
+		}),
 	};
 }

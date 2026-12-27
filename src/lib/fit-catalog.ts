@@ -4,7 +4,12 @@ import { FIT_MODELS } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
 import type { SearchResult } from '@/lib/search.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { vllmExample } from '@/lib/serving-recipes.ts';
+import {
+	DEEPSEEK_MODEL,
+	DEEPSEEK_TEMPLATE,
+	recipeName,
+	vllmExample,
+} from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 import { LIVE_VLLM_RECIPES } from '@/lib/vllm-catalog.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
@@ -52,6 +57,8 @@ function collectModels() {
 		}
 		entry(recipe.checkpoint).recipes.push({ recipe, selection: url });
 	}
+	// Keep the cookbook recipe as the default on the shared DeepSeek guide.
+	addExample(DEEPSEEK_MODEL, DEEPSEEK_TEMPLATE);
 	return models.values();
 }
 
@@ -59,9 +66,11 @@ function modelPage({ checkpoint, preset, recipes }: ModelEntry) {
 	const [, name] = checkpoint.split('/');
 	const slug = name.toLowerCase().replace(SLUG_SEPARATOR, '-');
 	const estimate = preset && estimateFit(preset, DEFAULT_FIT_SETTINGS);
-	const configurations = recipes.map(({ recipe: { engine, gpus } }) =>
-		gpus ? `${engine} (${gpus} × MI300X)` : engine
-	);
+	const configurations = recipes.map(({ recipe }) => {
+		const engine = recipeName(recipe);
+		const { gpus, tested } = recipe;
+		return gpus ? `${engine} (${tested ? 'tested on ' : ''}${gpus} × MI300X)` : engine;
+	});
 	const description = estimate
 		? `Estimate GPU memory for ${checkpoint} on AMD MI300X. Compare BF16 and FP8 and get vLLM or SGLang launch commands.`
 		: `Run ${checkpoint} with ${configurations.join(' or ')} on Hot Aisle. Copy the launch and verification commands.`;
@@ -82,14 +91,15 @@ export const MODEL_PAGES = Array.from(collectModels(), modelPage).sort((a, b) =>
 );
 export type ModelPage = (typeof MODEL_PAGES)[number];
 
-// A checkpoint can have an estimate and a separate recipe for each engine.
+// Preserve existing links when adding another configuration for the same engine.
 const selectionIds = new Map<string, string>();
 for (const { checkpoint, slug, estimate, recipes } of MODEL_PAGES) {
 	if (estimate) {
 		selectionIds.set(checkpoint, slug);
 	}
 	for (const { selection, recipe } of recipes) {
-		selectionIds.set(selection, `${recipe.engine.toLowerCase()}-${slug}`);
+		const suffix = recipe.variant ? `-${recipe.variant.toLowerCase()}` : '';
+		selectionIds.set(selection, `${recipe.engine.toLowerCase()}-${slug}${suffix}`);
 	}
 }
 

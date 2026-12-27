@@ -193,6 +193,14 @@
 				"mistral"
 			]
 		},
+		"Qwen/Qwen3-30B-A3B": {
+			"tested": true,
+			"note": "We tested text generation with the full BF16 checkpoint on one MI300X. The image includes AMD’s AITER kernels, so no patches are needed. The first launch downloads about 61 GB of weights.",
+			"image": "vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d",
+			"hostIpc": true,
+			"env": { "VLLM_NO_USAGE_STATS": "1", "VLLM_ROCM_USE_AITER": "1" },
+			"args": ["--dtype", "bfloat16"]
+		},
 		"Qwen/Qwen3-Coder-480B-A35B-Instruct": {
 			"env": { "VLLM_ROCM_USE_AITER": "1" },
 			"args": [
@@ -254,6 +262,7 @@
 		},
 		"Qwen/Qwen4-35B-A3B": {
 			"variant": "bf16",
+			"tested": true,
 			"note": "We tested text generation on one MI300X with BF16 weights and an 8,192-token context window. Allow 41 GB of system RAM for the N-gram table, plus room for the server.",
 			"image": "vllm/vllm-openai-rocm@sha256:dddf3a4bf41d6416b49f389e0c99b4456c837dde8699a5030f61d10a926b4038",
 			"env": { "VLLM_ROCM_USE_AITER": "1" },
@@ -293,6 +302,29 @@
 				"qwen3",
 				"--mm-encoder-tp-mode",
 				"data"
+			]
+		},
+		"tencent/Hy4.1-flash": {
+			"tested": true,
+			"hostIpc": true,
+			"note": "We tested the full BF16 checkpoint on two MI300X GPUs with 8,192 tokens per request and up to four concurrent requests. Each prompt can include one image and no video. The four Engram tables stay in host RAM. We measured about 151 GiB of host RAM in use after startup. The command verifies and installs MI300X and Hy4.1 loader patches inside the container before downloading 440.5 GB of weights.",
+			"image": "vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d",
+			"env": { "VLLM_NO_USAGE_STATS": "1", "VLLM_ROCM_USE_AITER": "1" },
+			"args": [
+				"--tensor-parallel-size",
+				"2",
+				"--dtype",
+				"bfloat16",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"4",
+				"--max-num-batched-tokens",
+				"8192",
+				"--limit-mm-per-prompt.image",
+				"1",
+				"--limit-mm-per-prompt.video",
+				"0"
 			]
 		}
 	}

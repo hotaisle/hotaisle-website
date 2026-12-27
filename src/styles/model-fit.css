@@ -38,6 +38,14 @@
 	box-shadow: inset 3px 0 var(--hot-orange-contrast);
 }
 
+.fit-tested {
+	padding: 0.125rem 0.375rem;
+	font: 600 0.75rem / 1.25 var(--font-sans);
+	color: var(--accent-foreground);
+	white-space: nowrap;
+	background: var(--accent);
+}
+
 #fit-hardware strong {
 	display: inline-block;
 	font-variant-numeric: tabular-nums;

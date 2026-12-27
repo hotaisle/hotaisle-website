@@ -225,6 +225,7 @@
 	"VLLM_LOG_STATS_INTERVAL": "Sets the interval in seconds between performance summaries. Short intervals give more detail and produce more logs.",
 	"VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS": "Set to 1 to estimate GPU graph memory during profiling. Accounting for that space can reduce the risk of allocating too much memory to the cache.",
 	"VLLM_NIXL_SIDE_CHANNEL_PORT": "Sets the port NIXL workers use to exchange connection details before transferring cached keys and values. Peers must be able to reach it.",
+	"VLLM_NO_USAGE_STATS": "Set to 1 to disable vLLM’s anonymous usage reporting. This does not block network access for model or patch downloads.",
 	"VLLM_OMNI_VIDEO_SYNC_TIMEOUT": "Sets how many seconds vLLM-Omni waits for a synchronous video generation request. Longer clips and slower pipelines can need more time.",
 	"VLLM_PP_LAYER_PARTITION": "Specifies how many model layers go to each pipeline stage. Uneven splits can balance GPU memory, but the counts must cover all layers.",
 	"VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16": "Set to 1 to convert BF16 inputs to FP16 for AMD QuickReduce. This can speed up reductions but narrows the numeric range.",

@@ -24,6 +24,7 @@ import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
 	nodeLabel,
 	RECIPE_URL_LIMIT,
+	recipeName,
 	recipeRuntime,
 	recipeSummary,
 } from '@/lib/serving-recipes.ts';
@@ -43,7 +44,7 @@ const DEFAULT_ESTIMATE = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
 const SETTINGS = {
 	model: {
 		label: 'Search models',
-		help: 'Search by model, publisher or engine. Choose a memory estimate to adjust settings or a recipe for launch commands.',
+		help: 'Search by model, publisher or engine. Type “tested” to find configurations we’ve run on Hot Aisle.',
 	},
 	configuration: {
 		label: 'Configuration',
@@ -161,12 +162,14 @@ function SettingHeading({
 	);
 }
 
+type Choice = [value: string, text: string, id?: string, tested?: boolean];
+
 function ChoiceGroup({
 	name,
 	options,
 }: {
 	name: 'configuration' | 'engine' | 'precision';
-	options: readonly [string, string, string?][];
+	options: readonly Choice[];
 }) {
 	return (
 		<fieldset aria-labelledby={`fit-label-${name}`} className="mt-6 min-w-0" id={`fit-${name}`}>
@@ -175,7 +178,7 @@ function ChoiceGroup({
 			</legend>
 			<p className="text-muted-foreground mt-2" hidden id={`fit-${name}-fixed`} />
 			<div className="mt-2 grid grid-cols-2 gap-2" id={`fit-${name}-options`}>
-				{options.map(([value, text, id = value]) => (
+				{options.map(([value, text, id = value, tested]) => (
 					<label className="cursor-pointer" htmlFor={`fit-${id}`} key={value}>
 						<input
 							className="peer sr-only"
@@ -185,8 +188,14 @@ function ChoiceGroup({
 							type="radio"
 							value={value}
 						/>
-						<span className="border-muted-foreground peer-checked:border-hot-orange-contrast peer-checked:bg-hot-orange/10 peer-checked:text-hot-orange-contrast peer-focus-visible:outline-hot-orange-contrast flex min-h-12 items-center justify-center border font-medium peer-checked:font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+						<span className="border-muted-foreground peer-checked:border-hot-orange-contrast peer-checked:bg-hot-orange/10 peer-checked:text-hot-orange-contrast peer-focus-visible:outline-hot-orange-contrast flex h-full min-h-12 flex-wrap items-center justify-center gap-x-2 gap-y-1 border px-2 py-1 text-center font-medium peer-checked:font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
 							{text}
+							{!!tested && (
+								<>
+									{' '}
+									<strong className="fit-tested">Tested</strong>
+								</>
+							)}
 						</span>
 					</label>
 				))}
@@ -206,12 +215,18 @@ function initialSelection(guide?: ModelPage) {
 }
 
 function GuideConfigurations({ guide }: { guide: ModelPage }) {
-	const options: [string, string, string][] = [];
+	const options: Choice[] = [];
 	if (guide.estimate) {
 		options.push([guide.checkpoint, 'Memory estimate', 'estimate-option']);
 	}
 	for (const { selection, recipe } of guide.recipes) {
-		options.push([selection, `${recipe.engine} recipe`, `${recipe.engine}-option`]);
+		const name = recipeName(recipe);
+		options.push([
+			selection,
+			`${name} recipe`,
+			`${name.replaceAll(' ', '-')}-option`,
+			recipe.tested,
+		]);
 	}
 	return options.length > 1 ? <ChoiceGroup name="configuration" options={options} /> : null;
 }
@@ -254,7 +269,7 @@ function ModelChoices({
 					data-recipes={guide?.recipes.length ? JSON.stringify(guide.recipes) : undefined}
 					defaultValue={MODEL_CHOICES.find((choice) => choice.value === selection)?.label}
 					id="fit-model"
-					placeholder="Search by model, publisher or engine"
+					placeholder="Model, publisher, engine or “tested”"
 					role="combobox"
 					spellCheck={false}
 					type="text"
@@ -367,7 +382,7 @@ function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 	return (
 		<div className="mt-6" hidden={!recipe} id="fit-recipe-instructions">
 			<h3 className="text-xl font-semibold" id="fit-recipe-heading">
-				{recipe ? `Run the ${recipe.engine} recipe` : ''}
+				{recipe ? `Run the ${recipeName(recipe)} recipe` : ''}
 			</h3>
 			<RecipeGuidance recipe={recipe} />
 			<p className="mt-3" id="fit-billing">
@@ -554,7 +569,11 @@ function RecipeCommands({ initial }: { initial: ReturnType<typeof initialSelecti
 			<CommandBlock
 				command={recipe?.commands[0] ?? ''}
 				id="fit-serve"
-				label={recipe ? `${cluster ? `${nodeLabel(0)} · ` : ''}Start ${recipe.engine}` : ''}
+				label={
+					recipe
+						? `${cluster ? `${nodeLabel(0)} · ` : ''}Start ${recipeName(recipe)}`
+						: ''
+				}
 			/>
 			{cluster ? (
 				<noscript>
@@ -746,6 +765,13 @@ export function ModelFit({
 										id="fit-terms"
 									>
 										{summary.terms}
+									</p>
+									<p
+										className="mt-2"
+										hidden={!initial.recipe?.tested}
+										id="fit-tested"
+									>
+										<strong className="fit-tested">Tested on Hot Aisle</strong>
 									</p>
 								</div>
 								<RecipeCommands initial={initial} />

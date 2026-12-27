@@ -1,6 +1,7 @@
 import parameterIndex from '@/data/recipes/parameter-index.json';
 import parameterSources from '@/data/recipes/parameter-sources.json';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+import { TEMPLATE_REVISION } from '@/lib/serving-recipes.ts';
 
 export type Tool = ServingRecipe['engine'] | 'vLLM Router' | 'Docker' | 'Python' | 'curl';
 type Dictionary = Readonly<Record<string, string>>;
@@ -11,7 +12,10 @@ const DOCKER: Dictionary = {
 	'--rm': `${DOCKER_RUN}#rm`,
 	'--device': `${DOCKER_RUN}#device`,
 	'--network': `${DOCKER_RUN}#network`,
+	'--ipc': `${DOCKER_RUN}#ipc`,
+	'--ulimit': `${DOCKER_RUN}#ulimit`,
 	'-p': `${DOCKER_RUN}#publish`,
+	'-v': `${DOCKER_RUN}#volume`,
 	'-e': `${DOCKER_RUN}#env`,
 	'--entrypoint': `${DOCKER_GUIDE}#default-entrypoint`,
 	'--group-add': `${DOCKER_GUIDE}#additional-groups`,
@@ -113,6 +117,7 @@ const ENVIRONMENT: Dictionary = {
 	SAFETENSORS_FAST_GPU:
 		'https://huggingface.co/docs/safetensors/speed#gpu-benchmark:~:text=SAFETENSORS_FAST_GPU',
 	SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK`,
+	SGLANG_AITER_MLA_PERSIST: `https://github.com/hotaisle/cloud-init-templates/blob/${TEMPLATE_REVISION}/deepseek-r1-fp8-sglang/deepseek-r1-sglang.yaml#L52`,
 	SGLANG_DP_USE_GATHERV: `${SGLANG_SOURCE}/layers/dp_attention.py#L716`,
 	SGLANG_DSA_FUSE_TOPK: `${SGLANG_ENV}#dsa-backend-configuration-for-deepseek-v3-2:~:text=SGLANG_DSA_FUSE_TOPK`,
 	SGLANG_HACK_FLASHMLA_BACKEND: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_HACK_FLASHMLA_BACKEND`,
@@ -135,6 +140,7 @@ const ENVIRONMENT: Dictionary = {
 	VLLM_LOG_STATS_INTERVAL: `${VLLM_ENV}333`,
 	VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: `${VLLM_ENV}1880`,
 	VLLM_NIXL_SIDE_CHANNEL_PORT: `${VLLM_ENV}1351`,
+	VLLM_NO_USAGE_STATS: `${VLLM_ENV}300`,
 	VLLM_OMNI_VIDEO_SYNC_TIMEOUT:
 		'https://github.com/vllm-project/vllm-omni/blob/7696ef5851212d0923b0c5d4ec7d9ebacabb50f6/vllm_omni/entrypoints/openai/video/generation/helpers.py#L138',
 	VLLM_PP_LAYER_PARTITION: `${VLLM_ENV}351`,
@@ -171,7 +177,7 @@ const OPTIONS: Record<Tool, (flag: string) => string> = {
 	SGLang: (flag) => SGLANG_EXTRA[flag] ?? `${parameterSources.SGLang}#${SGLANG_ANCHORS[flag]}`,
 	Docker: (flag) => DOCKER[flag],
 	'vLLM Router': (flag) => ROUTER[flag],
-	Python: () => 'https://docs.python.org/3/using/cmdline.html#cmdoption-m',
+	Python: (flag) => `https://docs.python.org/3/using/cmdline.html#cmdoption${flag}`,
 	curl: (flag) => `https://curl.se/docs/manpage.html#${flag}`,
 };
 

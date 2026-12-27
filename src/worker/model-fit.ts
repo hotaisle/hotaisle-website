@@ -1,7 +1,7 @@
 import type { LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REFRESH_MESSAGE, repositoryId } from '@/lib/fit-models.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { parseRecipeURL } from '@/lib/serving-recipes.ts';
+import { parseRecipeURL, SGLANG_ROOT } from '@/lib/serving-recipes.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
 import { formRequestError, isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
@@ -44,11 +44,14 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 			'Paste a model page link from vLLM Recipes or the SGLang Cookbook.'
 		);
 	}
-	if (body.example === true) {
+	if (body.example === true || link.template) {
 		const recipe = fitExample(link.id);
+		// The cookbook menu uses a default selector, but must never borrow a
+		// template's installer just because the URL has the same model ID.
+		const cookbook = link.engine === 'SGLang' && !link.template;
 		if (
 			recipe?.engine !== link.engine ||
-			(link.engine === 'vLLM' && recipe.source !== link.page.href)
+			(cookbook ? !recipe.source.startsWith(SGLANG_ROOT) : recipe.source !== link.page.href)
 		) {
 			throw new ModelLookupError('Choose a recipe from the model menu.');
 		}

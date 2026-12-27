@@ -30,9 +30,14 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 			'Makes a host device available inside the container. ROCm needs both /dev/kfd for compute and /dev/dri for GPU access.',
 		'--group-add':
 			'Adds a supplementary group to the container process. The video group can grant access to GPU device files.',
+		'--ipc':
+			'Host mode lets the GPU workers share the VM’s interprocess communication resources and shared memory instead of using a separate container limit.',
+		'--ulimit':
+			'Sets resource limits for the container. memlock=-1:-1 lets the server pin host memory for GPU transfers without a fixed soft or hard limit.',
 		'--shm-size':
 			'Limits shared memory in /dev/shm. Too little can interrupt communication between worker processes. This is not GPU memory.',
 		'-p': 'Publishes a container port as host address:host port:container port. Binding to 127.0.0.1 keeps the published API local to this machine.',
+		'-v': 'Mounts a volume or host directory inside the container. The model cache persists when the container stops.',
 		'--network':
 			'Host networking shares the machine’s network stack so nodes can communicate. The container no longer has a separate network namespace.',
 		'-e': 'Passes the following environment variable into the container. Without it, the engine inside does not receive that setting from this command.',
@@ -40,6 +45,7 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 			'Replaces the image’s default startup program. Docker runs that program inside the image with the arguments that follow the image name.',
 	},
 	Python: {
+		'-c': 'Runs the quoted Python code inside the container. It verifies the installer and starts the server with the arguments that follow only if the required patches were installed.',
 		'-m': 'Runs an installed Python module as a program. Here it starts the SGLang server using the current Python environment.',
 	},
 	curl: {
@@ -294,6 +300,21 @@ function parameter(hints: HTMLElement, tool: Tool, name: string, text: string, m
 	return trigger;
 }
 
+function parameterText(command: string, start: number, name: string) {
+	if (name === '--node-rank' || name === '--node_rank') {
+		return RANK.exec(command.slice(start))?.[0] ?? name;
+	}
+	return name;
+}
+
+function parameterOwner(name: string, tool: Tool, engine: Tool): Tool {
+	// Docker -e and the variable it sets belong to different references.
+	if (!name.startsWith('-')) {
+		return engine;
+	}
+	return name === '-m' && engine === 'SGLang' ? 'Python' : tool;
+}
+
 export function renderParameters(
 	code: HTMLElement,
 	hints: HTMLElement,
@@ -306,6 +327,9 @@ export function renderParameters(
 	let previous = '';
 	hints.replaceChildren();
 	for (const { 0: word, index } of command.matchAll(WORD)) {
+		if (previous === '--entrypoint' && word === 'python3') {
+			tool = 'Python';
+		}
 		const model = engine === 'vLLM' && previous === 'serve';
 		previous = word;
 		const name = model ? word : PARAMETER.exec(word)?.groups?.name;
@@ -313,16 +337,11 @@ export function renderParameters(
 			continue;
 		}
 		const start = word.startsWith("'") ? index + 1 : index;
-		const text =
-			name === '--node-rank' || name === '--node_rank'
-				? (RANK.exec(command.slice(start))?.[0] ?? name)
-				: name;
-		// Docker -e and the variable it sets belong to different references.
-		const source = name === '-m' && engine === 'SGLang' ? 'Python' : tool;
-		const owner = name.startsWith('-') ? source : engine;
+		const text = parameterText(command, start, name);
+		const owner = parameterOwner(name, tool, engine);
 		parts.push(command.slice(offset, start), parameter(hints, owner, name, text, model));
 		offset = start + text.length;
-		if (name === '--entrypoint') {
+		if (name === '--entrypoint' || tool === 'Python') {
 			tool = engine;
 		}
 	}
