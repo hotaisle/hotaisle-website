@@ -115,7 +115,7 @@ export const MODEL_SEARCH_PAGES: SearchResult[] = MODEL_PAGES.map(
 for (const { checkpoint, label, model } of LIVE_VLLM_RECIPES) {
 	MODEL_SEARCH_PAGES.push({
 		category: 'Recipe',
-		description: `Load the live vLLM recipe for ${checkpoint} on MI300X.`,
+		description: `Load the vLLM recipe for ${checkpoint} on MI300X.`,
 		searchText: label.replaceAll('-', ' '),
 		title: label,
 		type: 'Model',

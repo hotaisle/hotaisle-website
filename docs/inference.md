@@ -29,7 +29,7 @@ Use **Search models** to pick a memory estimate or a recipe, or [paste a model p
 
 We verified that [Qwen4 35B A3B](https://hotaisle.xyz/will-it-fit/qwen4-35b-a3b) answered a chat request on one MI300X with BF16 weights and an 8,192-token context window. The `--monokernel` decoder in [vLLM’s recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16) requires `gfx950`, but MI300X uses `gfx942`. Our command pins a newer ROCm image and uses the Python frontend without MXFP4 conversion or speculative decoding.
 
-Recipes marked **Live** load the selected variant from vLLM when you choose it. Review the commands before running them. Live recipes don’t get cloud-init files. Run `bun run generate:vllm` to refresh the available models and release dates.
+Review the commands before running them. Recipes imported directly from vLLM don’t include cloud-init files. Run `bun run generate:vllm` to refresh the available models and release dates.
 
 For SGLang recipes such as DeepSeek R1 0528 FP8, run the Docker command over SSH. It pulls an [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu) with SGLang installed and starts the model. Leave it running and use the check command in a second SSH session. LFM3 requires a source build instead.
 
@@ -38,7 +38,7 @@ For SGLang recipes such as DeepSeek R1 0528 FP8, run the Docker command over SSH
 
 For one MI300X, try [GPT-OSS 120B](https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x) or [DeepSeek OCR](https://recipes.vllm.ai/deepseek-ai/DeepSeek-OCR?hardware=mi300x). Qwen3 Coder Next uses two GPUs in the menu’s BF16 configuration. Paste the [FP8 cookbook link](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&quantization=fp8) to run it on one. [DeepSeek V4.1 Flash](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x) uses four GPUs and keeps its Engram tables in host memory. For eight GPUs, [GLM-5.1 FP8](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.1#fp8-recommended) uses the ROCm command below the hardware selector.
 
-Live vLLM recipe imports recognize underscore option names and use the final values for repeated GPU and port options. Abbreviated control options and external configuration files are rejected because their complete configuration cannot be checked here. Use the original guide for those configurations.
+vLLM recipe imports recognize underscore option names and use the final values for repeated GPU and port options. Abbreviated control options and external configuration files are rejected because their complete configuration cannot be checked here. Use the original guide for those configurations.
 
 ### Cloud-init for VMs
 

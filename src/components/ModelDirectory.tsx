@@ -1,5 +1,4 @@
 import type { ModelDirectoryEntry } from '@/lib/fit-directory.ts';
-import { LIVE_RECIPE_HELP } from '@/lib/fit-directory.ts';
 
 const BY_NAME = new Intl.Collator('en', { numeric: true });
 const RELEASE_DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -73,7 +72,6 @@ function ModelLinks({ entries, recent = false }: DirectoryProps & { recent?: boo
 
 export function ModelDirectory({ entries }: DirectoryProps) {
 	const featured = entries.filter((entry) => entry.featured);
-	const liveCount = entries.reduce((total, entry) => total + Number(entry.live), 0);
 	return (
 		<nav
 			aria-labelledby="models"
@@ -86,8 +84,7 @@ export function ModelDirectory({ entries }: DirectoryProps) {
 						MI300X model guides
 					</h2>
 					<p className="text-muted-foreground mt-3 font-sans">
-						Browse {entries.length - liveCount} guides and {liveCount} live vLLM
-						recipes.
+						Browse {entries.length} guides and recipes.
 					</p>
 				</div>
 				<search aria-labelledby="models" hidden>
@@ -105,7 +102,6 @@ export function ModelDirectory({ entries }: DirectoryProps) {
 					/>
 				</search>
 			</div>
-			<p className="mt-4 font-sans">{LIVE_RECIPE_HELP}</p>
 			{featured.length > 0 ? (
 				<section className="mt-8" data-recent-models>
 					<h3 className="mb-2 text-2xl font-semibold">Recent releases</h3>

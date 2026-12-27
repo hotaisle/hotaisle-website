@@ -30,7 +30,7 @@ const entries: ModelDirectoryEntry[] = [
 	guide('Qwen3.6-27B'),
 	{
 		checkpoint: 'RedHatAI/Qwen3.6-27B',
-		detail: 'vLLM · Live',
+		detail: 'vLLM',
 		featured: false,
 		live: true,
 		name: 'Qwen3.6-27B · FP8',
