@@ -108,6 +108,27 @@ describe('text cache layouts for recipe checkpoints', () => {
 		});
 	});
 
+	test('counts the entire stored K2 Horizon head, not just its rotary dimensions', () => {
+		const config = {
+			architectures: ['K2HorizonForCausalLM'],
+			model_type: 'k2_horizon',
+			num_attention_heads: 48,
+			num_key_value_heads: 8,
+			num_hidden_layers: 61,
+			max_position_embeddings: 524_288,
+			head_dim: 128,
+			rope_head_dim: 64,
+		};
+		expect(extraRecipeLayout(config)).toEqual({
+			heads: 48,
+			kvHeads: 8,
+			layers: 61,
+			headDim: 128,
+			maxContext: 524_288,
+		});
+		expect(extraRecipeLayout({ ...config, sliding_window: 512 })).toBeUndefined();
+	});
+
 	test('uses Qwen2.5-VL text dimensions and ignores the disabled window', () => {
 		expect(extraRecipeLayout(vl)).toEqual({
 			heads: 28,

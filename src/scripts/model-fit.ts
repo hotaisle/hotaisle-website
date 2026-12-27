@@ -31,9 +31,9 @@ import {
 	MAX_SEQUENCES,
 } from '@/lib/model-fit.ts';
 import {
-	LINEAR_CACHE_NOTE,
 	memoryExplanation,
 	memorySummary,
+	mixedCacheNote,
 	recipeAssumptions,
 	recipeMemory,
 	weightFiles,
@@ -133,7 +133,18 @@ function isLookupModel(model: Partial<LookupModel> | undefined, id: string): mod
 	if (!positiveInteger(checkpoint?.bytes) || typeof checkpoint.precision !== 'string') {
 		return false;
 	}
-	const { hybrid, linear, mlaBytesPerTokenPerGpu } = checkpoint;
+	const { hybrid, linear, mlaBytesPerTokenPerGpu, window } = checkpoint;
+	if (window !== undefined) {
+		return (
+			hybrid === undefined &&
+			linear === undefined &&
+			mlaBytesPerTokenPerGpu === undefined &&
+			positiveInteger(window?.layers) &&
+			positiveInteger(window.headDim) &&
+			positiveInteger(window.kvHeads) &&
+			positiveInteger(window.tokens)
+		);
+	}
 	if (mlaBytesPerTokenPerGpu !== undefined) {
 		return (
 			hybrid === undefined && linear === undefined && positiveInteger(mlaBytesPerTokenPerGpu)
@@ -352,12 +363,13 @@ async function lookupModel(
 	const failure = page ? RECIPE_FAILURE : LOOKUP_FAILURE;
 	try {
 		const lookup = page
-			? { recipe: page.href, example }
+			? { recipe: page.href, example, supportsWindow: true }
 			: {
 					model: id,
 					supportsCheckpoints: true,
 					supportsMla: true,
 					supportsLinear: true,
+					supportsWindow: true,
 					supportsWeightsOnly: true,
 				};
 		const response = await post(site, form, lookup, signal);
@@ -757,8 +769,8 @@ function setupModelOptions(doc: Document) {
 			? 'We use the published safetensors file sizes. Unpacking weights may require more memory.'
 			: defaultWeightNote;
 		renderCacheLabel(doc, !!(checkpoint?.hybrid || checkpoint?.linear));
-		if (checkpoint?.linear) {
-			cacheNote.textContent = LINEAR_CACHE_NOTE;
+		if (checkpoint?.linear || checkpoint?.window) {
+			cacheNote.textContent = mixedCacheNote(checkpoint);
 		} else if (checkpoint?.mlaBytesPerTokenPerGpu) {
 			cacheNote.textContent =
 				'Each GPU holds a copy of the compressed BF16 KV cache. We count FP8 index keys only for layers that build their own index, as in SGLang. Speculative decoding is excluded.';

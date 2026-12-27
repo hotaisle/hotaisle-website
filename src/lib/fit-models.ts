@@ -50,8 +50,10 @@ export interface HybridCache extends RecurrentState {
 
 export interface CacheLayout {
 	hybrid?: HybridCache;
-	linear?: RecurrentState;
+	linear?: RecurrentState & { convolutionOnly?: boolean };
 	mlaBytesPerTokenPerGpu?: number;
+	// The top-level KV dimensions describe only layers retaining the full context.
+	window?: Pick<ModelShape, 'headDim' | 'kvHeads' | 'layers'> & { tokens: number };
 }
 
 interface CheckpointModel extends ModelShape {

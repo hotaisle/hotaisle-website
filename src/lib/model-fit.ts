@@ -83,8 +83,17 @@ function weightGB(model: FitModel, precision: FitSettings['precision']) {
 	return (model.parameters + unquantized) / GB;
 }
 
+function kvBytes(
+	{ layers, kvHeads, headDim }: Pick<RecipeLayout, 'layers' | 'kvHeads' | 'headDim'>,
+	tokens: number,
+	gpus: number
+) {
+	// Tensor parallelism replicates KV heads when there are fewer of them than GPUs.
+	return KV_PAIR * BF16_BYTES * layers * Math.max(kvHeads, gpus) * headDim * tokens;
+}
+
 function cacheBytesPerRequest(model: RecipeLayout, context: number, gpus: number) {
-	const { hybrid, linear, mlaBytesPerTokenPerGpu } = model;
+	const { hybrid, linear, mlaBytesPerTokenPerGpu, window } = model;
 	if (mlaBytesPerTokenPerGpu) {
 		return mlaBytesPerTokenPerGpu * context * gpus;
 	}
@@ -92,10 +101,8 @@ function cacheBytesPerRequest(model: RecipeLayout, context: number, gpus: number
 		// Single-head sparse attention is replicated; recurrent state is split by head.
 		return hybrid.bytesPerTokenPerGpu * context * gpus + hybrid.stateBytesPerRequest;
 	}
-	// Tensor parallelism replicates KV heads when there are fewer of them than GPUs.
-	const kvHeads = Math.max(model.kvHeads, gpus);
-	const kv = KV_PAIR * BF16_BYTES * model.layers * kvHeads * model.headDim * context;
-	return kv + (linear?.stateBytesPerRequest ?? 0);
+	const local = window ? kvBytes(window, Math.min(context, window.tokens), gpus) : 0;
+	return kvBytes(model, context, gpus) + local + (linear?.stateBytesPerRequest ?? 0);
 }
 
 type Workload = Pick<FitSettings, 'context' | 'sequences' | 'engine'>;
@@ -108,12 +115,17 @@ function memoryFor(model: RecipeLayout, weights: number, settings: Workload, gpu
 	return { weights, cache, capacity, reserve, remaining, gpus };
 }
 
+function canShardKv(heads: number, count: number) {
+	return heads % count === 0 || count % heads === 0;
+}
+
 function canShard(model: RecipeLayout, count: number) {
 	const recurrent = model.hybrid ?? model.linear;
 	return (
 		model.heads % count === 0 &&
 		(!recurrent || recurrent.stateHeads % count === 0) &&
-		(model.kvHeads % count === 0 || count % model.kvHeads === 0)
+		canShardKv(model.kvHeads, count) &&
+		(!model.window || canShardKv(model.window.kvHeads, count))
 	);
 }
 

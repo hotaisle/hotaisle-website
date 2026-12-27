@@ -4173,6 +4173,52 @@ describe('Model fit page to Worker', () => {
 		}
 	});
 
+	test('preserves the window on a pasted model and refuses an older calculator', async () => {
+		const id = 'other/Mixed';
+		const config = {
+			...CONFIG,
+			architectures: ['LagunaForCausalLM'],
+			model_type: 'laguna',
+			num_hidden_layers: 4,
+			layer_types: [
+				'sliding_attention',
+				'sliding_attention',
+				'sliding_attention',
+				'full_attention',
+			],
+			sliding_window: 512,
+		};
+		const lookup: HubFetch = (url) =>
+			Promise.resolve(
+				Response.json(
+					url.includes('/raw/')
+						? config
+						: { id, sha: SHA, safetensors: { totalFileSize: 8_000_000_000 } }
+				)
+			);
+		const old = await handleModelFit(
+			request({ model: id, supportsCheckpoints: true }),
+			lookupBindings(),
+			lookup
+		);
+		expect(old.status).toBe(422);
+		const { site, field, change, submit, settled } = page(lookup);
+		try {
+			change('repo', id);
+			submit();
+			await settled();
+			expect(field('cache-note').textContent).toContain('512 tokens');
+			expect(field('launch').hidden).toBe(true);
+			change('sequences', '16');
+			change('context', '8192');
+			expect(field('value-cache').textContent).toBe('0.6 GB');
+			change('context', '32768');
+			expect(field('value-cache').textContent).toBe('2.2 GB');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('estimates a pasted mixed-attention model without inventing launch commands', async () => {
 		const id = 'other/Linear';
 		const text = {

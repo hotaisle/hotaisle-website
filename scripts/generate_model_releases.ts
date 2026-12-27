@@ -123,7 +123,8 @@ function recipeLayout(config: Record<string, unknown>, native: boolean) {
 export async function refreshCheckpoint(
 	checkpoint: string,
 	previous: Entry,
-	request: HubFetch
+	request: HubFetch,
+	rebuildLayouts = false
 ): Promise<Entry> {
 	const preset = PRESETS.get(checkpoint);
 	const pin = PINS[checkpoint] ?? preset?.revision;
@@ -131,7 +132,7 @@ export async function refreshCheckpoint(
 		throw new Error(`Invalid checkpoint or revision: ${checkpoint}`);
 	}
 	const existing = previous.snapshot;
-	if (pin && existing?.revision === pin && previous.date) {
+	if (!rebuildLayouts && pin && existing?.revision === pin && previous.date) {
 		return previous;
 	}
 	function unavailable(error: unknown) {
@@ -149,12 +150,15 @@ export async function refreshCheckpoint(
 	// Creation dates are immutable, but unpinned repositories can publish new weights.
 	const date = previous.date ?? model.date;
 	const { id, revision } = model;
-	if (existing?.revision === revision) {
-		return { date, snapshot: existing };
+	// A new decoder can cover an old revision. Recheck its format as well:
+	// a GGUF snapshot must stay weights-only even if the repo has a config.
+	const cached = existing?.revision === revision ? existing : undefined;
+	if (cached && !rebuildLayouts) {
+		return { date, snapshot: cached };
 	}
 	const weights = await publishedWeights(model, signal, request).catch(unavailable);
 	if (!weights) {
-		return { date };
+		return { date, snapshot: cached };
 	}
 	const snapshot: RecipeSnapshot = { revision, weightBytes: weights.weightBytes };
 	if (preset?.revision === revision) {
@@ -166,9 +170,10 @@ export async function refreshCheckpoint(
 			request,
 			MAX_METADATA_BYTES
 		).catch(unavailable);
-		if (source) {
-			snapshot.layout = recipeLayout(source.config, source.native);
+		if (!source) {
+			return { date, snapshot: cached ?? snapshot };
 		}
+		snapshot.layout = recipeLayout(source.config, source.native);
 	}
 	return { date, snapshot };
 }
@@ -183,6 +188,7 @@ function save<T>(output: BunFile, entries: Map<string, T>) {
 }
 
 if (import.meta.main) {
+	const rebuildLayouts = process.argv.includes('--rebuild-layouts');
 	const [dates, snapshots] = await Promise.all([
 		readPrevious<string>(RELEASES),
 		readPrevious<RecipeSnapshot>(MEMORY),
@@ -202,7 +208,12 @@ if (import.meta.main) {
 			for (const checkpoint of pending) {
 				const previous = { date: dates[checkpoint], snapshot: snapshots[checkpoint] };
 				// biome-ignore lint/performance/noAwaitInLoops: Bound concurrent requests to the Hub.
-				const { date, snapshot } = await refreshCheckpoint(checkpoint, previous, fetch);
+				const { date, snapshot } = await refreshCheckpoint(
+					checkpoint,
+					previous,
+					fetch,
+					rebuildLayouts
+				);
 				if (date) {
 					releases.set(checkpoint, date);
 				}

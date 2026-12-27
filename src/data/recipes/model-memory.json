@@ -225,47 +225,190 @@
 	},
 	"google/gemma-4-12B-it": {
 		"revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
-		"weightBytes": 23919549408
+		"weightBytes": 23919549408,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 1,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 40,
+				"kvHeads": 8,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"google/gemma-4-12B-it-qat-w4a16-ct": {
 		"revision": "1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee",
-		"weightBytes": 10264229896
+		"weightBytes": 10264229896,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 1,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 40,
+				"kvHeads": 8,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"google/gemma-4-26B-A4B-it": {
 		"revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
-		"weightBytes": 51612113112
+		"weightBytes": 51612113112,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 5,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 25,
+				"kvHeads": 8,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"google/gemma-4-31B-it": {
 		"revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
-		"weightBytes": 62546458494
+		"weightBytes": 62546458494,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 50,
+				"kvHeads": 16,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"google/gemma-4-31B-it-qat-w4a16-ct": {
 		"revision": "52f3f65bc7a02d555763bc923bd1d9094898219d",
-		"weightBytes": 23265352448
+		"weightBytes": 23265352448,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 50,
+				"kvHeads": 16,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"google/gemma-4-E2B-it": {
 		"revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
-		"weightBytes": 10246621918
+		"weightBytes": 10246621918,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 1,
+			"layers": 3,
+			"maxContext": 131072,
+			"headDim": 512,
+			"window": {
+				"layers": 12,
+				"kvHeads": 1,
+				"headDim": 256,
+				"tokens": 512
+			}
+		}
 	},
 	"google/gemma-4-E2B-it-qat-mobile-ct": {
 		"revision": "594b1c7919e98f8275aefdc844c306d709e61727",
-		"weightBytes": 2671733574
+		"weightBytes": 2671733574,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 1,
+			"layers": 3,
+			"maxContext": 131072,
+			"headDim": 512,
+			"window": {
+				"layers": 12,
+				"kvHeads": 1,
+				"headDim": 256,
+				"tokens": 512
+			}
+		}
 	},
 	"google/gemma-4-E2B-it-qat-w4a16-ct": {
 		"revision": "971342c08f607aa7779983f6b5289778b5d271a7",
-		"weightBytes": 8316306646
+		"weightBytes": 8316306646,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 1,
+			"layers": 3,
+			"maxContext": 131072,
+			"headDim": 512,
+			"window": {
+				"layers": 12,
+				"kvHeads": 1,
+				"headDim": 256,
+				"tokens": 512
+			}
+		}
 	},
 	"google/gemma-4-E4B-it": {
 		"revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
-		"weightBytes": 15992595884
+		"weightBytes": 15992595884,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 512,
+			"window": {
+				"layers": 20,
+				"kvHeads": 2,
+				"headDim": 256,
+				"tokens": 512
+			}
+		}
 	},
 	"google/gemma-4-E4B-it-qat-mobile-ct": {
 		"revision": "3624117cf04528e099519f93839f0f0b7a18913d",
-		"weightBytes": 3734269116
+		"weightBytes": 3734269116,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 512,
+			"window": {
+				"layers": 20,
+				"kvHeads": 2,
+				"headDim": 256,
+				"tokens": 512
+			}
+		}
 	},
 	"google/gemma-4-E4B-it-qat-w4a16-ct": {
 		"revision": "6cd26aaa2357fb2bad8c51699a7558a4d1a965bb",
-		"weightBytes": 11513861828
+		"weightBytes": 11513861828,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 512,
+			"window": {
+				"layers": 20,
+				"kvHeads": 2,
+				"headDim": 256,
+				"tokens": 512
+			}
+		}
 	},
 	"google/translategemma-27b-it": {
 		"revision": "7d10f0b72f89a2d0f268cea30727d8b77c0d25c2",
@@ -316,27 +459,69 @@
 	},
 	"IFM/K2-Horizon-0.9B": {
 		"revision": "d667db32e733f611f7451679bda97bbd1baa710f",
-		"weightBytes": 2156621944
+		"weightBytes": 2156621944,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 28,
+			"maxContext": 131072,
+			"headDim": 64
+		}
 	},
 	"IFM/K2-Horizon-3.7B": {
 		"revision": "be17816c7c029f94a87ffd45602019cc1dfc750c",
-		"weightBytes": 10116581106
+		"weightBytes": 10116581106,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 36,
+			"maxContext": 524288,
+			"headDim": 128
+		}
 	},
 	"IFM/K2-Horizon-32B": {
 		"revision": "9ab212bfa8bb1861198e3085637dd166e614a538",
-		"weightBytes": 69558738986
+		"weightBytes": 69558738986,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 64,
+			"maxContext": 524288,
+			"headDim": 128
+		}
 	},
 	"IFM/K2-Horizon-375B-A23B": {
 		"revision": "4e365bf667895ab23ed4a052b63c0a4fde474bef",
-		"weightBytes": 758341703839
+		"weightBytes": 758341703839,
+		"layout": {
+			"heads": 48,
+			"kvHeads": 8,
+			"layers": 61,
+			"maxContext": 524288,
+			"headDim": 128
+		}
 	},
 	"IFM/K2-Horizon-7B": {
 		"revision": "5f69be4e0de6f98024536b997f19ec19b547d852",
-		"weightBytes": 17998426946
+		"weightBytes": 17998426946,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 36,
+			"maxContext": 524288,
+			"headDim": 128
+		}
 	},
 	"IFM/K2-Horizon-MoVA-36B-A4B": {
 		"revision": "920c221b923a368a4d293c4652f6686b4c7fdb13",
-		"weightBytes": 74893198503
+		"weightBytes": 74893198503,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 48,
+			"maxContext": 524288,
+			"headDim": 128
+		}
 	},
 	"IFM/PAN2": {
 		"revision": "1f05a63ff668ba1489e94e8969fa3c9d848a5313",
@@ -431,7 +616,20 @@
 	},
 	"Infomaniak-AI/vllm-translategemma-27b-it": {
 		"revision": "be47a43850d00bdf556df71fdff7f9740ded598e",
-		"weightBytes": 54865107128
+		"weightBytes": 54865107128,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 16,
+			"layers": 10,
+			"maxContext": 131072,
+			"headDim": 128,
+			"window": {
+				"layers": 52,
+				"kvHeads": 16,
+				"headDim": 128,
+				"tokens": 1024
+			}
+		}
 	},
 	"internlm/Intern-S1": {
 		"revision": "4ecad381e28293c4825793f113327cc016cdcbda",
@@ -517,11 +715,37 @@
 	},
 	"JetBrains/Mellum2-12B-A2.5B-Instruct": {
 		"revision": "273d9c1c6882ac8e1562e5b7e043857d35a787b6",
-		"weightBytes": 24301065318
+		"weightBytes": 24301065318,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 7,
+			"maxContext": 131072,
+			"headDim": 128,
+			"window": {
+				"layers": 21,
+				"kvHeads": 4,
+				"headDim": 128,
+				"tokens": 1024
+			}
+		}
 	},
 	"JetBrains/Mellum2-12B-A2.5B-Thinking": {
 		"revision": "a7311550557e93cc706ab5dd3d879c1a11703ab4",
-		"weightBytes": 24301065318
+		"weightBytes": 24301065318,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 7,
+			"maxContext": 131072,
+			"headDim": 128,
+			"window": {
+				"layers": 21,
+				"kvHeads": 4,
+				"headDim": 128,
+				"tokens": 1024
+			}
+		}
 	},
 	"jinaai/jina-embeddings-v5-text-small-classification": {
 		"revision": "4447914a9b5b2fb00db3ce0884602b47a08f9458",
@@ -553,15 +777,51 @@
 	},
 	"LiquidAI/LFM2.5-1.2B-Base": {
 		"revision": "7453bca97ca1e67754c4035a4b4c584e1c9dd725",
-		"weightBytes": 2340697936
+		"weightBytes": 2340697936,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 81920,
+				"stateHeads": 2048,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-1.2B-Instruct": {
 		"revision": "b9d816ab510f9a28dca37cb182e9da8b0226e13c",
-		"weightBytes": 2340697936
+		"weightBytes": 2340697936,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 81920,
+				"stateHeads": 2048,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-1.2B-JP": {
 		"revision": "58ef35ca21bb2d3ef6e320a938765a9727aefc5d",
-		"weightBytes": 2340697936
+		"weightBytes": 2340697936,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 81920,
+				"stateHeads": 2048,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-1.2B-JP-202606": {
 		"revision": "52b8b4475311a63bf839c6494f78f8ad59d13515",
@@ -569,27 +829,99 @@
 	},
 	"LiquidAI/LFM2.5-1.2B-Thinking": {
 		"revision": "fa4681e33c27d2861d1eacc9d29ccb68840344a0",
-		"weightBytes": 2340697936
+		"weightBytes": 2340697936,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 81920,
+				"stateHeads": 2048,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-230M": {
 		"revision": "40cb2ad3b3044d5a41eee083a6103c8b523afa45",
-		"weightBytes": 459401112
+		"weightBytes": 459401112,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 32768,
+				"stateHeads": 1024,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-350M": {
 		"revision": "9921cd4d82c0e3986887aa4b376f9446729ef8a3",
-		"weightBytes": 708984464
+		"weightBytes": 708984464,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 40960,
+				"stateHeads": 1024,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-8B-A1B": {
 		"revision": "dd83f5cb02aa2938b66bba9a9998d38d0517c1f3",
-		"weightBytes": 16936006912
+		"weightBytes": 16936006912,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 147456,
+				"stateHeads": 2048,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-VL-1.6B": {
 		"revision": "919fde3d022e3f90a4716006f993938ee8c2eb97",
-		"weightBytes": 3193334216
+		"weightBytes": 3193334216,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 81920,
+				"stateHeads": 2048,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM2.5-VL-450M": {
 		"revision": "fc6221ca597f3315e4f82fc2df606783267b34ba",
-		"weightBytes": 897484568
+		"weightBytes": 897484568,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 6,
+			"maxContext": 128000,
+			"headDim": 64,
+			"linear": {
+				"stateBytesPerRequest": 40960,
+				"stateHeads": 1024,
+				"convolutionOnly": true
+			}
+		}
 	},
 	"LiquidAI/LFM3-1.7B": {
 		"revision": "f72dfe953f534820b0cbbbff63b003fd2d43ced5",
@@ -948,39 +1280,138 @@
 	},
 	"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16": {
 		"revision": "bf77c3174f68ad409e1c2aa60daeb46e32d1c606",
-		"weightBytes": 63157307568
+		"weightBytes": 63157307568,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 49082368,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8": {
 		"revision": "9bee19446c0dfd01f356e10979d225b2a6621944",
-		"weightBytes": 32684023233
+		"weightBytes": 32684023233,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 49082368,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16": {
 		"revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
-		"weightBytes": 7947142640
+		"weightBytes": 7947142640,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 4,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 83801088,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8": {
 		"revision": "3fe6dab75665a93884214ad4b1b95cf02717d081",
-		"weightBytes": 5267090201
+		"weightBytes": 5267090201,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 4,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 83801088,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16": {
 		"revision": "b4cc202094ea3644bc4461c9fe58ec8b6a3695eb",
-		"weightBytes": 247231721324
+		"weightBytes": 247231721324,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 8,
+			"maxContext": 1048576,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 170229760,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16": {
 		"revision": "2dc98e2afe4face0e4ce40972a915c45368bd34a",
-		"weightBytes": 247231890487
+		"weightBytes": 247231890487,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 170229760,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8": {
 		"revision": "744b1880a37996c5d56bf454ae164dfd74d77c4e",
-		"weightBytes": 128362392432
+		"weightBytes": 128362392432,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 170229760,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16": {
 		"revision": "77df655d5e9f8362164ed14dd8b48f8bce657498",
-		"weightBytes": 1121060965080
+		"weightBytes": 1121060965080,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 407961600,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": {
 		"revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
-		"weightBytes": 65827986471
+		"weightBytes": 65827986471,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 49082368,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16": {
 		"revision": "ca9543b126e8bf3176916d3d305ccc415f89fd4d",
@@ -992,7 +1423,18 @@
 	},
 	"nvidia/NVIDIA-Nemotron-Nano-9B-v2": {
 		"revision": "6533e8de2c68e4536bf7c411d7a3ce5734111476",
-		"weightBytes": 17776519355
+		"weightBytes": 17776519355,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 143548416,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base": {
 		"revision": "dc0661c829b14e5b9246c05cfa89094a0875e052",
@@ -1000,11 +1442,33 @@
 	},
 	"nvidia/NVIDIA-Nemotron-Nano-9B-v2-FP8": {
 		"revision": "8bc5eece2eb5514c4bca7f2ec655b91eb554f4c0",
-		"weightBytes": 10285141300
+		"weightBytes": 10285141300,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 143548416,
+				"stateHeads": 8
+			}
+		}
 	},
 	"nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese": {
 		"revision": "3979dd16634988c34cc3bd911583c51e6a731d10",
-		"weightBytes": 17776519363
+		"weightBytes": 17776519363,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 143548416,
+				"stateHeads": 8
+			}
+		}
 	},
 	"openai/gpt-oss-120b": {
 		"revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
@@ -1110,47 +1574,178 @@
 	},
 	"poolside/Laguna-M.1": {
 		"revision": "2bf8a4ab6d2e8e1e0d92a41318532a0fee1640d6",
-		"weightBytes": 451602776472
+		"weightBytes": 451602776472,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 70,
+			"maxContext": 262144,
+			"headDim": 128
+		}
 	},
 	"poolside/Laguna-M.1-FP8": {
 		"revision": "3732a656e6f0bf09f90250518d8de9c8e5c54f12",
-		"weightBytes": 229087377938
+		"weightBytes": 229087377938,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 70,
+			"maxContext": 262144,
+			"headDim": 128
+		}
 	},
 	"poolside/Laguna-S-2.1": {
 		"revision": "0f573140834b11cfac0c2af97a101a7a69a13e22",
-		"weightBytes": 235131890612
+		"weightBytes": 235131890612,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 8,
+			"layers": 12,
+			"maxContext": 1048576,
+			"headDim": 128,
+			"window": {
+				"layers": 36,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-S-2.1-FP8": {
 		"revision": "06d71e91db70a11b08ee6a09c3c4818c85a61953",
-		"weightBytes": 131280148206
+		"weightBytes": 131280148206,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 8,
+			"layers": 12,
+			"maxContext": 1048576,
+			"headDim": 128,
+			"window": {
+				"layers": 36,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-S-2.1-INT4": {
 		"revision": "a6977d070dded94c8776e29a94f7166ab1488e6c",
-		"weightBytes": 99696584942
+		"weightBytes": 99696584942,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 8,
+			"layers": 12,
+			"maxContext": 1048576,
+			"headDim": 128,
+			"window": {
+				"layers": 36,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-XS-2.1": {
 		"revision": "c5f36269bbdbd3f27fddc9a9f9dbae0cf2cf57db",
-		"weightBytes": 66891785923
+		"weightBytes": 66891785923,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-XS-2.1-FP8": {
 		"revision": "3fd8184a5b76f8788b525c1ac6c820f7314c456e",
-		"weightBytes": 35322276697
+		"weightBytes": 35322276697,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-XS-2.1-INT4": {
 		"revision": "4b7e28abdc0a8b121def816b89d631750bc53c92",
-		"weightBytes": 23903114785
+		"weightBytes": 23903114785,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-XS.2": {
 		"revision": "a397bde04501591d0ac3d74a5d9d0a4ec298ffb8",
-		"weightBytes": 66891785923
+		"weightBytes": 66891785923,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-XS.2-FP8": {
 		"revision": "4120e635b8268cef2ef5102b8929cbd0ee6d5ee1",
-		"weightBytes": 35322276697
+		"weightBytes": 35322276697,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"poolside/Laguna-XS.2-INT4": {
 		"revision": "4c623647208022c5f69e44da338b3c7fac660ee2",
-		"weightBytes": 23903114785
+		"weightBytes": 23903114785,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"PrimeIntellect/INTELLECT-4": {
 		"revision": "77108025f8f549cb7a31a0d344ad4ce10ad46812",
@@ -1938,15 +2533,54 @@
 	},
 	"RedHatAI/gemma-4-12B-it-FP8-Dynamic": {
 		"revision": "a3fdc0c8a16af580713bffd7da5905038fe3a3c6",
-		"weightBytes": 15037393456
+		"weightBytes": 15037393456,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 1,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 40,
+				"kvHeads": 8,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"RedHatAI/gemma-4-31B-it-FP8-block": {
 		"revision": "5f5219032b1eff7a928d54a3f89c363ec6d3f57e",
-		"weightBytes": 33263401047
+		"weightBytes": 33263401047,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 50,
+				"kvHeads": 16,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"RedHatAI/gemma-4-31B-it-FP8-dynamic": {
 		"revision": "260f2143947c491ee6c2885706df5564d80473b7",
-		"weightBytes": 33268242782
+		"weightBytes": 33268242782,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 512,
+			"window": {
+				"layers": 50,
+				"kvHeads": 16,
+				"headDim": 256,
+				"tokens": 1024
+			}
+		}
 	},
 	"RedHatAI/GLM-4.6-FP8": {
 		"revision": "c01a4c6163f7551b30e70ea10885bac2eca8885f",
@@ -2024,11 +2658,37 @@
 	},
 	"RedHatAI/Laguna-XS.2-FP8": {
 		"revision": "5d6b60601a4a3cc3ee7425d04c91da310210155d",
-		"weightBytes": 35322276697
+		"weightBytes": 35322276697,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 10,
+			"maxContext": 131072,
+			"headDim": 128,
+			"window": {
+				"layers": 30,
+				"kvHeads": 8,
+				"headDim": 128,
+				"tokens": 512
+			}
+		}
 	},
 	"RedHatAI/Mellum2-12B-A2.5B-Thinking-FP8-Dynamic": {
 		"revision": "cda6687d01f57a13bae44d4d0c4f9db6a4b5d750",
-		"weightBytes": 12623670464
+		"weightBytes": 12623670464,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"layers": 7,
+			"maxContext": 131072,
+			"headDim": 128,
+			"window": {
+				"layers": 21,
+				"kvHeads": 4,
+				"headDim": 128,
+				"tokens": 1024
+			}
+		}
 	},
 	"RedHatAI/Ministral-3-14B-Instruct-2512-FP8-dynamic": {
 		"revision": "b6d39cefc1b47a5fc807f313f5a5df17170ad4fb",
@@ -2051,7 +2711,18 @@
 	},
 	"RedHatAI/NVIDIA-Nemotron-Nano-9B-v2-FP8-dynamic": {
 		"revision": "5fe1bbbdfa3c9167bc3fa55254c8b13e1570b519",
-		"weightBytes": 10067489400
+		"weightBytes": 10067489400,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 4,
+			"maxContext": 131072,
+			"headDim": 128,
+			"linear": {
+				"stateBytesPerRequest": 143548416,
+				"stateHeads": 8
+			}
+		}
 	},
 	"RedHatAI/Phi-4-mini-instruct-FP8-dynamic": {
 		"revision": "9cef9658b04b86e1f8f1348b750ce12a6d18c711",

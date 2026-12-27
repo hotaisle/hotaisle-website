@@ -13,8 +13,16 @@ import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 export type RecipeLayout = CacheLayout &
 	Pick<FitModel, 'heads' | 'kvHeads' | 'headDim' | 'layers' | 'maxContext'>;
 
-export const LINEAR_CACHE_NOTE =
-	'For text requests, we count BF16 keys and values for full attention, plus FP32 recurrent state and BF16 convolution history for linear attention.';
+export function mixedCacheNote({ window, linear }: CacheLayout) {
+	if (window) {
+		const tokens = window.tokens.toLocaleString('en-US');
+		return `Full attention keeps BF16 keys and values for the entire context. Sliding attention keeps up to ${tokens} tokens per request. We count shared caches once. The engine may reserve more space.`;
+	}
+	if (linear?.convolutionOnly) {
+		return 'We count BF16 keys and values for full attention, plus a fixed amount of BF16 convolution history per request.';
+	}
+	return 'We count BF16 keys and values for full attention, plus FP32 recurrent state and BF16 convolution history per request.';
+}
 
 export interface RecipeSnapshot {
 	layout?: RecipeLayout;
@@ -69,8 +77,8 @@ export function recipeAssumptions({ engine, memory }: ServingRecipe) {
 	const layout = memory?.layout;
 	let cache =
 		'We count BF16 keys and values for the full context. Sliding windows can reduce usage.';
-	if (layout?.linear) {
-		cache = LINEAR_CACHE_NOTE;
+	if (layout?.linear || layout?.window) {
+		cache = mixedCacheNote(layout);
 	} else if (layout?.hybrid) {
 		cache =
 			'We count FP8 keys, values and index entries per token, plus recurrent state per request.';

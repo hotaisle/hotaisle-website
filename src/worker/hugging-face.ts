@@ -2,6 +2,7 @@ import glm from '@/data/recipes/glm.json';
 import type { FitModel, HybridCache, LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REVISION, presetModel, repositoryId } from '@/lib/fit-models.ts';
 import { extraRecipeLayout } from '@/lib/recipe-cache.ts';
+import { dimension } from '@/lib/recipe-dimension.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 
 export type HubFetch = (url: string, options: RequestInit) => Promise<Response>;
@@ -59,10 +60,6 @@ export function requireAvailableModel(id: string) {
 			'This model requires separate permission for US use and isn’t available in Will It Fit.'
 		);
 	}
-}
-
-function dimension(value: unknown, max: number): value is number {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= max;
 }
 
 function modelShape(config: Record<string, unknown>, native: boolean) {
@@ -440,7 +437,7 @@ function publishedModel(
 	if (!(layout && dimension(hidden, 131_072) && dimension(vocab, 2_000_000))) {
 		return { id, revision, weightBytes: bytes };
 	}
-	const { linear, mlaBytesPerTokenPerGpu, heads, kvHeads, layers, headDim, maxContext } = layout;
+	const { heads, kvHeads, layers, headDim, maxContext, ...cache } = layout;
 	return {
 		id,
 		revision,
@@ -454,8 +451,7 @@ function publishedModel(
 		tied: text.tie_word_embeddings === true,
 		checkpoint: {
 			bytes,
-			linear,
-			mlaBytesPerTokenPerGpu,
+			...cache,
 			precision: checkpointPrecision(config),
 		},
 	};

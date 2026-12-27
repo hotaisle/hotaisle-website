@@ -78,6 +78,39 @@ describe('MI300X inference estimates', () => {
 		expect(fit.weights).toBe(210);
 	});
 
+	test.each([
+		{ context: 512, retained: 512, sequences: 1 },
+		{ context: 1024, retained: 1024, sequences: 2 },
+		{ context: 8192, retained: 1024, sequences: 4 },
+	])('caps only the sliding layers at $context tokens', ({ context, retained, sequences }) => {
+		const layout = {
+			...model,
+			heads: 16,
+			layers: 5,
+			kvHeads: 2,
+			headDim: 512,
+			window: { layers: 25, kvHeads: 8, headDim: 256, tokens: 1024 },
+		};
+		const fit = estimateMemory(layout, 400, { ...defaults, context, sequences });
+		expect(fit.gpus).toBe(4);
+		// Only the full-attention heads replicate at TP4.
+		const full = 5 * 4 * 512 * context;
+		const sliding = 25 * 8 * 256 * retained;
+		expect(fit.cache).toBe(((full + sliding) * 4 * sequences) / GB);
+	});
+
+	test('rejects TP layouts incompatible with local heads even if global heads divide', () => {
+		const layout = {
+			...model,
+			heads: 24,
+			kvHeads: 8,
+			window: { layers: 12, kvHeads: 6, headDim: 128, tokens: 512 },
+		};
+		const fit = estimateMemory(layout, 400, defaults);
+		expect(fit.gpus).toBe(2);
+		expect(fit.remaining).toBeLessThan(0);
+	});
+
 	test('scales recurrent state per request, not per token, and respects its sharding limit', () => {
 		const layout = {
 			...model,
