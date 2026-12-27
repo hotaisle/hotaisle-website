@@ -67,6 +67,10 @@ const LINK =
 	'text-hot-orange-contrast hover:text-foreground inline-flex min-h-12 items-center gap-2 font-medium underline underline-offset-4';
 const MI300X_MODELS_URL =
 	'https://huggingface.co/models?other=mi300x&pipeline_tag=text-generation&library=safetensors';
+const MINIMAX_LICENSES = [
+	{ model: 'MiniMax-H3', href: 'https://platform.minimax.io/h3-license' },
+	{ model: 'MiniMax-H3-Image', href: 'https://platform.minimax.io/console/license' },
+];
 const [DEFAULT_MODEL] = FIT_MODELS;
 const SEARCH_CHOICES = JSON.stringify(MODEL_CHOICES);
 const DEFAULT_ESTIMATE = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
@@ -583,6 +587,29 @@ function ModelOptions({
 					<span>{MAX_SEQUENCES}</span>
 				</div>
 			</div>
+			{MINIMAX_LICENSES.map(({ model: name, href }) => {
+				const checkpoint = `MiniMaxAI/${name}`;
+				return (
+					<p
+						className="border-hot-orange-contrast mt-6 border-l-2 ps-3"
+						data-fit-license={checkpoint.toLowerCase()}
+						hidden={checkpoint !== (recipe?.checkpoint ?? model?.id)}
+						key={checkpoint}
+					>
+						To run this model in the US, EU, UK or South Korea, fill out the{' '}
+						<a
+							className="text-hot-orange-contrast font-medium underline underline-offset-4"
+							href={href}
+							rel="noopener"
+							target="_blank"
+						>
+							{name} license request form
+							<span className="sr-only"> (opens in a new tab)</span>
+						</a>{' '}
+						and wait for approval before renting.
+					</p>
+				);
+			})}
 			<RecipeInstructions recipe={recipe} />
 			<nav
 				aria-label="Model actions"

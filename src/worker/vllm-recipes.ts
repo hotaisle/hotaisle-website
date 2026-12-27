@@ -234,7 +234,7 @@ export function buildRecipe(
 		checkpoint: head[2],
 		commands: nodes.map((args) => launch(args, env, docker, directory)),
 		note: directory
-			? `Request access on Hugging Face, then download the complete model with \`hf download ${head[2]} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`
+			? `Download the model with \`hf download ${head[2]} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`
 			: undefined,
 		routerCommand: router,
 		port: checkPort,

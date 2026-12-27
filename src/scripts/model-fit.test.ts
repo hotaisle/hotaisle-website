@@ -1238,6 +1238,39 @@ describe('Will it fit? model search', () => {
 });
 
 describe('Will it fit? model links', () => {
+	test.each([
+		['MiniMax-H3', 'default', 'h3-license'],
+		['MiniMax-H3-Image', 'default', 'console/license'],
+		['MiniMax-H3-Image', 'dlo', 'console/license'],
+	])('shows the correct license application only for %s (%s)', async (name, variant, path) => {
+		const model = `MiniMaxAI/${name}`;
+		const { change, doc, settled, site } = page(() =>
+			Promise.resolve(
+				Response.json({
+					hf_id: model,
+					hardware: 'mi300x',
+					selection: { hardware: 'mi300x', variant },
+					task: 't2i',
+					env: {},
+					command: `vllm serve ${model} --num-gpus 4 --omni`,
+				})
+			)
+		);
+		try {
+			change('model', `${VLLM_ORIGIN}/${model}?hardware=mi300x&variant=${variant}`, 'change');
+			await settled();
+			const visible = '[data-fit-license]:not([hidden])';
+			const notice = doc.querySelector(visible);
+			expect(doc.querySelectorAll(visible)).toHaveLength(1);
+			expect(notice?.querySelector('a')?.href).toBe(`https://platform.minimax.io/${path}`);
+			expect(notice?.textContent).toContain('wait for approval before renting');
+			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(doc.querySelector(visible)).toBeNull();
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test.each(['complete', 'replace', 'clear'] as const)(
 		'keeps the guide in place during a remote selection: %s',
 		async (action) => {
