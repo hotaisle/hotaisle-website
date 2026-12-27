@@ -126,6 +126,12 @@ async function startRentalVisit(site: Window & typeof globalThis, params: URLSea
 				utm_medium: campaign.medium,
 				utm_content: campaign.creative,
 				utm_term: campaign.term,
+				// Presence is a signal only. Never forward an X identifier.
+				...(campaign.medium === 'paid_social' &&
+				(campaign.source === 'twitter' || campaign.source === 'x') &&
+				params.get('twclid')?.trim()
+					? { x_click: '1' }
+					: {}),
 			})
 		);
 		if (!response.ok) {

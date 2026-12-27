@@ -177,6 +177,14 @@ export async function handlePageCounts(request: Request, env?: AttributionBindin
 	}
 }
 
+function paidClick(fields: URLSearchParams, campaign: { medium: string; source: string }) {
+	return fields.get('x_click') === '1' &&
+		campaign.medium === 'paid_social' &&
+		(campaign.source === 'twitter' || campaign.source === 'x')
+		? { xClick: true }
+		: {};
+}
+
 export async function handleRentalAttribution(request: Request, env?: AttributionBindings) {
 	if (!validRequest(request)) {
 		return response(400);
@@ -229,6 +237,7 @@ export async function handleRentalAttribution(request: Request, env?: Attributio
 			visit,
 			at,
 			...campaign,
+			...paidClick(fields, campaign),
 			country: COUNTRY.test(country) ? country : 'XX',
 			device: device(agent),
 		});
