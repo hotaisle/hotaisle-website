@@ -9,6 +9,8 @@ import {
 	DEEPSEEK_TEMPLATE,
 	recipeName,
 	vllmExample,
+	WORLDFLOW_MODEL,
+	WORLDFLOW_TEMPLATE,
 } from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 import { LIVE_VLLM_RECIPES } from '@/lib/vllm-catalog.ts';
@@ -59,6 +61,7 @@ function collectModels() {
 	}
 	// Keep the cookbook recipe as the default on the shared DeepSeek guide.
 	addExample(DEEPSEEK_MODEL, DEEPSEEK_TEMPLATE);
+	addExample(WORLDFLOW_MODEL, WORLDFLOW_TEMPLATE);
 	return models.values();
 }
 
@@ -71,9 +74,12 @@ function modelPage({ checkpoint, preset, recipes }: ModelEntry) {
 		const { gpus, tested } = recipe;
 		return gpus ? `${engine} (${tested ? 'tested on ' : ''}${gpus} × MI300X)` : engine;
 	});
-	const description = estimate
-		? `Estimate GPU memory for ${checkpoint} on AMD MI300X. Compare BF16 and FP8 and get vLLM or SGLang launch commands.`
-		: `Run ${checkpoint} with ${configurations.join(' or ')} on Hot Aisle. Copy the launch and verification commands.`;
+	let description = `Run ${checkpoint} with ${configurations.join(' or ')} on Hot Aisle. Copy the launch and verification commands.`;
+	if (estimate) {
+		description = `Estimate GPU memory for ${checkpoint} on AMD MI300X. Compare BF16 and FP8 and get vLLM or SGLang launch commands.`;
+	} else if (checkpoint === WORLDFLOW_MODEL) {
+		description = `Generate video from text with ${checkpoint} on one AMD MI300X. Watch the five-second sample, review the tested PyTorch setup and download cloud-init.`;
+	}
 	return {
 		checkpoint,
 		description,

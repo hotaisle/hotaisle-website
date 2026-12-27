@@ -29,6 +29,9 @@ import {
 	recipeSummary,
 	SGLANG_BROWSE,
 	VLLM_BROWSE,
+	WORLDFLOW_MODEL,
+	WORLDFLOW_POSTER,
+	WORLDFLOW_START,
 } from '@/lib/serving-recipes.ts';
 import { renderParameters, setupHint } from '@/scripts/command-parameters.ts';
 import { renderInstruction } from '@/scripts/copy-command.ts';
@@ -196,7 +199,11 @@ function renderCloudInit(
 	element(doc, 'cloud-use').textContent = cloudInitUsage();
 	const start = element(doc, 'cloud-start');
 	if (node === undefined) {
-		renderInstruction(start, manualSetup ?? cloudInitStart(presetModel(checkpoint)?.gated));
+		const instructions =
+			checkpoint === WORLDFLOW_MODEL
+				? WORLDFLOW_START
+				: cloudInitStart(presetModel(checkpoint)?.gated);
+		renderInstruction(start, manualSetup ?? instructions);
 		return;
 	}
 	const role = node ? 'worker 1' : 'the head node';
@@ -554,11 +561,10 @@ function setupModelOptions(doc: Document) {
 function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	const { commands, engine, gpus } = recipe;
 	const cluster = commands.length > 1;
-	const { title, rate, terms, checkLabel } = recipeSummary(recipe);
+	const { title, rate, terms, checkLabel, startLabel } = recipeSummary(recipe);
 	renderTitle(doc, title);
 	const name = recipeName(recipe);
 	element(doc, 'recipe-heading').textContent = `Run the ${name} recipe`;
-	const start = `Start ${name}`;
 	const note = element(doc, 'recipe-note');
 	renderInstruction(note, recipe.note ?? '');
 	note.hidden = !recipe.note;
@@ -583,8 +589,8 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 	const showMachine = () => {
 		const index = node.selectedIndex;
 		element(doc, 'serve-label').textContent = cluster
-			? `${node.options[index].textContent} · ${start}`
-			: start;
+			? `${node.options[index].textContent} · ${startLabel}`
+			: startLabel;
 		renderCommand(doc, 'serve', commands[index], engine);
 		renderCloudInit(
 			doc,
@@ -607,6 +613,22 @@ function renderRecipe(doc: Document, recipe: ServingRecipe) {
 
 function showCheckpoint(doc: Document, model?: Selection) {
 	const checkpoint = model && 'commands' in model ? model.checkpoint : model?.id;
+	const worldflow = checkpoint === WORLDFLOW_MODEL;
+	const sample = element(doc, 'sample');
+	const video = sample.querySelector('video');
+	if (worldflow) {
+		if (video && !video.hasAttribute('poster')) {
+			video.poster = WORLDFLOW_POSTER;
+		}
+		element<HTMLDetailsElement>(doc, 'cloud-init').open = true;
+	} else if (!sample.hidden) {
+		video?.pause();
+		element<HTMLDetailsElement>(doc, 'cloud-init').open = false;
+	}
+	sample.hidden = !worldflow;
+	element(doc, 'intro').hidden = worldflow;
+	element(doc, 'video-intro').hidden = !worldflow;
+	element(doc, 'demo').hidden = worldflow;
 	const heading = doc.querySelector('#fit-heading');
 	if (heading) {
 		heading.textContent = checkpoint?.split('/')[1] ?? 'Inference';

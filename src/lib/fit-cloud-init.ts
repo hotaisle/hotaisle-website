@@ -7,7 +7,7 @@ export const FIT_ORIGIN = 'https://hotaisle.xyz';
 export const REMOTE_CODE_START =
 	'This model runs code from its publisher. Review the code at the pinned revision, then run `sudo hotaisle-fit` over SSH to start the server.';
 const CLOUD_INIT_INTRO =
-	'Cloud-init is a tool that sets up a virtual machine the first time it starts. This YAML file tells it how to prepare your model server.';
+	'Cloud-init sets up a virtual machine the first time it starts, using instructions in a YAML file.';
 
 export function supportsCloudInit(gpus: number | null) {
 	return gpus === 1 || gpus === 2 || gpus === 4;

@@ -2,7 +2,14 @@ import images from '@/data/recipes/images.json';
 import sglang from '@/data/recipes/sglang.json';
 import vllm from '@/data/recipes/vllm.json';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { DEEPSEEK_MODEL, HY41_MODEL, SGLANG_ROOT, vllmExample } from '@/lib/serving-recipes.ts';
+import {
+	DEEPSEEK_MODEL,
+	HY41_MODEL,
+	SGLANG_ROOT,
+	vllmExample,
+	WORLDFLOW_MODEL,
+	WORLDFLOW_TEMPLATE,
+} from '@/lib/serving-recipes.ts';
 import { HY41_SETUP } from '@/worker/hy41-flash.ts';
 import { hasKey, pinnedImage, pinnedRevision } from '@/worker/recipe-commands.ts';
 import { deepseekAiterRecipe, loadSglangRecipe } from '@/worker/sglang-recipes.ts';
@@ -19,6 +26,25 @@ function launchProfile(name: string) {
 export function fitExample(id: unknown): ServingRecipe | undefined {
 	if (typeof id !== 'string') {
 		return;
+	}
+	if (id === WORLDFLOW_MODEL) {
+		return {
+			checkpoint: id,
+			engine: 'PyTorch',
+			task: 'Text to video',
+			gpus: 1,
+			runtime: 'Docker',
+			source: WORLDFLOW_TEMPLATE,
+			tested: true,
+			trustRemoteCode: false,
+			note: 'One MI300X on a bare-metal server rendered this clip in 5 minutes 26 seconds with BF16 weights. That includes model loading, not the image build or downloads. The highest GPU memory reading we sampled was 49.7 GiB, not a measured peak.',
+			commands: [
+				`sudo /opt/worldflow/worldflow --output coast --seed 42 \\
+  --prompt 'Waves roll onto a black sand beach at sunset. The camera tracks along the shoreline as white foam retreats over smooth pebbles. In the distance, sea stacks cast long shadows across the wet sand.'`,
+			],
+			checkCommand:
+				'scp "hotaisle@$VM_IP:/opt/worldflow/outputs/coast/rgb.mp4" ./worldflow-coast.mp4',
+		};
 	}
 	if (id === DEEPSEEK_MODEL) {
 		return deepseekAiterRecipe();

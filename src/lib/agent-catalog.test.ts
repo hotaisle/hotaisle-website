@@ -9,6 +9,7 @@ import {
 	HY41_MODEL,
 	QWEN3_MODEL,
 	QWEN3_TEMPLATE,
+	WORLDFLOW_MODEL,
 } from '@/lib/serving-recipes.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 
@@ -190,6 +191,24 @@ describe('Agent model catalog', () => {
 			expect(result.setup).toContain('SSH');
 			expect(result.warnings).not.toEqual([]);
 		}
+	});
+
+	test('offers the offline renderer, not a chat estimate or server, for WorldFlow', async () => {
+		const { models } = searchModels('tested video pytorch', 0);
+		expect(models).toContainEqual(
+			expect.objectContaining({
+				checkpoint: WORLDFLOW_MODEL,
+				canEstimate: false,
+				recipeEngines: ['pytorch'],
+			})
+		);
+		const result = getRecipe('worldflow', 'pytorch');
+		expect(result).toMatchObject({ gpus: 1, tested: true, automaticStart: true });
+		const yaml = await bootYaml(result.cloudInitUrl);
+		expect(yaml).toContain(String(result.revision));
+		expect(yaml).toContain('worldflow-setup.service');
+		expect(yaml).toContain('--network none');
+		expect(yaml).not.toContain('hotaisle-fit.service');
 	});
 
 	test.each(['vllm', 'sglang'] as const)('links to the selected %s recipe for GLM', (engine) => {

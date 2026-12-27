@@ -13,10 +13,17 @@ export const QWEN3_MODEL = 'Qwen/Qwen3-30B-A3B';
 export const QWEN3_TEMPLATE = `${TEMPLATE_ROOT}/qwen3-30b-a3b-bf16`;
 export const DEEPSEEK_MODEL = 'deepseek-ai/DeepSeek-R1-0528';
 export const DEEPSEEK_TEMPLATE = `${TEMPLATE_ROOT}/deepseek-r1-fp8-sglang`;
+export const WORLDFLOW_MODEL = 'TianxingWu/WorldFlow';
+export const WORLDFLOW_TEMPLATE = `${TEMPLATE_ROOT}/worldflow-bf16`;
+export const WORLDFLOW_REPO = 'https://github.com/KlingAIResearch/WorldFlow';
+export const WORLDFLOW_POSTER = '/assets/will-it-fit/worldflow.webp';
+export const WORLDFLOW_START =
+	'The VM renders a sample on boot. Follow setup over SSH with `sudo journalctl -fu worldflow-setup`. When it finishes, the video is at `/opt/worldflow/outputs/demo/rgb.mp4`.';
 const TEMPLATES = [
 	{ id: HY41_MODEL, url: HY41_TEMPLATE, engine: 'vLLM' },
 	{ id: QWEN3_MODEL, url: QWEN3_TEMPLATE, engine: 'vLLM' },
 	{ id: DEEPSEEK_MODEL, url: DEEPSEEK_TEMPLATE, engine: 'SGLang' },
+	{ id: WORLDFLOW_MODEL, url: WORLDFLOW_TEMPLATE, engine: 'PyTorch' },
 ] as const;
 const SGLANG_ORIGIN = 'https://docs.sglang.io';
 const COOKBOOK_PATH = '/cookbook/autoregressive/';
@@ -51,7 +58,7 @@ const OPTIONS = new Set([
 ]);
 
 export interface RecipeLink {
-	engine: 'SGLang' | 'vLLM';
+	engine: 'PyTorch' | 'SGLang' | 'vLLM';
 	id: string;
 	page: URL;
 	template?: true;
@@ -70,6 +77,7 @@ export interface ServingRecipe {
 	source: string;
 	sourceSetup?: string;
 	spx?: boolean;
+	task?: 'Text to video';
 	tested?: boolean;
 	trustRemoteCode: boolean;
 	variant?: 'AITER';
@@ -79,7 +87,10 @@ export function recipeName({ engine, variant }: ServingRecipe) {
 	return variant ? `${engine} ${variant}` : engine;
 }
 
-export function recipeRuntime({ engine, runtime }: ServingRecipe) {
+export function recipeRuntime({ checkpoint, engine, runtime }: ServingRecipe) {
+	if (checkpoint === WORLDFLOW_MODEL) {
+		return 'Use the cloud-init file to set up a VM with Docker and at least 160 GB of free disk space. Setup downloads about 103 GB of weights without a Hugging Face token. After the sample finishes, render your own prompt over SSH. Inference runs offline, without an API server.';
+	}
 	if (runtime !== 'Docker') {
 		return `Run the commands over SSH with ROCm and ${runtime} installed.`;
 	}
@@ -106,9 +117,18 @@ export function recipeRental({ commands, gpus }: ServingRecipe) {
 }
 
 export function recipeSummary(recipe: ServingRecipe) {
-	const { gpus } = recipe;
+	const { gpus, task } = recipe;
+	if (task === 'Text to video') {
+		return {
+			title: { label: `${task}:`, gpus },
+			...recipeRental(recipe),
+			startLabel: 'Render another video over SSH',
+			checkLabel: 'Copy the video to your computer (set VM_IP first)',
+		};
+	}
 	return {
 		title: { label: gpus ? `${recipeName(recipe)} recipe:` : 'vLLM-Omni on MI300X', gpus },
+		startLabel: `Start ${recipeName(recipe)}`,
 		...recipeRental(recipe),
 		checkLabel:
 			recipe.commands.length > 1
@@ -168,7 +188,10 @@ export function parseRecipeURL(input: unknown): RecipeLink | undefined {
 	if (typeof input !== 'string' || input.length > RECIPE_URL_LIMIT) {
 		return;
 	}
-	const repo = repositoryId(input)?.toLowerCase();
+	const repo =
+		input === WORLDFLOW_REPO || input === `${WORLDFLOW_REPO}/`
+			? WORLDFLOW_MODEL.toLowerCase()
+			: repositoryId(input)?.toLowerCase();
 	for (const { engine, id, url } of TEMPLATES) {
 		if (input === url || repo === id.toLowerCase()) {
 			return { engine, id, page: new URL(url), template: true };

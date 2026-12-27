@@ -45,10 +45,11 @@ function buildDirectory() {
 		}
 		for (const { recipe, selection } of recipes) {
 			const engine = recipeName(recipe);
-			const variant = new URL(selection).searchParams.get('variant')?.toUpperCase();
+			const qualifier =
+				recipe.task ?? new URL(selection).searchParams.get('variant')?.toUpperCase();
 			const detail =
-				variant && !name.toUpperCase().includes(variant)
-					? `${engine} · ${variant}`
+				qualifier && !name.toUpperCase().includes(qualifier)
+					? `${engine} · ${qualifier}`
 					: engine;
 			choices.push({
 				checkpoint,

@@ -1,0 +1,66 @@
+#cloud-config
+# WorldFlow text-to-video on one AMD MI300X. Downloads ~103 GB of checkpoints.
+# Review the LTX-2 Community License and Gemma terms in README.md before provisioning.
+write_files:
+  - path: /opt/worldflow/worldflow
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      cd "$(dirname "$0")"
+      image=hotaisle/worldflow:fd9d8ab-rocm7.2.4
+      user="$(id -u hotaisle):$(id -g hotaisle)"
+      gpu=(--device /dev/kfd --device /dev/dri --group-add video
+           --group-add "$(stat -c %g /dev/kfd)" -e "ROCR_VISIBLE_DEVICES=${ROCR_VISIBLE_DEVICES:-0}")
+
+      if [[ ${1:-} == setup ]]; then
+        docker build -t "$image" - <<'DOCKERFILE'
+      # rocm/pytorch:rocm7.2.4_ubuntu24.04_py3.12_pytorch_release_2.9.1
+      FROM rocm/pytorch@sha256:7fe531fa185af260352fe7fbb3fa64ad749abe72adf0600a648c4692801b125a
+      RUN python -m pip install --no-cache-dir transformers==4.57.6 huggingface-hub==0.36.2 av==16.1.0 \
+            git+https://github.com/KlingAIResearch/WorldFlow.git@fd9d8abfc014771ce07a239b8179a206096d86b0 \
+          && worldflow-generate --help
+      DOCKERFILE
+
+        docker run --rm -i --user "$user" -e HOME=/tmp "${gpu[@]}" "$image" python - <<'PY'
+      import torch
+      if not torch.version.hip or torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():
+          raise SystemExit('WorldFlow requires one visible BF16-capable ROCm GPU')
+      print(torch.cuda.get_device_name(), 'ROCm', torch.version.hip, 'PyTorch', torch.__version__)
+      PY
+
+        install -d -o hotaisle -g hotaisle checkpoints outputs
+        # Hugging Face probes the parent of the download directory for file permissions.
+        docker run --rm -i --user "$user" -e HOME=/tmp -e HF_HUB_DISABLE_PROGRESS_BARS=1 \
+          -v "$PWD/checkpoints:/tmp/weights" "$image" bash -se <<'DOWNLOAD'
+      hf download TianxingWu/WorldFlow stage1.safetensors rgb.safetensors \
+        --revision 0330cf0351aa5129c503f0c02cacffafde58d03c --local-dir /tmp/weights
+      hf download Lightricks/LTX-2.3 ltx-2.3-22b-dev.safetensors \
+        --revision c1521179de480464f366a98a9d9b2acc4cc097b9 --local-dir /tmp/weights
+      hf download Lightricks/gemma-3-12b-it-qat-q4_0-unquantized \
+        --revision d62fe4f1995ade703b49a0f3c0d0f161237ef437 --local-dir /tmp/weights/gemma-3-12b
+      DOWNLOAD
+
+        set -- --output demo --seed 42 --prompt 'A bright orange kayak glides across a calm turquoise mountain lake. The camera moves slowly above the water behind the kayak. Gentle ripples spread out in a V, breaking the reflections of pine trees and snow-covered peaks in the morning sunlight.'
+      fi
+
+      exec docker run --rm --network none --user "$user" -e HOME=/tmp -e HF_HUB_OFFLINE=1 \
+        "${gpu[@]}" --shm-size=8g --ulimit memlock=-1:-1 \
+        -v "$PWD/checkpoints:/weights:ro" -v "$PWD/outputs:/outputs" -w /outputs \
+        "$image" worldflow-generate --weights /weights "$@"
+
+  - path: /etc/systemd/system/worldflow-setup.service
+    content: |
+      [Unit]
+      Description=Install WorldFlow and render the sample video
+      Requires=docker.service
+      After=docker.service network-online.target
+
+      [Service]
+      Type=oneshot
+      ExecStart=/opt/worldflow/worldflow setup
+      RemainAfterExit=yes
+
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, start, --no-block, worldflow-setup.service]

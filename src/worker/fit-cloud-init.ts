@@ -1,10 +1,13 @@
 import images from '@/data/recipes/images.json';
+// Verbatim cloud-init-templates@764cc42/worldflow-bf16/worldflow.yaml, not a model server.
+import worldflow from '@/data/recipes/worldflow.yaml?raw';
 import { CONTAINER_RUNTIME_SETUP } from '@/lib/container-runtime.ts';
 import { cloudInitScript } from '@/lib/demo-cloud-init.ts';
 import { REMOTE_CODE_START } from '@/lib/fit-cloud-init.ts';
 import { presetModel } from '@/lib/fit-models.ts';
 import { plainText } from '@/lib/inline-code.ts';
 import { ENGINES, estimateFit, parseSettings } from '@/lib/model-fit.ts';
+import { WORLDFLOW_MODEL } from '@/lib/serving-recipes.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
 import { dockerRun, LINE, MODEL_CACHE, pinnedImage } from '@/worker/recipe-commands.ts';
 
@@ -123,6 +126,9 @@ function runtimeCommand(command: string, gated: boolean) {
 }
 
 function cloudConfig(launch: Launch) {
+	if (launch.checkpoint === WORLDFLOW_MODEL) {
+		return worldflow;
+	}
 	const { checkpoint, check, command, gpus, note, node, sourceBuild, spx, trustRemoteCode } =
 		launch;
 	const comments = [`# ${checkpoint} · ${gpus} × MI300X per machine`];

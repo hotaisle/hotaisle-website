@@ -61,6 +61,11 @@
 	},
 	"overrides": [
 		{
+			// Preserve the exact published cloud-init artifact, including its embedded scripts.
+			"includes": ["src/data/recipes/worldflow.yaml"],
+			"formatter": { "enabled": false }
+		},
+		{
 			// Keep the related Kitty parser/bridge and their paired DOM fixtures together.
 			"includes": [
 				"src/lib/kitty-graphics.ts",
