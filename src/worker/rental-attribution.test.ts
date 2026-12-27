@@ -25,6 +25,20 @@ const request = (
 		headers: { Origin: origin, 'Content-Length': String(body.toString().length), ...headers },
 	});
 };
+test('passes only the paid X click indicator on an eligible landing', async () => {
+	const { events, env } = capture();
+	const send = (source: string) =>
+		handleRentalAttribution(
+			request({ ...input, utm_source: source, x_click: '1', twclid: 'untrusted-value' }),
+			env
+		);
+	await send('twitter');
+	await send('linkedin');
+	expect(events[0]).toMatchObject({ xClick: true });
+	expect(events[1]).not.toHaveProperty('xClick');
+	expect(JSON.stringify(events)).not.toContain('untrusted-value');
+});
+
 function capture() {
 	const events: unknown[] = [];
 	const env = {

@@ -35,6 +35,22 @@ function copyPersistentStorage(from: Window, to: Window) {
 }
 
 describe('rental handoff', () => {
+	test('records an X arrival without analytics scripts or the raw click ID', async () => {
+		const page = new Window({ url: `${landing}&twclid=private-click-value` });
+		const calls: URLSearchParams[] = [];
+		try {
+			stubAttribution(page, calls);
+			await prepareRentalLinks(page.document as unknown as Document);
+			expect(calls[0]?.get('x_click')).toBe('1');
+			expect(calls[0]?.toString()).not.toContain('private-click-value');
+			expect(rentalVisit(page as unknown as typeof window)).toBe(visit);
+			page.history.replaceState(null, '', `/?${sponsorQuery}&twclid=private-click-value`);
+			await prepareRentalLinks(page.document as unknown as Document);
+			expect(calls[1]?.has('x_click')).toBe(false);
+		} finally {
+			await page.happyDOM.close();
+		}
+	});
 	test.each([true, false])(
 		'keeps the public link clean and respects privacy opt-out %s',
 		async (denied) => {
