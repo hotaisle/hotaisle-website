@@ -5,7 +5,7 @@ import { Fragment } from 'react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { InlineCopyTemplate } from '@/components/CopyCommand.tsx';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
-import { LIVE_RECIPE_HELP, MODEL_CHOICES } from '@/lib/fit-directory.ts';
+import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH, presetModel } from '@/lib/fit-models.ts';
 import { demoPath, PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
@@ -43,7 +43,7 @@ const DEFAULT_ESTIMATE = estimateFit(DEFAULT_MODEL, DEFAULT_FIT_SETTINGS);
 const SETTINGS = {
 	model: {
 		label: 'Search models',
-		help: `Search by model, publisher or engine. Choose a memory estimate to adjust settings or a recipe for launch commands. ${LIVE_RECIPE_HELP}`,
+		help: 'Search by model, publisher or engine. Choose a memory estimate to adjust settings or a recipe for launch commands.',
 	},
 	configuration: {
 		label: 'Configuration',

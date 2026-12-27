@@ -272,8 +272,5 @@ export async function loadVllmRecipe(
 				(Array.isArray(selection.adjusted) && selection.adjusted.length === 0)),
 		'vLLM substituted different settings. Check your MI300X configuration and copy the updated link.'
 	);
-	const recipe = buildRecipe(data, page.href);
-	recipe.note ??=
-		'These commands come from vLLM’s live recipe builder. Check the original recipe for MI300X test results and setup requirements.';
-	return recipe;
+	return buildRecipe(data, page.href);
 }

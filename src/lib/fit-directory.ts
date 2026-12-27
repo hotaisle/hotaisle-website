@@ -7,9 +7,7 @@ const FEATURED_COUNT = 6;
 const RELEASES: Record<string, string> = releases;
 const BY_NAME = new Intl.Collator('en', { numeric: true });
 const SGLANG_LABELS = new Map(SGLANG_EXAMPLES.map(({ url, label }) => [url, label]));
-const LIVE_DETAIL = 'vLLM · Live';
-export const LIVE_RECIPE_HELP =
-	'“Live” means we fetch the launch commands from vLLM when you select a recipe. It doesn’t mean the model is running or that we’ve tested it on MI300X.';
+const VLLM_DETAIL = 'vLLM';
 
 export interface ModelDirectoryEntry {
 	checkpoint: string;
@@ -72,9 +70,9 @@ function buildDirectory() {
 		entries.push({
 			checkpoint,
 			choices: [
-				{ checkpoint, detail: LIVE_DETAIL, id: model, label, live: true, value: url },
+				{ checkpoint, detail: VLLM_DETAIL, id: model, label, live: true, value: url },
 			],
-			detail: LIVE_DETAIL,
+			detail: VLLM_DETAIL,
 			featured: false,
 			live: true,
 			name: label,
