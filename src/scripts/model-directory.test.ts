@@ -9,10 +9,21 @@ import type { ModelDirectoryEntry } from '@/lib/fit-directory.ts';
 import { MODEL_CHOICES, MODEL_DIRECTORY } from '@/lib/fit-directory.ts';
 import { initializeModelDirectory } from '@/scripts/model-directory.ts';
 
-function guide(name: string): ModelDirectoryEntry {
+function guide(name: string, tested = false): ModelDirectoryEntry {
+	const checkpoint = `Qwen/${name}`;
 	return {
-		checkpoint: `Qwen/${name}`,
-		detail: 'Memory estimate · SGLang',
+		checkpoint,
+		choices: [
+			{ checkpoint, detail: 'Memory estimate', id: name, label: name, value: checkpoint },
+			{
+				checkpoint,
+				detail: 'SGLang',
+				id: `sglang-${name}`,
+				label: name,
+				tested,
+				value: `https://docs.sglang.io/${name}`,
+			},
+		],
 		featured: false,
 		live: false,
 		name,
@@ -27,10 +38,19 @@ const entries: ModelDirectoryEntry[] = [
 	guide('Qwen3-14B'),
 	guide('Qwen3-Coder-30B-A3B'),
 	guide('Qwen3-8B'),
-	guide('Qwen3.6-27B'),
+	guide('Qwen3.6-27B', true),
 	{
 		checkpoint: 'RedHatAI/Qwen3.6-27B',
-		detail: 'vLLM',
+		choices: [
+			{
+				checkpoint: 'RedHatAI/Qwen3.6-27B',
+				detail: 'vLLM',
+				id: 'redhat-qwen-fp8',
+				label: 'Qwen3.6-27B · FP8',
+				live: true,
+				value: 'https://recipes.vllm.ai/RedHatAI/Qwen3.6-27B',
+			},
+		],
 		featured: false,
 		live: true,
 		name: 'Qwen3.6-27B · FP8',
@@ -76,6 +96,28 @@ describe('MI300X model directory', () => {
 			const newest = Array.from(releases.values()).sort().reverse();
 			expect(dates[0]).toBe(newest[0]);
 			expect(dates).toEqual(newest.slice(0, dates.length));
+			const choices = (checkpoint: string) =>
+				doc.querySelectorAll(
+					`details [data-checkpoint="${checkpoint}"] [data-model-choice]`
+				);
+			for (const checkpoint of [
+				'Qwen/Qwen4-35B-A3B',
+				'Qwen/Qwen3-30B-A3B',
+				'tencent/Hy4.1-flash',
+			]) {
+				const tested = Array.from(choices(checkpoint)).filter((choice) =>
+					choice.textContent?.includes('Tested')
+				);
+				expect(tested).toHaveLength(1);
+				expect(tested[0].textContent).toContain('vLLM');
+			}
+			const [standard, optimized] = doc.querySelectorAll(
+				'details a[href="/will-it-fit/deepseek-r1-0528"] [data-model-choice]'
+			);
+			expect(standard.textContent).toContain('SGLang');
+			expect(standard.textContent).not.toContain('Tested');
+			expect(optimized.textContent).toContain('SGLang AITER');
+			expect(optimized.textContent).toContain('Tested');
 		} finally {
 			await window.happyDOM.close();
 		}
@@ -122,7 +164,13 @@ describe('MI300X model directory', () => {
 			expect(third.open).toBe(true);
 			expect(links(third)).toEqual(['/will-it-fit?model=redhat-qwen-fp8']);
 			expect(fourth.hidden).toBe(true);
-			search('qwen3.6 sglang');
+			search('qwen3.6 sglang tested');
+			expect(links(third)).toEqual(['/will-it-fit/Qwen3.6-27B?model=sglang-Qwen3.6-27B']);
+			search('tested memory estimate');
+			expect(doc.querySelector('details:not([hidden])')).toBeNull();
+			search('tested vllm');
+			expect(doc.querySelector('details:not([hidden])')).toBeNull();
+			search('qwen3.6 memory estimate');
 			expect(links(third)).toEqual(['/will-it-fit/Qwen3.6-27B']);
 			search('redhatai sglang');
 			expect(doc.querySelector('details:not([hidden])')).toBeNull();

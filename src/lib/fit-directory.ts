@@ -1,5 +1,6 @@
 import releases from '@/data/recipes/model-releases.json';
 import { fitSelectionId, MODEL_PAGES } from '@/lib/fit-catalog.ts';
+import { recipeName } from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 import { LIVE_VLLM_RECIPES } from '@/lib/vllm-catalog.ts';
 
@@ -11,7 +12,7 @@ const VLLM_DETAIL = 'vLLM';
 
 export interface ModelDirectoryEntry {
 	checkpoint: string;
-	detail: string;
+	choices: readonly ModelChoice[];
 	featured: boolean;
 	live: boolean;
 	name: string;
@@ -25,11 +26,12 @@ export interface ModelChoice {
 	id: string;
 	label: string;
 	live?: boolean;
+	tested?: boolean;
 	value: string;
 }
 
 function buildDirectory() {
-	const entries: (ModelDirectoryEntry & { choices: ModelChoice[] })[] = [];
+	const entries: ModelDirectoryEntry[] = [];
 	for (const { name, checkpoint, estimate, recipes, url } of MODEL_PAGES) {
 		const choices: ModelChoice[] = [];
 		if (estimate) {
@@ -42,23 +44,24 @@ function buildDirectory() {
 			});
 		}
 		for (const { recipe, selection } of recipes) {
+			const engine = recipeName(recipe);
 			const variant = new URL(selection).searchParams.get('variant')?.toUpperCase();
 			const detail =
 				variant && !name.toUpperCase().includes(variant)
-					? `${recipe.engine} · ${variant}`
-					: recipe.engine;
+					? `${engine} · ${variant}`
+					: engine;
 			choices.push({
 				checkpoint,
 				detail,
 				id: fitSelectionId(selection),
 				label: SGLANG_LABELS.get(selection) ?? name,
+				tested: recipe.tested,
 				value: selection,
 			});
 		}
 		entries.push({
 			checkpoint,
 			choices,
-			detail: choices.map((choice) => choice.detail).join(' · '),
 			featured: false,
 			live: false,
 			name,
@@ -72,7 +75,6 @@ function buildDirectory() {
 			choices: [
 				{ checkpoint, detail: VLLM_DETAIL, id: model, label, live: true, value: url },
 			],
-			detail: VLLM_DETAIL,
 			featured: false,
 			live: true,
 			name: label,

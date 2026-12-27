@@ -12,12 +12,18 @@ function createOption(list: HTMLElement, choice: ModelChoice, select: () => void
 	const detail = doc.createElement('span');
 	const [publisher] = choice.checkpoint.split('/');
 	detail.textContent = `${publisher} · ${choice.detail}`;
+	if (choice.tested) {
+		const badge = doc.createElement('strong');
+		badge.className = 'fit-tested';
+		badge.textContent = 'Tested';
+		detail.append(' ', badge);
+	}
 	option.append(detail);
 	option.addEventListener('click', select);
 	list.append(option);
 	return {
 		option,
-		text: modelSearchText(`${choice.checkpoint} ${choice.label} ${choice.detail}`),
+		text: modelSearchText(`${choice.checkpoint} ${option.textContent}`),
 	};
 }
 

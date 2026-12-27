@@ -5,10 +5,23 @@ type FilterFamily = (terms: readonly string[], starting: boolean) => number;
 function familyFilter(details: HTMLDetailsElement): FilterFamily {
 	const count = details.querySelector('summary small');
 	const family = details.querySelector('summary span')?.textContent;
-	const rows = Array.from(details.querySelectorAll('li'), (item) => ({
-		item,
-		text: modelSearchText(`${family} ${item.dataset.checkpoint} ${item.textContent}`),
-	}));
+	const rows = Array.from(details.querySelectorAll('li'), (item) => {
+		const link = item.querySelector('a');
+		if (!link) {
+			throw new Error(`Missing guide link for ${item.dataset.checkpoint}`);
+		}
+		const guide = link.getAttribute('href');
+		const model = `${family} ${item.dataset.checkpoint} ${link.firstElementChild?.textContent}`;
+		// Match every term against one configuration, never two siblings on the same guide.
+		const choices = Array.from(
+			link.querySelectorAll<HTMLElement>('[data-model-choice]'),
+			(choice, index) => ({
+				text: modelSearchText(`${model} ${choice.textContent}`),
+				url: index ? `${guide}?model=${choice.dataset.modelChoice}` : guide,
+			})
+		);
+		return { item, link, choices };
+	});
 	let wasOpen = details.open;
 
 	return (terms, starting) => {
@@ -16,10 +29,13 @@ function familyFilter(details: HTMLDetailsElement): FilterFamily {
 			wasOpen = details.open;
 		}
 		let matches = 0;
-		for (const { item, text } of rows) {
-			const visible = matchesModel(text, terms);
-			item.toggleAttribute('hidden', !visible);
-			if (visible) {
+		for (const { item, link, choices } of rows) {
+			const match = choices.find(({ text }) => matchesModel(text, terms));
+			item.toggleAttribute('hidden', !match);
+			if (match) {
+				if (choices.length > 1 && match.url && link.getAttribute('href') !== match.url) {
+					link.setAttribute('href', match.url);
+				}
 				matches += 1;
 			}
 		}

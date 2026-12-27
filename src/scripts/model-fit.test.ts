@@ -14,9 +14,17 @@ import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
 import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
-import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
+import { DEFAULT_FIT_SETTINGS, estimateFit, mi300xRental } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { SGLANG_ROOT, VLLM_ORIGIN, vllmExample } from '@/lib/serving-recipes.ts';
+import {
+	DEEPSEEK_MODEL,
+	DEEPSEEK_TEMPLATE,
+	QWEN3_MODEL,
+	QWEN3_TEMPLATE,
+	SGLANG_ROOT,
+	VLLM_ORIGIN,
+	vllmExample,
+} from '@/lib/serving-recipes.ts';
 import { METRICS_PATH } from '@/lib/site-counts.ts';
 import { parameterPosition, renderParameters } from '@/scripts/command-parameters.ts';
 import { initializeCopyCommandScript } from '@/scripts/copy-command.ts';
@@ -81,18 +89,21 @@ const CONFIG = {
 };
 
 const HY_FLASH = 'tencent/Hy4.1-flash';
-const hyFlashHub: HubFetch = (url) =>
-	Promise.resolve(
-		Response.json(
-			url.includes('/raw/')
-				? {
-						architectures: ['HYV4FlashForConditionalGeneration'],
-						vision_config: {},
-						text_config: { kv_lora_rank: 512 },
-					}
-				: { id: HY_FLASH, sha: SHA, safetensors: { totalFileSize: 440_534_097_179 } }
-		)
-	);
+const HY_SOURCE = 'https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16';
+function flashHub(id: string): HubFetch {
+	return (url) =>
+		Promise.resolve(
+			Response.json(
+				url.includes('/raw/')
+					? {
+							architectures: ['HYV4FlashForConditionalGeneration'],
+							vision_config: {},
+							text_config: { kv_lora_rank: 512 },
+						}
+					: { id, sha: SHA, safetensors: { totalFileSize: 440_534_097_179 } }
+			)
+		);
+}
 
 const GLM = 'ginsongsong/GLM-5.2-FP8-PTPC';
 const GLM_CONFIG = {
@@ -425,7 +436,7 @@ describe('Model fit Worker', () => {
 		const response = await handleModelFit(
 			request({ model: HY_FLASH, supportsCheckpoints: true, supportsMla: true }),
 			lookupBindings(),
-			hyFlashHub
+			flashHub(HY_FLASH)
 		);
 		expect(response.status).toBe(422);
 		expect(await response.json()).toEqual({ error: expect.stringContaining('Refresh') });
@@ -1036,6 +1047,8 @@ describe('Will it fit? model links', () => {
 
 	test.each([
 		['Qwen/Qwen3-8B', 'Qwen/Qwen3-8B', 0, 'qwen3-8b'],
+		[QWEN3_TEMPLATE, QWEN3_MODEL, 1, 'vllm-qwen3-30b-a3b'],
+		[DEEPSEEK_TEMPLATE, DEEPSEEK_MODEL, 1, 'sglang-deepseek-r1-0528-aiter'],
 		[
 			`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`,
 			'openai/gpt-oss-120b',
@@ -1627,7 +1640,7 @@ describe('Will it fit? cloud-init', () => {
 				expect(script).toContain('python3 -m sglang.launch_server');
 				expect(script).toContain('--host 127.0.0.1');
 			} else {
-				const port = url.startsWith(VLLM_ORIGIN) ? 8000 : 30_000;
+				const port = url.startsWith(SGLANG_ROOT) ? 30_000 : 8000;
 				expect(script).toContain(`-p 127.0.0.1:${port}:${port}`);
 				if (script.includes('--trust-remote-code')) {
 					expect(field('cloud-start').textContent).toContain('Review the code');
@@ -1879,13 +1892,173 @@ describe('MI300X SGLang recipes', () => {
 	}
 });
 
+describe('Tested MI300X templates', () => {
+	test.each(
+		[
+			{ model: QWEN3_MODEL, source: QWEN3_TEMPLATE, gpus: 1 },
+			{ model: DEEPSEEK_MODEL, source: DEEPSEEK_TEMPLATE, gpus: 8 },
+		].flatMap((entry) =>
+			[entry.model, `https://huggingface.co/${entry.model}`, entry.source].map((input) => ({
+				...entry,
+				input,
+			}))
+		)
+	)(
+		'loads the hardware-tested configuration for $input',
+		async ({ model, source, gpus, input }) => {
+			const { site, field, change, submit, settled } = page();
+			try {
+				field('paste').click();
+				change('repo', input);
+				submit();
+				await settled();
+				expect(field('name').textContent).toBe(model);
+				expect(field('source').getAttribute('href')).toBe(source);
+				expect(field('tested').hidden).toBe(false);
+				expect(field('title').textContent).toContain(`${gpus} × MI300X`);
+				expect(mi300xRental(gpus)).toEqual({
+					rate: field('rate').textContent,
+					terms: field('terms').textContent,
+				});
+				const command = field('serve').textContent;
+				expect(field('serve-copy').dataset.copyCommandText).toBe(command);
+				expect(command).toContain('-p 127.0.0.1:8000:8000');
+				expect(field('verify').textContent).toContain('localhost:8000/v1/models');
+				expect(field('trust').hidden).toBe(gpus === 1);
+				expect(field('cloud-init').hidden).toBe(gpus === 8);
+				if (gpus === 1) {
+					expect(command).toContain('VLLM_ROCM_USE_AITER=1');
+					expect(command).toContain('--dtype bfloat16');
+					expect((await bootFile(field)).automatic).toBe(true);
+				} else {
+					expect(command).toContain('--kv-cache-dtype fp8_e4m3');
+					expect(command).toContain('--attention-backend aiter');
+					expect(command).toContain('--trust-remote-code');
+					expect(command).toContain('HF_CACHE');
+					expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+				}
+				change('repo', 'invalid');
+				expect(field('tested').hidden).toBe(true);
+				submit();
+				expect(field('repo').getAttribute('aria-invalid')).toBe('true');
+				expect(field('tested').hidden).toBe(true);
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+
+	test('only marks the AITER choice tested when switching DeepSeek servers', async () => {
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === DEEPSEEK_MODEL);
+		const { field, site, doc } = page(undefined, true, '', guide);
+		try {
+			const standard = field('SGLang-option');
+			const optimized = field('SGLang-AITER-option');
+			expect(standard.checked).toBe(true);
+			expect(doc.querySelector(`label[for="${optimized.id}"]`)?.textContent).toContain(
+				'SGLang AITER'
+			);
+			expect(field('tested').hidden).toBe(true);
+			const original = field('serve').textContent;
+			optimized.click();
+			expect(field('tested').hidden).toBe(false);
+			expect(field('source').getAttribute('href')).toBe(DEEPSEEK_TEMPLATE);
+			expect(field('serve').textContent).toContain('--port 8000');
+			expect(field('verify').textContent).toContain('localhost:8000/');
+			expect(field('cloud-init').hidden).toBe(true);
+			standard.click();
+			expect(field('tested').hidden).toBe(true);
+			expect(field('serve').textContent).toBe(original);
+			expect(field('serve-copy').dataset.copyCommandText).toBe(original);
+			expect(field('verify').textContent).toContain('localhost:30000/');
+			expect(field('source').getAttribute('href')).toStartWith(SGLANG_ROOT);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
+
 describe('MI300X vLLM recipes', () => {
+	test.each([HY_FLASH, `https://huggingface.co/${HY_FLASH}`, HY_SOURCE])(
+		'loads the reviewed two-GPU BF16 recipe for %s without an upstream lookup',
+		async (input) => {
+			const { site, field, change, submit, settled } = page();
+			try {
+				field('paste').click();
+				change('repo', input);
+				submit();
+				await settled();
+				expect(field('name').textContent).toBe(HY_FLASH);
+				expect(field('tested').hidden).toBe(false);
+				expect(field('source').getAttribute('href')).toBe(HY_SOURCE);
+				expect(field('title').textContent).toContain('2 × MI300X');
+				expect(mi300xRental(2)).toEqual({
+					rate: field('rate').textContent,
+					terms: field('terms').textContent,
+				});
+				expect(field('recipe-note').textContent).toContain('Engram');
+				expect(field('estimate').hidden).toBe(true);
+				expect(field('settings').hidden).toBe(true);
+				expect(field('weights-only').hidden).toBe(true);
+				expect(field('recipe').hidden).toBe(false);
+				expect(field('trust').hidden).toBe(true);
+				const command = field('serve').textContent;
+				expect(field('serve-copy').dataset.copyCommandText).toBe(command);
+				expect(command).toContain(`vllm serve ${HY_FLASH}`);
+				expect(command).toContain('--dtype bfloat16');
+				expect(command).toContain('--max-model-len 8192');
+				expect(command).toContain('--max-num-seqs 4');
+				expect(command).toContain('-p 127.0.0.1:8000:8000');
+				expect(field('verify').textContent).toContain('localhost:8000/v1/models');
+				expect(field('cloud-init').hidden).toBe(false);
+				expect(parameterHelp(field('serve'), '-c')?.querySelector('a')?.href).toBe(
+					'https://docs.python.org/3/using/cmdline.html#cmdoption-c'
+				);
+				change('model', 'Qwen/Qwen3-8B', 'change');
+				expect(field('tested').hidden).toBe(true);
+				expect(field('recipe').hidden).toBe(true);
+				expect(field('settings').hidden).toBe(false);
+				expect(field('command').textContent).toContain('vllm serve Qwen/Qwen3-8B');
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+
+	test.each([HY_FLASH, QWEN3_MODEL, DEEPSEEK_MODEL])(
+		'does not trust a live recipe claiming the tested configuration for %s',
+		async (model) => {
+			const response = await handleModelFit(
+				request({ recipe: `${VLLM_ORIGIN}/${model}?hardware=mi300x` }),
+				lookupBindings(),
+				() =>
+					Promise.resolve(
+						Response.json({
+							...RECIPE,
+							hf_id: model,
+							argv: ['vllm', 'serve', model],
+							setup: 'untrusted script',
+							tested: true,
+						})
+					)
+			);
+			expect(response.status).toBe(200);
+			const { recipe } = (await response.json()) as { recipe: ServingRecipe };
+			expect(recipe.example).toBeUndefined();
+			expect(recipe.tested).toBeUndefined();
+			expect(recipe.commands[0]).toContain('--entrypoint vllm ');
+			expect(recipe.commands[0]).not.toContain('untrusted script');
+			expect(recipe.commands[0]).not.toContain('--ipc host');
+		}
+	);
+
 	test('uses the tested Qwen4 BF16 launch instead of the upstream gfx950 decoder on MI300X', async () => {
 		const { site, field, change, settled } = page();
 		try {
 			const url = `${VLLM_ORIGIN}/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16`;
 			change('model', url, 'change');
 			await settled();
+			expect(field('tested').hidden).toBe(false);
 			expect(field('source').getAttribute('href')).toBe(url);
 			expect(field('title').textContent).toContain('1 × MI300X');
 			expect(field('trust').hidden).toBe(false);
@@ -1954,8 +2127,13 @@ describe('MI300X vLLM recipes', () => {
 			)
 		);
 		try {
-			change('model', url, 'change');
+			change('model', QWEN3_TEMPLATE, 'change');
 			await settled();
+			expect(field('tested').hidden).toBe(false);
+			change('model', url, 'change');
+			expect(field('tested').hidden).toBe(true);
+			await settled();
+			expect(field('tested').hidden).toBe(true);
 			expect(field('lookup-status').textContent).toContain('substituted');
 			expect(field('lookup-status').querySelector('a')?.href).toBe(url);
 			expect(field('recipe').hidden).toBe(true);
@@ -2439,17 +2617,18 @@ describe('Model fit page to Worker', () => {
 		}
 	});
 
-	test('shows Hy4.1-flash weights without claiming a fit or offering a launch', async () => {
-		const { site, field, change, submit, settled } = page(hyFlashHub);
+	test('shows only weights for an unreviewed publisher of the same vision model', async () => {
+		const id = 'other/Hy4.1-flash';
+		const { site, field, change, submit, settled } = page(flashHub(id));
 		try {
 			field('paste').click();
-			change('repo', `https://huggingface.co/${HY_FLASH}`);
+			change('repo', `https://huggingface.co/${id}`);
 			submit();
 			await settled();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('false');
 			expect(field('lookup-status').textContent).toBe('');
 			expect(field('result').hidden).toBe(false);
-			expect(field('name').textContent).toBe(HY_FLASH);
+			expect(field('name').textContent).toBe(id);
 			expect(field('title').textContent).toBe('440.5 GB of model weights');
 			expect(field('terms').textContent).toContain('MI300X compatibility: unverified');
 			expect(field('rate').textContent).toBe('');

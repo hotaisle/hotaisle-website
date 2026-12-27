@@ -45,7 +45,7 @@ interface DirectoryProps {
 function ModelLinks({ entries, recent = false }: DirectoryProps & { recent?: boolean }) {
 	return (
 		<ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-			{entries.map(({ checkpoint, name, url, detail, released }) => (
+			{entries.map(({ checkpoint, name, url, choices, released }) => (
 				<li data-checkpoint={checkpoint} key={url}>
 					<a
 						className="text-hot-orange-contrast hover:text-foreground block min-h-12 py-2 font-medium wrap-anywhere"
@@ -53,7 +53,18 @@ function ModelLinks({ entries, recent = false }: DirectoryProps & { recent?: boo
 					>
 						<span className="underline underline-offset-4">{name}</span>
 						<small className="text-muted-foreground block font-sans text-sm">
-							{checkpoint.slice(0, checkpoint.indexOf('/'))} · {detail}
+							{checkpoint.slice(0, checkpoint.indexOf('/'))}
+							{choices.map(({ id, detail, tested }) => (
+								<span className="ms-1 inline-block" data-model-choice={id} key={id}>
+									· {detail}
+									{!!tested && (
+										<>
+											{' '}
+											<strong className="fit-tested">Tested</strong>
+										</>
+									)}
+								</span>
+							))}
 							{recent && released ? (
 								<>
 									{' · '}
@@ -96,7 +107,7 @@ export function ModelDirectory({ entries }: DirectoryProps) {
 						autoCorrect="off"
 						className="border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast mt-2 min-h-12 w-full border px-3 font-sans text-base focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark"
 						id="model-directory-search"
-						placeholder="Model, publisher or engine"
+						placeholder="Model, publisher, engine or “tested”"
 						spellCheck={false}
 						type="search"
 					/>
