@@ -8,25 +8,36 @@ write_files:
       #!/bin/bash
       set -euo pipefail
       cd "$(dirname "$0")"
-      image=hotaisle/worldflow:fd9d8ab-rocm7.2.4
+      image=hotaisle/worldflow:fd9d8ab-rocm10.2.0
       user="$(id -u hotaisle):$(id -g hotaisle)"
       gpu=(--device /dev/kfd --device /dev/dri --group-add video
            --group-add "$(stat -c %g /dev/kfd)" -e "ROCR_VISIBLE_DEVICES=${ROCR_VISIBLE_DEVICES:-0}")
 
       if [[ ${1:-} == setup ]]; then
         docker build -t "$image" - <<'DOCKERFILE'
-      # rocm/pytorch:rocm7.2.4_ubuntu24.04_py3.12_pytorch_release_2.9.1
-      FROM rocm/pytorch@sha256:7fe531fa185af260352fe7fbb3fa64ad749abe72adf0600a648c4692801b125a
-      RUN python -m pip install --no-cache-dir transformers==4.57.6 huggingface-hub==0.36.2 av==16.1.0 \
-            git+https://github.com/KlingAIResearch/WorldFlow.git@fd9d8abfc014771ce07a239b8179a206096d86b0 \
+      # rocm/pytorch:rocm10.2.0_ubuntu24.04_py3.12_pytorch_release_2.15.0
+      FROM rocm/pytorch@sha256:fe66c7b7b2d746d028471685eab44b399c8a31b89a66bf5ca6c6473cd5432fb1
+      # Keep AMD's GPU wheels instead of downgrading to PyPI's torch 2.9.
+      # This image has no Git; fetch both projects as archives at their pinned commits.
+      RUN curl -fsSL https://codeload.github.com/KlingAIResearch/WorldFlow/tar.gz/fd9d8abfc014771ce07a239b8179a206096d86b0 -o /tmp/worldflow.tar.gz \
+          && mkdir /tmp/worldflow \
+          && tar -xzf /tmp/worldflow.tar.gz -C /tmp/worldflow --strip-components=1 \
+          && sed -i -e 's/torch>=2.9,<2.10/torch==2.15.0+rocm10.2.0/' \
+                    -e 's/torchaudio>=2.9,<2.10/torchaudio==2.11.1+rocm10.2.0/' \
+                    -e 's/torchvision>=0.24,<0.25/torchvision==0.29.2+rocm10.2.0/' \
+                    -e 's|git+https://github.com/Lightricks/LTX-2.git@|https://codeload.github.com/Lightricks/LTX-2/tar.gz/|' \
+                    /tmp/worldflow/pyproject.toml \
+          && python3 -m pip install --no-cache-dir transformers==4.57.6 huggingface-hub==0.36.2 av==16.1.0 /tmp/worldflow \
+          && rm -rf /tmp/worldflow /tmp/worldflow.tar.gz \
           && worldflow-generate --help
       DOCKERFILE
 
-        docker run --rm -i --user "$user" -e HOME=/tmp "${gpu[@]}" "$image" python - <<'PY'
+        docker run --rm -i --user "$user" -e HOME=/tmp "${gpu[@]}" "$image" python3 - <<'PY'
+      from importlib.metadata import version
       import torch
       if not torch.version.hip or torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():
           raise SystemExit('WorldFlow requires one visible BF16-capable ROCm GPU')
-      print(torch.cuda.get_device_name(), 'ROCm', torch.version.hip, 'PyTorch', torch.__version__)
+      print(torch.cuda.get_device_name(), 'ROCm', version('rocm'), 'PyTorch', torch.__version__)
       PY
 
         install -d -o hotaisle -g hotaisle checkpoints outputs
