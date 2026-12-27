@@ -3,6 +3,13 @@ import { estimateModel, getRecipe, searchModels } from '@/lib/agent-catalog.ts';
 import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { CLOUD_INIT_PATH, FIT_ORIGIN } from '@/lib/fit-cloud-init.ts';
 import { RECIPES, recipeURL } from '@/lib/inference-recipes.ts';
+import {
+	DEEPSEEK_MODEL,
+	DEEPSEEK_TEMPLATE,
+	HY41_MODEL,
+	QWEN3_MODEL,
+	QWEN3_TEMPLATE,
+} from '@/lib/serving-recipes.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 
 const DISTILL = 'deepseek-ai/DeepSeek-R1-Distill-Llama-70B';
@@ -41,6 +48,69 @@ describe('Agent model catalog', () => {
 		});
 	});
 
+	test('keeps the DeepSeek cookbook default and offers AITER as a separate recipe', () => {
+		const calculatorUrl = `${FIT_ORIGIN}/will-it-fit?model=sglang-deepseek-r1-0528`;
+		const standard = { engine: 'sglang', tested: false, calculatorUrl };
+		const optimized = {
+			engine: 'sglang',
+			variant: 'AITER',
+			tested: true,
+			calculatorUrl: `${calculatorUrl}-aiter`,
+		};
+		const { models } = searchModels('DeepSeek AITER', 0);
+		expect(models).toMatchObject([
+			{ checkpoint: DEEPSEEK_MODEL, recipes: [standard, optimized] },
+		]);
+		expect(models[0].recipeEngines).toEqual(['sglang']);
+		const result = getRecipe(DEEPSEEK_MODEL, 'sglang');
+		expect(result).toMatchObject({
+			...standard,
+			sourceUrl: expect.stringContaining('/cookbook/autoregressive/DeepSeek/DeepSeek-R1#'),
+			alternatives: [
+				{
+					...optimized,
+					sourceUrl: DEEPSEEK_TEMPLATE,
+					gpus: 8,
+					trustRemoteCode: true,
+					warnings: expect.arrayContaining([expect.stringContaining('publisher code')]),
+					setup: expect.stringContaining('SSH'),
+				},
+			],
+		});
+		expect(JSON.stringify(result)).not.toContain('docker run');
+	});
+
+	test('links the Qwen3 BF16 recipe to its own automatic boot configuration', async () => {
+		const result = getRecipe(QWEN3_MODEL, 'vllm');
+		expect(result).toMatchObject({
+			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-qwen3-30b-a3b`,
+			sourceUrl: QWEN3_TEMPLATE,
+			tested: true,
+			gpus: 1,
+			automaticStart: true,
+		});
+		const yaml = await bootYaml(result.cloudInitUrl);
+		expect(yaml).toContain(QWEN3_MODEL);
+		expect(yaml).toContain('runcmd:');
+	});
+
+	test.each(['Qwen/Qwen4-35B-A3B', HY41_MODEL, QWEN3_MODEL])(
+		'finds the exact tested vLLM configuration for %s',
+		(checkpoint) => {
+			const { models } = searchModels(`tested ${checkpoint}`, 0);
+			const result = getRecipe(checkpoint, 'vllm');
+			expect(result.tested).toBe(true);
+			expect(models).toMatchObject([
+				{
+					checkpoint,
+					recipes: [
+						{ engine: 'vllm', tested: true, calculatorUrl: result.calculatorUrl },
+					],
+				},
+			]);
+		}
+	);
+
 	test('distinguishes a demo and estimate from a similarly named FP8 checkpoint', () => {
 		const { models } = searchModels('qwen3 coder 30b', 0);
 		expect(models).toMatchObject([
@@ -76,6 +146,7 @@ describe('Agent model catalog', () => {
 			throw new Error(result.error);
 		}
 		expect(result).toMatchObject({ ...settings, fits: true, gpus: 1 });
+		expect(result).not.toHaveProperty('tested');
 		const yaml = await bootYaml(result.cloudInitUrl);
 		expect(yaml).toContain(DISTILL);
 		expect(yaml).toContain('--quantization fp8');
@@ -105,6 +176,7 @@ describe('Agent model catalog', () => {
 
 	test.each([
 		{ checkpoint: 'Qwen/Qwen3.8-27B-FP8', engine: 'vllm', automatic: true },
+		{ checkpoint: 'tencent/Hy4.1-flash', engine: 'vllm', automatic: true },
 		{ checkpoint: 'zai-org/GLM-5.3-Flash', engine: 'sglang', automatic: false },
 		{ checkpoint: 'LiquidAI/LFM3-1.7B', engine: 'sglang', automatic: false },
 		{ checkpoint: GATED, engine: 'sglang', automatic: false },
@@ -147,6 +219,7 @@ describe('Agent model catalog', () => {
 
 	test.each(RECIPES)('returns the private $slug demo, not the standard server', (demo) => {
 		const result = getRecipe(demo.model, 'demo');
+		expect(result).not.toHaveProperty('tested');
 		expect(result).toMatchObject({
 			cloudInitUrl: recipeURL(demo),
 			minutes: demo.minutes,
