@@ -60,7 +60,7 @@ export function initializeModelDirectory(doc: Document) {
 		filtering = active;
 		recent?.toggleAttribute('hidden', active);
 		clear.hidden = !active;
-		const results = matches > 0 ? 'Search results' : 'No matching guides or recipes';
+		const results = matches === 1 ? '1 search result' : `${matches} search results`;
 		const heading = active ? results : title;
 		if (status.textContent !== heading) {
 			status.textContent = heading;
