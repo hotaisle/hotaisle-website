@@ -21,7 +21,7 @@ import {
 	MAX_SEQUENCES,
 	parseSettings,
 } from '@/lib/model-fit.ts';
-import { recipeRuntime } from '@/lib/serving-recipes.ts';
+import { recipeRuntime, WORLDFLOW_MODEL } from '@/lib/serving-recipes.ts';
 import { pinnedRevision } from '@/worker/recipe-commands.ts';
 
 const GPU = 'AMD MI300X';
@@ -43,6 +43,7 @@ const calculatorUrl = (selection: string) =>
 function recipeInfo({ recipe, selection }: RecipeChoice) {
 	return {
 		engine: recipe.engine.toLowerCase(),
+		...(recipe.task && { task: recipe.task }),
 		...(recipe.variant && { variant: recipe.variant }),
 		tested: !!recipe.tested,
 		calculatorUrl: calculatorUrl(selection),
@@ -59,6 +60,9 @@ const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes, url }) => {
 	}
 	let searchText = `${slug} ${checkpoint} ${recipeEngines.join(' ')}`;
 	for (const { recipe } of recipes) {
+		if (recipe.task) {
+			searchText += ` ${recipe.task}`;
+		}
 		if (recipe.variant) {
 			searchText += ` ${recipe.variant}`;
 		}
@@ -158,10 +162,15 @@ export function estimateModel(model: string, options: Record<string, unknown>) {
 
 function recipeSetup({ recipe }: RecipeChoice, gated: boolean) {
 	if (recipe.example && recipe.commands.length === 1 && supportsCloudInit(recipe.gpus)) {
-		return cloudInit(
-			recipeCloudInitPath(recipe.example, 0),
-			gated || recipe.trustRemoteCode || !!recipe.sourceSetup
-		);
+		const path = recipeCloudInitPath(recipe.example, 0);
+		if (recipe.checkpoint === WORLDFLOW_MODEL) {
+			return {
+				cloudInitUrl: `${FIT_ORIGIN}${path}`,
+				automaticStart: true,
+				setup: recipeRuntime(recipe),
+			};
+		}
+		return cloudInit(path, gated || recipe.trustRemoteCode || !!recipe.sourceSetup);
 	}
 	return { cloudInitUrl: null, automaticStart: false, setup: recipeRuntime(recipe) };
 }
@@ -185,7 +194,7 @@ function recipeDetails(choice: RecipeChoice, gated: boolean) {
 
 export function getRecipe(
 	model: string,
-	engine: 'vllm' | 'sglang' | 'demo'
+	engine: 'vllm' | 'sglang' | 'pytorch' | 'demo'
 ): Record<string, unknown> {
 	const entry = findModel(model);
 	if (!entry) {

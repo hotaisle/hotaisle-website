@@ -1,7 +1,7 @@
 import parameterIndex from '@/data/recipes/parameter-index.json';
 import parameterSources from '@/data/recipes/parameter-sources.json';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
-import { TEMPLATE_REVISION } from '@/lib/serving-recipes.ts';
+import { TEMPLATE_REVISION, WORLDFLOW_TEMPLATE } from '@/lib/serving-recipes.ts';
 
 export type Tool = ServingRecipe['engine'] | 'vLLM Router' | 'Docker' | 'Python' | 'curl';
 type Dictionary = Readonly<Record<string, string>>;
@@ -173,6 +173,7 @@ const ENVIRONMENT: Dictionary = {
 };
 
 const OPTIONS: Record<Tool, (flag: string) => string> = {
+	PyTorch: () => `${WORLDFLOW_TEMPLATE}#generate-another-video`,
 	vLLM: vllmReference,
 	SGLang: (flag) => SGLANG_EXTRA[flag] ?? `${parameterSources.SGLang}#${SGLANG_ANCHORS[flag]}`,
 	Docker: (flag) => DOCKER[flag],

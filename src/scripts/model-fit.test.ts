@@ -24,6 +24,9 @@ import {
 	SGLANG_ROOT,
 	VLLM_ORIGIN,
 	vllmExample,
+	WORLDFLOW_MODEL,
+	WORLDFLOW_REPO,
+	WORLDFLOW_TEMPLATE,
 } from '@/lib/serving-recipes.ts';
 import { METRICS_PATH } from '@/lib/site-counts.ts';
 import { parameterPosition, renderParameters } from '@/scripts/command-parameters.ts';
@@ -1049,6 +1052,7 @@ describe('Will it fit? model links', () => {
 		['Qwen/Qwen3-8B', 'Qwen/Qwen3-8B', 0, 'qwen3-8b'],
 		[QWEN3_TEMPLATE, QWEN3_MODEL, 1, 'vllm-qwen3-30b-a3b'],
 		[DEEPSEEK_TEMPLATE, DEEPSEEK_MODEL, 1, 'sglang-deepseek-r1-0528-aiter'],
+		[WORLDFLOW_TEMPLATE, WORLDFLOW_MODEL, 1, 'pytorch-worldflow'],
 		[
 			`${VLLM_ORIGIN}/openai/gpt-oss-120b?hardware=mi300x`,
 			'openai/gpt-oss-120b',
@@ -1893,6 +1897,42 @@ describe('MI300X SGLang recipes', () => {
 });
 
 describe('Tested MI300X templates', () => {
+	test.each([WORLDFLOW_REPO, `https://huggingface.co/${WORLDFLOW_MODEL}`, WORLDFLOW_TEMPLATE])(
+		'loads a video render instead of a model server for %s',
+		async (input) => {
+			const { site, field, change, submit, settled } = page();
+			try {
+				field('paste').click();
+				change('repo', input);
+				submit();
+				await settled();
+				expect(field('name').textContent).toBe(WORLDFLOW_MODEL);
+				expect(field('tested').hidden).toBe(false);
+				expect(field('title').textContent).toContain('1 × MI300X');
+				expect(field('settings').hidden).toBe(true);
+				expect(field('sample').hidden).toBe(false);
+				expect(field('sample').querySelector('video')?.poster).toContain('worldflow.webp');
+				expect(field('serve-copy').dataset.copyCommandText).toContain('--output coast');
+				expect(field('verify-copy').dataset.copyCommandText).toContain(
+					'outputs/coast/rgb.mp4'
+				);
+				expect(field('cloud-start').textContent).toContain(
+					'journalctl -fu worldflow-setup'
+				);
+				expect(field('cloud-download').getAttribute('href')).toBe(
+					`${CLOUD_INIT_PATH}?recipe=TianxingWu%2FWorldFlow&node=0`
+				);
+				change('model', 'Qwen/Qwen3-8B', 'change');
+				expect(field('sample').hidden).toBe(true);
+				expect(field('video-intro').hidden).toBe(true);
+				expect(field('settings').hidden).toBe(false);
+				expect(field('cloud-start').textContent).toContain('journalctl -fu hotaisle-fit');
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+
 	test.each(
 		[
 			{ model: QWEN3_MODEL, source: QWEN3_TEMPLATE, gpus: 1 },

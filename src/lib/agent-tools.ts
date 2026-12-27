@@ -9,7 +9,7 @@ const MODEL = {
 	maxLength: 193,
 };
 const ENGINES = ['vllm', 'sglang'];
-const RECIPE_ENGINES = [...ENGINES, 'demo'];
+const RECIPE_ENGINES = [...ENGINES, 'pytorch', 'demo'];
 const QUERY_LIMIT = 128;
 
 function tool(
@@ -107,8 +107,8 @@ export function callAgentTool(name: string, input: unknown): Record<string, unkn
 		return estimateModel(model, options);
 	}
 	const { engine } = options;
-	if (engine !== 'vllm' && engine !== 'sglang' && engine !== 'demo') {
-		return { error: 'Choose vllm, sglang or demo.' };
+	if (engine !== 'vllm' && engine !== 'sglang' && engine !== 'pytorch' && engine !== 'demo') {
+		return { error: 'Choose vllm, sglang, pytorch or demo.' };
 	}
 	return getRecipe(model, engine);
 }

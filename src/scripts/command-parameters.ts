@@ -8,6 +8,14 @@ type Dictionary = Readonly<Record<string, string>>;
 
 const HELP_GAP = 8;
 const DESCRIPTIONS: Record<Tool, Dictionary> = {
+	PyTorch: {
+		'--output':
+			'Choose a new folder name under /opt/worldflow/outputs for the video and intermediate state. Use the same name in the copy command.',
+		'--prompt':
+			'Describe one scene in detail in English. Include the subject, its motion and how the camera moves.',
+		'--seed':
+			'Sets the random seed for both stages of generation. Change it to try another take with the same prompt.',
+	},
 	SGLang: sglang,
 	vLLM: vllm,
 	'vLLM Router': {

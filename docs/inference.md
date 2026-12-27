@@ -27,7 +27,9 @@ Search the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by nam
 
 Use **Search models** to pick a memory estimate or a recipe, or [paste a model page URL](https://hotaisle.xyz/will-it-fit?model=custom). Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
 
-Search for **tested** to find configurations that generated answers with the full checkpoint on Hot Aisle hardware. The label applies to the selected engine, weights and launch settings, not every recipe for the same model. It does not certify VM provisioning, accuracy or peak throughput.
+Search for **tested** to find configurations that ran the full checkpoint on Hot Aisle hardware. The label applies to the selected engine, weights and launch settings, not every recipe for the same model. It does not certify VM provisioning, accuracy or peak throughput.
+
+[WorldFlow BF16](https://hotaisle.xyz/will-it-fit/worldflow) renders video rather than serving chat requests. One MI300X rendered a five-second clip (768 × 448, 24 fps) in 5 minutes 26 seconds including model loading, excluding image build and downloads. Review the [license and setup requirements](https://github.com/hotaisle/cloud-init-templates/tree/master/worldflow-bf16) and allow 160 GB of free disk space. Cloud-init renders the first sample automatically. Use the guide’s SSH and `scp` commands to render and retrieve your own video.
 
 We ran [Qwen3 30B A3B BF16](https://hotaisle.xyz/will-it-fit/qwen3-30b-a3b) with vLLM and AITER on one MI300X, then [DeepSeek R1 0528 FP8](https://hotaisle.xyz/will-it-fit?model=sglang-deepseek-r1-0528-aiter) with patched SGLang and AITER on all eight GPUs of the same bare-metal server. Both answered `19 + 23` correctly and explained why ice floats. The [Qwen3 results](https://github.com/hotaisle/cloud-init-templates/tree/master/qwen3-30b-a3b-bf16) and [DeepSeek results](https://github.com/hotaisle/cloud-init-templates/tree/master/deepseek-r1-fp8-sglang) report median aggregate output tokens per second at concurrency 1, 16 and 64 with 512 input and 128 output tokens per request.
 
@@ -48,7 +50,7 @@ vLLM recipe imports recognize underscore option names and use the final values f
 
 ### Cloud-init for VMs
 
-Cloud-init is a tool that sets up a virtual machine (VM) the first time it starts. It reads instructions from a text file written in YAML. For these recipes, the file creates a script to start your model server so you don’t have to enter the launch commands by hand.
+Cloud-init sets up a virtual machine (VM) the first time it starts. It reads instructions from a text file written in YAML. For server recipes, the file creates a script to start your model server so you don’t have to enter the launch commands by hand.
 
 Choose a model or recipe from the menu and open **Set up with cloud-init**. Review the file, then paste its URL into **Custom cloud-init** when creating a VM in the Hot Aisle web console. For two machines, select each node to get its own file. Never put credentials in the URL or YAML.
 

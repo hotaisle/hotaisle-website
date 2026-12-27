@@ -27,6 +27,9 @@ import {
 	recipeName,
 	recipeRuntime,
 	recipeSummary,
+	WORLDFLOW_MODEL,
+	WORLDFLOW_POSTER,
+	WORLDFLOW_REPO,
 } from '@/lib/serving-recipes.ts';
 
 const FIELD =
@@ -51,7 +54,7 @@ const SETTINGS = {
 		help: 'A recipe gives you launch commands for a specific engine and GPU count. When a memory estimate is available, you can also try different settings to see what fits.',
 	},
 	repo: {
-		label: 'Hugging Face model ID or URL, vLLM or SGLang recipe URL',
+		label: 'Hugging Face model ID or URL, or recipe URL',
 		help: 'Paste a Hugging Face ID like Qwen/Qwen3-8B or a link to the model page. For a recipe, paste the link to the specific recipe, not the search results.',
 	},
 	engine: {
@@ -403,8 +406,28 @@ function RecipeInstructions({ recipe }: { recipe?: ServingRecipe }) {
 }
 
 function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
+	const worldflow = recipe?.checkpoint === WORLDFLOW_MODEL;
 	return (
 		<>
+			<figure className="mt-3" hidden={!worldflow} id="fit-sample">
+				<video
+					aria-labelledby="fit-sample-caption"
+					className="h-auto w-full"
+					controls
+					height={448}
+					{...{ loading: 'lazy' }}
+					muted
+					playsInline
+					poster={worldflow ? WORLDFLOW_POSTER : undefined}
+					preload="none"
+					src="/assets/will-it-fit/worldflow.mp4"
+					width={768}
+				/>
+				<figcaption className="text-muted-foreground mt-2 text-sm" id="fit-sample-caption">
+					An orange kayak glides across a mountain lake. Silent video, 768 × 448 at 24
+					fps, seed 42.
+				</figcaption>
+			</figure>
 			<p aria-live="polite" className="mt-3" hidden={!recipe?.note} id="fit-recipe-note">
 				{!!recipe?.note &&
 					inlineCode(recipe.note, (command, index) => (
@@ -569,11 +592,7 @@ function RecipeCommands({ initial }: { initial: ReturnType<typeof initialSelecti
 			<CommandBlock
 				command={recipe?.commands[0] ?? ''}
 				id="fit-serve"
-				label={
-					recipe
-						? `${cluster ? `${nodeLabel(0)} · ` : ''}Start ${recipeName(recipe)}`
-						: ''
-				}
+				label={recipe ? `${cluster ? `${nodeLabel(0)} · ` : ''}${summary.startLabel}` : ''}
 			/>
 			{cluster ? (
 				<noscript>
@@ -647,6 +666,7 @@ export function ModelFit({
 	const initial = initialSelection(guide);
 	const { fit, model, summary } = initial;
 	const checkpoint = guide?.checkpoint ?? DEFAULT_MODEL.id;
+	const worldflow = checkpoint === WORLDFLOW_MODEL;
 	const hasModelDirectory = standalone && !guide;
 	const directoryHref = hasModelDirectory ? '#models' : '/will-it-fit#models';
 	return (
@@ -671,25 +691,55 @@ export function ModelFit({
 						</>
 					)}
 				</Title>
-				<p className="text-muted-foreground mt-4 text-lg">
-					Each AMD MI300X has 192 GB of memory. The GPU needs room for the model itself
-					and for keeping track of your prompts and replies. That’s why summarizing a long
-					report or handling several chats at once takes more memory than answering a
-					quick question.
-				</p>
-				<p className="text-muted-foreground mt-4 text-lg">
-					Search for a model or paste a Hugging Face link. We’ll show you the size of the
-					model’s weights and, when we can estimate the rest of its memory needs, how many
-					GPUs you’d need and what they’d cost per hour. Already have a vLLM or SGLang
-					recipe? Paste its link or{' '}
+				<p
+					className="text-muted-foreground mt-4 text-lg"
+					hidden={!worldflow}
+					id="fit-video-intro"
+				>
 					<a
 						className="text-hot-orange-contrast font-medium underline underline-offset-4"
-						href={directoryHref}
+						href={WORLDFLOW_REPO}
 					>
-						browse all model guides
-					</a>
-					.
+						WorldFlow
+					</a>{' '}
+					turns an English prompt into a five-second video on one MI300X. Review the{' '}
+					<a
+						className="underline underline-offset-4"
+						href={`https://huggingface.co/${WORLDFLOW_MODEL}/blob/main/LICENSE`}
+					>
+						LTX-2 license
+					</a>{' '}
+					and{' '}
+					<a
+						className="underline underline-offset-4"
+						href="https://ai.google.dev/gemma/terms"
+					>
+						Gemma terms
+					</a>{' '}
+					before renting. Organizations with at least $10 million in annual revenue,
+					including affiliates, need a paid license.
 				</p>
+				<div hidden={worldflow} id="fit-intro">
+					<p className="text-muted-foreground mt-4 text-lg">
+						Each AMD MI300X has 192 GB of memory. The GPU needs room for the model
+						itself and for keeping track of your prompts and replies. That’s why
+						summarizing a long report or handling several chats at once takes more
+						memory than answering a quick question.
+					</p>
+					<p className="text-muted-foreground mt-4 text-lg">
+						Search for a model or paste a Hugging Face link. We’ll show you the size of
+						the model’s weights and, when we can estimate the rest of its memory needs,
+						how many GPUs you’d need and what they’d cost per hour. Already have a vLLM
+						or SGLang recipe? Paste its link or{' '}
+						<a
+							className="text-hot-orange-contrast font-medium underline underline-offset-4"
+							href={directoryHref}
+						>
+							browse all model guides
+						</a>
+						.
+					</p>
+				</div>
 				<noscript>
 					{guide?.estimate ? (
 						<p>
@@ -774,7 +824,6 @@ export function ModelFit({
 										<strong className="fit-tested">Tested on Hot Aisle</strong>
 									</p>
 								</div>
-								<RecipeCommands initial={initial} />
 								<div className="mt-4 space-y-3 pb-3" hidden id="fit-weights-only">
 									<p>
 										That’s the size of the weight files on Hugging Face. If you
@@ -877,6 +926,7 @@ export function ModelFit({
 									</AppLink>
 								</div>
 								<CloudInit />
+								<RecipeCommands initial={initial} />
 								<div
 									className="border-border border-t"
 									hidden={!fit?.command}
@@ -903,6 +953,7 @@ export function ModelFit({
 						)}
 						<AppLink
 							className={`${ACTION_BUTTON} md:ml-auto`}
+							hidden={worldflow}
 							href={demoPath(model?.id)}
 							id="fit-demo"
 						>
