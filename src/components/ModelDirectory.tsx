@@ -1,79 +1,45 @@
-import type { ModelDirectoryEntry } from '@/lib/fit-directory.ts';
+import '@/styles/model-directory.css';
+import { FitBadges } from '@/components/FitBadges.tsx';
+import type { groupDirectory, ModelDirectoryEntry } from '@/lib/fit-directory.ts';
 
-const BY_NAME = new Intl.Collator('en', { numeric: true });
+const MODEL_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-4';
+const DIRECTORY_FIELD =
+	'border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast mt-2 min-h-12 w-full border px-3 font-sans text-base focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark';
 const RELEASE_DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
-const MODEL_PREFIX = /^(?:NVIDIA-|vllm-)/u;
-const GENERATION = /^(?:Qwen|LFM|Hy|Ling-|Llama-|GLM-|Kimi-K|MiniMax-[HM]|DeepSeek-[RV])\d+/u;
-const COMPOUND_NAME =
-	/^(?:DeepSeek-OCR|Qwen-Image|K2-Horizon|gpt-oss|stable-diffusion|stable-audio)/u;
-const NAME_SEPARATOR = /[.-]/u;
-const FAMILY_LABELS: Record<string, string> = {
-	FastPAN2: 'PAN2',
-	gemma: 'Gemma',
-	granite: 'Granite',
-	HunyuanOCR: 'Hunyuan',
-	jina: 'Jina',
-	translategemma: 'TranslateGemma',
-};
 
-function modelFamily({ checkpoint }: ModelDirectoryEntry) {
-	// Group by the model, not the publisher of a quantized checkpoint. A generation
-	// includes minor releases and specializations like Qwen3.8 and Qwen3Guard.
-	const [, model] = checkpoint.split('/');
-	const name = model.replace(MODEL_PREFIX, '');
-	const family =
-		GENERATION.exec(name)?.[0] ??
-		COMPOUND_NAME.exec(name)?.[0] ??
-		name.split(NAME_SEPARATOR, 1)[0];
-	return FAMILY_LABELS[family] ?? family;
-}
-
-function modelFamilies(entries: readonly ModelDirectoryEntry[]) {
-	const groups = Map.groupBy(entries, modelFamily);
-	for (const models of groups.values()) {
-		models.sort(
-			(a, b) => BY_NAME.compare(a.name, b.name) || BY_NAME.compare(a.checkpoint, b.checkpoint)
-		);
-	}
-	return Array.from(groups).sort(([a], [b]) => BY_NAME.compare(a, b));
-}
-
-interface DirectoryProps {
+interface ModelLinksProps {
 	entries: readonly ModelDirectoryEntry[];
+	recent?: boolean;
 }
 
-function ModelLinks({ entries, recent = false }: DirectoryProps & { recent?: boolean }) {
+function ModelLinks({ entries, recent = false }: ModelLinksProps) {
 	return (
-		<ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+		<ul className={MODEL_GRID}>
 			{entries.map(({ checkpoint, name, url, choices, released }) => (
 				<li data-checkpoint={checkpoint} key={url}>
 					<a
-						className="text-hot-orange-contrast hover:text-foreground block min-h-12 py-2 font-medium wrap-anywhere"
+						className="fit-guide"
+						data-guide={choices.length > 1 ? url : undefined}
 						href={url}
 					>
-						<span className="underline underline-offset-4">{name}</span>
-						<small className="text-muted-foreground block font-sans text-sm">
-							{checkpoint.slice(0, checkpoint.indexOf('/'))}
-							{choices.map(({ id, detail, tested }) => (
-								<span className="ms-1 inline-block" data-model-choice={id} key={id}>
-									· {detail}
-									{!!tested && (
-										<>
-											{' '}
-											<strong className="fit-tested">Tested</strong>
-										</>
-									)}
-								</span>
-							))}
+						<h4>{name}</h4>
+						<small>
+							<span>{checkpoint.slice(0, checkpoint.indexOf('/'))}</span>
 							{recent && released ? (
-								<>
-									{' · '}
-									<time dateTime={released}>
-										{RELEASE_DATE.format(new Date(released))}
-									</time>
-								</>
+								<time dateTime={released}>
+									{RELEASE_DATE.format(new Date(released))}
+								</time>
 							) : null}
 						</small>
+						{choices.map(({ id, detail, testedVersion, tools }) => (
+							<div data-model-choice={id} key={id}>
+								<span>
+									{detail}
+									<FitBadges tools={tools} />
+								</span>
+								<FitBadges testedVersion={testedVersion} />
+							</div>
+						))}
 					</a>
 				</li>
 			))}
@@ -81,7 +47,7 @@ function ModelLinks({ entries, recent = false }: DirectoryProps & { recent?: boo
 	);
 }
 
-export function ModelDirectory({ entries }: DirectoryProps) {
+export function ModelDirectory({ entries, families }: ReturnType<typeof groupDirectory>) {
 	const featured = entries.filter((entry) => entry.featured);
 	return (
 		<nav
@@ -98,31 +64,46 @@ export function ModelDirectory({ entries }: DirectoryProps) {
 						Browse {entries.length} guides and recipes.
 					</p>
 				</div>
-				<search aria-labelledby="models" hidden>
-					<label className="font-medium" htmlFor="model-directory-search">
-						Search guides and recipes
-					</label>
-					<input
-						autoCapitalize="none"
-						autoCorrect="off"
-						className="border-muted-foreground bg-background focus-visible:outline-hot-orange-contrast mt-2 min-h-12 w-full border px-3 font-sans text-base focus-visible:outline-2 focus-visible:outline-offset-2 dark:scheme-dark"
-						id="model-directory-search"
-						placeholder="Model, publisher, engine or “tested”"
-						spellCheck={false}
-						type="search"
-					/>
+				<search aria-labelledby="models" inert>
+					<div className="flex flex-wrap items-end gap-4">
+						<div className="min-w-0 flex-[1_1_18rem]">
+							<label className="font-medium" htmlFor="model-directory-search">
+								Search guides and recipes
+							</label>
+							<input
+								autoCapitalize="none"
+								autoCorrect="off"
+								className={DIRECTORY_FIELD}
+								id="model-directory-search"
+								placeholder="Try “tested” or “tool calling”"
+								spellCheck={false}
+								type="search"
+							/>
+						</div>
+						<div className="grow">
+							<label className="font-medium" htmlFor="model-directory-sort">
+								Sort by
+							</label>
+							<select className={DIRECTORY_FIELD} id="model-directory-sort">
+								<option value="family">Model family</option>
+								<option value="tested">Tested first</option>
+							</select>
+						</div>
+					</div>
 				</search>
 			</div>
 			{featured.length > 0 ? (
 				<section className="mt-8" data-recent-models>
-					<h3 className="mb-2 text-2xl font-semibold">Recent releases</h3>
+					<h3 className="mb-4 text-2xl font-semibold">Recent releases</h3>
 					<ModelLinks entries={featured} recent />
 				</section>
 			) : null}
 			<section aria-labelledby="model-families" className="mt-6">
 				<div className="mb-2 flex min-h-12 flex-wrap items-center justify-between gap-x-4">
 					<h3 className="text-2xl font-semibold" id="model-families">
-						<output htmlFor="model-directory-search">Browse by family</output>
+						<output htmlFor="model-directory-search model-directory-sort">
+							Browse by family
+						</output>
 					</h3>
 					<button
 						className="text-hot-orange-contrast hover:text-foreground min-h-12 font-medium underline underline-offset-4"
@@ -132,8 +113,12 @@ export function ModelDirectory({ entries }: DirectoryProps) {
 						Clear search
 					</button>
 				</div>
-				<div className="grid items-start gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-					{modelFamilies(entries).map(([family, models]) => (
+				<ul className={MODEL_GRID} data-sorted-models hidden />
+				<div
+					className="grid items-start gap-x-8 sm:grid-cols-2 lg:grid-cols-3"
+					data-model-families
+				>
+					{families.map(([family, models]) => (
 						<details
 							className="border-border border-t open:col-span-full open:pb-3"
 							key={family}

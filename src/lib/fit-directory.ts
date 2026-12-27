@@ -1,5 +1,8 @@
 import releases from '@/data/recipes/model-releases.json';
 import { fitSelectionId, MODEL_PAGES } from '@/lib/fit-catalog.ts';
+import { modelFamily } from '@/lib/fit-search.ts';
+import type { ToolCalling } from '@/lib/fit-tools.ts';
+import { presetTools, recipeTools } from '@/lib/fit-tools.ts';
 import { recipeName } from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 import { LIVE_VLLM_RECIPES } from '@/lib/vllm-catalog.ts';
@@ -26,7 +29,8 @@ export interface ModelChoice {
 	id: string;
 	label: string;
 	live?: boolean;
-	tested?: boolean;
+	testedVersion?: string;
+	tools?: ToolCalling;
 	value: string;
 }
 
@@ -40,13 +44,16 @@ function buildDirectory() {
 				detail: 'Memory estimate',
 				id: fitSelectionId(checkpoint),
 				label: name,
+				tools: presetTools(checkpoint, estimate),
 				value: checkpoint,
 			});
 		}
 		for (const { recipe, selection } of recipes) {
 			const engine = recipeName(recipe);
 			const qualifier =
-				recipe.task ?? new URL(selection).searchParams.get('variant')?.toUpperCase();
+				recipe.task ??
+				recipe.precision ??
+				new URL(selection).searchParams.get('variant')?.toUpperCase();
 			const detail =
 				qualifier && !name.toUpperCase().includes(qualifier)
 					? `${engine} · ${qualifier}`
@@ -56,7 +63,8 @@ function buildDirectory() {
 				detail,
 				id: fitSelectionId(selection),
 				label: SGLANG_LABELS.get(selection) ?? name,
-				tested: recipe.tested,
+				testedVersion: recipe.testedVersion,
+				tools: recipeTools(recipe),
 				value: selection,
 			});
 		}
@@ -70,11 +78,19 @@ function buildDirectory() {
 			url,
 		});
 	}
-	for (const { checkpoint, label, model, url } of LIVE_VLLM_RECIPES) {
+	for (const { checkpoint, label, model, tools, url } of LIVE_VLLM_RECIPES) {
 		entries.push({
 			checkpoint,
 			choices: [
-				{ checkpoint, detail: VLLM_DETAIL, id: model, label, live: true, value: url },
+				{
+					checkpoint,
+					detail: VLLM_DETAIL,
+					id: model,
+					label,
+					live: true,
+					tools,
+					value: url,
+				},
 			],
 			featured: false,
 			live: true,
@@ -103,6 +119,21 @@ function buildDirectory() {
 	return entries;
 }
 
-const entries = buildDirectory();
-export const MODEL_DIRECTORY: readonly ModelDirectoryEntry[] = entries;
-export const MODEL_CHOICES = entries.flatMap(({ choices }) => choices);
+export function groupDirectory(entries: readonly ModelDirectoryEntry[]) {
+	const groups = Map.groupBy(entries, modelFamily);
+	for (const models of groups.values()) {
+		models.sort(
+			(a, b) => BY_NAME.compare(a.name, b.name) || BY_NAME.compare(a.checkpoint, b.checkpoint)
+		);
+	}
+	const families = Array.from(groups).sort(([a], [b]) => BY_NAME.compare(a, b));
+	return { entries, families };
+}
+
+export const MODEL_DIRECTORY = groupDirectory(buildDirectory());
+export const MODEL_CHOICES: ModelChoice[] = [];
+for (const [, models] of MODEL_DIRECTORY.families) {
+	for (const { choices } of models) {
+		MODEL_CHOICES.push(...choices);
+	}
+}

@@ -1,0 +1,23 @@
+---
+import type { ModelPage } from "@/lib/fit-catalog.ts";
+import { fitSelectionId } from "@/lib/fit-catalog.ts";
+
+interface Props {
+	guide?: ModelPage;
+}
+
+const { guide } = Astro.props;
+const configurations = guide?.recipes.map(({ selection }) => fitSelectionId(selection)) ?? [];
+if (guide?.estimate) {
+	configurations.push(guide.slug);
+}
+---
+
+<!-- Never paint the static default over a shared selection. Local variants keep the same heading. -->
+<script define:vars={{ configurations }}>
+	const model = new URLSearchParams(location.search).get('model');
+	if (model !== null || location.hash.startsWith('#model=') || location.hash === '#serving-recipes') {
+		document.documentElement.dataset.fitRestore = configurations.includes(model) ? 'configuration' : 'model';
+	}
+</script>
+<script src="../scripts/model-fit-client.ts"></script>

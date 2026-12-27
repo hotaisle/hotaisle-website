@@ -14,13 +14,8 @@ const metadata = createPageMetadata({
 ---
 
 <BaseLayout metadata={metadata}>
+	<link slot="head" rel="expect" href="#fit-model-search" blocking="render" />
 	<WillItFit>
-		<ModelDirectory entries={MODEL_DIRECTORY} />
+		<ModelDirectory {...MODEL_DIRECTORY} />
 	</WillItFit>
 </BaseLayout>
-
-<script>
-	import { initializeModelDirectory } from "@/scripts/model-directory.ts";
-
-	initializeModelDirectory(document);
-</script>

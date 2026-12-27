@@ -1,4 +1,5 @@
 ---
+import ModelFitClient from "@/components/ModelFitClient.astro";
 import Page, { generateMetadata } from "@/components/pages/HomePage.tsx";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -6,6 +7,6 @@ const metadata = generateMetadata();
 ---
 
 <BaseLayout metadata={metadata}>
+	<ModelFitClient />
 	<Page />
-	<script src="../scripts/model-fit-client.ts"></script>
 </BaseLayout>
