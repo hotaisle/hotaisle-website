@@ -112,12 +112,16 @@ describe('MI300X model directory', () => {
 			const [third, fourth] = doc.querySelectorAll('details');
 			const [recent] = doc.querySelectorAll('section');
 			const [input] = doc.querySelectorAll('input');
+			const status = doc.querySelector('output');
 			const search = (value: string) => {
 				input.value = value;
 				input.dispatchEvent(new window.Event('input') as unknown as Event);
 			};
 			fourth.open = true;
+			search('sglang');
+			expect(status?.textContent).toBe('6 search results');
 			search('redhatai/qwen3.6-27b fp8 VLLM');
+			expect(status?.textContent).toBe('1 search result');
 			expect(recent.hidden).toBe(true);
 			expect(third.open).toBe(true);
 			expect(links(third)).toEqual(['/will-it-fit?model=redhat-qwen-fp8']);
@@ -126,8 +130,9 @@ describe('MI300X model directory', () => {
 			expect(links(third)).toEqual(['/will-it-fit/Qwen3.6-27B']);
 			search('redhatai sglang');
 			expect(doc.querySelector('details:not([hidden])')).toBeNull();
-			expect(doc.querySelector('output')?.textContent).toContain('No matching');
+			expect(status?.textContent).toBe('0 search results');
 			doc.querySelector('button')?.click();
+			expect(status?.textContent).toBe('Browse by family');
 			expect(recent.hidden).toBe(false);
 			expect(third.hidden).toBe(false);
 			expect(third.open).toBe(false);
