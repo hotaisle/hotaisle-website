@@ -13,6 +13,7 @@ import {
 } from '@/lib/sglang-profiles.ts';
 import { ModelLookupError } from '@/worker/hugging-face.ts';
 import { hasKey } from '@/worker/recipe-commands.ts';
+import { withRecipeTest } from '@/worker/recipe-tests.ts';
 
 const { port: PORT } = ENGINES.sglang;
 const UNSUPPORTED =
@@ -77,10 +78,8 @@ export function deepseekAiterRecipe() {
 
 function buildSglangRecipe(profile: Profile, source: string, note = profile.note): ServingRecipe {
 	const port = profile.port ?? PORT;
-	return {
-		benchmark: profile.benchmark,
+	return withRecipeTest({
 		launchVersion: sglangVersion(profile),
-		testedVersion: profile.benchmark?.testedVersion,
 		engine: 'SGLang',
 		checkpoint: profile.checkpoint,
 		gpus: profile.gpus,
@@ -96,5 +95,5 @@ function buildSglangRecipe(profile: Profile, source: string, note = profile.note
 		trustRemoteCode: profile.flags.includes(TRUST_REMOTE_CODE),
 		port,
 		checkCommand: checkModels(port),
-	};
+	});
 }

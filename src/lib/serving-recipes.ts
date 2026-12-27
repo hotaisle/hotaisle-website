@@ -77,7 +77,7 @@ export interface ServingBenchmark {
 	bareMetal: boolean;
 	hostMemoryGiB?: number;
 	method?: string;
-	outputTokensPerSecond: Record<number, number>;
+	outputTokensPerSecond: { 1: number; 4: number } | { 1: number; 16: number; 64: number };
 }
 
 export function benchmarkMethod({ method }: ServingBenchmark) {
@@ -107,7 +107,8 @@ export interface ServingRecipe {
 	sourceSetup?: string;
 	spx?: boolean;
 	task?: 'Text to video';
-	// Historical engine build, independent of the image in the current command.
+	// UTC instant and engine build of the published run, not the current image.
+	testedAt?: string;
 	testedVersion?: string;
 	trustRemoteCode: boolean;
 	variant?: 'AITER';
