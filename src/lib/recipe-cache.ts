@@ -1,4 +1,7 @@
+import { dimension } from '@/lib/recipe-dimension.ts';
 import type { RecipeLayout } from '@/lib/recipe-memory.ts';
+import { stateLayout } from '@/lib/recipe-state.ts';
+import { windowLayout } from '@/lib/recipe-windows.ts';
 import { isRecord } from '@/worker/form-request.ts';
 
 type Config = Record<string, unknown>;
@@ -8,6 +11,16 @@ type Config = Record<string, unknown>;
 const BACKBONES: Readonly<Record<string, readonly string[]>> = {
 	DeepseekV3ForCausalLM: ['deepseek_v3', 'kimi_k2'],
 	KimiK25ForConditionalGeneration: ['kimi_k2'],
+	Gemma3ForConditionalGeneration: ['gemma3_text'],
+	Gemma4ForConditionalGeneration: ['gemma4_text'],
+	Gemma4UnifiedForConditionalGeneration: ['gemma4_unified_text'],
+	LagunaForCausalLM: ['laguna'],
+	MellumForCausalLM: ['mellum'],
+	NemotronHForCausalLM: ['nemotron_h'],
+	Lfm2ForCausalLM: ['lfm2'],
+	Lfm2MoeForCausalLM: ['lfm2_moe'],
+	Lfm2VlForConditionalGeneration: ['lfm2'],
+	K2HorizonForCausalLM: ['k2_horizon'],
 	Qwen3NextForCausalLM: ['qwen3_next'],
 	Qwen3_5ForConditionalGeneration: ['qwen3_5_text'],
 	Qwen3_5Model: ['qwen3_5_text'],
@@ -32,6 +45,8 @@ const BACKBONES: Readonly<Record<string, readonly string[]>> = {
 };
 const INDEX_FIELDS = /^index(?:er)?_/u;
 const IMPLICIT_HEAD_DIM = {
+	lfm2: true,
+	lfm2_moe: true,
 	qwen2_5_vl: true,
 	qwen2_5_vl_text: true,
 	glm4v_text: true,
@@ -41,21 +56,28 @@ const IMPLICIT_HEAD_DIM = {
 	phi3: true,
 };
 
-function dimension(value: unknown, max: number): value is number {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= max;
-}
+const WINDOW_MODELS = {
+	gemma3_text: true,
+	gemma4_text: true,
+	gemma4_unified_text: true,
+	laguna: true,
+	mellum: true,
+};
 
-function unsupportedCache(config: Config) {
+function unsupportedCache(config: Config, model?: string) {
 	if (
 		config.use_cache === false ||
 		config.add_cross_attention ||
 		config.kv_sharing ||
-		config.num_kv_shared_layers ||
+		(config.num_kv_shared_layers &&
+			model !== 'gemma4_text' &&
+			model !== 'gemma4_unified_text') ||
+		config.per_layer_config ||
 		config.hybrid_layer_pattern ||
 		config.dsa ||
 		config.compress_ratios ||
 		config.attention_chunk_size ||
-		config.use_sliding_window ||
+		(config.use_sliding_window && model !== 'mellum') ||
 		(config.full_attn_mod !== undefined && config.full_attn_mod !== 1)
 	) {
 		return true;
@@ -116,11 +138,13 @@ function gatedDeltaLayout(config: Config, shape: RecipeLayout): RecipeLayout | u
 	return { ...shape, layers, linear: { stateBytesPerRequest, stateHeads: keyHeads } };
 }
 
-function decoderShape(text: Config) {
+function decoderShape(text: Config, model: string) {
+	// Nemotron Ultra publishes the block list in place of a layer count.
+	const blocks = model === 'nemotron_h' ? text.layers_block_type : undefined;
 	const {
 		num_attention_heads: heads,
 		num_key_value_heads: kvHeads,
-		num_hidden_layers: layers,
+		num_hidden_layers: layers = Array.isArray(blocks) ? blocks.length : undefined,
 		max_position_embeddings: maxContext,
 		sliding_window: window,
 	} = text;
@@ -132,6 +156,7 @@ function decoderShape(text: Config) {
 	}
 	// Qwen2.5-VL publishes a disabled window; Phi-4 Mini's exceeds its full context.
 	if (
+		!Object.hasOwn(WINDOW_MODELS, model) &&
 		window !== undefined &&
 		window !== null &&
 		text.use_sliding_window !== false &&
@@ -174,12 +199,12 @@ export function extraRecipeLayout(config: Config): RecipeLayout | undefined {
 		!Object.hasOwn(BACKBONES, architecture) ||
 		typeof model !== 'string' ||
 		!BACKBONES[architecture].includes(model) ||
-		unsupportedCache(config) ||
-		(text !== config && unsupportedCache(text))
+		unsupportedCache(text, model) ||
+		(text !== config && unsupportedCache(config))
 	) {
 		return;
 	}
-	const shape = decoderShape(text);
+	const shape = decoderShape(text, model);
 	if (!shape) {
 		return;
 	}
@@ -198,6 +223,10 @@ export function extraRecipeLayout(config: Config): RecipeLayout | undefined {
 		const mlaBytesPerTokenPerGpu = shape.layers * (rank + rope) * 2;
 		return { ...shape, headDim: plain + rope, mlaBytesPerTokenPerGpu };
 	}
+	return attentionLayout(text, model, shape);
+}
+
+function attentionLayout(text: Config, model: string, shape: Omit<RecipeLayout, 'headDim'>) {
 	let headDim = text.head_dim;
 	if (headDim === undefined && Object.hasOwn(IMPLICIT_HEAD_DIM, model)) {
 		if (!dimension(text.hidden_size, 131_072)) {
@@ -206,8 +235,8 @@ export function extraRecipeLayout(config: Config): RecipeLayout | undefined {
 		headDim = text.hidden_size / shape.heads;
 	}
 	if (
-		rank !== undefined ||
-		rope !== undefined ||
+		text.kv_lora_rank !== undefined ||
+		text.qk_rope_head_dim !== undefined ||
 		text.qk_nope_head_dim !== undefined ||
 		text.v_head_dim !== undefined ||
 		text.qk_head_dim !== undefined ||
@@ -215,10 +244,17 @@ export function extraRecipeLayout(config: Config): RecipeLayout | undefined {
 	) {
 		return;
 	}
+	const layout = { ...shape, headDim };
 	if (model === 'qwen3_next' || model === 'qwen3_5_text' || model === 'qwen3_5_moe_text') {
-		return gatedDeltaLayout(text, { ...shape, headDim });
+		return gatedDeltaLayout(text, layout);
+	}
+	if (Object.hasOwn(WINDOW_MODELS, model)) {
+		return windowLayout(text, layout);
+	}
+	if (model === 'nemotron_h' || model === 'lfm2' || model === 'lfm2_moe') {
+		return stateLayout(text, layout);
 	}
 	if (fullAttention(text, shape.layers)) {
-		return { ...shape, headDim };
+		return layout;
 	}
 }

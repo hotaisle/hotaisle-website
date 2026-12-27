@@ -62,6 +62,21 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 	return link.engine === 'SGLang' ? loadSglangRecipe(link) : await loadVllmRecipe(link, hubFetch);
 }
 
+// Older calculators would treat replicated, windowed or recurrent caches as standard KV heads.
+function supportsModel(body: Record<string, unknown>, model: LookupModel) {
+	if ('weightBytes' in model) {
+		return body.supportsWeightsOnly === true;
+	}
+	const { checkpoint } = model;
+	return (
+		!checkpoint ||
+		(body.supportsCheckpoints === true &&
+			(!checkpoint.linear || body.supportsLinear === true) &&
+			(!checkpoint.window || body.supportsWindow === true) &&
+			(!checkpoint.mlaBytesPerTokenPerGpu || body.supportsMla === true))
+	);
+}
+
 export async function handleModelFit(
 	request: Request,
 	env?: ModelFitBindings,
@@ -85,29 +100,20 @@ export async function handleModelFit(
 			return result(400);
 		}
 		if ('recipe' in body) {
-			const recipe = await lookupRecipe(body, hubFetch);
-			return result(200, { recipe: withRecipeMemory(recipe) });
+			const recipe = withRecipeMemory(await lookupRecipe(body, hubFetch));
+			if (recipe.memory?.layout?.window && body.supportsWindow !== true) {
+				return result(422, { error: MODEL_REFRESH_MESSAGE });
+			}
+			return result(200, { recipe });
 		}
 		const id = repositoryId(body.model);
 		if (!id) {
 			return result(400);
 		}
 		const model = await loadFitModel(id, hubFetch);
-		if ('weightBytes' in model) {
-			return body.supportsWeightsOnly === true
-				? result(200, { model })
-				: result(422, { error: MODEL_REFRESH_MESSAGE });
-		}
-		// Older calculators would treat replicated or recurrent caches as standard KV heads.
-		if (
-			model.checkpoint &&
-			(body.supportsCheckpoints !== true ||
-				(model.checkpoint.linear && body.supportsLinear !== true) ||
-				(model.checkpoint.mlaBytesPerTokenPerGpu && body.supportsMla !== true))
-		) {
-			return result(422, { error: MODEL_REFRESH_MESSAGE });
-		}
-		return result(200, { model });
+		return supportsModel(body, model)
+			? result(200, { model })
+			: result(422, { error: MODEL_REFRESH_MESSAGE });
 	} catch (error) {
 		if (error instanceof ModelLookupError) {
 			return result(error.status, { error: error.message });
