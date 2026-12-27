@@ -1,8 +1,9 @@
 import type { LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REFRESH_MESSAGE, repositoryId } from '@/lib/fit-models.ts';
+import { withRecipeMemory } from '@/lib/recipe-snapshots.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { parseRecipeURL, SGLANG_ROOT } from '@/lib/serving-recipes.ts';
-import { fitExample } from '@/worker/fit-examples.ts';
+import { fitExample, VLLM_EXAMPLE_IDS } from '@/worker/fit-examples.ts';
 import { formRequestError, isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import { loadFitModel, ModelLookupError } from '@/worker/hugging-face.ts';
@@ -45,7 +46,8 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 		);
 	}
 	if (body.example === true || link.template) {
-		const recipe = fitExample(link.id);
+		const example = link.engine === 'vLLM' ? VLLM_EXAMPLE_IDS.get(link.page.href) : link.id;
+		const recipe = fitExample(example);
 		// The cookbook menu uses a default selector, but must never borrow a
 		// template's installer just because the URL has the same model ID.
 		const cookbook = link.engine === 'SGLang' && !link.template;
@@ -55,7 +57,7 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 		) {
 			throw new ModelLookupError('Choose a recipe from the model menu.');
 		}
-		return { ...recipe, example: link.id };
+		return { ...recipe, example };
 	}
 	return link.engine === 'SGLang' ? loadSglangRecipe(link) : await loadVllmRecipe(link, hubFetch);
 }
@@ -83,7 +85,8 @@ export async function handleModelFit(
 			return result(400);
 		}
 		if ('recipe' in body) {
-			return result(200, { recipe: await lookupRecipe(body, hubFetch) });
+			const recipe = await lookupRecipe(body, hubFetch);
+			return result(200, { recipe: withRecipeMemory(recipe) });
 		}
 		const id = repositoryId(body.model);
 		if (!id) {
@@ -95,10 +98,11 @@ export async function handleModelFit(
 				? result(200, { model })
 				: result(422, { error: MODEL_REFRESH_MESSAGE });
 		}
-		// Older calculators would treat a replicated MLA cache as standard KV heads.
+		// Older calculators would treat replicated or recurrent caches as standard KV heads.
 		if (
 			model.checkpoint &&
 			(body.supportsCheckpoints !== true ||
+				(model.checkpoint.linear && body.supportsLinear !== true) ||
 				(model.checkpoint.mlaBytesPerTokenPerGpu && body.supportsMla !== true))
 		) {
 			return result(422, { error: MODEL_REFRESH_MESSAGE });

@@ -7,13 +7,14 @@ import { VLLM_ORIGIN, vllmExample } from '@/lib/serving-recipes.ts';
 const reviewed = new Map<string, string>();
 for (const [id, config] of Object.entries(vllm.recipes)) {
 	const variant = 'variant' in config ? config.variant : 'default';
-	reviewed.set(`${id}:${variant}`, vllmExample(id, config).checkpoint);
+	const upstream = 'upstream' in config ? config.upstream : id;
+	reviewed.set(`${upstream}:${variant}`, vllmExample(id, config).checkpoint);
 }
 
 const byName = new Intl.Collator('en', { numeric: true });
 export const LIVE_VLLM_RECIPES = catalog
 	.filter(({ id, variant, checkpoint = id }) => reviewed.get(`${id}:${variant}`) !== checkpoint)
-	.map(({ id, variant, precision, checkpoint = id }) => {
+	.map(({ id, variant, precision, checkpoint = id, tools }) => {
 		const [, name] = checkpoint.split('/');
 		const showVariant = variant !== 'default' && variant !== precision;
 		const detail = showVariant ? ` · ${variant.replaceAll('_', ' ')}` : '';
@@ -21,7 +22,8 @@ export const LIVE_VLLM_RECIPES = catalog
 			checkpoint,
 			label: `${name} · ${precision.toUpperCase()}${detail}`,
 			model: `vllm-${id.toLowerCase().replace('/', '-')}-${variant}`,
+			tools: tools ? 'enabled' : undefined,
 			url: `${VLLM_ORIGIN}/${id}?hardware=mi300x&variant=${variant}`,
-		};
+		} as const;
 	})
 	.sort((a, b) => byName.compare(a.label, b.label));

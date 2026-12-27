@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { FIT_MODELS, repositoryId } from '@/lib/fit-models.ts';
-import { contextOptions, estimateFit, parseSettings } from '@/lib/model-fit.ts';
+import { contextOptions, estimateFit, estimateMemory, GB, parseSettings } from '@/lib/model-fit.ts';
 
 const [model] = FIT_MODELS;
 const defaults = { context: 8192, sequences: 4, precision: 'bf16', engine: 'vllm' } as const;
@@ -70,6 +70,31 @@ describe('MI300X inference estimates', () => {
 		expect(result.rate).toBe('');
 		expect(result.remaining).toBeLessThan(0);
 	});
+	test('replicates the compressed cache per GPU but counts published weights only once', () => {
+		const layout = { ...model, mlaBytesPerTokenPerGpu: 64_000 };
+		const fit = estimateMemory(layout, 210, defaults);
+		expect(fit.gpus).toBe(2);
+		expect(fit.cache).toBeCloseTo((64_000 * 8192 * 4 * 2) / GB);
+		expect(fit.weights).toBe(210);
+	});
+
+	test('scales recurrent state per request, not per token, and respects its sharding limit', () => {
+		const layout = {
+			...model,
+			layers: 16,
+			kvHeads: 4,
+			headDim: 128,
+			linear: { stateBytesPerRequest: 50_000_000, stateHeads: 6 },
+		};
+		const small = estimateMemory(layout, 210, defaults);
+		const large = estimateMemory(layout, 210, { ...defaults, context: 16_384 });
+		expect(2 * small.cache - large.cache).toBeCloseTo(0.2);
+		expect(small.cache).toBeCloseTo((16 * 4 * 128 * 4 * 8192 * 4) / GB + 0.2);
+		const overflow = estimateMemory(layout, 400, defaults);
+		expect(overflow.gpus).toBe(2);
+		expect(overflow.remaining).toBeLessThan(0);
+	});
+
 	test('respects head sharding and KV replication', () => {
 		const multi = { ...model, parameters: 200_000_000_000, kvHeads: 1 };
 		expect(estimateFit(multi, defaults).gpus).toBe(4);

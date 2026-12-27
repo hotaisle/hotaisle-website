@@ -1,0 +1,114 @@
+import { describe, expect, test } from 'bun:test';
+import revisions from '@/data/recipes/revisions.json';
+import type { HubFetch } from '@/worker/hugging-face.ts';
+import { refreshCheckpoint } from './generate_model_releases.ts';
+
+const ID = 'example/decoder';
+const SHA = 'a'.repeat(40);
+const META = { id: ID, sha: SHA, createdAt: '2026-04-10T01:23:45Z' };
+const WEIGHTS = { safetensors: { totalFileSize: 10_000_000_000 } };
+const CONFIG = {
+	architectures: ['LlamaForCausalLM'],
+	hidden_size: 4096,
+	max_position_embeddings: 8192,
+	num_attention_heads: 32,
+	num_hidden_layers: 28,
+	num_key_value_heads: 8,
+	vocab_size: 32_000,
+};
+
+function listing(siblings: unknown[], sha = SHA): HubFetch {
+	return (url) => {
+		if (url.includes('blobs=true')) {
+			return Promise.resolve(Response.json({ ...META, sha, siblings }));
+		}
+		return Promise.resolve(Response.json(url.includes('/raw/') ? CONFIG : META));
+	};
+}
+
+describe('Recipe memory refresh', () => {
+	test('uses pinned bytes even if access to the configuration is gated', async () => {
+		const id = 'openai/gpt-oss-20b';
+		const pin = revisions[id];
+		const request: HubFetch = (url) => {
+			if (url.includes('/raw/')) {
+				return Promise.resolve(new Response(null, { status: 403 }));
+			}
+			const sha = url.includes(`/revision/${pin}?`) ? pin : SHA;
+			return Promise.resolve(Response.json({ ...META, id, sha, ...WEIGHTS }));
+		};
+		const { snapshot } = await refreshCheckpoint(id, {}, request);
+		expect(snapshot).toEqual({ revision: pin, weightBytes: 10_000_000_000 });
+	});
+
+	test('drops stale weights when a new pin cannot be verified', async () => {
+		const id = 'openai/gpt-oss-20b';
+		const date = '2025-08-01';
+		const previous = { date, snapshot: { revision: SHA, weightBytes: 1234 } };
+		const request: HubFetch = () => Promise.resolve(Response.json({ ...META, id, ...WEIGHTS }));
+		expect(await refreshCheckpoint(id, previous, request)).toEqual({ date });
+	});
+
+	test('refreshes a moving revision without reusing its old layout or changing its date', async () => {
+		const previous = {
+			date: '2026-01-01',
+			snapshot: { revision: 'b'.repeat(40), weightBytes: 1_234_000 },
+		};
+		const { snapshot, date } = await refreshCheckpoint(
+			ID,
+			previous,
+			listing([{ rfilename: 'consolidated.safetensors', size: 987_654_321 }])
+		);
+		expect(date).toBe(previous.date);
+		expect(snapshot).toEqual({
+			revision: SHA,
+			weightBytes: 987_654_321,
+			layout: { heads: 32, kvHeads: 8, headDim: 128, layers: 28, maxContext: 8192 },
+		});
+	});
+
+	test('accepts a renamed Hub repository but not an unrelated metadata response', async () => {
+		const id = 'new-owner/decoder';
+		const request: HubFetch = (url) => {
+			const { pathname, search } = new URL(url);
+			if (pathname === `/api/models/${ID}`) {
+				const headers = { location: `/api/models/${id}${search}` };
+				return Promise.resolve(new Response(null, { status: 307, headers }));
+			}
+			const data = pathname.includes('/raw/') ? CONFIG : { ...META, id, ...WEIGHTS };
+			return Promise.resolve(Response.json(data));
+		};
+		const alias = await refreshCheckpoint(ID, {}, request);
+		expect(alias.snapshot?.weightBytes).toBe(10_000_000_000);
+		expect((await refreshCheckpoint('other/repo', {}, request)).snapshot).toBeUndefined();
+	});
+
+	test('does not discard published bytes when a recognized architecture is malformed', async () => {
+		const request: HubFetch = (url) => {
+			const data = url.includes('/raw/')
+				? { ...CONFIG, hidden_size: 0 }
+				: { ...META, ...WEIGHTS };
+			return Promise.resolve(Response.json(data));
+		};
+		const { snapshot } = await refreshCheckpoint(ID, {}, request);
+		expect(snapshot).toEqual({ revision: SHA, weightBytes: 10_000_000_000 });
+	});
+
+	test('never mixes root copies or shards from different revisions', async () => {
+		const first = { rfilename: 'model-00001-of-00002.safetensors', size: 123 };
+		const second = { rfilename: 'consolidated-00002-of-00002.safetensors', size: 456 };
+		const wrong = listing([{ rfilename: 'model.safetensors', size: 123 }], 'b'.repeat(40));
+		const mixed = await refreshCheckpoint(ID, {}, listing([first, second]));
+		expect(mixed.snapshot).toBeUndefined();
+		expect((await refreshCheckpoint(ID, {}, wrong)).snapshot).toBeUndefined();
+	});
+
+	test('uses only complete single-variant GGUF sets, without assuming a cache layout', async () => {
+		const first = { rfilename: 'decoder-Q4-00001-of-00002.gguf', size: 123 };
+		const last = { rfilename: 'decoder-Q4-00002-of-00002.gguf', size: 456 };
+		const other = { ...last, rfilename: 'decoder-Q8-00002-of-00002.gguf' };
+		const { snapshot } = await refreshCheckpoint(ID, {}, listing([first, last]));
+		expect(snapshot).toEqual({ revision: SHA, weightBytes: 579 });
+		expect((await refreshCheckpoint(ID, {}, listing([first, other]))).snapshot).toBeUndefined();
+	});
+});

@@ -2,6 +2,7 @@ import type vllm from '@/data/recipes/vllm.json';
 import { repositoryId } from '@/lib/fit-models.ts';
 import { MACHINE_SETUP } from '@/lib/inference-recipes.ts';
 import { mi300xRental } from '@/lib/model-fit.ts';
+import type { RecipeSnapshot } from '@/lib/recipe-memory.ts';
 
 export const VLLM_ORIGIN = 'https://recipes.vllm.ai';
 export const VLLM_BROWSE = `${VLLM_ORIGIN}/browse?q=mi300x`;
@@ -19,7 +20,9 @@ export const WORLDFLOW_REPO = 'https://github.com/KlingAIResearch/WorldFlow';
 export const WORLDFLOW_POSTER = '/assets/will-it-fit/worldflow.webp?v=d6abd6f79220';
 export const WORLDFLOW_START =
 	'The VM renders a sample on boot. Follow setup over SSH with `sudo journalctl -fu worldflow-setup`. When it finishes, the video is at `/opt/worldflow/outputs/demo/rgb.mp4`.';
+const GLM54_MODEL = 'zai-org/GLM-5.4-FP8';
 const TEMPLATES = [
+	{ id: GLM54_MODEL, url: `https://huggingface.co/${GLM54_MODEL}`, engine: 'vLLM' },
 	{ id: HY41_MODEL, url: HY41_TEMPLATE, engine: 'vLLM' },
 	{ id: QWEN3_MODEL, url: QWEN3_TEMPLATE, engine: 'vLLM' },
 	{ id: DEEPSEEK_MODEL, url: DEEPSEEK_TEMPLATE, engine: 'SGLang' },
@@ -30,6 +33,12 @@ const COOKBOOK_PATH = '/cookbook/autoregressive/';
 export const SGLANG_ROOT = `${SGLANG_ORIGIN}${COOKBOOK_PATH}`;
 export const SGLANG_BROWSE = `${SGLANG_ORIGIN}/cookbook/browse/by-modality`;
 export const RECIPE_URL_LIMIT = 1024;
+const STANDARD_BENCHMARK_METHOD =
+	'Each request used 512 random input tokens and generated 128 tokens. Rates include prompt processing and show the median of three runs after one warm-up at each concurrency level.';
+export const formatThroughput = new Intl.NumberFormat('en-US', {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2,
+}).format;
 const FORMAT = /\.(?:json|md)$/u;
 const OPTION = /^[\w.,-]+$/u;
 const OPTIONS = new Set([
@@ -64,40 +73,93 @@ export interface RecipeLink {
 	template?: true;
 }
 
+export interface ServingBenchmark {
+	bareMetal: boolean;
+	hostMemoryGiB?: number;
+	method?: string;
+	outputTokensPerSecond: Record<number, number>;
+}
+
+export function benchmarkMethod({ method }: ServingBenchmark) {
+	return method ?? STANDARD_BENCHMARK_METHOD;
+}
+
+export function benchmarkHost({ bareMetal }: ServingBenchmark) {
+	return bareMetal ? 'bare metal' : 'a virtual machine';
+}
+
 export interface ServingRecipe {
+	benchmark?: ServingBenchmark;
 	checkCommand: string;
 	checkpoint: string;
 	commands: string[];
 	engine: RecipeLink['engine'];
 	example?: string;
 	gpus: number | null;
+	launchVersion?: string;
+	memory?: RecipeSnapshot;
 	note?: string;
+	port: number | null;
+	precision?: string;
 	routerCommand?: string;
 	runtime: 'Docker' | 'SGLang' | 'vLLM' | 'vLLM-Omni';
 	source: string;
 	sourceSetup?: string;
 	spx?: boolean;
 	task?: 'Text to video';
-	tested?: boolean;
+	// Historical engine build, independent of the image in the current command.
+	testedVersion?: string;
 	trustRemoteCode: boolean;
 	variant?: 'AITER';
+}
+
+export function measuredMemory(recipe?: ServingRecipe) {
+	const host = recipe?.benchmark?.hostMemoryGiB;
+	return host ? `We measured about ${host} GiB of host RAM in use after startup.` : '';
+}
+
+export function testedBuild(recipe?: ServingRecipe) {
+	return recipe?.testedVersion ? `${recipe.engine} ${recipe.testedVersion}` : '';
+}
+
+export function testStatus(recipe?: ServingRecipe) {
+	const build = testedBuild(recipe);
+	return build ? `Tested on Hot Aisle with ${build}` : '';
+}
+
+export function launchChange(recipe?: ServingRecipe) {
+	if (
+		recipe?.testedVersion &&
+		recipe.launchVersion &&
+		recipe.launchVersion !== recipe.testedVersion
+	) {
+		return `The command uses ${recipe.engine} ${recipe.launchVersion}. We haven’t tested this configuration with that version.`;
+	}
+	return '';
 }
 
 export function recipeName({ engine, variant }: ServingRecipe) {
 	return variant ? `${engine} ${variant}` : engine;
 }
 
-export function recipeRuntime({ checkpoint, engine, runtime }: ServingRecipe) {
+export function recipeRuntime({
+	checkpoint,
+	commands,
+	engine,
+	launchVersion,
+	runtime,
+}: ServingRecipe) {
 	if (checkpoint === WORLDFLOW_MODEL) {
 		return 'Use the cloud-init file to set up a VM with Docker and at least 160 GB of free disk space. Setup downloads about 103 GB of weights without a Hugging Face token. After the sample finishes, render your own prompt over SSH. Inference runs offline, without an API server.';
 	}
 	if (runtime !== 'Docker') {
 		return `Run the commands over SSH with ROCm and ${runtime} installed.`;
 	}
-	const start =
-		engine === 'SGLang'
-			? 'Run the Docker command over SSH. It pulls an AMD ROCm image with SGLang preinstalled, downloads the model and starts the server.'
-			: 'Start the server over SSH.';
+	const build = launchVersion ? `${engine} ${launchVersion}` : engine;
+	const image = commands[0].startsWith('image=$(docker build ')
+		? 'builds an MI300X image from two pinned ROCm images'
+		: 'pulls the ROCm image';
+	const start = `Run the Docker command over SSH to start ${build}. It ${image} and downloads the model.`;
 	return `${MACHINE_SETUP} ${start} Leave it running while you test the model in a second SSH session.`;
 }
 
@@ -147,9 +209,10 @@ export function vllmExample(id: string, recipe: (typeof vllm.recipes)[keyof type
 		return { checkpoint: id, url: template.url };
 	}
 	const variant = 'variant' in recipe ? `&variant=${recipe.variant}` : '';
+	const upstream = 'upstream' in recipe ? recipe.upstream : id;
 	return {
 		checkpoint: 'checkpoint' in recipe ? recipe.checkpoint : id,
-		url: `${VLLM_ORIGIN}/${id}?hardware=mi300x${variant}`,
+		url: `${VLLM_ORIGIN}/${upstream}?hardware=mi300x${variant}`,
 	};
 }
 

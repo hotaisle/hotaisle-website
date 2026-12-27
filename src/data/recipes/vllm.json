@@ -55,6 +55,7 @@
 		"deepseek-ai/DeepSeek-V4.1-Flash": {
 			"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
 			"image": "docker.io/vllm/vllm-openai-rocm@sha256:c520c1c71a0d83daebde2d9c17ba0c1b666526a8d041d13ea0fe03cc13a595bd",
+			"launchVersion": "0.34.1rc1.dev254+gde7cf7f8c",
 			"env": {
 				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
 				"VLLM_ROCM_USE_AITER": "1",
@@ -85,6 +86,184 @@
 				"data"
 			]
 		},
+		"deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+			"upstream": "deepseek-ai/DeepSeek-V4.1-Flash",
+			"variant": "fp8_1214",
+			"selectionId": "vllm-deepseek-ai-deepseek-v4.1-flash-fp8_1214",
+			"precision": "FP8",
+			"hostIpc": true,
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1",
+			"testedVersion": "0.36.0rc1.dev901+g145e89dc1",
+			"benchmark": {
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 7.04,
+					"16": 108.64,
+					"64": 458.16
+				}
+			},
+			"note": "We tested chat, retrieval from 3,658 tokens and tool calling with the December 14 FP8 weights. This four-GPU command uses eager execution and an 8,192-token context. Allow 510 GB for weights and at least 189 GiB of host RAM for the two Engram tables, plus memory for the server.",
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"AITER_TRITON_LOG_LEVEL": "ERROR",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"deepseek_v41",
+				"--tensor-parallel-size",
+				"4",
+				"--moe-backend",
+				"aiter",
+				"--engram-config",
+				"{\"cpu_offload\":true}",
+				"--tool-call-parser",
+				"deepseek_v41",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v41",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"64",
+				"--enforce-eager"
+			]
+		},
+		"inclusionAI/Ling-3.3-flash": {
+			"selectionId": "vllm-inclusionai-ling-3.3-flash-default",
+			"precision": "FP8",
+			"hostIpc": true,
+			"spx": true,
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1",
+			"testedVersion": "0.36.0rc1.dev901+g145e89dc1",
+			"benchmark": {
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 68.57,
+					"16": 517.85,
+					"64": 1206.76
+				}
+			},
+			"note": "We tested text chat and tool calls with FP8 weights on eight MI300X GPUs. Keep the 2,048-token limit for prompt and output combined. This short-context configuration uses dense attention instead of the CUDA-only sparse indexer and PyTorch’s rotary embeddings. It does not support images or longer prompts. Allow 567 GB for the weights.",
+			"env": { "VLLM_ROCM_USE_AITER": "1" },
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3",
+				"--max-model-len",
+				"2048",
+				"--max-num-seqs",
+				"64",
+				"--language-model-only",
+				"--hf-overrides",
+				"{\"text_config\":{\"index_topk\":null}}",
+				"--model-loader-extra-config",
+				"{\"enable_multithread_load\":true,\"num_threads\":6}",
+				"--compilation-config",
+				"{\"mode\":0,\"custom_ops\":[\"all\",\"-rotary_embedding\"],\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[1,2,4,8,16,32,64]}"
+			]
+		},
+		"PrimeIntellect/INTELLECT-4": {
+			"selectionId": "vllm-primeintellect-intellect-4-default",
+			"precision": "MXFP8",
+			"hostIpc": true,
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1",
+			"testedVersion": "0.36.0rc1.dev901+g145e89dc1",
+			"benchmark": {
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 6.94,
+					"16": 105.31,
+					"64": 400.02
+				}
+			},
+			"note": "We tested chat, retrieval from 3,645 tokens and tool calling on four MI300X GPUs with an 8,192-token context. vLLM emulates MXFP8 on MI300X, converting expert weights to BF16 during inference. This uses more memory and runs more slowly than native MXFP8. Allow 296 GB for the weights.",
+			"env": { "VLLM_ROCM_USE_AITER": "1" },
+			"args": [
+				"--tokenizer-mode",
+				"intellect4",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"256",
+				"--tensor-parallel-size",
+				"4",
+				"--reasoning-parser",
+				"intellect4",
+				"--tool-call-parser",
+				"intellect4",
+				"--enable-auto-tool-choice",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"64",
+				"--enforce-eager",
+				"--model-loader-extra-config",
+				"{\"enable_multithread_load\":true,\"num_threads\":4}"
+			]
+		},
+		"zai-org/GLM-5.4-FP8": {
+			"hostIpc": true,
+			"spx": true,
+			"image": "vllm/vllm-openai-rocm@sha256:e9fdd2480f76e0c5649b1a61513564a1e3c92f8e604df9a0c70dc2667933152e",
+			"build": {
+				"source": "vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1",
+				"steps": [
+					"COPY --from=upstream /usr/local/lib/python3.12/dist-packages/vllm/_*.abi3.so /usr/local/lib/python3.14/dist-packages/vllm/"
+				]
+			},
+			"launchVersion": "0.34.1rc1.dev316+gd2bc78fe4 (patched)",
+			"testedVersion": "0.34.1rc1.dev316+gd2bc78fe4 (patched)",
+			"benchmark": {
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 45.25,
+					"16": 455.27,
+					"64": 978.86
+				}
+			},
+			"note": "We tested text generation, retrieval and tool calling on eight MI300X GPUs in SPX mode. The command adds MI300X kernels to vLLM’s GLM-5.4 image and uses a BF16 KV cache with FP8 weights. We tested an 8,192-token context without image input. Allow 757 GB for the weights plus room for the Docker images. Set HF_CACHE to a large directory to reuse the weights with SGLang.",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"8",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"64",
+				"--attention-backend",
+				"ROCM_AITER_MLA_SPARSE",
+				"--kv-cache-dtype",
+				"bfloat16",
+				"--language-model-only",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47",
+				"--model-loader-extra-config",
+				"{\"enable_multithread_load\":true,\"num_threads\":6}",
+				"--compilation-config",
+				"{\"mode\":0,\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[1,2,4,8,16,32,64]}"
+			]
+		},
 		"zai-org/GLM-4.7": {
 			"env": { "VLLM_USE_RUST_FRONTEND": "1" },
 			"args": [
@@ -101,6 +280,7 @@
 		"zai-org/GLM-5.2": {
 			"checkpoint": "zai-org/GLM-5.2-FP8",
 			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5",
 			"env": {
 				"VLLM_ROCM_USE_AITER": "1",
 				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
@@ -123,12 +303,32 @@
 			]
 		},
 		"openai/gpt-oss-20b": {
-			"profile": "gpt-oss",
-			"image": "vllm/vllm-openai-rocm@sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c"
+			"testedVersion": "0.35.0",
+			"benchmark": {
+				"bareMetal": false,
+				"outputTokensPerSecond": {
+					"1": 337.89,
+					"16": 1828.45,
+					"64": 3402.54
+				}
+			},
+			"profile": "gpt-oss"
 		},
-		"openai/gpt-oss-120b": { "profile": "gpt-oss" },
+		"openai/gpt-oss-120b": {
+			"testedVersion": "0.35.0",
+			"benchmark": {
+				"bareMetal": false,
+				"outputTokensPerSecond": {
+					"1": 228.58,
+					"16": 970.46,
+					"64": 1438.11
+				}
+			},
+			"profile": "gpt-oss"
+		},
 		"thinkingmachines/Inkling-2-Small-MXFP8": {
 			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5",
 			"env": {},
 			"args": [
 				"--tensor-parallel-size",
@@ -178,6 +378,15 @@
 			]
 		},
 		"mistralai/Ministral-3-14B-Instruct-2512": {
+			"testedVersion": "0.35.0",
+			"benchmark": {
+				"bareMetal": false,
+				"outputTokensPerSecond": {
+					"1": 158.01,
+					"16": 1602.82,
+					"64": 3501.35
+				}
+			},
 			"env": { "VLLM_ROCM_USE_AITER": "1" },
 			"args": [
 				"--tokenizer_mode",
@@ -194,7 +403,16 @@
 			]
 		},
 		"Qwen/Qwen3-30B-A3B": {
-			"tested": true,
+			"launchVersion": "0.36.0rc1.dev217+g124544149",
+			"testedVersion": "0.36.0rc1.dev217+g124544149",
+			"benchmark": {
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 225.42,
+					"16": 1563.96,
+					"64": 3310.3
+				}
+			},
 			"note": "We tested text generation with the full BF16 checkpoint on one MI300X. The image includes AMD’s AITER kernels, so no patches are needed. The first launch downloads about 61 GB of weights.",
 			"image": "vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d",
 			"hostIpc": true,
@@ -220,7 +438,15 @@
 			"args": ["--tensor-parallel-size", "1"]
 		},
 		"Qwen/Qwen3.6-27B": {
-			"image": "docker.io/vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"testedVersion": "0.31.0",
+			"benchmark": {
+				"bareMetal": false,
+				"outputTokensPerSecond": {
+					"1": 65.38,
+					"16": 557.97,
+					"64": 1085.95
+				}
+			},
 			"env": {
 				"VLLM_ROCM_USE_AITER": "1",
 				"VLLM_USE_RUST_FRONTEND": "1"
@@ -241,6 +467,15 @@
 			]
 		},
 		"Qwen/Qwen3.6-35B-A3B": {
+			"testedVersion": "0.35.0",
+			"benchmark": {
+				"bareMetal": false,
+				"outputTokensPerSecond": {
+					"1": 193.13,
+					"16": 1524.16,
+					"64": 3271.74
+				}
+			},
 			"variant": "fp8",
 			"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8",
 			"env": {
@@ -262,7 +497,16 @@
 		},
 		"Qwen/Qwen4-35B-A3B": {
 			"variant": "bf16",
-			"tested": true,
+			"launchVersion": "0.36.0rc1.dev879+g20a55dfe0",
+			"testedVersion": "0.36.0rc1.dev879+g20a55dfe0",
+			"benchmark": {
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 188.11,
+					"16": 1202.85,
+					"64": 2397.68
+				}
+			},
 			"note": "We tested text generation on one MI300X with BF16 weights and an 8,192-token context window. Allow 41 GB of system RAM for the N-gram table, plus room for the server.",
 			"image": "vllm/vllm-openai-rocm@sha256:dddf3a4bf41d6416b49f389e0c99b4456c837dde8699a5030f61d10a926b4038",
 			"env": { "VLLM_ROCM_USE_AITER": "1" },
@@ -281,9 +525,17 @@
 			]
 		},
 		"Qwen/Qwen3.8-27B": {
+			"testedVersion": "0.36.0rc1.dev666+gc389fd6fa",
+			"benchmark": {
+				"bareMetal": false,
+				"outputTokensPerSecond": {
+					"1": 86.87,
+					"16": 762.92,
+					"64": 1355.75
+				}
+			},
 			"variant": "fp8",
 			"checkpoint": "Qwen/Qwen3.8-27B-FP8",
-			"image": "docker.io/vllm/vllm-openai-rocm@sha256:a447d98cd38458e0f5fab778984f3bd00002eecba4621e60096aff0ee4d0e52b",
 			"env": {
 				"VLLM_ROCM_USE_AITER": "1",
 				"VLLM_USE_RUST_FRONTEND": "1"
@@ -305,9 +557,17 @@
 			]
 		},
 		"tencent/Hy4.1-flash": {
-			"tested": true,
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev217+g124544149 (patched)",
+			"testedVersion": "0.36.0rc1.dev217+g124544149 (patched)",
+			"benchmark": {
+				"bareMetal": false,
+				"hostMemoryGiB": 151,
+				"outputTokensPerSecond": { "1": 41.13, "4": 130.4 },
+				"method": "Each request used 38–40 input tokens and generated 128 tokens. Rates include prompt processing and show the median of three warm runs at each concurrency level."
+			},
 			"hostIpc": true,
-			"note": "We tested the full BF16 checkpoint on two MI300X GPUs with 8,192 tokens per request and up to four concurrent requests. Each prompt can include one image and no video. The four Engram tables stay in host RAM. We measured about 151 GiB of host RAM in use after startup. The command verifies and installs MI300X and Hy4.1 loader patches inside the container before downloading 440.5 GB of weights.",
+			"note": "We tested BF16 on two MI300X GPUs with up to 8,192 tokens, one image and no video per request. The four Engram tables stay in host RAM. The command installs MI300X and Hy4.1 loader patches before downloading the weights. For tool calls, omp defaults to no_think. In a separate bare-metal test with 512 input and 128 output tokens, we measured 41.54, 132.56 and 133.12 output tokens/s at 1, 16 and 64 concurrent requests. The server processes four at a time and queues the rest.",
 			"image": "vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d",
 			"env": { "VLLM_NO_USAGE_STATS": "1", "VLLM_ROCM_USE_AITER": "1" },
 			"args": [

@@ -3,14 +3,30 @@ import parameterSources from '@/data/recipes/parameter-sources.json';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { TEMPLATE_REVISION, WORLDFLOW_TEMPLATE } from '@/lib/serving-recipes.ts';
 
-export type Tool = ServingRecipe['engine'] | 'vLLM Router' | 'Docker' | 'Python' | 'curl';
+export type Tool =
+	| ServingRecipe['engine']
+	| 'SGLang Router'
+	| 'vLLM Router'
+	| 'Docker'
+	| 'Docker build'
+	| 'Python'
+	| 'curl';
 type Dictionary = Readonly<Record<string, string>>;
 
+const DOCKER_BUILD = 'https://docs.docker.com/reference/cli/docker/buildx/build/';
+const BUILD_OPTIONS: Dictionary = {
+	'--network': `${DOCKER_BUILD}#network`,
+	'--quiet': `${DOCKER_BUILD}#options`,
+	'--from': 'https://docs.docker.com/reference/dockerfile/#copy---from',
+	'-i': 'https://www.gnu.org/software/sed/manual/sed.html#Command_002dLine-Options',
+	PYTHONPATH: 'https://docs.python.org/3/using/cmdline.html#envvar-PYTHONPATH',
+};
 const DOCKER_RUN = 'https://docs.docker.com/reference/cli/docker/container/run/';
 const DOCKER_GUIDE = 'https://docs.docker.com/engine/containers/run/';
 const DOCKER: Dictionary = {
 	'--rm': `${DOCKER_RUN}#rm`,
 	'--device': `${DOCKER_RUN}#device`,
+	'--cap-add': `${DOCKER_GUIDE}#runtime-privilege-and-linux-capabilities:~:text=IPC_LOCK`,
 	'--network': `${DOCKER_RUN}#network`,
 	'--ipc': `${DOCKER_RUN}#ipc`,
 	'--ulimit': `${DOCKER_RUN}#ulimit`,
@@ -34,11 +50,24 @@ const ROUTER: Dictionary = {
 	'--policy': `${ROUTER_CLI}#L106`,
 };
 
+const SGLANG_ROUTER_CLI =
+	'https://github.com/sgl-project/sglang/blob/router-v0.1.0/sgl-router/src/config/cli.rs';
+const SGLANG_ROUTER: Dictionary = {
+	'--model-id': `${SGLANG_ROUTER_CLI}#L66-L68`,
+	'--no-tokenizer': `${SGLANG_ROUTER_CLI}#L79-L82`,
+	'--worker-urls': `${SGLANG_ROUTER_CLI}#L205-L207`,
+	'--host': `${SGLANG_ROUTER_CLI}#L126-L128`,
+	'--port': `${SGLANG_ROUTER_CLI}#L130-L132`,
+	'--disable-circuit-breaker': `${SGLANG_ROUTER_CLI}#L323-L326`,
+};
+
 const SGLANG_SOURCE = 'https://github.com/sgl-project/sglang/blob/v0.5.22/python/sglang/srt';
 const SGLANG_ANCHORS: Dictionary = parameterIndex.SGLang.anchors;
 const SGLANG_EXTRA: Dictionary = {
 	'--cuda-graph-max-bs':
 		'https://github.com/sgl-project/sglang/blob/v0.5.13.post1/python/sglang/srt/server_args.py#L6507',
+	'--enable-dp-attention':
+		'https://github.com/sgl-project/sglang/blob/v0.5.20/python/sglang/srt/arg_groups/fields/parallel.py#L170-L176',
 	'--linear-attn-verify-backend': `${SGLANG_SOURCE}/arg_groups/fields/exec_.py#L501`,
 	'--min-free-slots-delay': `${SGLANG_SOURCE}/arg_groups/fields/schedule.py#L267`,
 };
@@ -80,6 +109,8 @@ function vllmReference(flag: string) {
 const AITER = 'https://github.com/ROCm/aiter/blob/d6c9f04bed231c9df7c9abe04413d5975d995858/aiter';
 const HF = 'https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables';
 const HIP = 'https://rocm.docs.amd.com/projects/HIP/en/latest/reference/env_variables.html';
+const MORI_RDMA =
+	'https://github.com/ROCm/mori/blob/e91941aad6845318790652ffb6dc99acebe45d55/src/io/rdma';
 const NCCL = 'https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html';
 const ROCR =
 	'https://rocm.docs.amd.com/projects/ROCR-Runtime/en/latest/api-reference/environment_variables.html#rocr-env';
@@ -108,6 +139,8 @@ const ENVIRONMENT: Dictionary = {
 	HIP_VISIBLE_DEVICES: `${HIP}#gpu-isolation-variables:~:text=HIP_VISIBLE_DEVICES`,
 	HSA_NO_SCRATCH_RECLAIM: `${ROCR}:~:text=HSA_NO_SCRATCH_RECLAIM`,
 	IFACE_NAME: NETWORK_INTERFACE,
+	MORI_IO_QP_MAX_SEND_WR: `${MORI_RDMA}/backend_impl.cpp#L586`,
+	MORI_IO_SQ_BACKOFF_TIMEOUT_US: `${MORI_RDMA}/common.cpp#L64-L74`,
 	NCCL_DEBUG: `${NCCL}#nccl-debug`,
 	NCCL_IB_HCA: `${NCCL}#nccl-ib-hca`,
 	NCCL_SOCKET_IFNAME: `${NCCL}#nccl-socket-ifname`,
@@ -119,6 +152,8 @@ const ENVIRONMENT: Dictionary = {
 	SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK`,
 	SGLANG_AITER_MLA_PERSIST: `https://github.com/hotaisle/cloud-init-templates/blob/${TEMPLATE_REVISION}/deepseek-r1-fp8-sglang/deepseek-r1-sglang.yaml#L52`,
 	SGLANG_DP_USE_GATHERV: `${SGLANG_SOURCE}/layers/dp_attention.py#L716`,
+	SGLANG_HICACHE_MOONCAKE_CONFIG_PATH:
+		'https://github.com/sgl-project/sglang/blob/v0.5.20/python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_store.py#L110-L116',
 	SGLANG_DSA_FUSE_TOPK: `${SGLANG_ENV}#dsa-backend-configuration-for-deepseek-v3-2:~:text=SGLANG_DSA_FUSE_TOPK`,
 	SGLANG_HACK_FLASHMLA_BACKEND: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_HACK_FLASHMLA_BACKEND`,
 	SGLANG_OPT_FUSED_KDA_VERIFY: `${SGLANG_SOURCE}/environ.py#L1419`,
@@ -177,13 +212,15 @@ const OPTIONS: Record<Tool, (flag: string) => string> = {
 	vLLM: vllmReference,
 	SGLang: (flag) => SGLANG_EXTRA[flag] ?? `${parameterSources.SGLang}#${SGLANG_ANCHORS[flag]}`,
 	Docker: (flag) => DOCKER[flag],
+	'Docker build': (flag) => BUILD_OPTIONS[flag],
+	'SGLang Router': (flag) => SGLANG_ROUTER[flag],
 	'vLLM Router': (flag) => ROUTER[flag],
 	Python: (flag) => `https://docs.python.org/3/using/cmdline.html#cmdoption${flag}`,
 	curl: (flag) => `https://curl.se/docs/manpage.html#${flag}`,
 };
 
 export function reference(tool: Tool, key: string) {
-	if (!key.startsWith('-')) {
+	if (!key.startsWith('-') && tool !== 'Docker build') {
 		return ENVIRONMENT[key];
 	}
 	// Nested JSON arguments are documented on the parent option.

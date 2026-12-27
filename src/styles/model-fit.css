@@ -4,11 +4,28 @@
 	#fit-model-label,
 	#fit-model-search,
 	#fit-settings,
+	#fit-workload,
 	#fit-lookup,
+	#fit-cloud-init,
 	#fit-node-picker,
 	#fit-configuration {
 		display: none;
 	}
+}
+
+/* Keep layout while the shared selection or a new lookup replaces the old commands. */
+html[data-fit-restore="model"] #will-it-fit h1:has(#fit-heading),
+html[data-fit-restore]
+	[data-fit-calculator]:not([data-ready])
+	:is(#fit-model-search, #fit-configuration, #fit-lookup),
+html[data-fit-restore] :is(#fit-options, #fit-result),
+#fit-options[inert],
+#fit-output[inert] > :not(#fit-loading) {
+	visibility: hidden;
+}
+
+html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
+	display: none;
 }
 
 :where(#fit-model-options:not([hidden])) + p {
@@ -16,10 +33,16 @@
 }
 
 #fit-model-options [role="option"] {
-	padding: 0.625rem 0.75rem;
+	min-block-size: 44px;
+	padding: 0.25rem 0.75rem;
 	font-weight: 500;
+	line-height: 1.25;
 	overflow-wrap: anywhere;
 	cursor: pointer;
+}
+
+#fit-model-options [data-family-start] {
+	border-block-start: 1px solid var(--border);
 }
 
 #fit-model-options [role="option"] span {
@@ -33,17 +56,46 @@
 	background: var(--muted);
 }
 
-#fit-model-options [aria-selected="true"] {
+#fit-model-options [role="option"]:is([aria-selected="true"], [data-active]) {
 	background: color-mix(in srgb, var(--hot-orange-contrast) 10%, var(--card));
+}
+
+#fit-model-options [data-active] {
 	box-shadow: inset 3px 0 var(--hot-orange-contrast);
 }
 
-.fit-tested {
+#fit-model-options [aria-selected="true"] {
+	position: relative;
+	padding-inline-end: 2.25rem;
+}
+
+#fit-model-options [aria-selected="true"]::after {
+	position: absolute;
+	inset-inline-end: 1rem;
+	top: 50%;
+	width: 0.5rem;
+	height: 0.875rem;
+	content: "";
+	border: solid var(--hot-orange-contrast);
+	border-width: 0 2px 2px 0;
+	transform: translateY(-65%) rotate(45deg);
+}
+
+.fit-tested:not([hidden]),
+.fit-tools:not([hidden]) {
+	display: inline-block;
+	max-width: 100%;
 	padding: 0.125rem 0.375rem;
 	font: 600 0.75rem / 1.25 var(--font-sans);
 	color: var(--accent-foreground);
-	white-space: nowrap;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
 	background: var(--accent);
+}
+
+.fit-tools:not([hidden]) {
+	color: var(--foreground);
+	background: var(--muted);
 }
 
 #fit-hardware strong {
@@ -135,14 +187,27 @@
 		anchor-name: --model-search;
 	}
 
+	#fit-model-label {
+		anchor-name: --model-label;
+	}
+
+	/* Leave room for the sticky header and keep Tested first reachable. */
+	@position-try --above-model-label {
+		max-height: min(32rem, 55dvh, 100% - 5.5rem);
+		position-anchor: --model-label;
+		position-area: block-start;
+	}
+
 	#fit-model-popup {
 		position: fixed;
 		inset: auto;
 		width: anchor-size(width);
+		max-height: min(32rem, 55dvh, 100% - 0.5rem);
 		margin-block: 0.25rem;
 		position-area: block-end;
 		position-anchor: --model-search;
-		position-try-fallbacks: flip-block;
+		position-try-order: most-block-size;
+		position-try-fallbacks: --above-model-label;
 		position-visibility: anchors-visible;
 	}
 

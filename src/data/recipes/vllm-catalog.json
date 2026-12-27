@@ -7,12 +7,14 @@
 	{
 		"id": "Amazon-FMR/Ergo",
 		"variant": "default",
-		"precision": "mxfp4"
+		"precision": "mxfp4",
+		"tools": true
 	},
 	{
 		"id": "arcee-ai/Trinity-Large-Thinking",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "baidu/ERNIE-4.5-21B-A3B-PT",
@@ -50,7 +52,8 @@
 	{
 		"id": "bharatgenai/Param2-17B-A2.4B-Thinking",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "bosonai/higgs-audio-v3-tts-4b",
@@ -60,7 +63,8 @@
 	{
 		"id": "ByteDance-Seed/Seed-OSS-36B-Instruct",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-OCR-2",
@@ -75,78 +79,92 @@
 	{
 		"id": "deepseek-ai/DeepSeek-R1",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-R1",
 		"variant": "r1_0528",
 		"precision": "fp8",
-		"checkpoint": "deepseek-ai/DeepSeek-R1-0528"
+		"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V3",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V3",
 		"variant": "v3_0324",
 		"precision": "fp8",
-		"checkpoint": "deepseek-ai/DeepSeek-V3-0324"
+		"checkpoint": "deepseek-ai/DeepSeek-V3-0324",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V3.1",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V3.2-Exp",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V3.2",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4-Flash",
 		"variant": "default",
 		"precision": "fp8",
-		"checkpoint": "deepseek-ai/DeepSeek-V4-Flash-0731"
+		"checkpoint": "deepseek-ai/DeepSeek-V4-Flash-0731",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4-Flash",
 		"variant": "dspark",
 		"precision": "fp8",
-		"checkpoint": "deepseek-ai/DeepSeek-V4-Flash-DSpark"
+		"checkpoint": "deepseek-ai/DeepSeek-V4-Flash-DSpark",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4-Flash",
 		"variant": "fp8",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4.1-Flash",
 		"variant": "default",
 		"precision": "fp8",
-		"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+		"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4.1-Flash",
 		"variant": "fp8",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "deepseek-ai/DeepSeek-V4.1-Flash",
 		"variant": "fp8_1214",
 		"precision": "fp8",
-		"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+		"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+		"tools": true
 	},
 	{
 		"id": "fishaudio/drama-3",
@@ -159,98 +177,102 @@
 		"precision": "bf16"
 	},
 	{
-		"id": "GensPI/Vidu-S3",
-		"variant": "default",
-		"precision": "int8"
-	},
-	{
-		"id": "GensPI/Vidu-S3",
-		"variant": "pro",
-		"precision": "w4a8"
-	},
-	{
 		"id": "Google/gemma-4-12B-it",
 		"variant": "default",
 		"precision": "bf16",
-		"checkpoint": "google/gemma-4-12B-it"
+		"checkpoint": "google/gemma-4-12B-it",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-12B-it",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/gemma-4-12B-it-FP8-Dynamic"
+		"checkpoint": "RedHatAI/gemma-4-12B-it-FP8-Dynamic",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-12B-it",
 		"variant": "w4a16",
 		"precision": "int4",
-		"checkpoint": "google/gemma-4-12B-it-qat-w4a16-ct"
+		"checkpoint": "google/gemma-4-12B-it-qat-w4a16-ct",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-26B-A4B-it",
 		"variant": "default",
 		"precision": "bf16",
-		"checkpoint": "google/gemma-4-26B-A4B-it"
+		"checkpoint": "google/gemma-4-26B-A4B-it",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-31B-it",
 		"variant": "default",
 		"precision": "bf16",
-		"checkpoint": "google/gemma-4-31B-it"
+		"checkpoint": "google/gemma-4-31B-it",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-31B-it",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/gemma-4-31B-it-FP8-dynamic"
+		"checkpoint": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-31B-it",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/gemma-4-31B-it-FP8-block"
+		"checkpoint": "RedHatAI/gemma-4-31B-it-FP8-block",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-31B-it",
 		"variant": "w4a16",
 		"precision": "int4",
-		"checkpoint": "google/gemma-4-31B-it-qat-w4a16-ct"
+		"checkpoint": "google/gemma-4-31B-it-qat-w4a16-ct",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-E2B-it",
 		"variant": "default",
 		"precision": "bf16",
-		"checkpoint": "google/gemma-4-E2B-it"
+		"checkpoint": "google/gemma-4-E2B-it",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-E2B-it",
 		"variant": "mobile",
 		"precision": "int2/4/8",
-		"checkpoint": "google/gemma-4-E2B-it-qat-mobile-ct"
+		"checkpoint": "google/gemma-4-E2B-it-qat-mobile-ct",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-E2B-it",
 		"variant": "w4a16",
 		"precision": "int4",
-		"checkpoint": "google/gemma-4-E2B-it-qat-w4a16-ct"
+		"checkpoint": "google/gemma-4-E2B-it-qat-w4a16-ct",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-E4B-it",
 		"variant": "default",
 		"precision": "bf16",
-		"checkpoint": "google/gemma-4-E4B-it"
+		"checkpoint": "google/gemma-4-E4B-it",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-E4B-it",
 		"variant": "mobile",
 		"precision": "int2/4/8",
-		"checkpoint": "google/gemma-4-E4B-it-qat-mobile-ct"
+		"checkpoint": "google/gemma-4-E4B-it-qat-mobile-ct",
+		"tools": true
 	},
 	{
 		"id": "Google/gemma-4-E4B-it",
 		"variant": "w4a16",
 		"precision": "int4",
-		"checkpoint": "google/gemma-4-E4B-it-qat-w4a16-ct"
+		"checkpoint": "google/gemma-4-E4B-it-qat-w4a16-ct",
+		"tools": true
 	},
 	{
 		"id": "Google/translategemma-27b-it",
@@ -288,62 +310,74 @@
 	{
 		"id": "IFM/Jais-3-0.9B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/Jais-3-3.7B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/Jais-3-32B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/Jais-3-375B-A23B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/Jais-3-7B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/Jais-3-MoVA-36B-A4B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/K2-Horizon-0.9B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/K2-Horizon-3.7B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/K2-Horizon-32B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/K2-Horizon-375B-A23B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/K2-Horizon-7B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/K2-Horizon-MoVA-36B-A4B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "IFM/PAN2",
@@ -363,64 +397,75 @@
 	{
 		"id": "inclusionAI/Ling-3.0-flash-VL",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-flash-VL",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "inclusionAI/Ling-3.0-flash-VL-fp8"
+		"checkpoint": "inclusionAI/Ling-3.0-flash-VL-fp8",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-flash-VL",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "inclusionAI/Ling-3.0-flash-VL-int4"
+		"checkpoint": "inclusionAI/Ling-3.0-flash-VL-int4",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-flash",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-flash",
 		"variant": "fp4",
 		"precision": "fp4",
-		"checkpoint": "inclusionAI/Ling-3.0-flash-fp4"
+		"checkpoint": "inclusionAI/Ling-3.0-flash-fp4",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-flash",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "inclusionAI/Ling-3.0-flash-fp8"
+		"checkpoint": "inclusionAI/Ling-3.0-flash-fp8",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-flash",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "inclusionAI/Ling-3.0-flash-int4"
+		"checkpoint": "inclusionAI/Ling-3.0-flash-int4",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-tiny",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-tiny",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "inclusionAI/Ling-3.0-tiny-fp8"
+		"checkpoint": "inclusionAI/Ling-3.0-tiny-fp8",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.0-tiny",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "inclusionAI/Ling-3.0-tiny-int4"
+		"checkpoint": "inclusionAI/Ling-3.0-tiny-int4",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.1-flash",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ling-3.2-air",
@@ -430,7 +475,8 @@
 	{
 		"id": "inclusionAI/Ling-3.3-flash",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "inclusionAI/Ming-3.0-asr-tiny",
@@ -460,51 +506,60 @@
 	{
 		"id": "internlm/Intern-S1",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "internlm/Intern-S1",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "internlm/Intern-S1-FP8"
+		"checkpoint": "internlm/Intern-S1-FP8",
+		"tools": true
 	},
 	{
 		"id": "internlm/Intern-S2-397B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "internlm/Intern-S2-397B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "internlm/Intern-S2-397B-FP8"
+		"checkpoint": "internlm/Intern-S2-397B-FP8",
+		"tools": true
 	},
 	{
 		"id": "internlm/Intern-S2-Preview",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "internlm/Intern-S2-Preview",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "internlm/Intern-S2-Preview-FP8"
+		"checkpoint": "internlm/Intern-S2-Preview-FP8",
+		"tools": true
 	},
 	{
 		"id": "JetBrains/Mellum2-12B-A2.5B-Instruct",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "JetBrains/Mellum2-12B-A2.5B-Thinking",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "JetBrains/Mellum2-12B-A2.5B-Thinking",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Mellum2-12B-A2.5B-Thinking-FP8-Dynamic"
+		"checkpoint": "RedHatAI/Mellum2-12B-A2.5B-Thinking-FP8-Dynamic",
+		"tools": true
 	},
 	{
 		"id": "jinaai/jina-embeddings-v5-text-small",
@@ -548,12 +603,14 @@
 	{
 		"id": "LiquidAI/LFM2.5-1.2B-Instruct",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "LiquidAI/LFM2.5-1.2B-JP-202606",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "LiquidAI/LFM2.5-1.2B-JP",
@@ -563,22 +620,26 @@
 	{
 		"id": "LiquidAI/LFM2.5-1.2B-Thinking",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "LiquidAI/LFM2.5-230M",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "LiquidAI/LFM2.5-350M",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "LiquidAI/LFM2.5-8B-A1B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "LiquidAI/LFM2.5-VL-1.6B",
@@ -624,18 +685,21 @@
 	{
 		"id": "meta-models/Muse-Glimmer-30B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "meta-models/Muse-Glimmer-30B",
 		"variant": "fp8_block",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Muse-Glimmer-30B-FP8-block"
+		"checkpoint": "RedHatAI/Muse-Glimmer-30B-FP8-block",
+		"tools": true
 	},
 	{
 		"id": "meta-models/Muse-Spark-Open-816B-A42B",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "microsoft/Phi-4-mini-instruct",
@@ -669,12 +733,14 @@
 	{
 		"id": "mindlab-research/Macaron-V1-Coding-Venti",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "mindlab-research/Macaron-V1-Coding-Venti",
 		"variant": "fp8",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "MiniMaxAI/MiniMax-H3-Image",
@@ -694,105 +760,124 @@
 	{
 		"id": "MiniMaxAI/MiniMax-M2",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "MiniMaxAI/MiniMax-M2.1",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "MiniMaxAI/MiniMax-M2.5",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "MiniMaxAI/MiniMax-M2.7",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "MiniMaxAI/MiniMax-M3",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "MiniMaxAI/MiniMax-M3",
 		"variant": "mxfp8",
 		"precision": "mxfp8",
-		"checkpoint": "MiniMaxAI/MiniMax-M3-MXFP8"
+		"checkpoint": "MiniMaxAI/MiniMax-M3-MXFP8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-14B-Instruct-2512",
 		"variant": "3b",
 		"precision": "fp8",
-		"checkpoint": "mistralai/Ministral-3-3B-Instruct-2512"
+		"checkpoint": "mistralai/Ministral-3-3B-Instruct-2512",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-14B-Instruct-2512",
 		"variant": "8b",
 		"precision": "fp8",
-		"checkpoint": "mistralai/Ministral-3-8B-Instruct-2512"
+		"checkpoint": "mistralai/Ministral-3-8B-Instruct-2512",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-14B-Instruct-2512",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-14B-Instruct-2512",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "mistralai/Ministral-3-14B-Instruct-2512-FP8"
+		"checkpoint": "mistralai/Ministral-3-14B-Instruct-2512-FP8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-14B-Instruct-2512",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Ministral-3-14B-Instruct-2512-FP8-dynamic"
+		"checkpoint": "RedHatAI/Ministral-3-14B-Instruct-2512-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-8B-Reasoning-2512",
 		"variant": "14b",
 		"precision": "bf16",
-		"checkpoint": "mistralai/Ministral-3-14B-Reasoning-2512"
+		"checkpoint": "mistralai/Ministral-3-14B-Reasoning-2512",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-8B-Reasoning-2512",
 		"variant": "3b",
 		"precision": "bf16",
-		"checkpoint": "mistralai/Ministral-3-3B-Reasoning-2512"
+		"checkpoint": "mistralai/Ministral-3-3B-Reasoning-2512",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Ministral-3-8B-Reasoning-2512",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Mistral-Large-3-675B-Instruct-2512",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Mistral-Large-3-675B-Instruct-2512",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "mistralai/Mistral-Large-3-675B-Instruct-2512-FP8"
+		"checkpoint": "mistralai/Mistral-Large-3-675B-Instruct-2512-FP8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Mistral-Large-4-1T-A52B",
 		"variant": "fp8",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Mistral-Medium-3.5-128B",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Mistral-Small-4-119B-2603",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "mistralai/Voxtral-4B-TTS-2603",
@@ -807,50 +892,59 @@
 	{
 		"id": "moonshotai/Kimi-K2-Instruct",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K2-Thinking",
 		"variant": "default",
-		"precision": "int4"
+		"precision": "int4",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K2-Thinking",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Kimi-K2-Thinking-FP8-Block"
+		"checkpoint": "RedHatAI/Kimi-K2-Thinking-FP8-Block",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K2.5",
 		"variant": "default",
-		"precision": "int4"
+		"precision": "int4",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K2.6",
 		"variant": "default",
-		"precision": "int4"
+		"precision": "int4",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K2.6",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Kimi-K2.6-FP8-BLOCK"
+		"checkpoint": "RedHatAI/Kimi-K2.6-FP8-BLOCK",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K2.7-Code",
 		"variant": "default",
-		"precision": "int4"
+		"precision": "int4",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K3",
 		"variant": "default",
-		"precision": "mxfp4"
+		"precision": "mxfp4",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-K3",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Kimi-K3-FP8-BLOCK"
+		"checkpoint": "RedHatAI/Kimi-K3-FP8-BLOCK",
+		"tools": true
 	},
 	{
 		"id": "moonshotai/Kimi-Linear-48B-A3B-Instruct",
@@ -880,68 +974,80 @@
 	{
 		"id": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8"
+		"checkpoint": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
 		"variant": "base_bf16",
 		"precision": "bf16",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8"
+		"checkpoint": "RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
@@ -958,40 +1064,47 @@
 		"id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
 		"variant": "base",
 		"precision": "bf16",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-Nano-9B-v2-FP8"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-Nano-9B-v2-FP8",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
 		"variant": "japanese",
 		"precision": "bf16",
-		"checkpoint": "nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese"
+		"checkpoint": "nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese",
+		"tools": true
 	},
 	{
 		"id": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/NVIDIA-Nemotron-Nano-9B-v2-FP8-dynamic"
+		"checkpoint": "RedHatAI/NVIDIA-Nemotron-Nano-9B-v2-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "openai/gpt-oss-120b",
 		"variant": "default",
-		"precision": "mxfp4"
+		"precision": "mxfp4",
+		"tools": true
 	},
 	{
 		"id": "openai/gpt-oss-20b",
 		"variant": "default",
-		"precision": "mxfp4"
+		"precision": "mxfp4",
+		"tools": true
 	},
 	{
 		"id": "openbmb/MiniCPM-OCR-1.0",
@@ -1013,7 +1126,8 @@
 	{
 		"id": "openbmb/MiniCPM-V-4.6",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "openbmb/MiniCPM5-15B-A2.5B",
@@ -1034,7 +1148,8 @@
 	{
 		"id": "openbmb/MiniCPM5-2B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "openbmb/VoxCPM2",
@@ -1099,75 +1214,88 @@
 	{
 		"id": "poolside/Laguna-M.1",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-M.1",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "poolside/Laguna-M.1-FP8"
+		"checkpoint": "poolside/Laguna-M.1-FP8",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-S-2.1",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-S-2.1",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "poolside/Laguna-S-2.1-FP8"
+		"checkpoint": "poolside/Laguna-S-2.1-FP8",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-S-2.1",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "poolside/Laguna-S-2.1-INT4"
+		"checkpoint": "poolside/Laguna-S-2.1-INT4",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS-2.1",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS-2.1",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "poolside/Laguna-XS-2.1-FP8"
+		"checkpoint": "poolside/Laguna-XS-2.1-FP8",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS-2.1",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "poolside/Laguna-XS-2.1-INT4"
+		"checkpoint": "poolside/Laguna-XS-2.1-INT4",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS.2",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS.2",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "poolside/Laguna-XS.2-FP8"
+		"checkpoint": "poolside/Laguna-XS.2-FP8",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS.2",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "poolside/Laguna-XS.2-INT4"
+		"checkpoint": "poolside/Laguna-XS.2-INT4",
+		"tools": true
 	},
 	{
 		"id": "poolside/Laguna-XS.2",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Laguna-XS.2-FP8"
+		"checkpoint": "RedHatAI/Laguna-XS.2-FP8",
+		"tools": true
 	},
 	{
 		"id": "PrimeIntellect/INTELLECT-4",
 		"variant": "default",
-		"precision": "mxfp8"
+		"precision": "mxfp8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen-Image-2.1",
@@ -1208,7 +1336,8 @@
 	{
 		"id": "Qwen/Qwen2.5-72B-Instruct",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen2.5-VL-72B-Instruct",
@@ -1236,58 +1365,68 @@
 		"id": "Qwen/Qwen3-14B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3-14B-FP8"
+		"checkpoint": "Qwen/Qwen3-14B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-235B-A22B-Instruct-2507",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-235B-A22B-Instruct-2507",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3-235B-A22B-FP8"
+		"checkpoint": "Qwen/Qwen3-235B-A22B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-30B-A3B-Thinking-2507",
 		"variant": "amd_ptpc_fp8",
 		"precision": "fp8",
-		"checkpoint": "amd/Qwen3-30B-A3B-Thinking-2507-PTPC-FP8"
+		"checkpoint": "amd/Qwen3-30B-A3B-Thinking-2507-PTPC-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-30B-A3B-Thinking-2507",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-32B",
 		"variant": "awq",
 		"precision": "int4",
-		"checkpoint": "Qwen/Qwen3-32B-AWQ"
+		"checkpoint": "Qwen/Qwen3-32B-AWQ",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-32B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-32B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3-32B-FP8"
+		"checkpoint": "Qwen/Qwen3-32B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-32B",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3-32B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3-32B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-32B",
 		"variant": "redhat_fp8_block",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3-32B-FP8-block"
+		"checkpoint": "RedHatAI/Qwen3-32B-FP8-block",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-ASR-1.7B",
@@ -1297,24 +1436,28 @@
 	{
 		"id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
 		"variant": "bf16_generic",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+		"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3-Coder-480B-A35B-Instruct-FP8"
+		"checkpoint": "RedHatAI/Qwen3-Coder-480B-A35B-Instruct-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Embedding-0.6B",
@@ -1324,31 +1467,36 @@
 	{
 		"id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3-Next-80B-A3B-Instruct-FP8"
+		"checkpoint": "Qwen/Qwen3-Next-80B-A3B-Instruct-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
 		"variant": "redhat_fp8_block",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-block"
+		"checkpoint": "RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-block",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
 		"variant": "redhat_fp8_plain",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8"
+		"checkpoint": "RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3-Omni-30B-A3B-Thinking",
@@ -1420,193 +1568,227 @@
 	{
 		"id": "Qwen/Qwen3.5-0.8B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-122B-A10B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-122B-A10B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.5-122B-A10B-FP8"
+		"checkpoint": "Qwen/Qwen3.5-122B-A10B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-122B-A10B",
 		"variant": "gptq_int4",
 		"precision": "int4",
-		"checkpoint": "Qwen/Qwen3.5-122B-A10B-GPTQ-Int4"
+		"checkpoint": "Qwen/Qwen3.5-122B-A10B-GPTQ-Int4",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-122B-A10B",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.5-122B-A10B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3.5-122B-A10B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-27B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-27B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.5-27B-FP8"
+		"checkpoint": "Qwen/Qwen3.5-27B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-27B",
 		"variant": "gptq_int4",
 		"precision": "int4",
-		"checkpoint": "Qwen/Qwen3.5-27B-GPTQ-Int4"
+		"checkpoint": "Qwen/Qwen3.5-27B-GPTQ-Int4",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-2B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-35B-A3B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-35B-A3B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.5-35B-A3B-FP8"
+		"checkpoint": "Qwen/Qwen3.5-35B-A3B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-35B-A3B",
 		"variant": "gptq_int4",
 		"precision": "int4",
-		"checkpoint": "Qwen/Qwen3.5-35B-A3B-GPTQ-Int4"
+		"checkpoint": "Qwen/Qwen3.5-35B-A3B-GPTQ-Int4",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-35B-A3B",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.5-35B-A3B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3.5-35B-A3B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-397B-A17B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-397B-A17B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.5-397B-A17B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3.5-397B-A17B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-397B-A17B",
 		"variant": "gptq_int4",
 		"precision": "int4",
-		"checkpoint": "Qwen/Qwen3.5-397B-A17B-GPTQ-Int4"
+		"checkpoint": "Qwen/Qwen3.5-397B-A17B-GPTQ-Int4",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-4B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-4B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.5-4B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3.5-4B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-9B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.5-9B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.5-9B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3.5-9B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-27B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-27B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.6-27B-FP8"
+		"checkpoint": "Qwen/Qwen3.6-27B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-27B",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.6-27B-FP8"
+		"checkpoint": "RedHatAI/Qwen3.6-27B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-35B-A3B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-35B-A3B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8"
+		"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-35B-A3B",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.6-35B-A3B-FP8-dynamic"
+		"checkpoint": "RedHatAI/Qwen3.6-35B-A3B-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.6-35B-A3B",
 		"variant": "redhat_fp8_plain",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Qwen3.6-35B-A3B-FP8"
+		"checkpoint": "RedHatAI/Qwen3.6-35B-A3B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-2.4T-A95B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-2.4T-A95B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.8-2.4T-A95B-FP8"
+		"checkpoint": "Qwen/Qwen3.8-2.4T-A95B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-2.4T-A95B",
 		"variant": "mxfp4",
 		"precision": "mxfp4",
-		"checkpoint": "Inferact/Qwen3.8-2.4T-A95B-MXFP4"
+		"checkpoint": "Inferact/Qwen3.8-2.4T-A95B-MXFP4",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-27B",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-27B",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.8-27B-FP8"
+		"checkpoint": "Qwen/Qwen3.8-27B-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-Flash-Next",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3.8-Flash-Next",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "Qwen/Qwen3.8-Flash-Next-FP8"
+		"checkpoint": "Qwen/Qwen3.8-Flash-Next-FP8",
+		"tools": true
 	},
 	{
 		"id": "Qwen/Qwen3Guard-Gen-8B",
@@ -1628,22 +1810,26 @@
 	{
 		"id": "Qwen/Qwen4-35B-A3B",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "RecursiveSI/flint",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "reflection/Beam-1.0-501B-A23B",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "ricursiveAI/Ripple-65B-Preview",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "stabilityai/stable-audio-open-1.0",
@@ -1670,41 +1856,48 @@
 	{
 		"id": "stepfun-ai/Step-3.5-Flash",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "stepfun-ai/Step-3.5-Flash",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "stepfun-ai/Step-3.5-Flash-FP8"
+		"checkpoint": "stepfun-ai/Step-3.5-Flash-FP8",
+		"tools": true
 	},
 	{
 		"id": "stepfun-ai/Step-3.5-Flash",
 		"variant": "int4",
 		"precision": "int4",
-		"checkpoint": "stepfun-ai/Step-3.5-Flash-INT4"
+		"checkpoint": "stepfun-ai/Step-3.5-Flash-INT4",
+		"tools": true
 	},
 	{
 		"id": "stepfun-ai/Step-3.5-Flash",
 		"variant": "int8",
 		"precision": "int8",
-		"checkpoint": "stepfun-ai/Step-3.5-Flash-INT8"
+		"checkpoint": "stepfun-ai/Step-3.5-Flash-INT8",
+		"tools": true
 	},
 	{
 		"id": "stepfun-ai/Step-3.7-Flash",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "stepfun-ai/Step-3.7-Flash",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "stepfun-ai/Step-3.7-Flash-FP8"
+		"checkpoint": "stepfun-ai/Step-3.7-Flash-FP8",
+		"tools": true
 	},
 	{
 		"id": "stepfun-ai/Step-5-Preview",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "tencent/Hunyuan-A13B-Instruct",
@@ -1725,29 +1918,34 @@
 	{
 		"id": "tencent/Hy3-preview",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "tencent/Hy3",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "tencent/Hy3",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "tencent/Hy3-FP8"
+		"checkpoint": "tencent/Hy3-FP8",
+		"tools": true
 	},
 	{
 		"id": "tencent/Hy4-preview",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "tencent/Hy4-preview",
 		"variant": "fp8",
 		"precision": "mxfp8",
-		"checkpoint": "tencent/Hy4-preview-FP8"
+		"checkpoint": "tencent/Hy4-preview-FP8",
+		"tools": true
 	},
 	{
 		"id": "tencent/WeVisOne-VL-4B",
@@ -1768,37 +1966,43 @@
 	{
 		"id": "thinkingmachines/Inkling-Small",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "thinkingmachines/Inkling-Small",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Inkling-Small-FP8-dynamic"
+		"checkpoint": "RedHatAI/Inkling-Small-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "thinkingmachines/Inkling-Small",
 		"variant": "mxfp4",
 		"precision": "mxfp4",
-		"checkpoint": "EmbeddedLLM/Inkling-Small-MXFP4"
+		"checkpoint": "EmbeddedLLM/Inkling-Small-MXFP4",
+		"tools": true
 	},
 	{
 		"id": "thinkingmachines/Inkling",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Inkling-FP8-dynamic"
+		"checkpoint": "RedHatAI/Inkling-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "thinkingmachines/Inkling",
 		"variant": "mxfp4",
 		"precision": "mxfp4",
-		"checkpoint": "lightseekorg/Inkling-MXFP4"
+		"checkpoint": "lightseekorg/Inkling-MXFP4",
+		"tools": true
 	},
 	{
 		"id": "thinkingmachines/Inkling",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/Inkling-FP8-block"
+		"checkpoint": "RedHatAI/Inkling-FP8-block",
+		"tools": true
 	},
 	{
 		"id": "vllm-sr/d3-edge",
@@ -1843,162 +2047,191 @@
 	{
 		"id": "XiaomiMiMo/MiMo-V2.5-Pro",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "XiaomiMiMo/MiMo-V2.5",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
 		"variant": "default",
 		"precision": "fp8",
-		"checkpoint": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD"
+		"checkpoint": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
+		"tools": true
 	},
 	{
 		"id": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
 		"variant": "rl",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "XiaomiMiMo/MiMo-V2.6-Pro-RL",
 		"variant": "default",
 		"precision": "fp8",
-		"checkpoint": "XiaomiMiMo/MiMo-V2.6-Pro-MOPD"
+		"checkpoint": "XiaomiMiMo/MiMo-V2.6-Pro-MOPD",
+		"tools": true
 	},
 	{
 		"id": "XiaomiMiMo/MiMo-V2.6-Pro-RL",
 		"variant": "rl",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.5",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.5",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-4.5-FP8"
+		"checkpoint": "zai-org/GLM-4.5-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.5V",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.5V",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-4.5V-FP8"
+		"checkpoint": "zai-org/GLM-4.5V-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.6",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.6",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-4.6-FP8"
+		"checkpoint": "zai-org/GLM-4.6-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.6",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/GLM-4.6-FP8-dynamic"
+		"checkpoint": "RedHatAI/GLM-4.6-FP8-dynamic",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.6",
 		"variant": "redhat_fp8_plain",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/GLM-4.6-FP8"
+		"checkpoint": "RedHatAI/GLM-4.6-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.6V",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.6V",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-4.6V-FP8"
+		"checkpoint": "zai-org/GLM-4.6V-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.7",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-4.7",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-4.7-FP8"
+		"checkpoint": "zai-org/GLM-4.7-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-5-FP8"
+		"checkpoint": "zai-org/GLM-5-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.1",
 		"variant": "default",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.1",
 		"variant": "fp8",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-5.1-FP8"
+		"checkpoint": "zai-org/GLM-5.1-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.2",
 		"variant": "bf16",
-		"precision": "bf16"
+		"precision": "bf16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.2",
 		"variant": "default",
 		"precision": "fp8",
-		"checkpoint": "zai-org/GLM-5.2-FP8"
+		"checkpoint": "zai-org/GLM-5.2-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.2",
 		"variant": "redhat_fp8",
 		"precision": "fp8",
-		"checkpoint": "RedHatAI/GLM-5.2-FP8"
+		"checkpoint": "RedHatAI/GLM-5.2-FP8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.3-Flash",
 		"variant": "bf16",
 		"precision": "bf16",
-		"checkpoint": "zai-org/GLM-5.3-Flash-BF16"
+		"checkpoint": "zai-org/GLM-5.3-Flash-BF16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.3-Flash",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.3",
 		"variant": "bf16",
 		"precision": "bf16",
-		"checkpoint": "zai-org/GLM-5.3-BF16"
+		"checkpoint": "zai-org/GLM-5.3-BF16",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-5.3",
 		"variant": "default",
-		"precision": "fp8"
+		"precision": "fp8",
+		"tools": true
 	},
 	{
 		"id": "zai-org/GLM-ASR-Nano-2512",

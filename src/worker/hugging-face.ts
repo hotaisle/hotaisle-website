@@ -1,9 +1,16 @@
 import glm from '@/data/recipes/glm.json';
 import type { FitModel, HybridCache, LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REVISION, presetModel, repositoryId } from '@/lib/fit-models.ts';
+import { extraRecipeLayout } from '@/lib/recipe-cache.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 
 export type HubFetch = (url: string, options: RequestInit) => Promise<Response>;
+
+export interface HubRevision {
+	id: string;
+	revision: string;
+	safetensors: unknown;
+}
 
 const GLM_PROFILES = Object.keys(glm.profiles) as (keyof typeof glm.profiles)[];
 
@@ -38,6 +45,19 @@ export class ModelLookupError extends Error {
 	constructor(message: string, options?: ErrorOptions & { status?: number }) {
 		super(message, options);
 		this.status = options?.status ?? 422;
+	}
+}
+
+// The publisher excludes US use without separate written authorization.
+export function isRestrictedModel(id: string) {
+	return id.toLowerCase() === 'genspi/vidu-s3';
+}
+
+export function requireAvailableModel(id: string) {
+	if (isRestrictedModel(id)) {
+		throw new ModelLookupError(
+			'This model requires separate permission for US use and isn’t available in Will It Fit.'
+		);
 	}
 }
 
@@ -208,12 +228,21 @@ function checkpointPrecision(config: Record<string, unknown>) {
 	}
 }
 
-function checkpointBytes(files: unknown, native: boolean) {
+export function safetensorBytes(safetensors: unknown) {
+	const total = isRecord(safetensors) ? safetensors.totalFileSize : undefined;
+	return dimension(total, MAX_WEIGHT_BYTES) ? total : undefined;
+}
+
+export function checkpointBytes(
+	files: unknown,
+	prefix?: 'model' | 'consolidated',
+	pattern = WEIGHT_FILE
+) {
 	if (!Array.isArray(files)) {
 		throw new ModelLookupError(MISSING_WEIGHTS);
 	}
-	// Never count both HF and native copies, adapters, or files in subdirectories.
-	const prefix = native ? 'consolidated' : 'model';
+	// Without a known format, require a single unambiguous set of root shards.
+	let shardPrefix: string | undefined;
 	const shards = new Set<number>();
 	let count = 0;
 	let bytes = 0;
@@ -221,8 +250,8 @@ function checkpointBytes(files: unknown, native: boolean) {
 		if (!isRecord(file) || typeof file.rfilename !== 'string') {
 			continue;
 		}
-		const match = WEIGHT_FILE.exec(file.rfilename)?.groups;
-		if (match?.prefix !== prefix) {
+		const match = pattern.exec(file.rfilename)?.groups;
+		if (!match || (prefix && match.prefix !== prefix)) {
 			continue;
 		}
 		const index = Number(match.index ?? 1);
@@ -232,11 +261,12 @@ function checkpointBytes(files: unknown, native: boolean) {
 			index < 1 ||
 			index > total ||
 			shards.has(index) ||
-			(count && total !== count)
+			(count && (total !== count || match.prefix !== shardPrefix))
 		) {
 			throw new ModelLookupError(MISSING_WEIGHTS);
 		}
 		shards.add(index);
+		shardPrefix = match.prefix;
 		count = total;
 		bytes += file.size;
 	}
@@ -246,7 +276,12 @@ function checkpointBytes(files: unknown, native: boolean) {
 	return bytes;
 }
 
-async function hubJson(path: string, signal: AbortSignal, request: HubFetch) {
+export async function hubJson(
+	path: string,
+	signal: AbortSignal,
+	request: HubFetch,
+	maxBytes = MAX_METADATA_BYTES
+) {
 	// Reject redirects rather than following a Location header outside the Hub.
 	const response = await request(`https://huggingface.co/${path}`, {
 		redirect: 'manual',
@@ -269,7 +304,7 @@ async function hubJson(path: string, signal: AbortSignal, request: HubFetch) {
 		throw new Error('Hugging Face unavailable');
 	}
 	try {
-		const json = await readBoundedJson(response, MAX_METADATA_BYTES);
+		const json = await readBoundedJson(response, maxBytes);
 		if (!isRecord(json)) {
 			throw new ModelLookupError(
 				'The model metadata isn’t a JSON object. Try another checkpoint.'
@@ -279,7 +314,7 @@ async function hubJson(path: string, signal: AbortSignal, request: HubFetch) {
 	} catch (error) {
 		if (error instanceof RangeError) {
 			throw new ModelLookupError(
-				'This model’s metadata exceeds the 64 KB lookup limit. Try a smaller repository or a preset.',
+				`This model’s metadata exceeds the ${maxBytes / 1024} KB lookup limit. Try a smaller repository or a preset.`,
 				{ cause: error }
 			);
 		}
@@ -293,7 +328,7 @@ async function hubJson(path: string, signal: AbortSignal, request: HubFetch) {
 	}
 }
 
-function modelLayout(config: Record<string, unknown>, native: boolean) {
+export function modelLayout(config: Record<string, unknown>, native: boolean) {
 	if (config.vision_config || (config.vision_encoder && !config.hybrid_layer_pattern)) {
 		return;
 	}
@@ -335,12 +370,10 @@ function floatParameters(tensors: unknown) {
 	}
 }
 
-async function modelRevision(requested: string, signal: AbortSignal, request: HubFetch) {
-	const meta = await hubJson(
-		`api/models/${requested}?expand=safetensors&expand=sha`,
-		signal,
-		request
-	);
+export function parseModelRevision(
+	requested: string,
+	meta: Record<string, unknown> | null
+): HubRevision {
 	if (!meta) {
 		throw new ModelLookupError(UNAVAILABLE_MODEL);
 	}
@@ -358,15 +391,74 @@ async function modelRevision(requested: string, signal: AbortSignal, request: Hu
 	return { id, revision, safetensors };
 }
 
-async function modelConfig(root: string, signal: AbortSignal, request: HubFetch) {
-	const standard = await hubJson(`${root}/config.json`, signal, request);
-	const config = standard ?? (await hubJson(`${root}/params.json`, signal, request));
+export async function modelConfig(
+	root: string,
+	signal: AbortSignal,
+	request: HubFetch,
+	maxBytes?: number
+) {
+	const standard = await hubJson(`${root}/config.json`, signal, request, maxBytes);
+	const config = standard ?? (await hubJson(`${root}/params.json`, signal, request, maxBytes));
 	if (!config) {
 		throw new ModelLookupError(
 			'This repository has no config.json or params.json. Try the original model rather than an adapter or GGUF conversion.'
 		);
 	}
 	return { config, native: !standard };
+}
+
+export async function modelFiles(
+	id: string,
+	revision: string,
+	signal: AbortSignal,
+	request: HubFetch,
+	maxBytes?: number
+) {
+	const listing = await hubJson(
+		`api/models/${id}/revision/${revision}?blobs=true&expand=siblings&expand=sha`,
+		signal,
+		request,
+		maxBytes
+	);
+	if (listing?.sha !== revision || listing.id !== id) {
+		throw new ModelLookupError(MISSING_WEIGHTS);
+	}
+	return listing.siblings;
+}
+
+// These decoders have a known cache layout, not a reviewed launch or a safe
+// parameter conversion. Size their published checkpoint even for float weights.
+function publishedModel(
+	config: Record<string, unknown>,
+	id: string,
+	revision: string,
+	bytes: number
+): LookupModel {
+	const layout = extraRecipeLayout(config);
+	const text = isRecord(config.text_config) ? config.text_config : config;
+	const { hidden_size: hidden, vocab_size: vocab } = text;
+	if (!(layout && dimension(hidden, 131_072) && dimension(vocab, 2_000_000))) {
+		return { id, revision, weightBytes: bytes };
+	}
+	const { linear, mlaBytesPerTokenPerGpu, heads, kvHeads, layers, headDim, maxContext } = layout;
+	return {
+		id,
+		revision,
+		heads,
+		kvHeads,
+		layers,
+		headDim,
+		maxContext,
+		hidden,
+		vocab,
+		tied: text.tie_word_embeddings === true,
+		checkpoint: {
+			bytes,
+			linear,
+			mlaBytesPerTokenPerGpu,
+			precision: checkpointPrecision(config),
+		},
+	};
 }
 
 export async function loadFitModel(
@@ -377,12 +469,18 @@ export async function loadFitModel(
 	if (!requested) {
 		throw new ModelLookupError(UNAVAILABLE_MODEL);
 	}
+	requireAvailableModel(requested);
 	const preset = presetModel(requested);
 	if (preset) {
 		return preset;
 	}
 	const signal = AbortSignal.timeout(8000);
-	const { id, revision, safetensors } = await modelRevision(requested, signal, request);
+	const meta = await hubJson(
+		`api/models/${requested}?expand=safetensors&expand=sha`,
+		signal,
+		request
+	);
+	const { id, revision, safetensors } = parseModelRevision(requested, meta);
 	const { config, native } = await modelConfig(`${id}/raw/${revision}`, signal, request);
 	const layout = modelLayout(config, native);
 	const quantized = config.quantization_config || config.quantization;
@@ -401,23 +499,15 @@ export async function loadFitModel(
 		return { id, revision, parameters, ...shape };
 	}
 	// Packed elements aren't parameter counts. Native Mistral files also lack Hub totals.
-	const total = isRecord(safetensors) && !native ? safetensors.totalFileSize : undefined;
-	let bytes: number;
-	if (dimension(total, MAX_WEIGHT_BYTES)) {
-		bytes = total;
-	} else {
-		const listing = await hubJson(
-			`api/models/${id}/revision/${revision}?blobs=true&expand=siblings&expand=sha`,
-			signal,
-			request
+	const total = native ? undefined : safetensorBytes(safetensors);
+	const bytes =
+		total ??
+		checkpointBytes(
+			await modelFiles(id, revision, signal, request),
+			native ? 'consolidated' : 'model'
 		);
-		if (listing?.sha !== revision || listing.id !== id) {
-			throw new ModelLookupError(MISSING_WEIGHTS);
-		}
-		bytes = checkpointBytes(listing.siblings, native);
-	}
 	if (!layout) {
-		return { id, revision, weightBytes: bytes };
+		return publishedModel(config, id, revision, bytes);
 	}
 	const { architecture, shape, hybrid, mlaBytesPerTokenPerGpu } = layout;
 	return {

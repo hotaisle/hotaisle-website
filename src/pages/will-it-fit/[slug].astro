@@ -29,11 +29,13 @@ const page = {
 ---
 
 <BaseLayout metadata={metadata}>
-	<script
-		slot="head"
-		type="application/ld+json"
-		is:inline
-		set:html={JSON.stringify(page).replaceAll("<", "\\u003c")}
-	/>
+	<Fragment slot="head">
+		<link rel="expect" href="#fit-model-search" blocking="render" />
+		<script
+			type="application/ld+json"
+			is:inline
+			set:html={JSON.stringify(page).replaceAll("<", "\\u003c")}
+		/>
+	</Fragment>
 	<WillItFit guide={model} />
 </BaseLayout>

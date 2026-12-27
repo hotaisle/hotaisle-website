@@ -1,0 +1,2765 @@
+{
+	"Amazon-FMR/Ergo": {
+		"revision": "6c3135eb42c8ef2ae46eb693e1a503f57432ff26",
+		"weightBytes": 626061969131
+	},
+	"amd/Llama-3.3-70B-Instruct-FP8-KV": {
+		"revision": "48ecf9e082634419b816dad3bf9b5966affd142c",
+		"weightBytes": 72656740424,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 80,
+			"maxContext": 131072
+		}
+	},
+	"amd/Qwen3-30B-A3B-Thinking-2507-PTPC-FP8": {
+		"revision": "50faf5213a8708d203166952386414a7597ae982",
+		"weightBytes": 31220091555,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 48,
+			"maxContext": 262144
+		}
+	},
+	"arcee-ai/Trinity-Large-Thinking": {
+		"revision": "6d0ca02131d134c9a94d8964ed57b6d088e9e655",
+		"weightBytes": 797279829444
+	},
+	"baidu/ERNIE-4.5-21B-A3B-PT": {
+		"revision": "87db95487941cb39592ee0abca3b9155a6d19c5c",
+		"weightBytes": 43907361164,
+		"layout": {
+			"heads": 20,
+			"kvHeads": 4,
+			"layers": 28,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"baidu/ERNIE-4.5-300B-A47B-PT": {
+		"revision": "47bbaf1c9e356313c3cb2ded9078a494fb152f0e",
+		"weightBytes": 601003824573,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 54,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"baidu/ERNIE-4.5-VL-28B-A3B-PT": {
+		"revision": "e3815e65c607ea211bfe21b46ab0cd264b76731c",
+		"weightBytes": 58818656183,
+		"layout": {
+			"heads": 20,
+			"kvHeads": 4,
+			"layers": 28,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"baidu/ERNIE-4.5-VL-424B-A47B-PT": {
+		"revision": "a3d5a8439d67c9a69003a1f7aac0961c6f1bc20d",
+		"weightBytes": 847163926754,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 54,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"baidu/Unlimited-OCR": {
+		"revision": "17613a82366d5139300f00cf8984aef90dbfe57f",
+		"weightBytes": 6672547120
+	},
+	"bharatgenai/Param2-17B-A2.4B-Thinking": {
+		"revision": "a49618234cc317129db8c77778973d3b2bb0d6d1",
+		"weightBytes": 34303139887
+	},
+	"bosonai/higgs-audio-v3-tts-4b": {
+		"revision": "239f63fb7b02b1aa085f98d9efae5e35cc5523e8",
+		"weightBytes": 9309834930
+	},
+	"ByteDance-Seed/Seed-OSS-36B-Instruct": {
+		"revision": "811c816cef800da6502fd2d8c6e2f133a62d8e91",
+		"weightBytes": 72302361501,
+		"layout": {
+			"heads": 80,
+			"kvHeads": 8,
+			"layers": 64,
+			"maxContext": 524288,
+			"headDim": 128
+		}
+	},
+	"deepseek-ai/DeepSeek-OCR": {
+		"revision": "9f30c71f441d010e5429c532364a86705536c53a",
+		"weightBytes": 6672793879
+	},
+	"deepseek-ai/DeepSeek-OCR-2": {
+		"revision": "aaa02f3811945a91062062994c5c4a3f4c0af2b0",
+		"weightBytes": 6778821281
+	},
+	"deepseek-ai/DeepSeek-R1": {
+		"revision": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+		"weightBytes": 688595626077,
+		"layout": {
+			"heads": 128,
+			"kvHeads": 128,
+			"layers": 61,
+			"maxContext": 163840,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"deepseek-ai/DeepSeek-R1-0528": {
+		"revision": "4236a6af538feda4548eca9ab308586007567f52",
+		"weightBytes": 688595626077,
+		"layout": {
+			"heads": 128,
+			"kvHeads": 128,
+			"layers": 61,
+			"maxContext": 163840,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"deepseek-ai/DeepSeek-R1-Distill-Llama-70B": {
+		"revision": "b1c0b44b4369b597ad119a196caf79a9c40e141e",
+		"weightBytes": 141107557943,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 80,
+			"maxContext": 131072
+		}
+	},
+	"deepseek-ai/DeepSeek-V3": {
+		"revision": "e815299b0bcbac849fa540c768ef21845365c9eb",
+		"weightBytes": 688595626077,
+		"layout": {
+			"heads": 128,
+			"kvHeads": 128,
+			"layers": 61,
+			"maxContext": 163840,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"deepseek-ai/DeepSeek-V3-0324": {
+		"revision": "e9b33add76883f293d6bf61f6bd89b497e80e335",
+		"weightBytes": 688595626077,
+		"layout": {
+			"heads": 128,
+			"kvHeads": 128,
+			"layers": 61,
+			"maxContext": 163840,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"deepseek-ai/DeepSeek-V3.1": {
+		"revision": "c0781d039fb7a1ba2abc4add0bdc293e92d2b8db",
+		"weightBytes": 688595626077,
+		"layout": {
+			"heads": 128,
+			"kvHeads": 128,
+			"layers": 61,
+			"maxContext": 163840,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"deepseek-ai/DeepSeek-V3.2": {
+		"revision": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+		"weightBytes": 689491988055
+	},
+	"deepseek-ai/DeepSeek-V3.2-Exp": {
+		"revision": "194c67e12b1b0d6df0ef373ddcf215bc84027409",
+		"weightBytes": 689491988055
+	},
+	"deepseek-ai/DeepSeek-V4-Flash": {
+		"revision": "60d8d70770c6776ff598c94bb586a859a38244f1",
+		"weightBytes": 159622520421
+	},
+	"deepseek-ai/DeepSeek-V4-Flash-0731": {
+		"revision": "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+		"weightBytes": 166892138207
+	},
+	"deepseek-ai/DeepSeek-V4-Flash-DSpark": {
+		"revision": "62af8fffb2f7030cac4de2f0169f5b8d1101b646",
+		"weightBytes": 166892138207
+	},
+	"deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": {
+		"revision": "6821d6ad3681a4b137b066b76094fa82ebd0a380",
+		"weightBytes": 167825030229
+	},
+	"deepseek-ai/DeepSeek-V4.1-Flash": {
+		"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+		"weightBytes": 510304178606
+	},
+	"deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+		"revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+		"weightBytes": 510304178606
+	},
+	"deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+		"revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+		"weightBytes": 510304183238
+	},
+	"EmbeddedLLM/Inkling-Small-MXFP4": {
+		"revision": "06b2c86cbd876383c10f02b306f0a6edac58dd41",
+		"weightBytes": 162881484153
+	},
+	"fishaudio/drama-3": {
+		"revision": "9718202c34c295af2c12a665b715f2669797a2c3",
+		"weightBytes": 39610431564
+	},
+	"fishaudio/s2-pro": {
+		"revision": "1de9996b6be38b745688de084d87a5633f714e4e",
+		"weightBytes": 9123781774
+	},
+	"google/gemma-4-12B-it": {
+		"revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+		"weightBytes": 23919549408
+	},
+	"google/gemma-4-12B-it-qat-w4a16-ct": {
+		"revision": "1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee",
+		"weightBytes": 10264229896
+	},
+	"google/gemma-4-26B-A4B-it": {
+		"revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+		"weightBytes": 51612113112
+	},
+	"google/gemma-4-31B-it": {
+		"revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+		"weightBytes": 62546458494
+	},
+	"google/gemma-4-31B-it-qat-w4a16-ct": {
+		"revision": "52f3f65bc7a02d555763bc923bd1d9094898219d",
+		"weightBytes": 23265352448
+	},
+	"google/gemma-4-E2B-it": {
+		"revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+		"weightBytes": 10246621918
+	},
+	"google/gemma-4-E2B-it-qat-mobile-ct": {
+		"revision": "594b1c7919e98f8275aefdc844c306d709e61727",
+		"weightBytes": 2671733574
+	},
+	"google/gemma-4-E2B-it-qat-w4a16-ct": {
+		"revision": "971342c08f607aa7779983f6b5289778b5d271a7",
+		"weightBytes": 8316306646
+	},
+	"google/gemma-4-E4B-it": {
+		"revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+		"weightBytes": 15992595884
+	},
+	"google/gemma-4-E4B-it-qat-mobile-ct": {
+		"revision": "3624117cf04528e099519f93839f0f0b7a18913d",
+		"weightBytes": 3734269116
+	},
+	"google/gemma-4-E4B-it-qat-w4a16-ct": {
+		"revision": "6cd26aaa2357fb2bad8c51699a7558a4d1a965bb",
+		"weightBytes": 11513861828
+	},
+	"google/translategemma-27b-it": {
+		"revision": "7d10f0b72f89a2d0f268cea30727d8b77c0d25c2",
+		"weightBytes": 54865107128
+	},
+	"google/translategemma-4b-it": {
+		"revision": "10042cb0e6e7fdce748996a71dc3dc432a4e0c89",
+		"weightBytes": 8600368474
+	},
+	"ibm-granite/granite-3.1-1b-a400m-instruct": {
+		"revision": "0da7a48b0276d500ce5922fd2b33944091fc6c09",
+		"weightBytes": 2669283096,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"layers": 24,
+			"maxContext": 131072,
+			"headDim": 64
+		}
+	},
+	"IFM/FastPAN2": {
+		"revision": "b2f91665df6f28e4427f21fcf3a6d01a71a2e8ae",
+		"weightBytes": 59929482197
+	},
+	"IFM/Jais-3-0.9B": {
+		"revision": "f60226d182719d74a6262d096f22d0ca277be7dd",
+		"weightBytes": 2156621944
+	},
+	"IFM/Jais-3-3.7B": {
+		"revision": "2a2d1939efc040385038f03bcfe15eadf62435c4",
+		"weightBytes": 10116575537
+	},
+	"IFM/Jais-3-32B": {
+		"revision": "c87efc1f6d94b1f5152ba1d2220aa68cdcb5f4ed",
+		"weightBytes": 69558724349
+	},
+	"IFM/Jais-3-375B-A23B": {
+		"revision": "f51d0a4dd93ed0d5cbb9ed58749aa519bd091bc9",
+		"weightBytes": 758341711657
+	},
+	"IFM/Jais-3-7B": {
+		"revision": "8dcd83ac9a089addab16c2b29f4ed3f57ed6a558",
+		"weightBytes": 17998421265
+	},
+	"IFM/Jais-3-MoVA-36B-A4B": {
+		"revision": "44dd2b3d1e9685fae4cdc63db432b9324bde239a",
+		"weightBytes": 74893245921
+	},
+	"IFM/K2-Horizon-0.9B": {
+		"revision": "d667db32e733f611f7451679bda97bbd1baa710f",
+		"weightBytes": 2156621944
+	},
+	"IFM/K2-Horizon-3.7B": {
+		"revision": "be17816c7c029f94a87ffd45602019cc1dfc750c",
+		"weightBytes": 10116581106
+	},
+	"IFM/K2-Horizon-32B": {
+		"revision": "9ab212bfa8bb1861198e3085637dd166e614a538",
+		"weightBytes": 69558738986
+	},
+	"IFM/K2-Horizon-375B-A23B": {
+		"revision": "4e365bf667895ab23ed4a052b63c0a4fde474bef",
+		"weightBytes": 758341703839
+	},
+	"IFM/K2-Horizon-7B": {
+		"revision": "5f69be4e0de6f98024536b997f19ec19b547d852",
+		"weightBytes": 17998426946
+	},
+	"IFM/K2-Horizon-MoVA-36B-A4B": {
+		"revision": "920c221b923a368a4d293c4652f6686b4c7fdb13",
+		"weightBytes": 74893198503
+	},
+	"IFM/PAN2": {
+		"revision": "1f05a63ff668ba1489e94e8969fa3c9d848a5313",
+		"weightBytes": 67369794783
+	},
+	"inclusionAI/Ling-2.6-1T": {
+		"revision": "653026b0ba07b69ff81e03ef2e44eddd8b493cf5",
+		"weightBytes": 1041847338152
+	},
+	"inclusionAI/Ling-2.6-flash": {
+		"revision": "89f8441a870241ea8c36959b629393045d565e0e",
+		"weightBytes": 214994230757
+	},
+	"inclusionAI/Ling-3.0-flash": {
+		"revision": "fcc60a52b34c69c6271d0ac8a8cb0815020b6a43",
+		"weightBytes": 254987146673
+	},
+	"inclusionAI/Ling-3.0-flash-fp4": {
+		"revision": "3bae1cf4011b48475b2cc038fff283af49053ebc",
+		"weightBytes": 70386143261
+	},
+	"inclusionAI/Ling-3.0-flash-fp8": {
+		"revision": "88d48c5a46e1b2f609144e83d95b8ac47528b12e",
+		"weightBytes": 128455714237
+	},
+	"inclusionAI/Ling-3.0-flash-int4": {
+		"revision": "7a27e9eb8179b2c2eb71eb214f0dab14ec6a63f2",
+		"weightBytes": 77030741873
+	},
+	"inclusionAI/Ling-3.0-flash-VL": {
+		"revision": "a360ff90144a86ba1843bc1661a38a87cc4ef226",
+		"weightBytes": 249710701889
+	},
+	"inclusionAI/Ling-3.0-flash-VL-fp8": {
+		"revision": "6f040eebd79d756ab4f6ef69a86d194a569198e0",
+		"weightBytes": 126203307767
+	},
+	"inclusionAI/Ling-3.0-flash-VL-int4": {
+		"revision": "94759a4b454498d91144582e26c1341ba1acb5d4",
+		"weightBytes": 76094786726
+	},
+	"inclusionAI/Ling-3.0-tiny": {
+		"revision": "9a98e35fe1c9ee255f78dd64771c7ae15a799481",
+		"weightBytes": 15788826030
+	},
+	"inclusionAI/Ling-3.0-tiny-fp8": {
+		"revision": "2eaebc694fb57008b7a865d144dd3d5c8f943ed9",
+		"weightBytes": 8411428325
+	},
+	"inclusionAI/Ling-3.0-tiny-int4": {
+		"revision": "65a6d1d71e01f73ba01e572992bbd69ea92c865f",
+		"weightBytes": 5808297863
+	},
+	"inclusionAI/Ling-3.1-flash": {
+		"revision": "c252f7838ab7192c982ec503f3a32b32bad0bd1f",
+		"weightBytes": 573801615144
+	},
+	"inclusionAI/Ling-3.2-air": {
+		"revision": "3916830cb103f417b20d31ee4bec501627ea5385",
+		"weightBytes": 129291959101
+	},
+	"inclusionAI/Ling-3.3-flash": {
+		"revision": "dc830a57e4d00d675978946b7a48f33115a6af6c",
+		"weightBytes": 566702211967
+	},
+	"inclusionAI/Ming-3.0-asr-tiny": {
+		"revision": "ac95e7b1678c08ea6f4a2581a051e432ed63e9b7",
+		"weightBytes": 17733769383
+	},
+	"inclusionAI/Ming-omni-tts-0.5B": {
+		"revision": "9154772e7fbc585907b6237e3190790676f28975",
+		"weightBytes": 3231324920
+	},
+	"inclusionAI/Ring-2.6-1T": {
+		"revision": "2314abdf9e380b7fa7b4b79369ceb5f69cc46b32",
+		"weightBytes": 1041847324050
+	},
+	"Inferact/Qwen3.8-2.4T-A95B-MXFP4": {
+		"revision": "98b8fd6c5dec37c28ff28e7a0f577677ccbdc49f",
+		"weightBytes": 1597096505691,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 23,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 587292672,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Infomaniak-AI/vllm-translategemma-27b-it": {
+		"revision": "be47a43850d00bdf556df71fdff7f9740ded598e",
+		"weightBytes": 54865107128
+	},
+	"internlm/Intern-S1": {
+		"revision": "4ecad381e28293c4825793f113327cc016cdcbda",
+		"weightBytes": 481428919489,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 94,
+			"maxContext": 65536,
+			"headDim": 128
+		}
+	},
+	"internlm/Intern-S1-FP8": {
+		"revision": "7bd2f996775064f8b2c8bc6f890af4464eec71db",
+		"weightBytes": 249090057517,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 94,
+			"maxContext": 65536,
+			"headDim": 128
+		}
+	},
+	"internlm/Intern-S2-397B": {
+		"revision": "85c1f58844e68836ec02245183cfa671de20977a",
+		"weightBytes": 806869520456,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 15,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 192061440,
+				"stateHeads": 16
+			}
+		}
+	},
+	"internlm/Intern-S2-397B-FP8": {
+		"revision": "31b460c8ebb8bdda6f1d77651cfad7ab811910e3",
+		"weightBytes": 406271748077,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 15,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 192061440,
+				"stateHeads": 16
+			}
+		}
+	},
+	"internlm/Intern-S2-Preview": {
+		"revision": "4f57cab513689b089019fce4ad24e26520df183c",
+		"weightBytes": 73231786542,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"internlm/Intern-S2-Preview-FP8": {
+		"revision": "c7a82dbb395728279411dc0aa2b11b75428f09b4",
+		"weightBytes": 38787393815,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"JetBrains/Mellum2-12B-A2.5B-Instruct": {
+		"revision": "273d9c1c6882ac8e1562e5b7e043857d35a787b6",
+		"weightBytes": 24301065318
+	},
+	"JetBrains/Mellum2-12B-A2.5B-Thinking": {
+		"revision": "a7311550557e93cc706ab5dd3d879c1a11703ab4",
+		"weightBytes": 24301065318
+	},
+	"jinaai/jina-embeddings-v5-text-small-classification": {
+		"revision": "4447914a9b5b2fb00db3ce0884602b47a08f9458",
+		"weightBytes": 1192133232
+	},
+	"jinaai/jina-embeddings-v5-text-small-clustering": {
+		"revision": "4ab9d9d3c5cca288d9ab38c1dc5228124fdf3271",
+		"weightBytes": 1192133232
+	},
+	"jinaai/jina-embeddings-v5-text-small-retrieval": {
+		"revision": "6856e76bb72982e58de0620458a4e8b3614da340",
+		"weightBytes": 1192133232
+	},
+	"jinaai/jina-embeddings-v5-text-small-text-matching": {
+		"revision": "69890c317b81d4e1f412e66ebe68b6ebf9534d24",
+		"weightBytes": 1192133232
+	},
+	"jinaai/jina-reranker-m0": {
+		"revision": "94bfe0aeb2d4dd7978362699cddd5893d4e0adc8",
+		"weightBytes": 4889523546
+	},
+	"Lightricks/LTX-2.5-Diffusers": {
+		"revision": "6c8059af7e66620e0c6bab3237cd591e2fdf61b7",
+		"weightBytes": 37976667593
+	},
+	"lightseekorg/Inkling-MXFP4": {
+		"revision": "bc3fdef230dd1432e8ae769159c16d893d3020ed",
+		"weightBytes": 566159920225
+	},
+	"LiquidAI/LFM2.5-1.2B-Base": {
+		"revision": "7453bca97ca1e67754c4035a4b4c584e1c9dd725",
+		"weightBytes": 2340697936
+	},
+	"LiquidAI/LFM2.5-1.2B-Instruct": {
+		"revision": "b9d816ab510f9a28dca37cb182e9da8b0226e13c",
+		"weightBytes": 2340697936
+	},
+	"LiquidAI/LFM2.5-1.2B-JP": {
+		"revision": "58ef35ca21bb2d3ef6e320a938765a9727aefc5d",
+		"weightBytes": 2340697936
+	},
+	"LiquidAI/LFM2.5-1.2B-JP-202606": {
+		"revision": "52b8b4475311a63bf839c6494f78f8ad59d13515",
+		"weightBytes": 2340697936
+	},
+	"LiquidAI/LFM2.5-1.2B-Thinking": {
+		"revision": "fa4681e33c27d2861d1eacc9d29ccb68840344a0",
+		"weightBytes": 2340697936
+	},
+	"LiquidAI/LFM2.5-230M": {
+		"revision": "40cb2ad3b3044d5a41eee083a6103c8b523afa45",
+		"weightBytes": 459401112
+	},
+	"LiquidAI/LFM2.5-350M": {
+		"revision": "9921cd4d82c0e3986887aa4b376f9446729ef8a3",
+		"weightBytes": 708984464
+	},
+	"LiquidAI/LFM2.5-8B-A1B": {
+		"revision": "dd83f5cb02aa2938b66bba9a9998d38d0517c1f3",
+		"weightBytes": 16936006912
+	},
+	"LiquidAI/LFM2.5-VL-1.6B": {
+		"revision": "919fde3d022e3f90a4716006f993938ee8c2eb97",
+		"weightBytes": 3193334216
+	},
+	"LiquidAI/LFM2.5-VL-450M": {
+		"revision": "fc6221ca597f3315e4f82fc2df606783267b34ba",
+		"weightBytes": 897484568
+	},
+	"LiquidAI/LFM3-1.7B": {
+		"revision": "f72dfe953f534820b0cbbbff63b003fd2d43ced5",
+		"weightBytes": 3457635448
+	},
+	"LiquidAI/LFM3-VL-2B": {
+		"revision": "f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e",
+		"weightBytes": 3836417920
+	},
+	"meta-llama/Llama-3.1-8B": {
+		"revision": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b",
+		"weightBytes": 16060580326
+	},
+	"meta-llama/Llama-3.1-8B-Instruct": {
+		"revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+		"weightBytes": 16060580326
+	},
+	"meta-llama/Llama-3.3-70B-Instruct": {
+		"revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b",
+		"weightBytes": 141107557487,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 80,
+			"maxContext": 131072
+		}
+	},
+	"meta-llama/Llama-4-Scout-17B-16E-Instruct": {
+		"revision": "92f3b1597a195b523d8d9e5700e57e4fbb8f20d3",
+		"weightBytes": 217283851008
+	},
+	"meta-models/Muse-Glimmer-30B": {
+		"revision": "1b461a261934254dc8f8a1cdce71687c72498b50",
+		"weightBytes": 59553567946
+	},
+	"meta-models/Muse-Spark-Open-816B-A42B": {
+		"revision": "a604fa753b672b5dca3304d8648cf756120e29db",
+		"weightBytes": 1644333584632
+	},
+	"microsoft/Phi-4-mini-instruct": {
+		"revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+		"weightBytes": 7672082489,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 8,
+			"layers": 32,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"microsoft/Phi-4-mini-reasoning": {
+		"revision": "0e3b1e2d02ee478a3743abe3f629e9c0cb722e0a",
+		"weightBytes": 7672082489,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 8,
+			"layers": 32,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"microsoft/Phi-4-multimodal-instruct": {
+		"revision": "93f923e1a7727d1c4f446756212d9d3e8fcc5d81",
+		"weightBytes": 11149467098
+	},
+	"microsoft/Phi-4-reasoning": {
+		"revision": "1de18ec97600877ce63dbf60c73b998da99f0195",
+		"weightBytes": 29319063356,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 10,
+			"layers": 40,
+			"maxContext": 32768,
+			"headDim": 128
+		}
+	},
+	"mindlab-research/Macaron-V1-Coding-Venti": {
+		"revision": "0952e51887402c7c0fddd05d478651114db7b5e2",
+		"weightBytes": 1506672795440,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"headDim": 192,
+			"layers": 78,
+			"maxContext": 1048576,
+			"mlaBytesPerTokenPerGpu": 92628
+		}
+	},
+	"MiniMaxAI/MiniMax-H3": {
+		"revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+		"weightBytes": 66280568704
+	},
+	"MiniMaxAI/MiniMax-M2": {
+		"revision": "2a6104622dd83ee7e424e7d218736021a56745bd",
+		"weightBytes": 230144478078,
+		"layout": {
+			"heads": 48,
+			"kvHeads": 8,
+			"layers": 62,
+			"maxContext": 196608,
+			"headDim": 128
+		}
+	},
+	"MiniMaxAI/MiniMax-M2.1": {
+		"revision": "369ab97103ad5fa93f79081d1733529520d408fa",
+		"weightBytes": 230144478078,
+		"layout": {
+			"heads": 48,
+			"kvHeads": 8,
+			"layers": 62,
+			"maxContext": 196608,
+			"headDim": 128
+		}
+	},
+	"MiniMaxAI/MiniMax-M2.5": {
+		"revision": "36f171c15db66576b4b40a4011eb77fe9ac770c2",
+		"weightBytes": 230144093622,
+		"layout": {
+			"heads": 48,
+			"kvHeads": 8,
+			"layers": 62,
+			"maxContext": 196608,
+			"headDim": 128
+		}
+	},
+	"MiniMaxAI/MiniMax-M2.7": {
+		"revision": "0a6536713b0b03f3be97494e5cf8d22f668a3164",
+		"weightBytes": 230144474078,
+		"layout": {
+			"heads": 48,
+			"kvHeads": 8,
+			"layers": 62,
+			"maxContext": 204800,
+			"headDim": 128
+		}
+	},
+	"MiniMaxAI/MiniMax-M3": {
+		"revision": "8f11016727d9e05be3ca12d45ce8ad88ccb2bafe",
+		"weightBytes": 854179105245
+	},
+	"MiniMaxAI/MiniMax-M3-MXFP8": {
+		"revision": "d2be410f483297907301ec94fdf0ca5385f9b169",
+		"weightBytes": 443754606507
+	},
+	"mistralai/Ministral-3-14B-Instruct-2512": {
+		"revision": "d5c22c88d8d86ab6a1eb7a0a804720a111810dee",
+		"weightBytes": 15726847972,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 40,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Ministral-3-14B-Instruct-2512-FP8": {
+		"revision": "d5c22c88d8d86ab6a1eb7a0a804720a111810dee",
+		"weightBytes": 15726847972,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 40,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Ministral-3-14B-Reasoning-2512": {
+		"revision": "5d85865c0abc856c74b7e34088d66660f3d6db40",
+		"weightBytes": 27890199152,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 40,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Ministral-3-3B-Instruct-2512": {
+		"revision": "d07744a1b69c36ce86636d90ac03c7ca710d40d4",
+		"weightBytes": 4672099184,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 26,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Ministral-3-3B-Reasoning-2512": {
+		"revision": "e050096d628a3d9f2bd6ee4123ffe09c252edfab",
+		"weightBytes": 7698286633,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 26,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Ministral-3-8B-Instruct-2512": {
+		"revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+		"weightBytes": 10420758019,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 34,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Ministral-3-8B-Reasoning-2512": {
+		"revision": "f92c85ca4ef2ea45cb3f5ac7445ff8243a997460",
+		"weightBytes": 17836175867,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 34,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Mistral-Large-3-675B-Instruct-2512": {
+		"revision": "51330c9da67945183568346369a07be224e5e1b0",
+		"weightBytes": 681504807752
+	},
+	"mistralai/Mistral-Large-3-675B-Instruct-2512-FP8": {
+		"revision": "51330c9da67945183568346369a07be224e5e1b0",
+		"weightBytes": 681504807752
+	},
+	"mistralai/Mistral-Large-4-1T-A52B": {
+		"revision": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
+		"weightBytes": 1060554587912
+	},
+	"mistralai/Mistral-Medium-3.5-128B": {
+		"revision": "ff62230e1c990bdf05bbf6efa1c73fefe094ebf4",
+		"weightBytes": 133606420211,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 88,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"mistralai/Mistral-Small-4-119B-2603": {
+		"revision": "7ecb947bde3885a67436a956c76681660eb32456",
+		"weightBytes": 120923133806
+	},
+	"mistralai/Voxtral-4B-TTS-2603": {
+		"revision": "b81be46c3777f88621676791b512bb01dc1cb970",
+		"weightBytes": 8004752248,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 26,
+			"maxContext": 128000
+		}
+	},
+	"mistralai/Voxtral-Mini-4B-Realtime-2602": {
+		"revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+		"weightBytes": 8859446848
+	},
+	"moonshotai/Kimi-K2-Instruct": {
+		"revision": "fd1984e2b7a3350dbf7305fe73a4ede25c14de50",
+		"weightBytes": 1029203510898,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 131072,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"moonshotai/Kimi-K2-Thinking": {
+		"revision": "a51ccc050d73dab088bf7b0e2dd9b30ae85a4e55",
+		"weightBytes": 594253012087,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 262144,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"moonshotai/Kimi-K2.5": {
+		"revision": "94b44e57fb4797fde1c1872bed70aef3c93a07f6",
+		"weightBytes": 595201585646,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 262144,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"moonshotai/Kimi-K2.6": {
+		"revision": "7eb5002f6aadc958aed6a9177b7ed26bb94011bb",
+		"weightBytes": 595201585646,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 262144,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"moonshotai/Kimi-K2.7-Code": {
+		"revision": "74797c9c62378b951a1f6fcf5c4631024e9b8bef",
+		"weightBytes": 595201585646,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 262144,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"moonshotai/Kimi-K3": {
+		"revision": "0352df43ab9ad7b90c37b473adbcdda2d4a7a66b",
+		"weightBytes": 1560995855544
+	},
+	"moonshotai/Kimi-Linear-48B-A3B-Instruct": {
+		"revision": "e1df551a447157d4658b573f9a695d57658590e9",
+		"weightBytes": 98250211860
+	},
+	"nvidia/Cosmos3-Nano": {
+		"revision": "2cb71cf6eccc2a8146b1fe1de958835cdb6266d1",
+		"weightBytes": 31500353673
+	},
+	"nvidia/Cosmos3-Super": {
+		"revision": "db27758060060da6dce1ef468d6ff0f5275bb27d",
+		"weightBytes": 129230383162
+	},
+	"nvidia/Cosmos3-Super-Image2Video": {
+		"revision": "aff3063f6864d1f426aa8b650d2448d1c2e2cf54",
+		"weightBytes": 129186764897
+	},
+	"nvidia/Cosmos3-Super-Text2Image": {
+		"revision": "67f2635037e7846ff167f16f972cc7198d31fa67",
+		"weightBytes": 129188097117
+	},
+	"nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16": {
+		"revision": "e5e9932441de940c9a62185c870ea5bcd4cd24e2",
+		"weightBytes": 66033127628
+	},
+	"nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8": {
+		"revision": "0acd4b1c237eab45d3977b1b46631919e9a75774",
+		"weightBytes": 35187484026
+	},
+	"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16": {
+		"revision": "bf77c3174f68ad409e1c2aa60daeb46e32d1c606",
+		"weightBytes": 63157307568
+	},
+	"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8": {
+		"revision": "9bee19446c0dfd01f356e10979d225b2a6621944",
+		"weightBytes": 32684023233
+	},
+	"nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16": {
+		"revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+		"weightBytes": 7947142640
+	},
+	"nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8": {
+		"revision": "3fe6dab75665a93884214ad4b1b95cf02717d081",
+		"weightBytes": 5267090201
+	},
+	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16": {
+		"revision": "b4cc202094ea3644bc4461c9fe58ec8b6a3695eb",
+		"weightBytes": 247231721324
+	},
+	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16": {
+		"revision": "2dc98e2afe4face0e4ce40972a915c45368bd34a",
+		"weightBytes": 247231890487
+	},
+	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8": {
+		"revision": "744b1880a37996c5d56bf454ae164dfd74d77c4e",
+		"weightBytes": 128362392432
+	},
+	"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16": {
+		"revision": "77df655d5e9f8362164ed14dd8b48f8bce657498",
+		"weightBytes": 1121060965080
+	},
+	"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": {
+		"revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+		"weightBytes": 65827986471
+	},
+	"nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16": {
+		"revision": "ca9543b126e8bf3176916d3d305ccc415f89fd4d",
+		"weightBytes": 26363890528
+	},
+	"nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-FP8": {
+		"revision": "e9550fdec09682d12e8c3e41548b2e05b16db7c1",
+		"weightBytes": 15398466346
+	},
+	"nvidia/NVIDIA-Nemotron-Nano-9B-v2": {
+		"revision": "6533e8de2c68e4536bf7c411d7a3ce5734111476",
+		"weightBytes": 17776519355
+	},
+	"nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base": {
+		"revision": "dc0661c829b14e5b9246c05cfa89094a0875e052",
+		"weightBytes": 17776519391
+	},
+	"nvidia/NVIDIA-Nemotron-Nano-9B-v2-FP8": {
+		"revision": "8bc5eece2eb5514c4bca7f2ec655b91eb554f4c0",
+		"weightBytes": 10285141300
+	},
+	"nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese": {
+		"revision": "3979dd16634988c34cc3bd911583c51e6a731d10",
+		"weightBytes": 17776519363
+	},
+	"openai/gpt-oss-120b": {
+		"revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+		"weightBytes": 65248947695
+	},
+	"openai/gpt-oss-20b": {
+		"revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+		"weightBytes": 13761353259
+	},
+	"openbmb/MiniCPM-OCR-1.0": {
+		"revision": "883ca368d17335b9ce5aa6fef4d000ef0684fcaa",
+		"weightBytes": 2600969816
+	},
+	"openbmb/MiniCPM-OCR-1.0-AWQ": {
+		"revision": "b7e9594897a3677f0ccff15a10cfe80b4305f70c",
+		"weightBytes": 1865177152
+	},
+	"openbmb/MiniCPM-OCR-1.0-GPTQ": {
+		"revision": "d835d9252d54f8505ec490e5f88ec342b3905eb7",
+		"weightBytes": 1866153632
+	},
+	"openbmb/MiniCPM-V-4.6": {
+		"revision": "97328f3c2d70c4645b6a35594807eb6932068635",
+		"weightBytes": 2600957528
+	},
+	"openbmb/MiniCPM5-15B-A2.5B": {
+		"revision": "060a32668a2363f99451509bac436c103e7c5268",
+		"weightBytes": 30007961293
+	},
+	"openbmb/MiniCPM5-15B-A2.5B-GPTQ": {
+		"revision": "5f1cb9bfee0a7fbb373f0afd1d17ab69c507ce42",
+		"weightBytes": 8604124656
+	},
+	"openbmb/MiniCPM5-1B": {
+		"revision": "ac83f813ba7da263c51a9f3ec37c2072597e54af",
+		"weightBytes": 2161308916,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"headDim": 128,
+			"layers": 24,
+			"maxContext": 131072
+		}
+	},
+	"openbmb/MiniCPM5-2B": {
+		"revision": "d51d4c66ed6602a87bb6db31e61f0517e04cac22",
+		"weightBytes": 5033588474,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"headDim": 128,
+			"layers": 42,
+			"maxContext": 131072
+		}
+	},
+	"openbmb/VoxCPM2": {
+		"revision": "7936080b41163874f38610f46f438e2c0757f9fd",
+		"weightBytes": 4580080592
+	},
+	"OpenGVLab/InternVL3_5-8B": {
+		"revision": "9bb6a56ad9cc69db95e2d4eeb15a52bbcac4ef79",
+		"weightBytes": 17056797878
+	},
+	"OpenMOSS-Team/MOSS-SoundEffect": {
+		"revision": "acd97461405ace5d04ea804769e8d23ba13d08f9",
+		"weightBytes": 16711076848
+	},
+	"OpenMOSS-Team/MOSS-Transcribe-Diarize": {
+		"revision": "10304d926740cf5a5cee05a268086e3265197910",
+		"weightBytes": 1817178977
+	},
+	"OpenMOSS-Team/MOSS-TTS": {
+		"revision": "1252e4b868a6f5a26be73dcf0949f622744c7892",
+		"weightBytes": 16979779488
+	},
+	"OpenMOSS-Team/MOSS-TTS-Realtime": {
+		"revision": "42e27c5722254347ee2f0fc72bc9ef35fa14cc6f",
+		"weightBytes": 4663931664
+	},
+	"OpenMOSS-Team/MOSS-TTSD-v1.0": {
+		"revision": "0afd55a6da1d3c8207da93ca2769298d5b202ddc",
+		"weightBytes": 16711076864
+	},
+	"OpenMOSS-Team/MOSS-VoiceGenerator": {
+		"revision": "702ec467e43d4eb8c1ab48acc1de2f4c6455305c",
+		"weightBytes": 4228278872
+	},
+	"PaddlePaddle/PaddleOCR-VL": {
+		"revision": "967022274027de13da6925a6ea615ac60c298aa8",
+		"weightBytes": 1917255968
+	},
+	"PaddlePaddle/PaddleOCR-VL-1.5": {
+		"revision": "c58f4eb0888f3eef2be7a5e9b093476b27f4af51",
+		"weightBytes": 1917255968
+	},
+	"PaddlePaddle/PaddleOCR-VL-1.6": {
+		"revision": "806a2faf97cd343d5b5072a34f38bcb8dc3fe2be",
+		"weightBytes": 1917255968
+	},
+	"pfnet/plamo-3-nict-31b-base": {
+		"revision": "9c1fa626f431e9700f6b78f668b32480eb03c7e5",
+		"weightBytes": 63515045934
+	},
+	"poolside/Laguna-M.1": {
+		"revision": "2bf8a4ab6d2e8e1e0d92a41318532a0fee1640d6",
+		"weightBytes": 451602776472
+	},
+	"poolside/Laguna-M.1-FP8": {
+		"revision": "3732a656e6f0bf09f90250518d8de9c8e5c54f12",
+		"weightBytes": 229087377938
+	},
+	"poolside/Laguna-S-2.1": {
+		"revision": "0f573140834b11cfac0c2af97a101a7a69a13e22",
+		"weightBytes": 235131890612
+	},
+	"poolside/Laguna-S-2.1-FP8": {
+		"revision": "06d71e91db70a11b08ee6a09c3c4818c85a61953",
+		"weightBytes": 131280148206
+	},
+	"poolside/Laguna-S-2.1-INT4": {
+		"revision": "a6977d070dded94c8776e29a94f7166ab1488e6c",
+		"weightBytes": 99696584942
+	},
+	"poolside/Laguna-XS-2.1": {
+		"revision": "c5f36269bbdbd3f27fddc9a9f9dbae0cf2cf57db",
+		"weightBytes": 66891785923
+	},
+	"poolside/Laguna-XS-2.1-FP8": {
+		"revision": "3fd8184a5b76f8788b525c1ac6c820f7314c456e",
+		"weightBytes": 35322276697
+	},
+	"poolside/Laguna-XS-2.1-INT4": {
+		"revision": "4b7e28abdc0a8b121def816b89d631750bc53c92",
+		"weightBytes": 23903114785
+	},
+	"poolside/Laguna-XS.2": {
+		"revision": "a397bde04501591d0ac3d74a5d9d0a4ec298ffb8",
+		"weightBytes": 66891785923
+	},
+	"poolside/Laguna-XS.2-FP8": {
+		"revision": "4120e635b8268cef2ef5102b8929cbd0ee6d5ee1",
+		"weightBytes": 35322276697
+	},
+	"poolside/Laguna-XS.2-INT4": {
+		"revision": "4c623647208022c5f69e44da338b3c7fac660ee2",
+		"weightBytes": 23903114785
+	},
+	"PrimeIntellect/INTELLECT-4": {
+		"revision": "77108025f8f549cb7a31a0d344ad4ce10ad46812",
+		"weightBytes": 296293672050
+	},
+	"Qwen/Qwen-Image": {
+		"revision": "75e0b4be04f60ec59a75f475837eced720f823b6",
+		"weightBytes": 40861226767
+	},
+	"Qwen/Qwen-Image-2.1": {
+		"revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+		"weightBytes": 14230314691
+	},
+	"Qwen/Qwen2.5-32B": {
+		"revision": "1818d35814b8319459f4bd55ed1ac8709630f003",
+		"weightBytes": 65527905000,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 64,
+			"maxContext": 131072
+		}
+	},
+	"Qwen/Qwen2.5-72B-Instruct": {
+		"revision": "495f39366efef23836d0cfae4fbe635880d2be31",
+		"weightBytes": 145412598337,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 80,
+			"maxContext": 32768
+		}
+	},
+	"Qwen/Qwen2.5-VL-32B-Instruct": {
+		"revision": "7cfb30d71a1f4f49a57592323337a4a4727301da",
+		"weightBytes": 68283344491,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"layers": 64,
+			"maxContext": 128000,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen2.5-VL-3B-Instruct": {
+		"revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+		"weightBytes": 7509403424,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 36,
+			"maxContext": 128000,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen2.5-VL-72B-Instruct": {
+		"revision": "89c86200743eec961a297729e7990e8f2ddbc4c5",
+		"weightBytes": 146821817996,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 80,
+			"maxContext": 128000,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen2.5-VL-72B-Instruct-AWQ": {
+		"revision": "c8b87d4b81f34b6a147577a310d7e75f0698f6c2",
+		"weightBytes": 43005146534,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 80,
+			"maxContext": 128000,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen2.5-VL-7B-Instruct": {
+		"revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+		"weightBytes": 16584472179,
+		"layout": {
+			"heads": 28,
+			"kvHeads": 4,
+			"layers": 28,
+			"maxContext": 128000,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen3-0.6B": {
+		"revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+		"weightBytes": 1503300328,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 28,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-14B": {
+		"revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+		"weightBytes": 29536702154,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 40,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-14B-FP8": {
+		"revision": "9a283b4a5efbc09ce247e0ae5b02b744739e525a",
+		"weightBytes": 16326315340,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 40,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-235B-A22B-FP8": {
+		"revision": "39eb2b067ea6b8e3e1dd97d3cd0c7ffeaf3e1a35",
+		"weightBytes": 239051139307,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 94,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-235B-A22B-Instruct-2507": {
+		"revision": "ac9c66cc9b46af7306746a9250f23d47083d689e",
+		"weightBytes": 470195207247,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 94,
+			"maxContext": 262144
+		}
+	},
+	"Qwen/Qwen3-30B-A3B": {
+		"revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+		"weightBytes": 61068275406,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 48,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-30B-A3B-Thinking-2507": {
+		"revision": "144afc2f379b542fdd4e85a1fcd5e1f79112d95d",
+		"weightBytes": 61068275414,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 48,
+			"maxContext": 262144
+		}
+	},
+	"Qwen/Qwen3-32B": {
+		"revision": "9216db5781bf21249d130ec9da846c4624c16137",
+		"weightBytes": 65524386890,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 64,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-32B-AWQ": {
+		"revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
+		"weightBytes": 19325613342,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 64,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-32B-FP8": {
+		"revision": "aa55da1ecc13d006e8b8e4f54579b1ea8c3db2df",
+		"weightBytes": 34322666860,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 64,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-8B": {
+		"revision": "b968826d9c46dd6066d109eabc6255188de91218",
+		"weightBytes": 16381549654,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 36,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-ASR-1.7B": {
+		"revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
+		"weightBytes": 4698586333
+	},
+	"Qwen/Qwen3-Coder-30B-A3B-Instruct": {
+		"revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+		"weightBytes": 61068275414,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 48,
+			"maxContext": 262144
+		}
+	},
+	"Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8": {
+		"revision": "dcaee4d4dfc5ee71ad501f01f530e5652438fde0",
+		"weightBytes": 31179184254,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 4,
+			"headDim": 128,
+			"layers": 48,
+			"maxContext": 262144
+		}
+	},
+	"Qwen/Qwen3-Coder-480B-A35B-Instruct": {
+		"revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069",
+		"weightBytes": 960316280599,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 62,
+			"maxContext": 262144
+		}
+	},
+	"Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+		"revision": "003f183a92fbe5b9a8325aaa8b2ae797c91dd90f",
+		"weightBytes": 482155325499,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 62,
+			"maxContext": 262144
+		}
+	},
+	"Qwen/Qwen3-Coder-Next": {
+		"revision": "a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb",
+		"weightBytes": 159364791099,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3-Coder-Next-FP8": {
+		"revision": "da6e2ed27304dd39abadd9c82ef50e8de67bdd4c",
+		"weightBytes": 80396214083,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3-Embedding-0.6B": {
+		"revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+		"weightBytes": 1191586416,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 28,
+			"maxContext": 32768
+		}
+	},
+	"Qwen/Qwen3-Next-80B-A3B-Instruct": {
+		"revision": "9c7f2fbe84465e40164a94cc16cd30b6999b0cc7",
+		"weightBytes": 162666361625,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3-Next-80B-A3B-Instruct-FP8": {
+		"revision": "c5f5f263bdd5cc134092897864e8905d8fe7b928",
+		"weightBytes": 82066368352,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3-Omni-30B-A3B-Thinking": {
+		"revision": "2f443cfc4c54b14a815c0e2bb9a9d6cbcd9a748b",
+		"weightBytes": 63442926431
+	},
+	"Qwen/Qwen3-Reranker-0.6B": {
+		"revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+		"weightBytes": 1191588280,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 28,
+			"maxContext": 40960
+		}
+	},
+	"Qwen/Qwen3-TTS-12Hz-0.6B-Base": {
+		"revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+		"weightBytes": 1829344272
+	},
+	"Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice": {
+		"revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+		"weightBytes": 1811626576
+	},
+	"Qwen/Qwen3-TTS-12Hz-1.7B-Base": {
+		"revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+		"weightBytes": 3857413744
+	},
+	"Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice": {
+		"revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+		"weightBytes": 3833402552
+	},
+	"Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": {
+		"revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+		"weightBytes": 3833402552
+	},
+	"Qwen/Qwen3-VL-235B-A22B-Instruct": {
+		"revision": "710c13861be6c466e66de3f484069440b8f31389",
+		"weightBytes": 471340354014,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 94,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen3-VL-235B-A22B-Instruct-FP8": {
+		"revision": "7fbcd8c9e2ad011808ed8a57d64c462605c3e381",
+		"weightBytes": 237598672531,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 94,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"Qwen/Qwen3-VL-Embedding-2B": {
+		"revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+		"weightBytes": 4255140312
+	},
+	"Qwen/Qwen3.5-0.8B": {
+		"revision": "2fc06364715b967f1860aea9cf38778875588b17",
+		"weightBytes": 1746993500,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 19537920,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-122B-A10B": {
+		"revision": "dc4d348443bc740c68e2d77492492c11606384d5",
+		"weightBytes": 250173453896,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153649152,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-122B-A10B-FP8": {
+		"revision": "a099dee70ccfcd8d5dda56aaa0b60cb8ecadabc9",
+		"weightBytes": 127172680241,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153649152,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-122B-A10B-GPTQ-Int4": {
+		"revision": "30cd92cba9707a9aba09d1e490ed4b66b78e9606",
+		"weightBytes": 78882470987,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153649152,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-27B": {
+		"revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+		"weightBytes": 55563149033,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-27B-FP8": {
+		"revision": "97f5941bf617e31c5e237364a8602ce3f03a551a",
+		"weightBytes": 30867064054,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-27B-GPTQ-Int4": {
+		"revision": "8f0c09f227ae570e79617c6d9172b59df9c16081",
+		"weightBytes": 30235459287,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-2B": {
+		"revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+		"weightBytes": 4548285948,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 19537920,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-35B-A3B": {
+		"revision": "2508b2437e382c605eb0fc52b83f5545960f6b4a",
+		"weightBytes": 71904065479,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-35B-A3B-FP8": {
+		"revision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+		"weightBytes": 37471812848,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-35B-A3B-GPTQ-Int4": {
+		"revision": "3af5ca2972faf6de1fd6f4efc4d8d319ca751e8b",
+		"weightBytes": 24435074219,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-397B-A17B": {
+		"revision": "8472618112abcbd45acbcdc58436aff4233c23f7",
+		"weightBytes": 806796544792,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 15,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 192061440,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-397B-A17B-GPTQ-Int4": {
+		"revision": "df333de344e06b492063d1ca04e2d4ee878f7595",
+		"weightBytes": 235753341860,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 15,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 192061440,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-4B": {
+		"revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+		"weightBytes": 9319904292,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 4,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 51511296,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.5-9B": {
+		"revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+		"weightBytes": 19306390537,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 4,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 51511296,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.6-27B": {
+		"revision": "1cda14dd71a3f47115850eb790f416f165da1cb5",
+		"weightBytes": 55563118616,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.6-27B-FP8": {
+		"revision": "a56219b8202864dc6d3e565be5ff1eea01f54cb4",
+		"weightBytes": 30867004263,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.6-35B-A3B": {
+		"revision": "345d467b117d1fd5eda9b879a5988de9ae5f47a7",
+		"weightBytes": 71903875159,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.6-35B-A3B-FP8": {
+		"revision": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
+		"weightBytes": 37469991383,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.8-2.4T-A95B": {
+		"revision": "4f885e51d6bbfee5866446d56d3f96f336c39723",
+		"weightBytes": 4892365787113,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 23,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 587292672,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.8-2.4T-A95B-FP8": {
+		"revision": "20eb193648df645e73f4572dbf53df50cb4d9fdd",
+		"weightBytes": 2496131388907,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 23,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 587292672,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.8-27B": {
+		"revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+		"weightBytes": 55563118992,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.8-27B-FP8": {
+		"revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+		"weightBytes": 30867004263,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Qwen/Qwen3.8-Flash-Next": {
+		"revision": "812d96e10a0dd82b69d749e68693698cf6c36daa",
+		"weightBytes": 360000363614
+	},
+	"Qwen/Qwen3.8-Flash-Next-FP8": {
+		"revision": "7fb48d708ca6cd8eeed8f4db0433be18af96984f",
+		"weightBytes": 185540727598
+	},
+	"Qwen/Qwen3Guard-Gen-0.6B": {
+		"revision": "fada3b2f655b89601929198343c94cd2f64d93cc",
+		"weightBytes": 1503300328,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 28,
+			"maxContext": 32768
+		}
+	},
+	"Qwen/Qwen3Guard-Gen-4B": {
+		"revision": "6ec42827da0c1ff11e7a49dc269d2e810d27e108",
+		"weightBytes": 8822927309,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 36,
+			"maxContext": 32768
+		}
+	},
+	"Qwen/Qwen3Guard-Gen-8B": {
+		"revision": "4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb",
+		"weightBytes": 16381549654,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 36,
+			"maxContext": 32768
+		}
+	},
+	"Qwen/Qwen4-35B-A3B": {
+		"revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+		"weightBytes": 113646872640
+	},
+	"RecursiveSI/flint": {
+		"revision": "2a247be0c0aec895ccb0ac7ca92229ec6df37288",
+		"weightBytes": 79578467461
+	},
+	"RedHatAI/gemma-4-12B-it-FP8-Dynamic": {
+		"revision": "a3fdc0c8a16af580713bffd7da5905038fe3a3c6",
+		"weightBytes": 15037393456
+	},
+	"RedHatAI/gemma-4-31B-it-FP8-block": {
+		"revision": "5f5219032b1eff7a928d54a3f89c363ec6d3f57e",
+		"weightBytes": 33263401047
+	},
+	"RedHatAI/gemma-4-31B-it-FP8-dynamic": {
+		"revision": "260f2143947c491ee6c2885706df5564d80473b7",
+		"weightBytes": 33268242782
+	},
+	"RedHatAI/GLM-4.6-FP8": {
+		"revision": "c01a4c6163f7551b30e70ea10885bac2eca8885f",
+		"weightBytes": 361296440069,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 202752,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/GLM-4.6-FP8-dynamic": {
+		"revision": "397fe36935dba7901563343759a14647ae8850a9",
+		"weightBytes": 362658845198,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 202752,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/GLM-5.2-FP8": {
+		"revision": "9c879cf44c79afaedfb128f9b808203734d020d1",
+		"weightBytes": 755643409571,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"headDim": 192,
+			"layers": 78,
+			"maxContext": 1048576,
+			"mlaBytesPerTokenPerGpu": 92628
+		}
+	},
+	"RedHatAI/Inkling-FP8-block": {
+		"revision": "58344c21b72be8222e5d586672c670857901b607",
+		"weightBytes": 987422332285
+	},
+	"RedHatAI/Inkling-FP8-dynamic": {
+		"revision": "cb2bf130a5263e01d7398723ae9b88e0060f4998",
+		"weightBytes": 987707684349
+	},
+	"RedHatAI/Inkling-Small-FP8-dynamic": {
+		"revision": "e30c9a3e7e17e39722aa1bba29dcab3b79fa9194",
+		"weightBytes": 270090028808
+	},
+	"RedHatAI/Kimi-K2-Thinking-FP8-Block": {
+		"revision": "d6cda7b9a25fb8330b02e68b05160fbda8028df7",
+		"weightBytes": 1030001868187,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 262144,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"RedHatAI/Kimi-K2.6-FP8-BLOCK": {
+		"revision": "317300b0ef4ec429ad7296b46e4278ab1922dd08",
+		"weightBytes": 1030948839079,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"layers": 61,
+			"maxContext": 262144,
+			"headDim": 192,
+			"mlaBytesPerTokenPerGpu": 70272
+		}
+	},
+	"RedHatAI/Kimi-K3-FP8-BLOCK": {
+		"revision": "7381d588c1a580478ccf4eb04535c447a533fd0f",
+		"weightBytes": 2820002488336
+	},
+	"RedHatAI/Laguna-XS.2-FP8": {
+		"revision": "5d6b60601a4a3cc3ee7425d04c91da310210155d",
+		"weightBytes": 35322276697
+	},
+	"RedHatAI/Mellum2-12B-A2.5B-Thinking-FP8-Dynamic": {
+		"revision": "cda6687d01f57a13bae44d4d0c4f9db6a4b5d750",
+		"weightBytes": 12623670464
+	},
+	"RedHatAI/Ministral-3-14B-Instruct-2512-FP8-dynamic": {
+		"revision": "b6d39cefc1b47a5fc807f313f5a5df17170ad4fb",
+		"weightBytes": 17826859088,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 40,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/Muse-Glimmer-30B-FP8-block": {
+		"revision": "982206fc1cded1d2347d400c26149f51e9ab098e",
+		"weightBytes": 34393010564
+	},
+	"RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8": {
+		"revision": "e6ae8cae39a6cfcad42e79cd684fb12938408cfb",
+		"weightBytes": 128777218830
+	},
+	"RedHatAI/NVIDIA-Nemotron-Nano-9B-v2-FP8-dynamic": {
+		"revision": "5fe1bbbdfa3c9167bc3fa55254c8b13e1570b519",
+		"weightBytes": 10067489400
+	},
+	"RedHatAI/Phi-4-mini-instruct-FP8-dynamic": {
+		"revision": "9cef9658b04b86e1f8f1348b750ce12a6d18c711",
+		"weightBytes": 5681847075,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 8,
+			"layers": 32,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/Qwen2.5-32B-FP8-dynamic": {
+		"revision": "0004ddcd26589802168fa664490b7e099cf7c0c5",
+		"weightBytes": 34331678962,
+		"layout": {
+			"heads": 40,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 64,
+			"maxContext": 32768
+		}
+	},
+	"RedHatAI/Qwen2.5-VL-72B-Instruct-FP8-dynamic": {
+		"revision": "f2ca15a34d23fa8b9eeb60236af09b8d4a8d315e",
+		"weightBytes": 76623000429,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 80,
+			"maxContext": 128000,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/Qwen3-32B-FP8-block": {
+		"revision": "0ddf79729ab5c5dcdff1317eda36f01a4644701a",
+		"weightBytes": 34322663313
+	},
+	"RedHatAI/Qwen3-32B-FP8-dynamic": {
+		"revision": "4108ccacbaf319c729d67ae41af8c1b8b4ea8105",
+		"weightBytes": 34328030076,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 64,
+			"maxContext": 40960
+		}
+	},
+	"RedHatAI/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+		"revision": "13c0ad37013a2a3c0253e982fab9fd4e4c41c288",
+		"weightBytes": 482155325499,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"headDim": 128,
+			"layers": 62,
+			"maxContext": 262144
+		}
+	},
+	"RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8": {
+		"revision": "e652de6bccaed2ee42a9b4af0a06e2a8aa15a729",
+		"weightBytes": 82066368352,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-block": {
+		"revision": "eeee4ce5a38977b82eb14e16b68a8cf7a34b2f97",
+		"weightBytes": 84904421096,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-dynamic": {
+		"revision": "a55c9c9b51a68da26ca414d425c559db4e3aade8",
+		"weightBytes": 85046621408,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 77266944,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3-VL-235B-A22B-Instruct-FP8-block": {
+		"revision": "460505b7a118d5960486f3a666aadb9ddbdc2927",
+		"weightBytes": 237587875432,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 94,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/Qwen3-VL-235B-A22B-Instruct-FP8-dynamic": {
+		"revision": "31d5f9ed3cd50072589a358175fa7114b6feec7d",
+		"weightBytes": 237734419328,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 4,
+			"layers": 94,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"RedHatAI/Qwen3.5-122B-A10B-FP8-dynamic": {
+		"revision": "7c1771099d5ae73558ef2981a57ee3fabb8ff40a",
+		"weightBytes": 132958066405,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 12,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153649152,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.5-35B-A3B-FP8-dynamic": {
+		"revision": "ad17ecb2d124014b9109934fbec4caace46b6745",
+		"weightBytes": 39371849599,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.5-397B-A17B-FP8-dynamic": {
+		"revision": "c02550dfdac36d62e8ad3f696a1f4eada3bd8c94",
+		"weightBytes": 418347108235,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 15,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 192061440,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.5-4B-FP8-dynamic": {
+		"revision": "30b4b04f00b206de7610e0d56442b0fa1b7332bc",
+		"weightBytes": 7793059280,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 4,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 51511296,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.5-9B-FP8-dynamic": {
+		"revision": "b7b02b9b0e128b5961be3226ce85d71cd52a94a7",
+		"weightBytes": 13520203008,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 4,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 51511296,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.6-27B-FP8": {
+		"revision": "7f86fdc2aa99795050201868b2a6cbc5617af71b",
+		"weightBytes": 30867004263,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.6-35B-A3B-FP8": {
+		"revision": "7b8a3216b84871e423aa29a3920eef5e30087294",
+		"weightBytes": 37469991383,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"RedHatAI/Qwen3.6-35B-A3B-FP8-dynamic": {
+		"revision": "12763824bf554406fc28817e31e9d43947d695ba",
+		"weightBytes": 37676005968,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 2,
+			"layers": 10,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 64389120,
+				"stateHeads": 16
+			}
+		}
+	},
+	"reflection/Beam-1.0-501B-A23B": {
+		"revision": "26ffcbfd40e0167180348f80658bc36f33fe9b10",
+		"weightBytes": 1002671980638
+	},
+	"ricursiveAI/Ripple-65B-Preview": {
+		"revision": "d58dbcf43344e27494a40cec6727e180450f4a6b",
+		"weightBytes": 129565620627
+	},
+	"sgl-project/DeepSeek-V4-Flash-FP8": {
+		"revision": "ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17",
+		"weightBytes": 294044212853
+	},
+	"stabilityai/stable-audio-open-1.0": {
+		"revision": "f21265c1e2710b3bd2386596943f0007f55f802e",
+		"weightBytes": 4853889016
+	},
+	"stabilityai/stable-diffusion-3.5-large": {
+		"revision": "371acb7e6e7999a3f8b9e17e4582105f3633a0ef",
+		"weightBytes": 16292832163
+	},
+	"stabilityai/stable-diffusion-3.5-large-turbo": {
+		"revision": "39b71c684a88081ee22af747246118dc9bbaff8a",
+		"weightBytes": 16292832163
+	},
+	"stabilityai/stable-diffusion-3.5-medium": {
+		"revision": "176701ef482b98425535f17ec987630f110c313c",
+		"weightBytes": 4939433672
+	},
+	"stepfun-ai/Step-3.5-Flash": {
+		"revision": "ab446a3de5e171ea341227e24bb1f090e1b771f7",
+		"weightBytes": 398768779349
+	},
+	"stepfun-ai/Step-3.5-Flash-FP8": {
+		"revision": "6eebda59dd87ca5729648ec7cfed0becfceb273e",
+		"weightBytes": 208561621160
+	},
+	"stepfun-ai/Step-3.5-Flash-INT4": {
+		"revision": "6930492fee9ffd6f13c2e665a94244c60d2d7d83",
+		"weightBytes": 111499088960
+	},
+	"stepfun-ai/Step-3.5-Flash-INT8": {
+		"revision": "cd1b6ac3724fd6ec8b7e47091ae38c9ecb21144d",
+		"weightBytes": 209417873376
+	},
+	"stepfun-ai/Step-3.7-Flash": {
+		"revision": "5f6244077ac62e04eec3f320501ff8c2b293373a",
+		"weightBytes": 402730953051
+	},
+	"stepfun-ai/Step-3.7-Flash-FP8": {
+		"revision": "b3d7916fccac844cca050d7520f2aaa513f9a84f",
+		"weightBytes": 212523786291
+	},
+	"stepfun-ai/Step-5-Preview": {
+		"revision": "364b3b03fed2477aa0953fe855a2c4c8c48ee3cc",
+		"weightBytes": 644101193612
+	},
+	"tencent/Hunyuan-A13B-Instruct": {
+		"revision": "290ddb9a56ed23c2c83a1c8081533e58925df952",
+		"weightBytes": 160804540087
+	},
+	"tencent/Hunyuan-A13B-Instruct-FP8": {
+		"revision": "b56026567708b2b41e62c5d595c6f10a51640820",
+		"weightBytes": 80930876482
+	},
+	"tencent/HunyuanOCR": {
+		"revision": "47644ecc4fc854efa4f505155158831f36773ee4",
+		"weightBytes": 2239932512
+	},
+	"tencent/Hy3": {
+		"revision": "a960ebc3da325ba167f069f76c41eb62c9280d22",
+		"weightBytes": 597582505610,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 80,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"tencent/Hy3-FP8": {
+		"revision": "ecc1d8e194e093f33177f2f0ef7ce8f397b2d68b",
+		"weightBytes": 299903069943,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 80,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"tencent/Hy3-preview": {
+		"revision": "549c2b3a0fd5b9a6c6059a9935bf0d59ab69d75a",
+		"weightBytes": 597582506497,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 8,
+			"layers": 80,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"tencent/Hy4-preview": {
+		"revision": "705d81ee51566a186d645b74c974d642ef2828fe",
+		"weightBytes": 1559983985227
+	},
+	"tencent/Hy4-preview-FP8": {
+		"revision": "4215ec29de873a998e849cee902654490c7ff4d1",
+		"weightBytes": 813766406457
+	},
+	"tencent/Hy4.1-flash": {
+		"revision": "e08355106a4203e212bc512c809912a28d2509ff",
+		"weightBytes": 440534097179
+	},
+	"tencent/WeVisOne-VL-4B": {
+		"revision": "6b44a45873b4bbc7dca383922504430dc60eca23",
+		"weightBytes": 9661250408,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 8,
+			"layers": 36,
+			"maxContext": 262144,
+			"headDim": 128
+		}
+	},
+	"thinkingmachines/Inkling-2-Small-MXFP8": {
+		"revision": "14f2cb29a5d0f4c1fda8f645fa339e936c2147a2",
+		"weightBytes": 619380221704
+	},
+	"thinkingmachines/Inkling-Small": {
+		"revision": "8cc5877b44d343f88b92086aa1fb72897950f06a",
+		"weightBytes": 531913108755
+	},
+	"vllm-sr/d3": {
+		"revision": "62f07e54c6c3a5ff5f695107377edc43e1a86ea8",
+		"weightBytes": 52170906594,
+		"layout": {
+			"heads": 24,
+			"kvHeads": 4,
+			"layers": 16,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 153944064,
+				"stateHeads": 16
+			}
+		}
+	},
+	"vllm-sr/d3-edge": {
+		"revision": "bee5e872f75b9c5d1405767bf244a6948b95c0af",
+		"weightBytes": 1188703416,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 6512640,
+				"stateHeads": 16
+			}
+		}
+	},
+	"vllm-sr/d3-flash": {
+		"revision": "67e03e1bc157961c582ee7c6a35d9b15fada3dec",
+		"weightBytes": 16785543617,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 4,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 51511296,
+				"stateHeads": 16
+			}
+		}
+	},
+	"vllm-sr/d3-lite": {
+		"revision": "6c01fba14e74f63b70e1ef442b0b6d1b934339d5",
+		"weightBytes": 1706068754,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 19537920,
+				"stateHeads": 16
+			}
+		}
+	},
+	"vllm-sr/d3-mini": {
+		"revision": "df99bf4ca4418bc6908ee68e9b7479af1f3b8800",
+		"weightBytes": 9078677978,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 4,
+			"layers": 8,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 51511296,
+				"stateHeads": 16
+			}
+		}
+	},
+	"vllm-sr/d3-nano": {
+		"revision": "8198c9f763b046605b2f4827b4999971fa2c92c4",
+		"weightBytes": 4426555160,
+		"layout": {
+			"heads": 8,
+			"kvHeads": 2,
+			"layers": 6,
+			"maxContext": 262144,
+			"headDim": 256,
+			"linear": {
+				"stateBytesPerRequest": 19537920,
+				"stateHeads": 16
+			}
+		}
+	},
+	"Wan-AI/Wan2.2-T2V-A14B-Diffusers": {
+		"revision": "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+		"weightBytes": 57154175067
+	},
+	"XiaomiMiMo/MiMo-V2-Flash": {
+		"revision": "7bcd25152243a37043045e8196144c8b65e11494",
+		"weightBytes": 313067645607
+	},
+	"XiaomiMiMo/MiMo-V2.5": {
+		"revision": "e810e497e21470fcaa726f403ecbf2c369cddb13",
+		"weightBytes": 315047365788
+	},
+	"XiaomiMiMo/MiMo-V2.5-Pro": {
+		"revision": "c3b82a1356f9b15a1b903d7840f5277ce5944e70",
+		"weightBytes": 1033405441153
+	},
+	"XiaomiMiMo/MiMo-V2.6-Flash-MOPD": {
+		"revision": "a4e75e0c97f418be3bca40d6371c3a09638c0b94",
+		"weightBytes": 172939362694
+	},
+	"XiaomiMiMo/MiMo-V2.6-Flash-RL": {
+		"revision": "9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92",
+		"weightBytes": 172939405558
+	},
+	"XiaomiMiMo/MiMo-V2.6-Pro-MOPD": {
+		"revision": "e94b6b4e3b4fb80f7093c87a4c4e26b093dfc66a",
+		"weightBytes": 566063304938
+	},
+	"XiaomiMiMo/MiMo-V2.6-Pro-RL": {
+		"revision": "c8cea722e6b03e0358b9e0ae3684b6d9c6fa01e8",
+		"weightBytes": 566063304938
+	},
+	"zai-org/GLM-4.5": {
+		"revision": "cbb2c7cfb52fa128a9660cb1a7a78e017899e115",
+		"weightBytes": 716685236001,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.5-FP8": {
+		"revision": "8cc290ee4c7cbfa38d3a2db9bd0b7371773ece81",
+		"weightBytes": 361296456683,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.5V": {
+		"revision": "ed47433b37111465ec527affaaddceff371bca04",
+		"weightBytes": 215426299381,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 46,
+			"maxContext": 65536,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.5V-FP8": {
+		"revision": "3ca028eac7af91c53109dcfa865e5c8da7b1faf3",
+		"weightBytes": 110008581824,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 46,
+			"maxContext": 65536,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.6": {
+		"revision": "be72194883d968d7923a07e2f61681ea9a2826d1",
+		"weightBytes": 713581442139,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 202752,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.6-FP8": {
+		"revision": "c064d336a8d0b0f59071f77eafdcdfca40f4b54c",
+		"weightBytes": 361296440069,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 202752,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.6V": {
+		"revision": "4e2d47eb0b41c5280d8294b17cef9e94fdcfff46",
+		"weightBytes": 215426299141,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 46,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.6V-FP8": {
+		"revision": "33172e26eb88482cf3d0a36fced01d05454734ec",
+		"weightBytes": 110008587416,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 46,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.7": {
+		"revision": "602d01efcdd332c5238ca4bcede555defbe83eb7",
+		"weightBytes": 716685227587,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 202752,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-4.7-FP8": {
+		"revision": "7b3b5f81eee81be12a6f8da2710eac4bafb0166a",
+		"weightBytes": 362071779941,
+		"layout": {
+			"heads": 96,
+			"kvHeads": 8,
+			"layers": 92,
+			"maxContext": 202752,
+			"headDim": 128
+		}
+	},
+	"zai-org/GLM-5": {
+		"revision": "c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2",
+		"weightBytes": 1507741252999
+	},
+	"zai-org/GLM-5-FP8": {
+		"revision": "4f96cc5eec29dcee5d6ded54f7ffe889438f9516",
+		"weightBytes": 756189041850
+	},
+	"zai-org/GLM-5.1": {
+		"revision": "26e1bd6e011feb778d25ae34b09b07074139d92d",
+		"weightBytes": 1507741252999
+	},
+	"zai-org/GLM-5.1-FP8": {
+		"revision": "f396cf805182f4ca10fa675e1a99815b3ca384db",
+		"weightBytes": 756189041850
+	},
+	"zai-org/GLM-5.2": {
+		"revision": "cf457fa734ab149ffef225f80893eb38c6ff5cdc",
+		"weightBytes": 1506672795440,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"headDim": 192,
+			"layers": 78,
+			"maxContext": 1048576,
+			"mlaBytesPerTokenPerGpu": 92628
+		}
+	},
+	"zai-org/GLM-5.2-FP8": {
+		"revision": "f33c6dc501ee5a2c7e35155653b1b1abbc320951",
+		"weightBytes": 755643409571,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"headDim": 192,
+			"layers": 78,
+			"maxContext": 1048576,
+			"mlaBytesPerTokenPerGpu": 92628
+		}
+	},
+	"zai-org/GLM-5.3": {
+		"revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+		"weightBytes": 755643409571,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"headDim": 192,
+			"layers": 78,
+			"maxContext": 1048576,
+			"mlaBytesPerTokenPerGpu": 92628
+		}
+	},
+	"zai-org/GLM-5.3-BF16": {
+		"revision": "abf42e6c0e53bc29a875511301e7b7fcd220315b",
+		"weightBytes": 1506672795440,
+		"layout": {
+			"heads": 64,
+			"kvHeads": 64,
+			"headDim": 192,
+			"layers": 78,
+			"maxContext": 1048576,
+			"mlaBytesPerTokenPerGpu": 92628
+		}
+	},
+	"zai-org/GLM-5.3-Flash": {
+		"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+		"weightBytes": 328345862285
+	},
+	"zai-org/GLM-5.3-Flash-BF16": {
+		"revision": "f9fed3bbc82291073373d67452e9f25317ef7577",
+		"weightBytes": 642656154043
+	},
+	"zai-org/GLM-5.4-FP8": {
+		"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd",
+		"weightBytes": 756958877018
+	},
+	"zai-org/GLM-ASR-Nano-2512": {
+		"revision": "61ba4e0b3309b6656edea3e93e419f7bd5c61957",
+		"weightBytes": 4515776712
+	},
+	"zai-org/GLM-Image": {
+		"revision": "2c433cc0cbc293bde2ac8ca9624f279b5d23fcf4",
+		"weightBytes": 13853861236
+	},
+	"zai-org/GLM-OCR": {
+		"revision": "2e85a62840ccac27daa451df36c736c4636b8628",
+		"weightBytes": 2650579464
+	},
+	"zai-org/Glyph": {
+		"revision": "074a0727f3c5fe18c02d303ffd8515ae65da12a7",
+		"weightBytes": 20585710496,
+		"layout": {
+			"heads": 32,
+			"kvHeads": 2,
+			"layers": 40,
+			"maxContext": 131072,
+			"headDim": 128
+		}
+	}
+}

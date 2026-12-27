@@ -1,7 +1,9 @@
 import { write } from 'bun';
 import { repositoryId } from '@/lib/fit-models.ts';
+import { recipeTools } from '@/lib/fit-tools.ts';
 import { VLLM_BROWSE, VLLM_ORIGIN } from '@/lib/serving-recipes.ts';
 import { isRecord } from '@/worker/form-request.ts';
+import { isRestrictedModel } from '@/worker/hugging-face.ts';
 import { loadVllmRecipe } from '@/worker/vllm-recipes.ts';
 
 const FLIGHT_CHUNK = /self\.__next_f\.push\((?<chunk>\[1,.*?\])\)<\/script>/gsu;
@@ -13,6 +15,7 @@ interface Entry {
 	checkpoint?: string;
 	id: string;
 	precision: string;
+	tools?: true;
 	variant: string;
 }
 
@@ -53,6 +56,9 @@ function entries(recipe: unknown): Entry[] {
 	if (!id || id !== recipe.hf_id) {
 		throw new Error(`Invalid vLLM repository: ${recipe.hf_id}`);
 	}
+	if (isRestrictedModel(id)) {
+		return [];
+	}
 	const result: Entry[] = [];
 	for (const variant of recipe.variants) {
 		if (!(isRecord(variant) && Array.isArray(variant.hardware))) {
@@ -72,13 +78,16 @@ function entries(recipe: unknown): Entry[] {
 
 // A quantized variant may use an entirely different publisher's checkpoint.
 // Store only discovery metadata, never upstream commands or Docker images.
-async function addCheckpoint(entry: Entry) {
+async function addLaunchMetadata(entry: Entry) {
 	const { id, variant } = entry;
 	const page = new URL(`${VLLM_ORIGIN}/${id}?hardware=mi300x&variant=${variant}`);
 	try {
-		const { checkpoint } = await loadVllmRecipe({ id, page, engine: 'vLLM' }, fetch);
-		if (checkpoint !== id) {
-			entry.checkpoint = checkpoint;
+		const recipe = await loadVllmRecipe({ id, page, engine: 'vLLM' }, fetch);
+		if (recipe.checkpoint !== id) {
+			entry.checkpoint = recipe.checkpoint;
+		}
+		if (recipeTools(recipe) === 'enabled') {
+			entry.tools = true;
 		}
 	} catch (cause) {
 		throw new Error(`Could not load ${page.href}`, { cause });
@@ -96,7 +105,7 @@ await Promise.all(
 	Array.from({ length: CONCURRENCY }, async () => {
 		for (const entry of pending) {
 			// biome-ignore lint/performance/noAwaitInLoops: Each worker takes one recipe at a time to bound concurrency at the upstream API.
-			await addCheckpoint(entry);
+			await addLaunchMetadata(entry);
 		}
 	})
 );

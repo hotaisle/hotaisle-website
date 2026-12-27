@@ -3,7 +3,7 @@ import { checkModels, ENGINES } from '@/lib/model-fit.ts';
 import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
-import { ModelLookupError } from '@/worker/hugging-face.ts';
+import { ModelLookupError, requireAvailableModel } from '@/worker/hugging-face.ts';
 import type { ContainerOptions } from '@/worker/recipe-commands.ts';
 import { dockerPrefix, LINE, singleQuote } from '@/worker/recipe-commands.ts';
 
@@ -43,6 +43,7 @@ function serveArgs(value: unknown): string[] {
 	requireRecipe(Array.isArray(value) && value[0] === 'vllm' && value[1] === 'serve');
 	const id = repositoryId(value[2]);
 	requireRecipe(id && id === value[2]);
+	requireAvailableModel(id);
 	requireRecipe(value.every((arg) => typeof arg === 'string' && PRINTABLE.test(arg)));
 	for (const arg of value.slice(3)) {
 		const name = optionName(arg);
@@ -236,6 +237,7 @@ export function buildRecipe(
 			? `Request access on Hugging Face, then download the complete model with \`hf download ${head[2]} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`
 			: undefined,
 		routerCommand: router,
+		port: checkPort,
 		checkCommand: checkModels(checkPort),
 		gpus: gpuCount(head),
 		runtime,
@@ -250,6 +252,7 @@ export async function loadVllmRecipe(
 	request: HubFetch
 ): Promise<ServingRecipe> {
 	requireRecipe(page.searchParams.get('hardware') === 'mi300x', WRONG_GPU);
+	requireAvailableModel(id);
 	const endpoint = new URL(page);
 	endpoint.pathname += '.json';
 	const response = await request(endpoint.href, {

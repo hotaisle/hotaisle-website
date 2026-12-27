@@ -39,17 +39,24 @@ export interface ParameterModel extends ModelShape {
 	parameters: number;
 }
 
-export interface HybridCache {
-	bytesPerTokenPerGpu: number;
+export interface RecurrentState {
 	stateBytesPerRequest: number;
 	stateHeads: number;
 }
 
+export interface HybridCache extends RecurrentState {
+	bytesPerTokenPerGpu: number;
+}
+
+export interface CacheLayout {
+	hybrid?: HybridCache;
+	linear?: RecurrentState;
+	mlaBytesPerTokenPerGpu?: number;
+}
+
 interface CheckpointModel extends ModelShape {
-	checkpoint: {
+	checkpoint: CacheLayout & {
 		bytes: number;
-		hybrid?: HybridCache;
-		mlaBytesPerTokenPerGpu?: number;
 		precision: string;
 		sglang?: keyof typeof glm.profiles;
 	};

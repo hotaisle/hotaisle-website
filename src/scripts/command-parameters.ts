@@ -18,6 +18,20 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 	},
 	SGLang: sglang,
 	vLLM: vllm,
+	'SGLang Router': {
+		'--model-id':
+			'Names the model the router advertises at /v1/models. Use the same name as the workers and send it in the model field of API requests.',
+		'--no-tokenizer':
+			'Leaves tokenization to the workers. The router skips loading a tokenizer but cannot use cache-aware routing or serve tokenization requests.',
+		'--worker-urls':
+			'Lists the private HTTP addresses of the prefill and decode workers. The router reads each worker’s role from /server_info. Restart the router if the addresses change.',
+		'--host':
+			'Sets the address the router listens on. Binding to 127.0.0.1 keeps the API local to the router host, even when workers run on other machines.',
+		'--port':
+			'Clients connect to this port on the router. It is separate from the ports the router uses to reach the prefill and decode workers.',
+		'--disable-circuit-breaker':
+			'Stops the router from temporarily removing workers after repeated failures. An unresponsive worker can still receive requests, so clients may keep timing out.',
+	},
 	'vLLM Router': {
 		'--host':
 			'The address the router listens on. Loopback keeps the router reachable only from this machine.',
@@ -32,20 +46,31 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 		'--worker-startup-timeout-secs':
 			'How many seconds the router waits for workers to become ready. A longer timeout gives large checkpoints time to load.',
 	},
+	'Docker build': {
+		'--from': 'Copies files from the pinned source image into the MI300X image.',
+		'-i': 'Applies the compatibility patch inside the image, not on the host.',
+		PYTHONPATH: 'Loads the new GLM package before the one bundled with the MI300X image.',
+		'--network':
+			'None disables network access for Dockerfile RUN steps. Docker still needs to pull the two pinned base images.',
+		'--quiet':
+			'Prints the built image ID so the next command runs exactly that image. A failed build stops the launch.',
+	},
 	Docker: {
 		'--rm': 'Removes the container and its writable layer when it stops. The image and named volumes remain.',
 		'--device':
-			'Makes a host device available inside the container. ROCm needs both /dev/kfd for compute and /dev/dri for GPU access.',
+			'Makes a host device available inside the container. ROCm uses /dev/kfd and /dev/dri for GPU access. /dev/infiniband exposes devices for RDMA transfers between hosts.',
+		'--cap-add':
+			'Grants a specific Linux capability. IPC_LOCK lets the container lock memory in RAM so transfer buffers cannot be swapped out during RDMA.',
 		'--group-add':
 			'Adds a supplementary group to the container process. The video group can grant access to GPU device files.',
 		'--ipc':
 			'Host mode lets the GPU workers share the VM’s interprocess communication resources and shared memory instead of using a separate container limit.',
 		'--ulimit':
-			'Sets resource limits for the container. memlock=-1:-1 lets the server pin host memory for GPU transfers without a fixed soft or hard limit.',
+			'Sets container resource limits. memlock limits pinned memory, stack limits stack size and nofile limits open file descriptors. A value of -1 removes the limit.',
 		'--shm-size':
 			'Limits shared memory in /dev/shm. Too little can interrupt communication between worker processes. This is not GPU memory.',
 		'-p': 'Publishes a container port as host address:host port:container port. Binding to 127.0.0.1 keeps the published API local to this machine.',
-		'-v': 'Mounts a volume or host directory inside the container. The model cache persists when the container stops.',
+		'-v': 'Mounts a volume, directory or file inside the container. Cache volumes persist when it stops. A :ro mount is read-only.',
 		'--network':
 			'Host networking shares the machine’s network stack so nodes can communicate. The container no longer has a separate network namespace.',
 		'-e': 'Passes the following environment variable into the container. Without it, the engine inside does not receive that setting from this command.',
@@ -316,6 +341,9 @@ function parameterText(command: string, start: number, name: string) {
 }
 
 function parameterOwner(name: string, tool: Tool, engine: Tool): Tool {
+	if (tool === 'Docker build') {
+		return tool;
+	}
 	// Docker -e and the variable it sets belong to different references.
 	if (!name.startsWith('-')) {
 		return engine;
@@ -331,11 +359,13 @@ export function renderParameters(
 ) {
 	const parts: (string | HTMLButtonElement)[] = [];
 	let offset = 0;
-	let tool: Tool = command.startsWith('docker run ') ? 'Docker' : engine;
+	let tool: Tool = command.startsWith('image=$(docker build ') ? 'Docker build' : engine;
 	let previous = '';
 	hints.replaceChildren();
 	for (const { 0: word, index } of command.matchAll(WORD)) {
-		if (previous === '--entrypoint' && word === 'python3') {
+		if (previous === 'docker' && word === 'run') {
+			tool = 'Docker';
+		} else if (previous === '--entrypoint' && word === 'python3') {
 			tool = 'Python';
 		}
 		const model = engine === 'vLLM' && previous === 'serve';

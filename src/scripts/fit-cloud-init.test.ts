@@ -1,13 +1,13 @@
 /// <reference types="bun-types" />
 import { describe, expect, test } from 'bun:test';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync, YAML } from 'bun';
+import { CryptoHasher, spawnSync, YAML } from 'bun';
 import cookbook from '@/data/recipes/sglang.json';
 import vllm from '@/data/recipes/vllm.json';
 import { CLOUD_INIT_PATH, modelCloudInitPath, recipeCloudInitPath } from '@/lib/fit-cloud-init.ts';
-import { FIT_MODELS } from '@/lib/fit-models.ts';
+import { FIT_MODELS, presetModel } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS } from '@/lib/model-fit.ts';
 import { DEEPSEEK_MODEL, HY41_MODEL, QWEN3_MODEL } from '@/lib/serving-recipes.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
@@ -37,6 +37,10 @@ function container_runtime() {
   [[ "$engine" == "$READY_RUNTIME" ]] || return 1
   case "$1" in
     info) return 0 ;;
+    build)
+      grep -q '^COPY --from=upstream ' || return 1
+      printf 'sha256:built-by-%s' "$engine"
+      ;;
     run)
       for arg in "$@"; do
         case "$arg" in
@@ -102,6 +106,27 @@ const MODEL_CASES = FIT_MODELS.flatMap((model) =>
 			}))
 		)
 	)
+);
+const OMP_CASES = [
+	{ checkpoint: QWEN3_MODEL, vllm: 'hermes', reasoning: 'qwen3' },
+	{ checkpoint: HY41_MODEL, vllm: 'hy_v4', reasoning: 'hy_v4' },
+	{ checkpoint: 'meta-llama/Llama-3.3-70B-Instruct', vllm: 'llama3_json', sglang: 'llama3' },
+	{ checkpoint: 'Qwen/Qwen3-8B', vllm: 'hermes', sglang: 'qwen', reasoning: 'qwen3' },
+	{ checkpoint: 'Qwen/Qwen3-14B', vllm: 'hermes', sglang: 'qwen', reasoning: 'qwen3' },
+	{ checkpoint: 'Qwen/Qwen3-32B', vllm: 'hermes', sglang: 'qwen', reasoning: 'qwen3' },
+	{ checkpoint: 'Qwen/Qwen2.5-72B-Instruct', vllm: 'hermes', sglang: 'qwen' },
+	{ checkpoint: 'Qwen/Qwen3-235B-A22B-Instruct-2507', vllm: 'hermes', sglang: 'qwen' },
+	{
+		checkpoint: 'Qwen/Qwen3-Coder-30B-A3B-Instruct',
+		vllm: 'qwen3_coder',
+		sglang: 'qwen3_coder',
+	},
+].flatMap((row) =>
+	(['vllm', 'sglang'] as const).flatMap((engine) => {
+		const { checkpoint, reasoning } = row;
+		const parser = row[engine];
+		return parser ? [{ checkpoint, engine, parser, reasoning }] : [];
+	})
 );
 const RECIPE_CASES = [
 	...Object.keys(vllm.recipes),
@@ -227,6 +252,174 @@ function expectTemplate(config: BootConfig, args: string[], template: (typeof TE
 	expect<unknown[]>(args.slice(args.indexOf('--entrypoint') + 1, -1)).toEqual(template.command);
 }
 
+// Run the installer in a temporary home without downloading a binary or switching users.
+const OMP_DIGEST = new CryptoHasher('sha256').update('fixture').digest('hex');
+const OMP_HARNESS = `
+if ! command -v sha256sum >/dev/null; then
+  function sha256sum() { shasum -a 256 "$@"; }
+fi
+function curl() {
+  local base=https://github.com/can1357/oh-my-pi/releases
+  case "\${!#}" in
+    "$base/latest") printf '%s/tag/%s' "$base" "$TAG" ;;
+    "$base/download/$TAG/SHA256SUMS.txt") printf '%s\\n' "$MANIFEST" ;;
+    "$base/download/$TAG/omp-linux-x64")
+      while [[ "$1" != -o ]]; do shift; done
+      printf fixture > "$2" ;;
+    *) return 1 ;;
+  esac
+}
+function install() { printf '%s' "\${!#}"; }
+function runuser() {
+  [[ "$1 $2 $3" == "-u hotaisle --" ]] || return 1
+  shift 3
+  "$@"
+}
+`;
+
+function installOmp(
+	script: string,
+	home: string,
+	{ tag = 'v42.0.1', manifest = `${OMP_DIGEST}  omp-linux-x64` } = {}
+) {
+	return spawnSync(['bash', '-c', `${OMP_HARNESS}${script}`], {
+		env: {
+			HOME: home,
+			TMPDIR: home,
+			PATH: '/usr/bin:/bin',
+			TAG: tag,
+			MANIFEST: manifest,
+		},
+		timeout: 2000,
+	});
+}
+
+describe('Optional omp setup', () => {
+	test.each([
+		{
+			path: modelCloudInitPath(FIT_MODELS[0], DEFAULT_FIT_SETTINGS),
+			checkpoint: FIT_MODELS[0].id,
+			port: 8000,
+			supportsTools: false,
+		},
+		{
+			path: modelCloudInitPath(FIT_MODELS[0], { ...DEFAULT_FIT_SETTINGS, engine: 'sglang' }),
+			checkpoint: FIT_MODELS[0].id,
+			port: 30_000,
+			supportsTools: false,
+		},
+		{
+			path: recipeCloudInitPath('Meta/Llama3.3-70B', 0),
+			checkpoint: 'meta-llama/Llama-3.3-70B-Instruct',
+			port: 30_000,
+			supportsTools: true,
+		},
+		{
+			path: recipeCloudInitPath('Qwen/Qwen3.6-35B-A3B', 0),
+			checkpoint: 'Qwen/Qwen3.6-35B-A3B-FP8',
+			port: 8000,
+			supportsTools: true,
+		},
+	])('targets $checkpoint on port $port', async ({ path, checkpoint, port, supportsTools }) => {
+		const original = await boot(path);
+		const config = await boot(`${path}&omp=1`);
+		const installer = config.write_files.at(-1);
+		if (!installer) {
+			throw new Error('Missing omp installer');
+		}
+		expect(config.write_files.slice(0, -1)).toEqual(original.write_files);
+		expect(config.runcmd).toEqual([...(original.runcmd ?? []), [installer.path]]);
+		const home = mkdtempSync(join(tmpdir(), 'hotaisle-omp-'));
+		try {
+			const result = installOmp(installer.content, home);
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout.toString()).toBe('/usr/local/bin/omp');
+			const agent = join(home, '.omp/agent');
+			expect(YAML.parse(readFileSync(join(agent, 'models.yml'), 'utf8'))).toMatchObject({
+				providers: {
+					hotaisle: {
+						baseUrl: `http://127.0.0.1:${port}/v1`,
+						api: 'openai-completions',
+						auth: 'none',
+						discovery: { type: 'openai-models-list' },
+						modelOverrides: { [checkpoint]: { supportsTools } },
+					},
+				},
+			});
+			expect(YAML.parse(readFileSync(join(agent, 'config.yml'), 'utf8'))).toMatchObject({
+				modelRoles: { default: `hotaisle/${checkpoint}` },
+			});
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	});
+
+	test.each(OMP_CASES)(
+		'adds native tools only with omp for $checkpoint on $engine',
+		async ({ checkpoint, engine, parser, reasoning }) => {
+			const model = presetModel(checkpoint);
+			const path = model
+				? modelCloudInitPath(model, { ...DEFAULT_FIT_SETTINGS, engine })
+				: recipeCloudInitPath(checkpoint, 0);
+			const [original, config] = await Promise.all([boot(path), boot(`${path}&omp=1`)]);
+			expect(original.write_files[0].content).not.toContain('--tool-call-parser');
+			expect(config.write_files.at(-1)?.content).toContain('supportsTools: true');
+			const result = execute(
+				config.write_files[0].content,
+				'docker',
+				'docker',
+				'hf_fixture_read_only\n'
+			);
+			expect(result.exitCode).toBe(0);
+			const args = result.stdout.toString().split('\0');
+			const values = (flag: string) => args.filter((_, i) => args[i - 1] === flag);
+			expect(values('--tool-call-parser')).toEqual([parser]);
+			expect(values('--reasoning-parser')).toEqual(reasoning ? [reasoning] : []);
+			expect(values('--default-chat-template-kwargs')).toEqual(
+				checkpoint === HY41_MODEL ? ['{"reasoning_effort":"no_think"}'] : []
+			);
+			expect(args.includes('--enable-auto-tool-choice')).toBe(engine === 'vllm');
+		}
+	);
+
+	test('saved cloud-init resolves the latest stable release at each boot', async () => {
+		const config = await boot(`${recipeCloudInitPath(QWEN3_MODEL, 0)}&omp=1`);
+		const installer = config.write_files.at(-1)?.content ?? '';
+		for (const tag of ['v19.8.99', 'v20.0.0']) {
+			const home = mkdtempSync(join(tmpdir(), 'hotaisle-omp-'));
+			try {
+				const result = installOmp(installer, home, {
+					tag,
+					manifest: `${'0'.repeat(64)}  omp-linux-arm64\n${OMP_DIGEST}  omp-linux-x64`,
+				});
+				expect(result.exitCode).toBe(0);
+				expect(result.stdout.toString()).toBe('/usr/local/bin/omp');
+			} finally {
+				rmSync(home, { recursive: true, force: true });
+			}
+		}
+	});
+
+	test.each([
+		{ reason: 'prerelease tag', tag: 'v20.0.0-rc.1' },
+		{ reason: 'missing release tag', tag: '' },
+		{ reason: 'missing x64 binary', manifest: `${OMP_DIGEST}  omp-linux-arm64` },
+		{ reason: 'malformed checksum', manifest: 'invalid  omp-linux-x64' },
+		{ reason: 'checksum mismatch', manifest: `${'0'.repeat(64)}  omp-linux-x64` },
+	])('stops before installing omp on $reason', async (release) => {
+		const config = await boot(`${recipeCloudInitPath(QWEN3_MODEL, 0)}&omp=1`);
+		const home = mkdtempSync(join(tmpdir(), 'hotaisle-omp-'));
+		try {
+			const result = installOmp(config.write_files.at(-1)?.content ?? '', home, release);
+			expect(result.exitCode).not.toBe(0);
+			expect(result.stdout.toString()).toBe('');
+			expect(readdirSync(home)).toEqual([]);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	});
+});
+
 describe('Generated inference startup execution', () => {
 	test.each(MODEL_CASES)(
 		'executes $model.id with $engine $precision using $runtime',
@@ -284,6 +477,10 @@ describe('Generated inference startup execution', () => {
 			expect(args).toContain('--revision');
 			if (!sourceBuild) {
 				expect(args).toContain('hotaisle-models:/models');
+			}
+			if (id === 'GLM/GLM-5.4' || id === 'zai-org/GLM-5.4-FP8') {
+				expect(args[args.indexOf('--entrypoint') + 2]).toBe(`sha256:built-by-${runtime}`);
+				expect(args).toContain('zai-org/GLM-5.4-FP8');
 			}
 			if (TEMPLATES[id]) {
 				expectTemplate(config, args, TEMPLATES[id]);
