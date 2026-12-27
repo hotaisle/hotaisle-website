@@ -1,53 +1,222 @@
+import type { BunFile } from 'bun';
 import { file, write } from 'bun';
+import revisions from '@/data/recipes/revisions.json';
 import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
+import { FIT_MODELS, MODEL_REVISION, repositoryId } from '@/lib/fit-models.ts';
+import { extraRecipeLayout } from '@/lib/recipe-cache.ts';
+import type { RecipeLayout, RecipeSnapshot } from '@/lib/recipe-memory.ts';
 import { LIVE_VLLM_RECIPES } from '@/lib/vllm-catalog.ts';
 import { isRecord } from '@/worker/form-request.ts';
+import type { HubFetch, HubRevision } from '@/worker/hugging-face.ts';
+import {
+	checkpointBytes,
+	hubJson,
+	ModelLookupError,
+	modelConfig,
+	modelFiles,
+	modelLayout,
+	parseModelRevision,
+	safetensorBytes,
+} from '@/worker/hugging-face.ts';
 
-const OUTPUT = file(new URL('../src/data/recipes/model-releases.json', import.meta.url));
+const RELEASES = file(new URL('../src/data/recipes/model-releases.json', import.meta.url));
+const MEMORY = file(new URL('../src/data/recipes/model-memory.json', import.meta.url));
+const PINS: Record<string, string> = revisions;
+const PRESETS = new Map(FIT_MODELS.map((model) => [model.id, model]));
 const CONCURRENCY = 4;
+// Large quantization configs and shard listings can exceed the interactive lookup limit.
+const MAX_METADATA_BYTES = 1024 * 1024;
+const GGUF = /^(?<prefix>[\w.-]+?)(?:-(?<index>\d{5})-of-(?<total>\d{5}))?\.gguf$/u;
 
-async function releaseDate(checkpoint: string) {
-	const url = `https://huggingface.co/api/models/${checkpoint}?expand=createdAt`;
-	const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-	if (!response.ok) {
-		const message = `${url}: HTTP ${response.status}`;
-		if ([401, 403, 404].includes(response.status)) {
-			console.warn(`No public release date for ${checkpoint}: ${message}`);
-			return;
+interface Entry {
+	date?: string;
+	snapshot?: RecipeSnapshot;
+}
+
+async function metadata(
+	checkpoint: string,
+	pin: string | undefined,
+	signal: AbortSignal,
+	request: HubFetch
+) {
+	const revisionPath = pin ? `/revision/${pin}` : '';
+	const suffix = `${revisionPath}?expand=safetensors&expand=sha&expand=createdAt`;
+	let expected = checkpoint;
+	const resolveAlias: HubFetch = async (url, options) => {
+		const response = await request(url, options);
+		// Accept only a Hub rename at the same endpoint, never a different revision or host.
+		const location = response.headers.get('location');
+		const prefix = '/api/models/';
+		if (
+			response.status !== 307 ||
+			!location?.startsWith(prefix) ||
+			!location.endsWith(suffix)
+		) {
+			return response;
 		}
-		throw new Error(message);
+		const id = location.slice(prefix.length, -suffix.length);
+		if (repositoryId(id) !== id) {
+			return response;
+		}
+		expected = id;
+		return request(`https://huggingface.co/api/models/${id}${suffix}`, options);
+	};
+	const meta = await hubJson(`api/models/${checkpoint}${suffix}`, signal, resolveAlias);
+	const model = parseModelRevision(expected, meta);
+	if (pin && model.revision !== pin) {
+		throw new Error(`Hub returned ${model.revision} instead of ${pin}`);
 	}
-	const model: unknown = await response.json();
-	if (!(isRecord(model) && typeof model.createdAt === 'string')) {
-		throw new Error(`Missing createdAt for ${checkpoint}`);
-	}
-	return new Date(model.createdAt).toISOString().slice(0, 10);
+	const created = typeof meta?.createdAt === 'string' ? Date.parse(meta.createdAt) : Number.NaN;
+	const date = Number.isFinite(created)
+		? new Date(created).toISOString().slice(0, 10)
+		: undefined;
+	return { ...model, date };
 }
 
-// Repository creation dates are immutable. Only fetch new checkpoints, and
-// drop dates that no longer belong to a reviewed guide or live variant.
-const previous: Record<string, string> = (await OUTPUT.exists()) ? await OUTPUT.json() : {};
-const checkpoints = new Set<string>();
-for (const models of [MODEL_PAGES, LIVE_VLLM_RECIPES]) {
-	for (const { checkpoint } of models) {
-		checkpoints.add(checkpoint);
+async function publishedWeights(
+	{ id, revision, safetensors }: HubRevision,
+	signal: AbortSignal,
+	request: HubFetch
+) {
+	const total = safetensorBytes(safetensors);
+	if (total) {
+		return { weightBytes: total, gguf: false };
 	}
-}
-const releases = new Map<string, string>();
-const pending = checkpoints.values();
-await Promise.all(
-	Array.from({ length: CONCURRENCY }, async () => {
-		for (const checkpoint of pending) {
-			// biome-ignore lint/performance/noAwaitInLoops: Bound concurrent requests to the Hub API.
-			const date = previous[checkpoint] ?? (await releaseDate(checkpoint));
-			if (date) {
-				releases.set(checkpoint, date);
+	const files = await modelFiles(id, revision, signal, request, MAX_METADATA_BYTES);
+	let gguf = false;
+	let safetensor = false;
+	if (Array.isArray(files)) {
+		for (const entry of files) {
+			if (isRecord(entry) && typeof entry.rfilename === 'string') {
+				gguf ||= GGUF.test(entry.rfilename);
+				safetensor ||= entry.rfilename.endsWith('.safetensors');
 			}
 		}
-	})
-);
-const ordered = Object.fromEntries([...releases].sort(([a], [b]) => a.localeCompare(b, 'en')));
-await write(OUTPUT, `${JSON.stringify(ordered, null, '\t')}\n`);
-console.log(
-	`Indexed Hugging Face release dates for ${releases.size}/${checkpoints.size} checkpoints.`
-);
+	}
+	if (gguf && safetensor) {
+		throw new Error('The repository contains multiple weight formats.');
+	}
+	// Only accept one complete root checkpoint; don't add subdirectories or alternate copies.
+	const weightBytes = checkpointBytes(files, undefined, gguf ? GGUF : undefined);
+	return { weightBytes, gguf };
+}
+
+function dimensions({ heads, kvHeads, headDim, layers, maxContext }: RecipeLayout): RecipeLayout {
+	return { heads, kvHeads, headDim, layers, maxContext };
+}
+
+function recipeLayout(config: Record<string, unknown>, native: boolean) {
+	try {
+		const layout = modelLayout(config, native);
+		if (layout) {
+			const { shape, hybrid, mlaBytesPerTokenPerGpu } = layout;
+			return { ...dimensions(shape), hybrid, mlaBytesPerTokenPerGpu };
+		}
+	} catch (error) {
+		if (!(error instanceof ModelLookupError)) {
+			throw error;
+		}
+	}
+	return extraRecipeLayout(config);
+}
+
+export async function refreshCheckpoint(
+	checkpoint: string,
+	previous: Entry,
+	request: HubFetch
+): Promise<Entry> {
+	const preset = PRESETS.get(checkpoint);
+	const pin = PINS[checkpoint] ?? preset?.revision;
+	if (repositoryId(checkpoint) !== checkpoint || (pin && !MODEL_REVISION.test(pin))) {
+		throw new Error(`Invalid checkpoint or revision: ${checkpoint}`);
+	}
+	const existing = previous.snapshot;
+	if (pin && existing?.revision === pin && previous.date) {
+		return previous;
+	}
+	function unavailable(error: unknown) {
+		// Stop the refresh without replacing either file if the Hub asks us to slow down.
+		if (error instanceof ModelLookupError && error.status === 429) {
+			throw error;
+		}
+		console.warn(`${checkpoint}: ${error instanceof Error ? error.message : error}`);
+	}
+	const signal = AbortSignal.timeout(30_000);
+	const model = await metadata(checkpoint, pin, signal, request).catch(unavailable);
+	if (!model) {
+		return pin && existing?.revision !== pin ? { date: previous.date } : previous;
+	}
+	// Creation dates are immutable, but unpinned repositories can publish new weights.
+	const date = previous.date ?? model.date;
+	const { id, revision } = model;
+	if (existing?.revision === revision) {
+		return { date, snapshot: existing };
+	}
+	const weights = await publishedWeights(model, signal, request).catch(unavailable);
+	if (!weights) {
+		return { date };
+	}
+	const snapshot: RecipeSnapshot = { revision, weightBytes: weights.weightBytes };
+	if (preset?.revision === revision) {
+		snapshot.layout = dimensions(preset);
+	} else if (!weights.gguf) {
+		const source = await modelConfig(
+			`${id}/raw/${revision}`,
+			signal,
+			request,
+			MAX_METADATA_BYTES
+		).catch(unavailable);
+		if (source) {
+			snapshot.layout = recipeLayout(source.config, source.native);
+		}
+	}
+	return { date, snapshot };
+}
+
+async function readPrevious<T>(source: BunFile): Promise<Record<string, T>> {
+	return (await source.exists()) ? source.json() : {};
+}
+
+function save<T>(output: BunFile, entries: Map<string, T>) {
+	const ordered = Object.fromEntries([...entries].sort(([a], [b]) => a.localeCompare(b, 'en')));
+	return write(output, `${JSON.stringify(ordered, null, '\t')}\n`);
+}
+
+if (import.meta.main) {
+	const [dates, snapshots] = await Promise.all([
+		readPrevious<string>(RELEASES),
+		readPrevious<RecipeSnapshot>(MEMORY),
+	]);
+	const checkpoints = new Set<string>();
+	for (const models of [MODEL_PAGES, LIVE_VLLM_RECIPES]) {
+		for (const { checkpoint } of models) {
+			checkpoints.add(checkpoint);
+		}
+	}
+	const releases = new Map<string, string>();
+	const memory = new Map<string, RecipeSnapshot>();
+	let layouts = 0;
+	const pending = checkpoints.values();
+	await Promise.all(
+		Array.from({ length: CONCURRENCY }, async () => {
+			for (const checkpoint of pending) {
+				const previous = { date: dates[checkpoint], snapshot: snapshots[checkpoint] };
+				// biome-ignore lint/performance/noAwaitInLoops: Bound concurrent requests to the Hub.
+				const { date, snapshot } = await refreshCheckpoint(checkpoint, previous, fetch);
+				if (date) {
+					releases.set(checkpoint, date);
+				}
+				if (snapshot) {
+					memory.set(checkpoint, snapshot);
+					if (snapshot.layout) {
+						layouts += 1;
+					}
+				}
+			}
+		})
+	);
+	await Promise.all([save(RELEASES, releases), save(MEMORY, memory)]);
+	console.log(
+		`Indexed ${releases.size} release dates, ${memory.size} weight snapshots and ${layouts} cache layouts for ${checkpoints.size} checkpoints.`
+	);
+}

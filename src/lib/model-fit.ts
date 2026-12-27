@@ -1,6 +1,7 @@
 import glm from '@/data/recipes/glm.json';
 import type { FitModel } from '@/lib/fit-models.ts';
 import { MI300X_BARE_METAL_CENTS, MI300X_MINIMUM_HOURS, MI300X_VM_CENTS } from '@/lib/pricing.ts';
+import type { RecipeLayout } from '@/lib/recipe-memory.ts';
 
 const GPU_COUNTS = [1, 2, 4, 8] as const;
 const GPU_GB = 192;
@@ -43,7 +44,7 @@ export interface FitSettings {
 	sequences: number;
 }
 
-export function contextOptions(model: FitModel) {
+export function contextOptions(model: Pick<FitModel, 'maxContext'>) {
 	const options = [
 		512, 1024, 2048, 4096, 8192, 16_384, 32_768, 65_536, 131_072, 262_144, 524_288,
 	];
@@ -82,9 +83,8 @@ function weightGB(model: FitModel, precision: FitSettings['precision']) {
 	return (model.parameters + unquantized) / GB;
 }
 
-function cacheBytesPerRequest(model: FitModel, context: number, gpus: number) {
-	const hybrid = model.checkpoint?.hybrid;
-	const mlaBytesPerTokenPerGpu = model.checkpoint?.mlaBytesPerTokenPerGpu;
+function cacheBytesPerRequest(model: RecipeLayout, context: number, gpus: number) {
+	const { hybrid, linear, mlaBytesPerTokenPerGpu } = model;
 	if (mlaBytesPerTokenPerGpu) {
 		return mlaBytesPerTokenPerGpu * context * gpus;
 	}
@@ -94,26 +94,44 @@ function cacheBytesPerRequest(model: FitModel, context: number, gpus: number) {
 	}
 	// Tensor parallelism replicates KV heads when there are fewer of them than GPUs.
 	const kvHeads = Math.max(model.kvHeads, gpus);
-	return KV_PAIR * BF16_BYTES * model.layers * kvHeads * model.headDim * context;
+	const kv = KV_PAIR * BF16_BYTES * model.layers * kvHeads * model.headDim * context;
+	return kv + (linear?.stateBytesPerRequest ?? 0);
 }
 
-function memoryFor(model: FitModel, settings: FitSettings, gpus: number) {
+type Workload = Pick<FitSettings, 'context' | 'sequences' | 'engine'>;
+
+function memoryFor(model: RecipeLayout, weights: number, settings: Workload, gpus: number) {
 	const cache = (cacheBytesPerRequest(model, settings.context, gpus) * settings.sequences) / GB;
-	const weights = weightGB(model, settings.precision);
 	const capacity = gpus * GPU_GB;
 	const reserve = gpus * ENGINES[settings.engine].reserve;
 	const remaining = capacity - reserve - weights - cache;
 	return { weights, cache, capacity, reserve, remaining, gpus };
 }
 
-function canShard(model: FitModel, count: number) {
-	const hybrid = model.checkpoint?.hybrid;
+function canShard(model: RecipeLayout, count: number) {
+	const recurrent = model.hybrid ?? model.linear;
 	return (
 		model.heads % count === 0 &&
-		(!hybrid || hybrid.stateHeads % count === 0) &&
+		(!recurrent || recurrent.stateHeads % count === 0) &&
 		(model.kvHeads % count === 0 || count % model.kvHeads === 0)
 	);
 }
+
+export function estimateMemory(model: RecipeLayout, weightsGB: number, settings: Workload) {
+	// One GPU is always shard-compatible. Keep the largest compatible layout if none fits.
+	let memory = memoryFor(model, weightsGB, settings, 1);
+	for (const count of GPU_COUNTS) {
+		if (memory.remaining >= 0) {
+			break;
+		}
+		if (count > 1 && canShard(model, count)) {
+			memory = memoryFor(model, weightsGB, settings, count);
+		}
+	}
+	return memory;
+}
+
+export type MemoryEstimate = ReturnType<typeof estimateMemory>;
 
 function sglangArgs(model: FitModel, settings: FitSettings, gpus: number) {
 	const recipe = model.checkpoint?.sglang;
@@ -191,21 +209,18 @@ export function checkModels(port: number) {
 }
 
 export function estimateFit(model: FitModel, settings: FitSettings) {
-	const options = GPU_COUNTS.filter((count) => canShard(model, count)).map((count) =>
-		memoryFor(model, settings, count)
-	);
-	// A single GPU is always a valid layout, even when it has insufficient memory.
-	const fit = options.find((option) => option.remaining >= 0);
-	const memory = fit ?? options.at(-1) ?? memoryFor(model, settings, 1);
+	const layout = model.checkpoint ? { ...model, ...model.checkpoint } : model;
+	const memory = estimateMemory(layout, weightGB(model, settings.precision), settings);
 	const { gpus } = memory;
+	const fits = memory.remaining >= 0;
 	const { name, note, port } = ENGINES[settings.engine];
-	const command = fit ? launchCommand(model, settings, gpus) : '';
+	const command = fits ? launchCommand(model, settings, gpus) : '';
 	return {
 		...memory,
-		title: fit
+		title: fits
 			? { label: 'Memory estimate:', gpus }
 			: { label: 'No single machine fits', gpus: null },
-		...(mi300xRental(fit?.gpus ?? null) ?? {
+		...(mi300xRental(fits ? gpus : null) ?? {
 			rate: '',
 			terms: `Largest compatible layout is ${gpus} × MI300X. Try fewer requests or a shorter context.`,
 		}),
