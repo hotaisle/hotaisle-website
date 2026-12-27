@@ -407,7 +407,7 @@ function ModelChoices({
 	guide?: ModelPage;
 	initial: ReturnType<typeof initialSelection>;
 }) {
-	const { recipe, selection } = initial;
+	const { selection } = initial;
 	return (
 		<div className="flex min-w-0 flex-col">
 			<div
@@ -423,9 +423,6 @@ function ModelChoices({
 					/>
 					Tested first
 				</label>
-				<button className={LINK} id="fit-paste" type="button">
-					Paste a model or recipe URL
-				</button>
 			</div>
 			<div className="relative" id="fit-model-search">
 				<Search
@@ -478,7 +475,6 @@ function ModelChoices({
 				action={MODEL_LOOKUP_PATH}
 				aria-labelledby="fit-label-repo"
 				className="mt-6"
-				hidden={!recipe}
 				id="fit-lookup"
 				method="post"
 			>
@@ -490,7 +486,6 @@ function ModelChoices({
 						autoComplete="off"
 						autoCorrect="off"
 						className={`${FIELD} user-invalid:border-destructive flex-[1_1_12rem]`}
-						defaultValue={recipe && selection}
 						id="fit-repo"
 						maxLength={RECIPE_URL_LIMIT}
 						name="repository"
