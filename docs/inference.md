@@ -20,7 +20,8 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 
 - GLM-5.2 estimates assume tensor parallelism with a compressed BF16 cache on each GPU. Only layers with their own index store FP8 index keys and scales.
 - NemoChonk estimates cover text only, with FP8 sparse attention and index storage per token and recurrent state per request. Runtime unpacking, images and speculative decoding can require additional memory.
-- For supported Qwen models with linear attention, estimates include the KV cache on full-attention layers plus convolution history and recurrent state on linear layers. Include `"supportsLinear": true` alongside `"supportsCheckpoints": true` for these lookups.
+- For supported Qwen and Nemotron-H models, estimates include BF16 keys and values on attention layers, plus BF16 convolution history and FP32 recurrent state per request. LFM2 uses convolution history without a recurrent matrix. Include `"supportsLinear": true` alongside `"supportsCheckpoints": true` for these lookups.
+- Gemma, Laguna and Mellum estimates cap sliding layers at their window size and keep the full context for global layers. Shared layers reuse existing keys and values. Engines can allocate additional pages or reserve larger pools. Include `"supportsWindow": true` for windowed recipes and model lookups, alongside `"supportsCheckpoints": true` for models.
 - DeepSeek V3 and compatible decoders keep a compressed BF16 cache on each GPU. Include `"supportsMla": true` alongside `"supportsCheckpoints": true` for these lookups.
 
 ## Serving recipes
@@ -70,7 +71,7 @@ We verified text generation, image understanding and retrieval from a 7,964-toke
 
 For [Hy4.1-flash throughput](https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16#what-we-tested), we used shorter text prompts of 38–40 tokens and generated 128 tokens per request. Across three warm runs on the VM, median throughput was **41.13 output tokens/s** for one request and **130.40 output tokens/s** for four concurrent requests combined.
 
-Review the commands before running them. Recipes imported directly from vLLM don’t include cloud-init files. Run `bun run generate:vllm` to refresh the available models, release dates and Hugging Face memory data.
+Review the commands before running them. Recipes imported directly from vLLM don’t include cloud-init files. Run `bun run generate:vllm` to refresh the available models, release dates and Hugging Face memory data. After adding support for a cache layout, run `bun run scripts/generate_model_releases.ts --rebuild-layouts` to re-evaluate unchanged revisions, including pinned checkpoints.
 
 Allow several minutes for the first response, even after `/v1/models` lists the checkpoint. On [Qwen3 Coder 30B A3B](https://hotaisle.xyz/will-it-fit/qwen3-coder-30b-a3b-instruct?model=sglang-qwen3-coder-30b-a3b-instruct), SGLang took 274 seconds to compile a ROCm kernel. A 180-second client timeout expired. The same recipe completed with a 600-second timeout.
 

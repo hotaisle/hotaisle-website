@@ -41,6 +41,39 @@ describe('Recipe memory refresh', () => {
 		expect(snapshot).toEqual({ revision: pin, weightBytes: 10_000_000_000 });
 	});
 
+	test.each([
+		{ id: 'openai/gpt-oss-20b', revision: revisions['openai/gpt-oss-20b'] },
+		{ id: ID, revision: SHA },
+	])(
+		'rebuilds an unchanged $id layout without losing it on a Hub outage',
+		async ({ id, revision }) => {
+			const previous = {
+				date: '2025-08-01',
+				snapshot: { revision, weightBytes: WEIGHTS.safetensors.totalFileSize },
+			};
+			const request: HubFetch = (url) =>
+				Promise.resolve(
+					Response.json(
+						url.includes('/raw/') ? CONFIG : { ...META, id, sha: revision, ...WEIGHTS }
+					)
+				);
+			expect(await refreshCheckpoint(id, previous, request)).toEqual(previous);
+			const rebuilt = await refreshCheckpoint(id, previous, request, true);
+			expect(rebuilt.snapshot?.layout).toEqual({
+				heads: 32,
+				kvHeads: 8,
+				headDim: 128,
+				layers: 28,
+				maxContext: 8192,
+			});
+			const gated: HubFetch = (url, options) =>
+				url.includes('/raw/')
+					? Promise.resolve(new Response(null, { status: 403 }))
+					: request(url, options);
+			expect(await refreshCheckpoint(id, rebuilt, gated, true)).toEqual(rebuilt);
+		}
+	);
+
 	test('drops stale weights when a new pin cannot be verified', async () => {
 		const id = 'openai/gpt-oss-20b';
 		const date = '2025-08-01';
@@ -109,6 +142,8 @@ describe('Recipe memory refresh', () => {
 		const other = { ...last, rfilename: 'decoder-Q8-00002-of-00002.gguf' };
 		const { snapshot } = await refreshCheckpoint(ID, {}, listing([first, last]));
 		expect(snapshot).toEqual({ revision: SHA, weightBytes: 579 });
+		const rebuilt = await refreshCheckpoint(ID, { snapshot }, listing([first, last]), true);
+		expect(rebuilt.snapshot).toEqual(snapshot);
 		expect((await refreshCheckpoint(ID, {}, listing([first, other]))).snapshot).toBeUndefined();
 	});
 });
