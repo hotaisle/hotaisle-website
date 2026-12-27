@@ -628,7 +628,8 @@ export function ModelFit({
 	const initial = initialSelection(guide);
 	const { fit, model, summary } = initial;
 	const checkpoint = guide?.checkpoint ?? DEFAULT_MODEL.id;
-	const directoryHref = standalone && !guide ? '#models' : '/will-it-fit#models';
+	const hasModelDirectory = standalone && !guide;
+	const directoryHref = hasModelDirectory ? '#models' : '/will-it-fit#models';
 	return (
 		<section className="scroll-mt-20" id="will-it-fit">
 			<InlineCopyTemplate />
@@ -867,12 +868,18 @@ export function ModelFit({
 							</div>
 						</div>
 					</div>
-					<div className="mt-6 flex flex-col justify-between gap-3 md:flex-row">
-						<AppLink className={ACTION_BUTTON} href={directoryHref}>
-							Show all of the Will it Fit models
-							<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
-						</AppLink>
-						<AppLink className={ACTION_BUTTON} href={demoPath(model?.id)} id="fit-demo">
+					<div className="mt-6 flex flex-col gap-3 md:flex-row">
+						{hasModelDirectory ? null : (
+							<AppLink className={ACTION_BUTTON} href={directoryHref}>
+								Show all of the Will it Fit models
+								<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
+							</AppLink>
+						)}
+						<AppLink
+							className={`${ACTION_BUTTON} md:ml-auto`}
+							href={demoPath(model?.id)}
+							id="fit-demo"
+						>
 							Run a demo with Hot Aisle
 							<ArrowRight aria-hidden="true" className="shrink-0" size={18} />
 						</AppLink>
