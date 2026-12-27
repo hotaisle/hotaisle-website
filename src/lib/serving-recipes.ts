@@ -16,7 +16,7 @@ export const DEEPSEEK_TEMPLATE = `${TEMPLATE_ROOT}/deepseek-r1-fp8-sglang`;
 export const WORLDFLOW_MODEL = 'TianxingWu/WorldFlow';
 export const WORLDFLOW_TEMPLATE = `${TEMPLATE_ROOT}/worldflow-bf16`;
 export const WORLDFLOW_REPO = 'https://github.com/KlingAIResearch/WorldFlow';
-export const WORLDFLOW_POSTER = '/assets/will-it-fit/worldflow.webp';
+export const WORLDFLOW_POSTER = '/assets/will-it-fit/worldflow.webp?v=d6abd6f79220';
 export const WORLDFLOW_START =
 	'The VM renders a sample on boot. Follow setup over SSH with `sudo journalctl -fu worldflow-setup`. When it finishes, the video is at `/opt/worldflow/outputs/demo/rgb.mp4`.';
 const TEMPLATES = [

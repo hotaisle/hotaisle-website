@@ -420,7 +420,7 @@ function RecipeGuidance({ recipe }: { recipe?: ServingRecipe }) {
 					playsInline
 					poster={worldflow ? WORLDFLOW_POSTER : undefined}
 					preload="none"
-					src="/assets/will-it-fit/worldflow.mp4"
+					src="/assets/will-it-fit/worldflow.mp4?v=60e34ec92a62"
 					width={768}
 				/>
 				<figcaption className="text-muted-foreground mt-2 text-sm" id="fit-sample-caption">

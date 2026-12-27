@@ -37,7 +37,7 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 			source: WORLDFLOW_TEMPLATE,
 			tested: true,
 			trustRemoteCode: false,
-			note: 'One MI300X on a bare-metal server rendered this clip in 5 minutes 26 seconds with BF16 weights. That includes model loading, not the image build or downloads. The highest GPU memory reading we sampled was 49.7 GiB, not a measured peak.',
+			note: 'One MI300X on a bare-metal server rendered this clip in 3 minutes 23 seconds with BF16 weights, ROCm 10.2.0 and PyTorch 2.15.0. That includes model loading, not the image build or downloads. The highest GPU memory reading we sampled was 50.6 GiB, not a measured peak.',
 			commands: [
 				`sudo /opt/worldflow/worldflow --output coast --seed 42 \\
   --prompt 'Waves roll onto a black sand beach at sunset. The camera tracks along the shoreline as white foam retreats over smooth pebbles. In the distance, sea stacks cast long shadows across the wet sand.'`,
