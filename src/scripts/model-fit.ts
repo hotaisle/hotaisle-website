@@ -64,7 +64,7 @@ import { renderInstruction } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 import { element } from '@/scripts/fit-element.ts';
 import { initializeModelDirectory } from '@/scripts/model-directory.ts';
-import { setupModelSearch } from '@/scripts/model-picker.ts';
+import { setupModelSearch, testedDate } from '@/scripts/model-picker.ts';
 import { clearSglangParams, setupSglangPlayground } from '@/scripts/sglang-playground.ts';
 
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
@@ -772,6 +772,17 @@ function renderRecipeStatus(doc: Document, recipe?: ServingRecipe) {
 	const tested = element(doc, 'tested');
 	tested.textContent = testStatus(recipe);
 	tested.hidden = !recipe?.testedVersion;
+	const date = element<HTMLTimeElement>(doc, 'tested-date');
+	if (tested.getAttribute('aria-expanded') === 'true') {
+		date.hidePopover();
+	}
+	if (recipe?.testedAt) {
+		date.dateTime = recipe.testedAt;
+		date.textContent = testedDate(recipe.testedAt);
+	} else {
+		date.removeAttribute('datetime');
+		date.textContent = '';
+	}
 	const change = element(doc, 'launch-change');
 	change.textContent = launchChange(recipe);
 	change.hidden = !change.textContent;
@@ -949,6 +960,11 @@ export function initializeModelFit(doc: Document) {
 	});
 	context.value = String(DEFAULT_CONTEXT);
 	const updateOptions = setupModelOptions(doc);
+	for (const badge of doc.querySelectorAll<HTMLElement>('.fit-tested[data-tested-at]')) {
+		if (badge.dataset.testedAt) {
+			badge.title = testedDate(badge.dataset.testedAt);
+		}
+	}
 	const triggers = calculator.querySelectorAll<HTMLButtonElement>('button[popovertarget]');
 	for (const trigger of triggers) {
 		const hint = doc.querySelector<HTMLElement>(`#${trigger.getAttribute('popovertarget')}`);

@@ -10,13 +10,19 @@ import { TOOL_LABELS } from '@/lib/fit-tools.ts';
 import { element } from '@/scripts/fit-element.ts';
 
 const ANNOUNCE_DELAY = 250;
+const LOCAL_DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 const optionId = (choice: ModelChoice) => `fit-option-${choice.id}`;
+
+export function testedDate(utc: string) {
+	return `Tested on ${LOCAL_DATE.format(Date.parse(utc))}`;
+}
 
 function appendBadge(detail: HTMLElement, className: string, text: string) {
 	const badge = detail.ownerDocument.createElement('strong');
 	badge.className = className;
 	badge.textContent = text;
 	detail.append(' ', badge);
+	return badge;
 }
 
 function createOption(list: HTMLElement, choice: ModelChoice, select: () => void) {
@@ -28,8 +34,9 @@ function createOption(list: HTMLElement, choice: ModelChoice, select: () => void
 	const detail = doc.createElement('span');
 	const [publisher] = choice.checkpoint.split('/');
 	detail.textContent = `${publisher} · ${choice.detail}`;
-	if (choice.testedVersion) {
-		appendBadge(detail, 'fit-tested', `Tested: ${choice.testedVersion}`);
+	if (choice.testedVersion && choice.testedAt) {
+		const badge = appendBadge(detail, 'fit-tested', `Tested: ${choice.testedVersion}`);
+		badge.title = testedDate(choice.testedAt);
 	}
 	if (choice.tools) {
 		appendBadge(detail, 'fit-tools', TOOL_LABELS[choice.tools]);

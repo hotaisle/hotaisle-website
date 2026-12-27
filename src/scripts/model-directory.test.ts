@@ -20,6 +20,7 @@ function guide(name: string, tested = false): ModelDirectoryEntry {
 				detail: 'SGLang',
 				id: `sglang-${name}`,
 				label: name,
+				testedAt: tested ? '2026-12-27T05:28:54Z' : undefined,
 				testedVersion: tested ? '0.5.22' : undefined,
 				value: `https://docs.sglang.io/${name}`,
 			},
@@ -125,6 +126,12 @@ describe('MI300X model directory', () => {
 			const [vllm, sglang] = choices('zai-org/GLM-5.4-FP8');
 			expect(vllm.textContent).toContain('Tested: 0.34.1rc1.dev316+gd2bc78fe4 (patched)');
 			expect(sglang.textContent).toContain('Tested: 1.0.1.dev20261223 (patched)');
+			expect(vllm.querySelector('.fit-tested')?.getAttribute('data-tested-at')).toBe(
+				'2026-12-27T08:20:28Z'
+			);
+			expect(sglang.querySelector('.fit-tested')?.getAttribute('data-tested-at')).toBe(
+				'2026-12-27T07:45:41Z'
+			);
 			expect(doc.querySelector('[data-checkpoint="GensPI/Vidu-S3"]')).toBeNull();
 			const [estimate, cookbook] = choices('meta-llama/Llama-3.3-70B-Instruct');
 			expect(estimate.textContent).toContain('Tool calling with omp');

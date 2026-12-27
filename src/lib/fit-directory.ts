@@ -29,6 +29,7 @@ export interface ModelChoice {
 	id: string;
 	label: string;
 	live?: boolean;
+	testedAt?: string;
 	testedVersion?: string;
 	tools?: ToolCalling;
 	value: string;
@@ -63,6 +64,7 @@ function buildDirectory() {
 				detail,
 				id: fitSelectionId(selection),
 				label: SGLANG_LABELS.get(selection) ?? name,
+				testedAt: recipe.testedAt,
 				testedVersion: recipe.testedVersion,
 				tools: recipeTools(recipe),
 				value: selection,

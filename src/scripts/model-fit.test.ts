@@ -1182,6 +1182,13 @@ describe('Will it fit? model search', () => {
 			const [optimized, standard] = list.querySelectorAll('[role="option"]:not([hidden])');
 			expect(optimized.id).toBe('fit-option-sglang-deepseek-r1-0528-aiter');
 			expect(optimized.textContent).toContain('Tested: 17c0bb6bf (patched)');
+			const date = new Date('2026-12-27T02:59:12Z').toLocaleDateString(undefined, {
+				dateStyle: 'long',
+			});
+			expect(optimized.querySelector('.fit-tested')?.getAttribute('title')).toBe(
+				`Tested on ${date}`
+			);
+			expect(standard.querySelector('.fit-tested')).toBeNull();
 			expect(standard.id).toBe('fit-option-sglang-deepseek-r1-0528');
 			expect(standard.hasAttribute('data-family-start')).toBe(false);
 			sort.focus();
@@ -2806,11 +2813,22 @@ describe('MI300X cookbook-specific settings', () => {
 			expect(field('benchmark').hidden).toBe(true);
 			expect(field('tested').textContent).toBe('');
 			expect(field('benchmark-build').textContent).toBe('');
+			const date = field('tested-date');
+			expect(date.hasAttribute('datetime')).toBe(false);
+			expect(date.textContent).toBe('');
 			expect(field('cloud-init').hidden).toBe(true);
 			field('low-latency').click();
 			expect(field('serve').textContent).toContain('--cuda-graph-max-bs-decode 128');
 			expect(field('benchmark').hidden).toBe(false);
 			expect(field('tested').textContent).toContain('SGLang 17c0bb6bf (patched)');
+			expect(date.getAttribute('datetime')).toBe('2026-12-27T02:59:12Z');
+			expect(field('tested').getAttribute('aria-describedby')).toBe(date.id);
+			expect(date.textContent).toBe(
+				`Tested on ${new Date('2026-12-27T02:59:12Z').toLocaleDateString(undefined, { dateStyle: 'long' })}`
+			);
+			field('high-throughput').click();
+			expect(date.hasAttribute('datetime')).toBe(false);
+			expect(date.textContent).toBe('');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -3173,6 +3191,7 @@ describe('Measured single-MI300X VM recipes', () => {
 		'Qwen2.5-VL#modelsize=32b&quantization=bf16',
 	])('does not transfer measurements to %s', async (variant) => {
 		const recipe = await loadCookbookRecipe(`${COOKBOOK}Qwen/${variant}`);
+		expect(recipe.testedAt).toBeUndefined();
 		expect(recipe.testedVersion).toBeUndefined();
 		expect(recipe.benchmark).toBeUndefined();
 	});
@@ -3562,6 +3581,7 @@ describe('MI300X vLLM recipes', () => {
 							argv: ['vllm', 'serve', model],
 							setup: 'untrusted script',
 							tested: true,
+							testedAt: '2026-12-27T05:13:25Z',
 							testedVersion: '0.35.0',
 							launchVersion: '0.35.0',
 							benchmark: {
@@ -3574,6 +3594,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(response.status).toBe(200);
 			const { recipe } = (await response.json()) as { recipe: ServingRecipe };
 			expect(recipe.example).toBeUndefined();
+			expect(recipe.testedAt).toBeUndefined();
 			expect(recipe.testedVersion).toBeUndefined();
 			expect(recipe.benchmark).toBeUndefined();
 			expect(recipe.commands[0]).toContain('--entrypoint vllm ');

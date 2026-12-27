@@ -392,7 +392,11 @@ function GuideConfigurations({ guide }: { guide: ModelPage }) {
 			selection,
 			`${name} recipe`,
 			`${name.replaceAll(' ', '-')}-option`,
-			{ testedVersion: recipe.testedVersion, tools: recipeTools(recipe) },
+			{
+				testedAt: recipe.testedAt,
+				testedVersion: recipe.testedVersion,
+				tools: recipeTools(recipe),
+			},
 		]);
 	}
 	return options.length > 1 ? <ChoiceGroup name="configuration" options={options} /> : null;
@@ -1212,13 +1216,25 @@ export function ModelFit({
 										{summary.terms}
 									</p>
 									<div className="flex flex-wrap gap-x-2">
-										<strong
-											className="fit-tested mt-2"
+										<button
+											aria-describedby="fit-tested-date"
+											aria-expanded="false"
+											className="fit-tested mt-2 cursor-help [interest-delay:var(--interest-delay)]"
 											hidden={!initial.recipe?.testedVersion}
 											id="fit-tested"
+											{...{ interestfor: 'fit-tested-date' }}
+											popoverTarget="fit-tested-date"
+											popoverTargetAction="show"
+											type="button"
 										>
 											{testStatus(initial.recipe)}
-										</strong>
+										</button>
+										<time
+											dateTime={initial.recipe?.testedAt}
+											id="fit-tested-date"
+											popover="hint"
+											role="tooltip"
+										/>
 										<strong
 											className="fit-tools mt-2"
 											hidden={!tools}
