@@ -42,6 +42,58 @@
 		"suffix": ["--watchdog-timeout 1200"]
 	},
 	"recipes": {
+		"GLM/GLM-5.4": {
+			"label": "GLM-5.4 FP8",
+			"section": "deployment",
+			"checkpoint": "zai-org/GLM-5.4-FP8",
+			"gpus": 8,
+			"spx": true,
+			"options": { "hw": "mi300x", "quant": "fp8" },
+			"launchVersion": "1.0.1.dev20261223 (patched)",
+			"benchmark": {
+				"testedVersion": "1.0.1.dev20261223 (patched)",
+				"bareMetal": true,
+				"outputTokensPerSecond": {
+					"1": 36.64,
+					"16": 352.32,
+					"64": 693.75
+				}
+			},
+			"note": "We tested text generation, retrieval and tool calling on eight MI300X GPUs in SPX mode. The command combines SGLang’s GLM-5.4 code with MI300X kernels, corrects FP8 weight loading and uses separate attention banks to fit MI300X shared memory. Allow 757 GB for the weights plus room for the Docker images. Set HF_CACHE to a large directory to reuse the weights with vLLM.",
+			"image": "lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a",
+			"container": {
+				"hostIpc": true,
+				"build": {
+					"source": "lmsysorg/sglang-rocm@sha256:bb46c284a6ae7d749b6e0e8df9220bd259dc9e4ad336e87d9114cc2d82ded40e",
+					"steps": [
+						"COPY --from=upstream /sgl-workspace/sglang/python/sglang /opt/glm54/sglang",
+						"ENV PYTHONPATH=/opt/glm54",
+						"RUN sed -i 's/return config.model_type == \"glm5_next_text\"$/return config.model_type in (\"glm5_next_text\", \"glm_loop\", \"glm_loop_text\")/' /opt/glm54/sglang/srt/models/deepseek_v2.py",
+						"RUN sed -i 's/if _is_fp8_fnuz and not is_ue8m0_uint8:/if _is_fp8_fnuz and w.dtype == torch.float8_e4m3fn and not is_ue8m0_uint8:/' /opt/glm54/sglang/srt/models/deepseek_common/deepseek_weight_loader.py",
+						"RUN sed -i 's/^TRITON_DUAL_BANK_FUSED_MAX_ROWS = 8$/TRITON_DUAL_BANK_FUSED_MAX_ROWS = 0/' /opt/glm54/sglang/srt/layers/attention/dsa/dsa_loop_hip.py"
+					]
+				}
+			},
+			"env": [
+				"SGLANG_USE_AITER=1",
+				"SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK=1",
+				"AITER_ONLINE_TUNE=0"
+			],
+			"flags": [
+				"--tp 8",
+				"--context-length 8192",
+				"--max-running-requests 64",
+				"--attention-backend dsa",
+				"--dsa-prefill-backend triton",
+				"--dsa-decode-backend triton",
+				"--reasoning-parser glm45",
+				"--tool-call-parser glm47",
+				"--watchdog-timeout 1800",
+				"--cuda-graph-backend-prefill disabled",
+				"--cuda-graph-backend-decode full",
+				"--cuda-graph-bs-decode 1 2 4 8 16 32 64"
+			]
+		},
 		"GLM/GLM-5.3-Flash": {
 			"label": "GLM-5.3-Flash",
 			"section": "mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex",
@@ -169,6 +221,7 @@
 			"flags": ["--tp 8"]
 		},
 		"DeepSeek/DeepSeek-V4": {
+			"rocm72": true,
 			"label": "DeepSeek V4 Flash FP8",
 			"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
 			"gpus": 8,
@@ -286,6 +339,16 @@
 				{
 					"options": { "quantization": "fp8" },
 					"checkpoint": "Qwen/Qwen3-Coder-Next-FP8",
+					"benchmark": {
+						"testedVersion": "0.5.22",
+						"toolcall": "enabled",
+						"bareMetal": false,
+						"outputTokensPerSecond": {
+							"1": 154.02,
+							"16": 1248.73,
+							"64": 2290.01
+						}
+					},
 					"gpus": 1,
 					"flags": ["--tp 1"]
 				}
@@ -328,6 +391,16 @@
 						"quantization": "bf16"
 					},
 					"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+					"benchmark": {
+						"testedVersion": "0.5.22",
+						"toolcall": "disabled",
+						"bareMetal": false,
+						"outputTokensPerSecond": {
+							"1": 75.83,
+							"16": 1028.98,
+							"64": 2119.98
+						}
+					},
 					"gpus": 1,
 					"flags": ["--tp 1"]
 				},
@@ -378,6 +451,15 @@
 						"quantization": "bf16"
 					},
 					"checkpoint": "Qwen/Qwen2.5-VL-7B-Instruct",
+					"benchmark": {
+						"testedVersion": "0.5.22",
+						"bareMetal": false,
+						"outputTokensPerSecond": {
+							"1": 177.83,
+							"16": 2016.21,
+							"64": 4047.07
+						}
+					},
 					"gpus": 1,
 					"flags": ["--tp 1"]
 				},
@@ -387,6 +469,15 @@
 						"quantization": "bf16"
 					},
 					"checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+					"benchmark": {
+						"testedVersion": "0.5.22",
+						"bareMetal": false,
+						"outputTokensPerSecond": {
+							"1": 253.16,
+							"16": 2994.76,
+							"64": 6629.15
+						}
+					},
 					"gpus": 1,
 					"flags": ["--tp 1"]
 				}
@@ -455,6 +546,7 @@
 			]
 		},
 		"Qwen/Qwen3.8": {
+			"rocm72": true,
 			"label": "Qwen3.8 2.4T · two machines",
 			"checkpoint": "Qwen/Qwen3.8-2.4T-A95B-FP8",
 			"gpus": 16,

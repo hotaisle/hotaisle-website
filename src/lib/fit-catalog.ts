@@ -18,6 +18,7 @@ import { fitExample } from '@/worker/fit-examples.ts';
 import { loadSglangRecipe } from '@/worker/sglang-recipes.ts';
 
 const SLUG_SEPARATOR = /[^a-z0-9]+/gu;
+const selectionIds = new Map<string, string>();
 
 interface ModelEntry {
 	checkpoint: string;
@@ -48,7 +49,12 @@ function collectModels() {
 		entry(preset.id).preset = preset;
 	}
 	for (const [id, config] of Object.entries(vllm.recipes)) {
-		addExample(id, vllmExample(id, config).url);
+		const { url } = vllmExample(id, config);
+		addExample(id, url);
+		// Keep shared links working when a live configuration gets a pinned command.
+		if ('selectionId' in config) {
+			selectionIds.set(url, config.selectionId);
+		}
 	}
 	for (const { id, url } of SGLANG_EXAMPLES) {
 		const page = new URL(url);
@@ -71,12 +77,13 @@ function modelPage({ checkpoint, preset, recipes }: ModelEntry) {
 	const estimate = preset && estimateFit(preset, DEFAULT_FIT_SETTINGS);
 	const configurations = recipes.map(({ recipe }) => {
 		const engine = recipeName(recipe);
-		const { gpus, tested } = recipe;
-		return gpus ? `${engine} (${tested ? 'tested on ' : ''}${gpus} × MI300X)` : engine;
+		const { gpus, testedVersion } = recipe;
+		const status = testedVersion ? `tested with ${testedVersion} on ` : '';
+		return gpus ? `${engine} (${status}${gpus} × MI300X)` : engine;
 	});
-	let description = `Run ${checkpoint} with ${configurations.join(' or ')} on Hot Aisle. Copy the launch and verification commands.`;
+	let description = `Run ${checkpoint} with ${configurations.join(' or ')} on Hot Aisle. Check GPU pricing and copy the launch and verification commands.`;
 	if (estimate) {
-		description = `Estimate GPU memory for ${checkpoint} on AMD MI300X. Compare BF16 and FP8 and get vLLM or SGLang launch commands.`;
+		description = `Estimate GPU memory and hourly cost for ${checkpoint} on AMD MI300X. Compare BF16 and FP8 and get vLLM or SGLang launch commands.`;
 	} else if (checkpoint === WORLDFLOW_MODEL) {
 		description = `Generate video from text with ${checkpoint} on one AMD MI300X. Watch the five-second sample, review the tested PyTorch setup and download cloud-init.`;
 	}
@@ -98,14 +105,15 @@ export const MODEL_PAGES = Array.from(collectModels(), modelPage).sort((a, b) =>
 export type ModelPage = (typeof MODEL_PAGES)[number];
 
 // Preserve existing links when adding another configuration for the same engine.
-const selectionIds = new Map<string, string>();
 for (const { checkpoint, slug, estimate, recipes } of MODEL_PAGES) {
 	if (estimate) {
 		selectionIds.set(checkpoint, slug);
 	}
 	for (const { selection, recipe } of recipes) {
-		const suffix = recipe.variant ? `-${recipe.variant.toLowerCase()}` : '';
-		selectionIds.set(selection, `${recipe.engine.toLowerCase()}-${slug}${suffix}`);
+		if (!selectionIds.has(selection)) {
+			const suffix = recipe.variant ? `-${recipe.variant.toLowerCase()}` : '';
+			selectionIds.set(selection, `${recipe.engine.toLowerCase()}-${slug}${suffix}`);
+		}
 	}
 }
 

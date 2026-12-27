@@ -6,6 +6,7 @@ export const MODEL_CACHE = `-v "\${HF_CACHE:-hotaisle-models}:/models" -e HF_HOM
 export const LINE = ' \\\n  ';
 
 export interface ContainerOptions {
+	build?: { source: string; steps: string[] };
 	hostIpc: boolean;
 	setup?: string;
 }
@@ -35,7 +36,7 @@ export function pinnedImage(image: string) {
 	return image;
 }
 
-// Only distributed ranks need host networking. They bind their API to loopback.
+// Distributed ranks and disaggregated workers need host networking.
 export function dockerRun(port: number | null, hostIpc = false) {
 	const network = port === null ? '--network host' : `-p 127.0.0.1:${port}:${port}`;
 	const memory = hostIpc ? '--ipc host --ulimit memlock=-1:-1' : '--shm-size=16g';
@@ -53,11 +54,26 @@ export function dockerPrefix(
 	program: 'python3' | 'vllm',
 	options?: ContainerOptions
 ) {
+	const build = options?.build;
+	const target = build ? '"$image"' : image;
 	const entrypoint = options?.setup
-		? `--entrypoint python3 ${image}${LINE}-c ${singleQuote(options.setup)}${LINE}${program}`
-		: `--entrypoint ${program} ${image}`;
+		? `--entrypoint python3 ${target}${LINE}-c ${singleQuote(options.setup)}${LINE}${program}`
+		: `--entrypoint ${program} ${target}`;
 	const docker = dockerRun(port, options?.hostIpc);
-	// The patched checkpoints need hundreds of GB outside the disposable container.
-	const run = options?.setup ? `${docker}${LINE}${MODEL_CACHE}` : docker;
-	return [run, ...env, entrypoint].join(LINE);
+	// Keep large checkpoints outside the disposable container, shared between engines.
+	const run = options ? `${docker}${LINE}${MODEL_CACHE}` : docker;
+	const launch = [run, ...env, entrypoint].join(LINE);
+	if (!build) {
+		return launch;
+	}
+	// Capture the built image ID rather than running a mutable local tag.
+	return [
+		"image=$(docker build --network=none --quiet - <<'DOCKERFILE'",
+		`FROM ${pinnedImage(build.source)} AS upstream`,
+		`FROM ${image}`,
+		...build.steps,
+		'DOCKERFILE',
+		') &&',
+		launch,
+	].join('\n');
 }

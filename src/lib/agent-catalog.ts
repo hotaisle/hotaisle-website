@@ -21,7 +21,12 @@ import {
 	MAX_SEQUENCES,
 	parseSettings,
 } from '@/lib/model-fit.ts';
-import { recipeRuntime, WORLDFLOW_MODEL } from '@/lib/serving-recipes.ts';
+import {
+	launchChange,
+	measuredMemory,
+	recipeRuntime,
+	WORLDFLOW_MODEL,
+} from '@/lib/serving-recipes.ts';
 import { pinnedRevision } from '@/worker/recipe-commands.ts';
 
 const GPU = 'AMD MI300X';
@@ -45,7 +50,9 @@ function recipeInfo({ recipe, selection }: RecipeChoice) {
 		engine: recipe.engine.toLowerCase(),
 		...(recipe.task && { task: recipe.task }),
 		...(recipe.variant && { variant: recipe.variant }),
-		tested: !!recipe.tested,
+		...(recipe.launchVersion && { launchVersion: recipe.launchVersion }),
+		tested: !!recipe.testedVersion,
+		...(recipe.testedVersion && { testedVersion: recipe.testedVersion }),
 		calculatorUrl: calculatorUrl(selection),
 	};
 }
@@ -66,8 +73,8 @@ const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes, url }) => {
 		if (recipe.variant) {
 			searchText += ` ${recipe.variant}`;
 		}
-		if (recipe.tested) {
-			searchText += ' tested';
+		if (recipe.testedVersion) {
+			searchText += ` tested ${recipe.testedVersion}`;
 		}
 	}
 	return {
@@ -178,6 +185,10 @@ function recipeSetup({ recipe }: RecipeChoice, gated: boolean) {
 function recipeDetails(choice: RecipeChoice, gated: boolean) {
 	const { commands, gpus, note, source, trustRemoteCode } = choice.recipe;
 	const warnings = gated ? [GATED] : [];
+	const change = launchChange(choice.recipe);
+	if (change) {
+		warnings.push(change);
+	}
 	if (trustRemoteCode) {
 		warnings.push(REMOTE_CODE);
 	}
@@ -188,6 +199,10 @@ function recipeDetails(choice: RecipeChoice, gated: boolean) {
 	}
 	if (note) {
 		warnings.push(inlineCode(note, () => 'the check in the model guide').join(''));
+	}
+	const measured = measuredMemory(choice.recipe);
+	if (measured) {
+		warnings.push(measured);
 	}
 	return { ...recipeInfo(choice), sourceUrl: source, gpus, trustRemoteCode, warnings };
 }

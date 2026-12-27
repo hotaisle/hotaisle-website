@@ -56,6 +56,8 @@ describe('Agent model catalog', () => {
 			engine: 'sglang',
 			variant: 'AITER',
 			tested: true,
+			testedVersion: '17c0bb6bf (patched)',
+			launchVersion: '17c0bb6bf (patched)',
 			calculatorUrl: `${calculatorUrl}-aiter`,
 		};
 		const { models } = searchModels('DeepSeek AITER', 0);
@@ -79,6 +81,22 @@ describe('Agent model catalog', () => {
 			],
 		});
 		expect(JSON.stringify(result)).not.toContain('docker run');
+	});
+
+	test.each([
+		['openai/gpt-oss-20b', 'vllm', '0.35.0'],
+		['Qwen/Qwen2.5-VL-7B-Instruct', 'sglang', '0.5.22'],
+	] as const)('distinguishes the measured and current builds of %s', (model, engine, version) => {
+		const { models } = searchModels(`tested ${model} ${version}`, 0);
+		const result = getRecipe(model, engine);
+		const evidence = { engine, tested: true, testedVersion: version };
+		expect(models).toMatchObject([{ checkpoint: model, recipes: [evidence] }]);
+		expect(result).toMatchObject(evidence);
+		expect(result.launchVersion).toBeString();
+		expect(result.launchVersion).not.toBe(version);
+		expect(result.warnings).toEqual(
+			expect.arrayContaining([expect.stringContaining(String(result.launchVersion))])
+		);
 	});
 
 	test('links the Qwen3 BF16 recipe to its own automatic boot configuration', async () => {

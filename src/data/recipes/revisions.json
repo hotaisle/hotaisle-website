@@ -3,8 +3,11 @@
 	"deepseek-ai/DeepSeek-OCR": "9f30c71f441d010e5429c532364a86705536c53a",
 	"deepseek-ai/DeepSeek-R1-0528": "4236a6af538feda4548eca9ab308586007567f52",
 	"deepseek-ai/DeepSeek-V4.1-Flash-1017": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+	"deepseek-ai/DeepSeek-V4.1-Flash-1214": "1589ebaad349c28fa53ee02584ff0b48c1728522",
 	"inclusionAI/Ling-3.1-flash": "c252f7838ab7192c982ec503f3a32b32bad0bd1f",
+	"inclusionAI/Ling-3.3-flash": "dc830a57e4d00d675978946b7a48f33115a6af6c",
 	"JetBrains/Mellum2-12B-A2.5B-Instruct": "273d9c1c6882ac8e1562e5b7e043857d35a787b6",
+	"PrimeIntellect/INTELLECT-4": "77108025f8f549cb7a31a0d344ad4ce10ad46812",
 	"LiquidAI/LFM3-1.7B": "f72dfe953f534820b0cbbbff63b003fd2d43ced5",
 	"LiquidAI/LFM3-VL-2B": "f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e",
 	"MiniMaxAI/MiniMax-M2.5": "36f171c15db66576b4b40a4011eb77fe9ac770c2",
@@ -38,5 +41,6 @@
 	"zai-org/GLM-5.1-FP8": "f396cf805182f4ca10fa675e1a99815b3ca384db",
 	"zai-org/GLM-5.2-FP8": "f33c6dc501ee5a2c7e35155653b1b1abbc320951",
 	"zai-org/GLM-5.3": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
-	"zai-org/GLM-5.3-Flash": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+	"zai-org/GLM-5.3-Flash": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+	"zai-org/GLM-5.4-FP8": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd"
 }
