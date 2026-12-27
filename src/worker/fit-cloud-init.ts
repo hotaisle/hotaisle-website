@@ -1,17 +1,22 @@
 import images from '@/data/recipes/images.json';
-// Verbatim cloud-init-templates@764cc42/worldflow-bf16/worldflow.yaml, not a model server.
+// Verbatim cloud-init-templates@baa1a2e/worldflow-bf16/worldflow.yaml, not a model server.
 import worldflow from '@/data/recipes/worldflow.yaml?raw';
 import { CONTAINER_RUNTIME_SETUP } from '@/lib/container-runtime.ts';
 import { cloudInitScript } from '@/lib/demo-cloud-init.ts';
-import { REMOTE_CODE_START } from '@/lib/fit-cloud-init.ts';
+import { REMOTE_CODE_START, supportsCloudInit } from '@/lib/fit-cloud-init.ts';
 import { presetModel } from '@/lib/fit-models.ts';
+import { AUTO_TOOLS, TOOL_PARSER, toolParsers } from '@/lib/fit-tools.ts';
 import { plainText } from '@/lib/inline-code.ts';
 import { ENGINES, estimateFit, parseSettings } from '@/lib/model-fit.ts';
+import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { WORLDFLOW_MODEL } from '@/lib/serving-recipes.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
 import { dockerRun, LINE, MODEL_CACHE, pinnedImage } from '@/worker/recipe-commands.ts';
 
 const START = 'hotaisle-fit';
+const INSTALL_OMP = 'hotaisle-install-omp';
+const REASONING_PARSER = '--reasoning-parser';
+const OMP_RELEASES = 'https://github.com/can1357/oh-my-pi/releases';
 const GATED_SETUP = `umask 077
 read -rsp 'Read-only Hugging Face token: ' token
 echo
@@ -41,18 +46,19 @@ const SERVICE = `  - path: /etc/systemd/system/hotaisle-fit.service
       [Service]
       ExecStart=/usr/local/bin/${START}
       [Install]
-      WantedBy=multi-user.target
-runcmd:
-  - [systemctl, daemon-reload]
+      WantedBy=multi-user.target`;
+const START_SERVICE = `  - [systemctl, daemon-reload]
   - [systemctl, enable, --now, hotaisle-fit.service]`;
 
 interface Launch {
 	check: string;
 	checkpoint: string;
 	command: string;
+	engine: ServingRecipe['engine'];
 	gpus: number;
 	node?: number;
 	note?: string;
+	port: number | null;
 	sourceBuild?: boolean;
 	spx?: boolean;
 	trustRemoteCode?: boolean;
@@ -68,7 +74,7 @@ function inContainer(command: string, image: string, port: number) {
 
 function modelLaunch(params: URLSearchParams): Launch | undefined {
 	const model = presetModel(params.get('model') ?? '');
-	if (!model || params.size !== 5) {
+	if (!model) {
 		return;
 	}
 	const settings = parseSettings(model, {
@@ -84,10 +90,12 @@ function modelLaunch(params: URLSearchParams): Launch | undefined {
 	if (!fit.command) {
 		return;
 	}
-	const image = images[settings.engine];
+	const { port } = ENGINES[settings.engine];
 	return {
 		checkpoint: model.id,
-		command: inContainer(fit.command, image, ENGINES[settings.engine].port),
+		command: inContainer(fit.command, images[settings.engine], port),
+		engine: fit.engineName,
+		port,
 		gpus: fit.gpus,
 		check: fit.checkCommand,
 		note: fit.launchNote,
@@ -97,7 +105,7 @@ function modelLaunch(params: URLSearchParams): Launch | undefined {
 function recipeLaunch(params: URLSearchParams): Launch | undefined {
 	const id = params.get('recipe');
 	const rank = params.get('node');
-	if (params.size !== 2 || !(rank === '0' || rank === '1')) {
+	if (!(rank === '0' || rank === '1')) {
 		return;
 	}
 	const recipe = fitExample(id);
@@ -109,7 +117,9 @@ function recipeLaunch(params: URLSearchParams): Launch | undefined {
 	return {
 		checkpoint,
 		command: commands[node],
+		engine: recipe.engine,
 		check: checkCommand,
+		port: recipe.port,
 		gpus: recipe.gpus / commands.length,
 		note,
 		node: commands.length > 1 ? node : undefined,
@@ -122,15 +132,86 @@ function recipeLaunch(params: URLSearchParams): Launch | undefined {
 function runtimeCommand(command: string, gated: boolean) {
 	// Some SSH commands already mount a persistent cache for large checkpoints.
 	const run = command.includes(MODEL_CACHE) ? RUNTIME_RUN : `${RUNTIME_RUN} ${MODEL_CACHE}`;
-	return command.replace('docker run --rm', gated ? `${run}${LINE}${TOKEN_MOUNT}` : run);
+	return command
+		.replace('docker build ', '"$runtime" build ')
+		.replace('docker run --rm', gated ? `${run}${LINE}${TOKEN_MOUNT}` : run);
 }
 
-function cloudConfig(launch: Launch) {
+function ompCommand(launch: Launch) {
+	let { command } = launch;
+	if (!command.includes(TOOL_PARSER)) {
+		const parsers = toolParsers(launch.checkpoint, launch.engine);
+		if (!parsers) {
+			return command;
+		}
+		command += `${LINE}${TOOL_PARSER} ${parsers.tool}`;
+		if ('reasoning' in parsers && !command.includes(REASONING_PARSER)) {
+			command += `${LINE}${REASONING_PARSER} ${parsers.reasoning}`;
+		}
+		if ('reasoningEffort' in parsers) {
+			command += `${LINE}--default-chat-template-kwargs '{"reasoning_effort":"${parsers.reasoningEffort}"}'`;
+		}
+	}
+	if (launch.engine === 'vLLM' && !command.includes(AUTO_TOOLS)) {
+		command += `${LINE}${AUTO_TOOLS}`;
+	}
+	return command;
+}
+
+function ompInstaller({ checkpoint, port }: Launch, supportsTools: boolean) {
+	return `#!/bin/bash
+set -euo pipefail
+# Resolve once so a new release cannot split the checksum and binary across versions.
+releases=${OMP_RELEASES}
+redirect=$(curl -fsSI --retry 3 -o /dev/null -w '%{redirect_url}' "$releases/latest")
+tag=\${redirect#"$releases/tag/"}
+if [[ ! "$tag" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then
+  echo 'Could not resolve the latest stable omp release.' >&2
+  exit 1
+fi
+download="$releases/download/$tag"
+digest=$(curl -fsSL --proto '=https' --retry 3 "$download/SHA256SUMS.txt" | awk '$2 == "omp-linux-x64" {print $1}')
+if [[ ! "$digest" =~ ^[[:xdigit:]]{64}$ ]]; then
+  echo "Missing or invalid omp-linux-x64 checksum for $tag." >&2
+  exit 1
+fi
+binary=$(mktemp)
+trap 'rm -f "$binary"' EXIT
+curl -fsSL --proto '=https' --retry 3 -o "$binary" "$download/omp-linux-x64"
+printf '%s  %s\\n' "$digest" "$binary" | sha256sum -c - >&2
+install -m 0755 "$binary" /usr/local/bin/omp
+
+runuser -u hotaisle -- sh -eu <<'SETUP'
+umask 077
+mkdir -p "$HOME/.omp/agent"
+cd "$HOME/.omp/agent"
+cat > models.yml <<'MODELS'
+providers:
+  hotaisle:
+    baseUrl: http://127.0.0.1:${port}/v1
+    api: openai-completions
+    auth: none
+    discovery:
+      type: openai-models-list
+    modelOverrides:
+      ${checkpoint}:
+        supportsTools: ${supportsTools}
+MODELS
+cat > config.yml <<'CONFIG'
+modelRoles:
+  default: hotaisle/${checkpoint}
+tools:
+  approvalMode: always-ask
+CONFIG
+SETUP`;
+}
+
+function cloudConfig(launch: Launch, omp: boolean) {
 	if (launch.checkpoint === WORLDFLOW_MODEL) {
 		return worldflow;
 	}
-	const { checkpoint, check, command, gpus, note, node, sourceBuild, spx, trustRemoteCode } =
-		launch;
+	const { checkpoint, check, gpus, note, node, sourceBuild, spx, trustRemoteCode } = launch;
+	const command = omp ? ompCommand(launch) : launch.command;
 	const comments = [`# ${checkpoint} · ${gpus} × MI300X per machine`];
 	const script = ['#!/bin/bash', 'set -euo pipefail', 'export PATH="$PATH:/opt/rocm/bin"'];
 	if (!sourceBuild) {
@@ -164,12 +245,25 @@ function cloudConfig(launch: Launch) {
 	}
 	comments.push(`# Check over SSH${node === undefined ? '' : ' on the head node'}: ${check}`);
 	script.push(sourceBuild ? command : runtimeCommand(command, !!gated));
+	const files = [cloudInitScript(START, script.join('\n'))];
+	const commands: string[] = [];
+	if (automatic) {
+		files.push(SERVICE);
+		commands.push(START_SERVICE);
+	}
+	if (omp) {
+		comments.push('# Once the server is ready, run omp over SSH as hotaisle.');
+		// Servers without a parser can reject even a chat request that advertises tools.
+		const installer = ompInstaller(launch, command.includes(TOOL_PARSER));
+		files.push(cloudInitScript(INSTALL_OMP, installer));
+		commands.push(`  - [/usr/local/bin/${INSTALL_OMP}]`);
+	}
 	return [
 		'#cloud-config',
 		...comments,
 		'write_files:',
-		cloudInitScript(START, script.join('\n')),
-		automatic ? SERVICE : '',
+		...files,
+		commands.length ? `runcmd:\n${commands.join('\n')}` : '',
 		'',
 	].join('\n');
 }
@@ -178,13 +272,17 @@ export function handleFitCloudInit(request: Request, params: URLSearchParams): R
 	if (request.method !== 'GET' && request.method !== 'HEAD') {
 		return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
 	}
-	const launch = params.has('recipe') ? recipeLaunch(params) : modelLaunch(params);
-	if (!launch) {
+	const omp = params.get('omp') === '1';
+	const recipe = params.has('recipe');
+	const expected = (recipe ? 2 : 5) + Number(omp);
+	const parse = recipe ? recipeLaunch : modelLaunch;
+	const launch = params.size === expected ? parse(params) : undefined;
+	if (!launch || (omp && (launch.port === null || !supportsCloudInit(launch.gpus)))) {
 		return new Response('Choose a Will it fit? example with a valid launch configuration.', {
 			status: 400,
 		});
 	}
-	return new Response(request.method === 'HEAD' ? null : cloudConfig(launch), {
+	return new Response(request.method === 'HEAD' ? null : cloudConfig(launch, omp), {
 		headers: {
 			'Content-Type': 'text/plain; charset=utf-8',
 			'X-Content-Type-Options': 'nosniff',
