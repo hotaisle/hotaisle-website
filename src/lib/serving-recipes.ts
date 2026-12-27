@@ -5,6 +5,19 @@ import { mi300xRental } from '@/lib/model-fit.ts';
 
 export const VLLM_ORIGIN = 'https://recipes.vllm.ai';
 export const VLLM_BROWSE = `${VLLM_ORIGIN}/browse?q=mi300x`;
+export const TEMPLATE_REVISION = 'f44867c7b64cbc803286ac9d83c5dc652b34d02c';
+const TEMPLATE_ROOT = 'https://github.com/hotaisle/cloud-init-templates/tree/master';
+export const HY41_MODEL = 'tencent/Hy4.1-flash';
+export const HY41_TEMPLATE = `${TEMPLATE_ROOT}/hy4-flash-bf16`;
+export const QWEN3_MODEL = 'Qwen/Qwen3-30B-A3B';
+export const QWEN3_TEMPLATE = `${TEMPLATE_ROOT}/qwen3-30b-a3b-bf16`;
+export const DEEPSEEK_MODEL = 'deepseek-ai/DeepSeek-R1-0528';
+export const DEEPSEEK_TEMPLATE = `${TEMPLATE_ROOT}/deepseek-r1-fp8-sglang`;
+const TEMPLATES = [
+	{ id: HY41_MODEL, url: HY41_TEMPLATE, engine: 'vLLM' },
+	{ id: QWEN3_MODEL, url: QWEN3_TEMPLATE, engine: 'vLLM' },
+	{ id: DEEPSEEK_MODEL, url: DEEPSEEK_TEMPLATE, engine: 'SGLang' },
+] as const;
 const SGLANG_ORIGIN = 'https://docs.sglang.io';
 const COOKBOOK_PATH = '/cookbook/autoregressive/';
 export const SGLANG_ROOT = `${SGLANG_ORIGIN}${COOKBOOK_PATH}`;
@@ -41,6 +54,7 @@ export interface RecipeLink {
 	engine: 'SGLang' | 'vLLM';
 	id: string;
 	page: URL;
+	template?: true;
 }
 
 export interface ServingRecipe {
@@ -56,7 +70,13 @@ export interface ServingRecipe {
 	source: string;
 	sourceSetup?: string;
 	spx?: boolean;
+	tested?: boolean;
 	trustRemoteCode: boolean;
+	variant?: 'AITER';
+}
+
+export function recipeName({ engine, variant }: ServingRecipe) {
+	return variant ? `${engine} ${variant}` : engine;
 }
 
 export function recipeRuntime({ engine, runtime }: ServingRecipe) {
@@ -86,9 +106,9 @@ export function recipeRental({ commands, gpus }: ServingRecipe) {
 }
 
 export function recipeSummary(recipe: ServingRecipe) {
-	const { engine, gpus } = recipe;
+	const { gpus } = recipe;
 	return {
-		title: { label: gpus ? `${engine} recipe:` : 'vLLM-Omni on MI300X', gpus },
+		title: { label: gpus ? `${recipeName(recipe)} recipe:` : 'vLLM-Omni on MI300X', gpus },
 		...recipeRental(recipe),
 		checkLabel:
 			recipe.commands.length > 1
@@ -102,6 +122,10 @@ export function nodeLabel(index: number) {
 }
 
 export function vllmExample(id: string, recipe: (typeof vllm.recipes)[keyof typeof vllm.recipes]) {
+	const template = TEMPLATES.find((item) => item.engine === 'vLLM' && item.id === id);
+	if (template) {
+		return { checkpoint: id, url: template.url };
+	}
 	const variant = 'variant' in recipe ? `&variant=${recipe.variant}` : '';
 	return {
 		checkpoint: 'checkpoint' in recipe ? recipe.checkpoint : id,
@@ -141,7 +165,16 @@ function cookbookLink(url: URL): RecipeLink | undefined {
 
 // A page link is a configuration, not an arbitrary URL for the Worker to fetch.
 export function parseRecipeURL(input: unknown): RecipeLink | undefined {
-	if (typeof input !== 'string' || input.length > RECIPE_URL_LIMIT || !URL.canParse(input)) {
+	if (typeof input !== 'string' || input.length > RECIPE_URL_LIMIT) {
+		return;
+	}
+	const repo = repositoryId(input)?.toLowerCase();
+	for (const { engine, id, url } of TEMPLATES) {
+		if (input === url || repo === id.toLowerCase()) {
+			return { engine, id, page: new URL(url), template: true };
+		}
+	}
+	if (!URL.canParse(input)) {
 		return;
 	}
 	const url = new URL(input);
@@ -151,9 +184,12 @@ export function parseRecipeURL(input: unknown): RecipeLink | undefined {
 	if (url.origin === SGLANG_ORIGIN || url.origin === 'https://lmsysorg.mintlify.app') {
 		return cookbookLink(url);
 	}
-	if (url.origin !== VLLM_ORIGIN) {
-		return;
+	if (url.origin === VLLM_ORIGIN) {
+		return vllmLink(url);
 	}
+}
+
+function vllmLink(url: URL): RecipeLink | undefined {
 	const path = url.pathname.slice(1).replace(FORMAT, '');
 	const id = repositoryId(path);
 	if (!id || (path !== id && path !== `${id}/`)) {

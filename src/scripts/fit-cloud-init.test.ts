@@ -9,6 +9,7 @@ import vllm from '@/data/recipes/vllm.json';
 import { CLOUD_INIT_PATH, modelCloudInitPath, recipeCloudInitPath } from '@/lib/fit-cloud-init.ts';
 import { FIT_MODELS } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS } from '@/lib/model-fit.ts';
+import { DEEPSEEK_MODEL, HY41_MODEL, QWEN3_MODEL } from '@/lib/serving-recipes.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 
 interface BootConfig {
@@ -89,6 +90,7 @@ function execute(script: string, available: string, ready = available, input = '
 	}
 }
 
+const UNSAFE_OPTION = /^--(?:privileged|cap-add|security-opt|network|shm-size)(?:=|$)/u;
 const MODEL_CASES = FIT_MODELS.flatMap((model) =>
 	(['vllm', 'sglang'] as const).flatMap((engine) =>
 		(['bf16', 'fp8'] as const).flatMap((precision) =>
@@ -101,12 +103,129 @@ const MODEL_CASES = FIT_MODELS.flatMap((model) =>
 		)
 	)
 );
-const RECIPE_CASES = [...Object.keys(vllm.recipes), ...Object.keys(cookbook.recipes)].flatMap(
-	(id) =>
-		(id === 'Qwen/Qwen3.8' ? [0, 1] : [0]).flatMap((node) =>
-			['docker', 'podman'].map((runtime) => ({ id, node, runtime }))
-		)
+const RECIPE_CASES = [
+	...Object.keys(vllm.recipes),
+	...Object.keys(cookbook.recipes),
+	DEEPSEEK_MODEL,
+].flatMap((id) =>
+	(id === 'Qwen/Qwen3.8' ? [0, 1] : [0]).flatMap((node) =>
+		['docker', 'podman'].map((runtime) => ({ id, node, runtime }))
+	)
 );
+
+const VLLM_IMAGE =
+	'vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d';
+const TEMPLATES: Record<string, { automatic: boolean; env: string[]; command: unknown[] }> = {
+	[HY41_MODEL]: {
+		automatic: true,
+		env: ['VLLM_NO_USAGE_STATS=1', 'VLLM_ROCM_USE_AITER=1'],
+		command: [
+			'python3',
+			VLLM_IMAGE,
+			'-c',
+			expect.stringContaining('vllm-needed.parts'),
+			'vllm',
+			'serve',
+			HY41_MODEL,
+			'--revision',
+			'e08355106a4203e212bc512c809912a28d2509ff',
+			'--tensor-parallel-size',
+			'2',
+			'--dtype',
+			'bfloat16',
+			'--max-model-len',
+			'8192',
+			'--max-num-seqs',
+			'4',
+			'--max-num-batched-tokens',
+			'8192',
+			'--limit-mm-per-prompt.image',
+			'1',
+			'--limit-mm-per-prompt.video',
+			'0',
+			'--host',
+			'0.0.0.0',
+		],
+	},
+	[QWEN3_MODEL]: {
+		automatic: true,
+		env: ['VLLM_NO_USAGE_STATS=1', 'VLLM_ROCM_USE_AITER=1'],
+		command: [
+			'vllm',
+			VLLM_IMAGE,
+			'serve',
+			QWEN3_MODEL,
+			'--revision',
+			'ad44e777bcd18fa416d9da3bd8f70d33ebb85d39',
+			'--dtype',
+			'bfloat16',
+			'--host',
+			'0.0.0.0',
+		],
+	},
+	[DEEPSEEK_MODEL]: {
+		automatic: false,
+		env: ['SGLANG_USE_AITER=1', 'SGLANG_AITER_MLA_PERSIST=1'],
+		command: [
+			'python3',
+			'rocm/sgl-dev@sha256:cf9817246e7eef2aadd929c633d6efb9830a68d8d1893623ac0bc77bf1f45a8c',
+			'-c',
+			expect.stringContaining('/.hotaisle-sglang'),
+			'python3',
+			'-m',
+			'sglang.launch_server',
+			'--model-path',
+			DEEPSEEK_MODEL,
+			'--revision',
+			'4236a6af538feda4548eca9ab308586007567f52',
+			'--tp',
+			'8',
+			'--mem-fraction-static',
+			'0.8',
+			'--disable-radix-cache',
+			'--cuda-graph-max-bs-decode',
+			'128',
+			'--kv-cache-dtype',
+			'fp8_e4m3',
+			'--attention-backend',
+			'aiter',
+			'--chunked-prefill-size',
+			'131072',
+			'--max-prefill-tokens',
+			'131072',
+			'--trust-remote-code',
+			'--host',
+			'0.0.0.0',
+			'--port',
+			'8000',
+		],
+	},
+};
+
+function expectTemplate(config: BootConfig, args: string[], template: (typeof TEMPLATES)[string]) {
+	if (template.automatic) {
+		expect(config.runcmd).toContainEqual([
+			'systemctl',
+			'enable',
+			'--now',
+			'hotaisle-fit.service',
+		]);
+	} else {
+		expect(config.runcmd).toBeUndefined();
+		expect(config.write_files.some((file) => file.path.endsWith('.service'))).toBe(false);
+	}
+	expect(args[args.indexOf('--ipc') + 1]).toBe('host');
+	expect(args[args.indexOf('--ulimit') + 1]).toBe('memlock=-1:-1');
+	expect(args[args.indexOf('-p') + 1]).toBe('127.0.0.1:8000:8000');
+	expect(args.filter((arg) => UNSAFE_OPTION.test(arg))).toEqual([]);
+	expect(args.filter((_, i) => args[i - 1] === '-v')).toEqual(['hotaisle-models:/models']);
+	expect(args.filter((_, i) => args[i - 1] === '-e')).toEqual([
+		'HF_HOME=/models',
+		...template.env,
+	]);
+	// The expected bootstrap argument is an asymmetric substring matcher.
+	expect<unknown[]>(args.slice(args.indexOf('--entrypoint') + 1, -1)).toEqual(template.command);
+}
 
 describe('Generated inference startup execution', () => {
 	test.each(MODEL_CASES)(
@@ -165,6 +284,9 @@ describe('Generated inference startup execution', () => {
 			expect(args).toContain('--revision');
 			if (!sourceBuild) {
 				expect(args).toContain('hotaisle-models:/models');
+			}
+			if (TEMPLATES[id]) {
+				expectTemplate(config, args, TEMPLATES[id]);
 			}
 			if (id === 'deepseek-ai/DeepSeek-OCR') {
 				expect(args).not.toContain(

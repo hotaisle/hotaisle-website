@@ -6,7 +6,7 @@ import { presetModel } from '@/lib/fit-models.ts';
 import { plainText } from '@/lib/inline-code.ts';
 import { ENGINES, estimateFit, parseSettings } from '@/lib/model-fit.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
-import { dockerRun, LINE, pinnedImage } from '@/worker/recipe-commands.ts';
+import { dockerRun, LINE, MODEL_CACHE, pinnedImage } from '@/worker/recipe-commands.ts';
 
 const START = 'hotaisle-fit';
 const GATED_SETUP = `umask 077
@@ -25,7 +25,7 @@ const SPX_CHECK = `if [[ $(rocm-smi --showcomputepartition | grep -cw SPX) != 8 
   echo 'Expected eight GPUs in SPX mode. Check rocm-smi --showcomputepartition.' >&2
   exit 1
 fi`;
-const CACHED_RUN = '"$runtime" run --rm -v hotaisle-models:/models -e HF_HOME=/models';
+const RUNTIME_RUN = '"$runtime" run --rm';
 const TOKEN_MOUNT =
 	'--mount "type=bind,src=$token_file,dst=/run/hf-token,readonly" -e HF_TOKEN_PATH=/run/hf-token';
 const SERVICE = `  - path: /etc/systemd/system/hotaisle-fit.service
@@ -116,6 +116,12 @@ function recipeLaunch(params: URLSearchParams): Launch | undefined {
 	};
 }
 
+function runtimeCommand(command: string, gated: boolean) {
+	// Some SSH commands already mount a persistent cache for large checkpoints.
+	const run = command.includes(MODEL_CACHE) ? RUNTIME_RUN : `${RUNTIME_RUN} ${MODEL_CACHE}`;
+	return command.replace('docker run --rm', gated ? `${run}${LINE}${TOKEN_MOUNT}` : run);
+}
+
 function cloudConfig(launch: Launch) {
 	const { checkpoint, check, command, gpus, note, node, sourceBuild, spx, trustRemoteCode } =
 		launch;
@@ -151,9 +157,7 @@ function cloudConfig(launch: Launch) {
 		);
 	}
 	comments.push(`# Check over SSH${node === undefined ? '' : ' on the head node'}: ${check}`);
-	// Keep downloaded weights across server restarts on this machine.
-	const run = gated ? `${CACHED_RUN}${LINE}${TOKEN_MOUNT}` : CACHED_RUN;
-	script.push(sourceBuild ? command : command.replace('docker run --rm', run));
+	script.push(sourceBuild ? command : runtimeCommand(command, !!gated));
 	return [
 		'#cloud-config',
 		...comments,

@@ -2,9 +2,17 @@ import images from '@/data/recipes/images.json';
 import cookbook from '@/data/recipes/sglang.json';
 import { checkModels, ENGINES } from '@/lib/model-fit.ts';
 import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
-import { SGLANG_ROOT } from '@/lib/serving-recipes.ts';
+import { DEEPSEEK_MODEL, DEEPSEEK_TEMPLATE, SGLANG_ROOT } from '@/lib/serving-recipes.ts';
 import { ModelLookupError } from '@/worker/hugging-face.ts';
-import { dockerRun, hasKey, LINE, pinnedImage, pinnedRevision } from '@/worker/recipe-commands.ts';
+import type { ContainerOptions } from '@/worker/recipe-commands.ts';
+import {
+	dockerPrefix,
+	hasKey,
+	LINE,
+	pinnedImage,
+	pinnedRevision,
+} from '@/worker/recipe-commands.ts';
+import { templateSetup } from '@/worker/template-setup.ts';
 
 // Reviewed MI300X configurations from sgl-project/sglang (c9a29e11, 9676cc4e),
 // python/sglang/cli/_commands and docs/src/snippets/configs. The URL selects
@@ -14,12 +22,14 @@ type Options = Record<string, string>;
 
 interface Profile {
 	checkpoint: string;
+	container?: ContainerOptions;
 	env?: string[];
 	flags: string[];
 	gpus: number;
 	image?: string;
 	note?: string;
 	options: Options;
+	port?: number;
 	sourceSetup?: string;
 	spx?: boolean;
 }
@@ -38,6 +48,42 @@ interface Variants {
 
 const { port: PORT } = ENGINES.sglang;
 const TRUST = '--trust-remote-code';
+const DEEPSEEK_AITER: Profile = {
+	checkpoint: DEEPSEEK_MODEL,
+	gpus: 8,
+	port: 8000,
+	image: 'rocm/sgl-dev@sha256:cf9817246e7eef2aadd929c633d6efb9830a68d8d1893623ac0bc77bf1f45a8c',
+	note: 'We tested the full FP8 checkpoint on eight MI300X GPUs with an FP8 KV cache. The command verifies and installs SGLang and AITER patches. Optional fast MLA kernels are off. Allow about 689 GB for weights in Docker storage or export HF_CACHE with the absolute path to a dedicated cache on a larger disk before starting.',
+	options: {},
+	container: {
+		hostIpc: true,
+		setup: templateSetup({
+			directory: 'deepseek-r1-fp8-sglang',
+			files: [
+				'install.sh',
+				'aiter.files',
+				'aiter.parts',
+				'prs.txt',
+				'sglang.files',
+				'sglang.parts',
+			],
+			sha256: '6b41b435fca70d9b3766d6d806f9c4056de599c3f268d556d329a9a8ddc0eaa9',
+			markers: ['/.hotaisle-sglang'],
+		}),
+	},
+	env: ['SGLANG_USE_AITER=1', 'SGLANG_AITER_MLA_PERSIST=1'],
+	flags: [
+		'--tp 8',
+		'--mem-fraction-static 0.8',
+		'--disable-radix-cache',
+		'--cuda-graph-max-bs-decode 128',
+		'--kv-cache-dtype fp8_e4m3',
+		'--attention-backend aiter',
+		'--chunked-prefill-size 131072',
+		'--max-prefill-tokens 131072',
+		TRUST,
+	],
+};
 const UNSUPPORTED =
 	'This SGLang configuration isn’t available here. Choose an MI300X recipe from the model menu.';
 
@@ -150,18 +196,22 @@ function selectProfile(recipe: Recipe, selection: URLSearchParams): Profile | un
 	return recipe;
 }
 
-function launch(
-	{ checkpoint, env = [], flags, image = images.sglang, sourceSetup }: Profile,
-	rank?: number
-) {
-	const publishPort = !sourceSetup && rank === undefined;
-	const parts = sourceSetup
-		? [...env, 'python3 -m sglang.launch_server']
-		: [
-				dockerRun(publishPort ? PORT : null),
-				...env.map((item) => `-e ${item}`),
-				`--entrypoint python3 ${pinnedImage(image)} -m sglang.launch_server`,
-			];
+function launch(profile: Profile, rank?: number) {
+	const { checkpoint, container, env = [], flags, image = images.sglang, port = PORT } = profile;
+	const publishPort = !profile.sourceSetup && rank === undefined;
+	const parts: string[] = [];
+	if (profile.sourceSetup) {
+		parts.push(...env, 'python3 -m sglang.launch_server');
+	} else {
+		const docker = dockerPrefix(
+			pinnedImage(image),
+			publishPort ? port : null,
+			env.map((item) => `-e ${item}`),
+			'python3',
+			container
+		);
+		parts.push(`${docker} -m sglang.launch_server`);
+	}
 	if (rank !== undefined) {
 		parts.push(
 			`--node-rank ${rank}`,
@@ -170,7 +220,7 @@ function launch(
 		);
 	}
 	parts.push(`--model-path ${checkpoint}`, `--revision ${pinnedRevision(checkpoint)}`, ...flags);
-	parts.push(`--host ${publishPort ? '0.0.0.0' : '127.0.0.1'} --port ${PORT}`);
+	parts.push(`--host ${publishPort ? '0.0.0.0' : '127.0.0.1'} --port ${port}`);
 	return parts.join(LINE);
 }
 
@@ -230,20 +280,32 @@ export function loadSglangRecipe({ id, page }: RecipeLink): ServingRecipe {
 	}
 	const fragment =
 		'section' in recipe ? recipe.section : new URLSearchParams(profile.options).toString();
+	return buildSglangRecipe(profile, `${SGLANG_ROOT}${id}#${fragment}`, note);
+}
+
+// The optimized template is not a selectable SGLang Cookbook profile.
+export function deepseekAiterRecipe() {
+	const recipe = buildSglangRecipe(DEEPSEEK_AITER, DEEPSEEK_TEMPLATE);
+	recipe.variant = 'AITER';
+	recipe.tested = true;
+	return recipe;
+}
+
+function buildSglangRecipe(profile: Profile, source: string, note = profile.note): ServingRecipe {
 	return {
 		engine: 'SGLang',
 		checkpoint: profile.checkpoint,
 		gpus: profile.gpus,
-		note: note ?? profile.note,
+		note,
 		sourceSetup: profile.sourceSetup,
 		spx: profile.spx,
-		source: `${SGLANG_ROOT}${id}#${fragment}`,
+		source,
 		commands:
 			profile.options.nodes === 'multi-2'
 				? [launch(profile, 0), launch(profile, 1)]
 				: [launch(profile)],
 		runtime: profile.sourceSetup ? 'SGLang' : 'Docker',
 		trustRemoteCode: profile.flags.includes(TRUST),
-		checkCommand: checkModels(PORT),
+		checkCommand: checkModels(profile.port ?? PORT),
 	};
 }

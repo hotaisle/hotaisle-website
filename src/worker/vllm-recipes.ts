@@ -4,7 +4,8 @@ import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import { ModelLookupError } from '@/worker/hugging-face.ts';
-import { dockerRun, LINE } from '@/worker/recipe-commands.ts';
+import type { ContainerOptions } from '@/worker/recipe-commands.ts';
+import { dockerPrefix, LINE, singleQuote } from '@/worker/recipe-commands.ts';
 
 const UNSUPPORTED =
 	'Use the original vLLM guide for this configuration. We can’t generate its launch commands here.';
@@ -139,7 +140,7 @@ function gpuCount(args: string[]) {
 }
 
 function quote(value: string) {
-	return PLAIN.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
+	return PLAIN.test(value) ? value : singleQuote(value);
 }
 
 function environment(env: unknown, docker: boolean) {
@@ -155,11 +156,9 @@ function environment(env: unknown, docker: boolean) {
 
 // Rebuild from argv rather than trusting shell text or the privileged, publicly
 // published ports in the upstream Docker examples. Bind only on host loopback.
-function launch(args: string[], env: string[], image: string, port: number, directory?: string) {
+function launch(args: string[], env: string[], docker: string, directory?: string) {
 	const model = directory ? `./${directory}` : args[2];
-	const parts = image
-		? [dockerRun(port), ...env, `--entrypoint vllm ${image} serve ${model}`]
-		: [...env, `vllm serve ${model}`];
+	const parts = docker ? [`${docker} serve ${model}`] : [...env, `vllm serve ${model}`];
 	for (let i = 3; i < args.length; i += 1) {
 		const arg = args[i];
 		if (arg === '--host' || arg.startsWith('--host=')) {
@@ -171,12 +170,12 @@ function launch(args: string[], env: string[], image: string, port: number, dire
 		if (arg.startsWith('-')) {
 			parts.push(quote(arg));
 		} else {
-			const value = !image && arg === '$HEAD_IP' ? `"\${HEAD_IP:?Set HEAD_IP}"` : quote(arg);
+			const value = !docker && arg === '$HEAD_IP' ? `"\${HEAD_IP:?Set HEAD_IP}"` : quote(arg);
 			parts[parts.length - 1] += ` ${value}`;
 		}
 	}
 	if (!args.includes('--headless')) {
-		parts.push(`--host ${image ? '0.0.0.0' : '127.0.0.1'}`);
+		parts.push(`--host ${docker ? '0.0.0.0' : '127.0.0.1'}`);
 	}
 	return parts.join(LINE);
 }
@@ -208,7 +207,11 @@ function routerCommand(companions: unknown, head: string[], port: number) {
 	].join(LINE);
 }
 
-export function buildRecipe(data: Record<string, unknown>, source: string): ServingRecipe {
+export function buildRecipe(
+	data: Record<string, unknown>,
+	source: string,
+	container?: ContainerOptions
+): ServingRecipe {
 	const { nodes, directory } = nodeCommands(data);
 	const [head] = nodes;
 	const port = numericFlag(head, ['--port', '-p'], DEFAULT_PORT);
@@ -217,6 +220,7 @@ export function buildRecipe(data: Record<string, unknown>, source: string): Serv
 	const image = nodes.length === 1 && data.docker_image ? data.docker_image : '';
 	requireRecipe(typeof image === 'string' && (!image || IMAGE.test(image)));
 	const env = environment(data.env, !!image);
+	const docker = image ? dockerPrefix(image, port, env, 'vllm', container) : '';
 	let runtime: ServingRecipe['runtime'] = 'vLLM';
 	if (image) {
 		runtime = 'Docker';
@@ -227,7 +231,7 @@ export function buildRecipe(data: Record<string, unknown>, source: string): Serv
 		engine: 'vLLM',
 		source,
 		checkpoint: head[2],
-		commands: nodes.map((args) => launch(args, env, image, port, directory)),
+		commands: nodes.map((args) => launch(args, env, docker, directory)),
 		note: directory
 			? `Request access on Hugging Face, then download the complete model with \`hf download ${head[2]} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`
 			: undefined,
