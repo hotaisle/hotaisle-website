@@ -901,7 +901,6 @@ describe('Will it fit? command parameters', () => {
 			Promise.resolve(Response.json({ ...RECIPE, argv }))
 		);
 		try {
-			field('paste').click();
 			change('repo', RECIPE_URL);
 			submit();
 			await settled();
@@ -1183,6 +1182,13 @@ describe('Will it fit? model search', () => {
 			const [optimized, standard] = list.querySelectorAll('[role="option"]:not([hidden])');
 			expect(optimized.id).toBe('fit-option-sglang-deepseek-r1-0528-aiter');
 			expect(optimized.textContent).toContain('Tested: 17c0bb6bf (patched)');
+			const date = new Date('2026-12-27T02:59:12Z').toLocaleDateString(undefined, {
+				dateStyle: 'long',
+			});
+			expect(optimized.querySelector('.fit-tested')?.getAttribute('title')).toBe(
+				`Tested on ${date}`
+			);
+			expect(standard.querySelector('.fit-tested')).toBeNull();
 			expect(standard.id).toBe('fit-option-sglang-deepseek-r1-0528');
 			expect(standard.hasAttribute('data-family-start')).toBe(false);
 			sort.focus();
@@ -1675,8 +1681,7 @@ describe('Will it fit? model links', () => {
 		const recipe = `${SGLANG_ROOT}Meta/Llama3.3-70B`;
 		let query: string;
 		try {
-			const { field, change, submit, settled, site } = original;
-			field('paste').click();
+			const { change, submit, settled, site } = original;
 			change('repo', `${recipe}?utm_source=private#toolcall=disabled`);
 			submit();
 			await settled();
@@ -1706,9 +1711,8 @@ describe('Will it fit? model links', () => {
 		[DEEPSEEK_MODEL, 'sglang-deepseek-r1-0528-aiter'],
 		[`${SGLANG_ROOT}Qwen/Qwen3-Coder-Next#quantization=fp8`, 'sglang-qwen3-coder-next-fp8'],
 	])('normalizes a pasted menu match %s to its existing link', async (input, id) => {
-		const { site, field, change, submit, settled } = page();
+		const { site, change, submit, settled } = page();
 		try {
-			field('paste').click();
 			change('repo', input);
 			submit();
 			await settled();
@@ -1739,8 +1743,7 @@ describe('Will it fit? model links', () => {
 		const original = page(glmHub);
 		let query: string;
 		try {
-			const { field, change, submit, settled, site } = original;
-			field('paste').click();
+			const { change, submit, settled, site } = original;
 			change('repo', GLM);
 			submit();
 			await settled();
@@ -2456,7 +2459,6 @@ describe('MI300X SGLang strategy and Playground', () => {
 			const { site, doc, field, change, submit, settled } = page();
 			try {
 				initializeCopyCommandScript(doc);
-				field('paste').click();
 				change('repo', GLM53_BALANCED.replace('parsers=auto', `parsers=${parsers}`));
 				submit();
 				await settled();
@@ -2811,11 +2813,22 @@ describe('MI300X cookbook-specific settings', () => {
 			expect(field('benchmark').hidden).toBe(true);
 			expect(field('tested').textContent).toBe('');
 			expect(field('benchmark-build').textContent).toBe('');
+			const date = field('tested-date');
+			expect(date.hasAttribute('datetime')).toBe(false);
+			expect(date.textContent).toBe('');
 			expect(field('cloud-init').hidden).toBe(true);
 			field('low-latency').click();
 			expect(field('serve').textContent).toContain('--cuda-graph-max-bs-decode 128');
 			expect(field('benchmark').hidden).toBe(false);
 			expect(field('tested').textContent).toContain('SGLang 17c0bb6bf (patched)');
+			expect(date.getAttribute('datetime')).toBe('2026-12-27T02:59:12Z');
+			expect(field('tested').getAttribute('aria-describedby')).toBe(date.id);
+			expect(date.textContent).toBe(
+				`Tested on ${new Date('2026-12-27T02:59:12Z').toLocaleDateString(undefined, { dateStyle: 'long' })}`
+			);
+			field('high-throughput').click();
+			expect(date.hasAttribute('datetime')).toBe(false);
+			expect(date.textContent).toBe('');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -2948,7 +2961,6 @@ describe('MI300X SGLang recipes', () => {
 		async (suffix) => {
 			const { site, field, change, submit, calls } = page();
 			try {
-				field('paste').click();
 				change('repo', `https://docs.sglang.io/cookbook/browse/by-modality${suffix}`);
 				submit();
 				expect(calls).toEqual([]);
@@ -2966,7 +2978,6 @@ describe('MI300X SGLang recipes', () => {
 			Promise.resolve(Response.json(RECIPE))
 		);
 		try {
-			field('paste').click();
 			change('repo', B300_FLASH);
 			submit();
 			await settled();
@@ -3180,6 +3191,7 @@ describe('Measured single-MI300X VM recipes', () => {
 		'Qwen2.5-VL#modelsize=32b&quantization=bf16',
 	])('does not transfer measurements to %s', async (variant) => {
 		const recipe = await loadCookbookRecipe(`${COOKBOOK}Qwen/${variant}`);
+		expect(recipe.testedAt).toBeUndefined();
 		expect(recipe.testedVersion).toBeUndefined();
 		expect(recipe.benchmark).toBeUndefined();
 	});
@@ -3224,7 +3236,6 @@ describe('Tested MI300X templates', () => {
 			const { site, field, change, submit, settled } = page();
 			try {
 				field('cloud-omp').click();
-				field('paste').click();
 				change('repo', input);
 				submit();
 				await settled();
@@ -3288,7 +3299,6 @@ describe('Tested MI300X templates', () => {
 		async ({ model, source, gpus, input, build, rates }) => {
 			const { site, field, change, submit, settled } = page();
 			try {
-				field('paste').click();
 				change('repo', input);
 				submit();
 				await settled();
@@ -3489,7 +3499,6 @@ describe('MI300X vLLM recipes', () => {
 		async (input) => {
 			const { site, field, change, submit, settled } = page();
 			try {
-				field('paste').click();
 				change('repo', input);
 				submit();
 				await settled();
@@ -3572,6 +3581,7 @@ describe('MI300X vLLM recipes', () => {
 							argv: ['vllm', 'serve', model],
 							setup: 'untrusted script',
 							tested: true,
+							testedAt: '2026-12-27T05:13:25Z',
 							testedVersion: '0.35.0',
 							launchVersion: '0.35.0',
 							benchmark: {
@@ -3584,6 +3594,7 @@ describe('MI300X vLLM recipes', () => {
 			expect(response.status).toBe(200);
 			const { recipe } = (await response.json()) as { recipe: ServingRecipe };
 			expect(recipe.example).toBeUndefined();
+			expect(recipe.testedAt).toBeUndefined();
 			expect(recipe.testedVersion).toBeUndefined();
 			expect(recipe.benchmark).toBeUndefined();
 			expect(recipe.commands[0]).toContain('--entrypoint vllm ');
@@ -3718,7 +3729,6 @@ describe('MI300X vLLM recipes', () => {
 			);
 		});
 		try {
-			field('paste').click();
 			change('repo', RECIPE_URL);
 			submit();
 			await settled();
@@ -3785,7 +3795,6 @@ describe('MI300X vLLM recipes', () => {
 			);
 		});
 		try {
-			field('paste').click();
 			change('repo', 'https://recipes.vllm.ai/zai-org/GLM-5.2?variant=default&features=none');
 			submit();
 			await settled();
@@ -3824,7 +3833,6 @@ describe('MI300X vLLM recipes', () => {
 			)
 		);
 		try {
-			field('paste').click();
 			change('repo', RECIPE_URL);
 			submit();
 			await settled();
@@ -3869,7 +3877,6 @@ describe('MI300X vLLM recipes', () => {
 			)
 		);
 		try {
-			field('paste').click();
 			change('repo', `${RECIPE_URL}&strategy=multi_node_tp&nodes=2`);
 			submit();
 			await settled();
@@ -4114,7 +4121,6 @@ describe('Model fit page to Worker', () => {
 			const url = `https://huggingface.co/${GLM}`;
 			change('context', '8192');
 			change('sequences', '4');
-			field('paste').click();
 			change('repo', url);
 			submit();
 			await settled();
@@ -4347,7 +4353,6 @@ describe('Model fit page to Worker', () => {
 			field('fp8').click();
 			change('context', '8192');
 			change('sequences', '4');
-			field('paste').click();
 			change('repo', NEMO);
 			submit();
 			await settled();
@@ -4399,7 +4404,6 @@ describe('Model fit page to Worker', () => {
 		try {
 			const model = { ...FIT_MODELS[0], id: CUSTOM, revision: SHA, ...fields };
 			Object.assign(site, { fetch: () => Promise.resolve(Response.json({ model })) });
-			field('paste').click();
 			change('repo', CUSTOM);
 			submit();
 			await settled();
@@ -4419,7 +4423,6 @@ describe('Model fit page to Worker', () => {
 	test('opening model help does not submit a lookup or disable help while loading', async () => {
 		const { site, field, calls, change, submit, settled } = page();
 		try {
-			field('paste').click();
 			change('repo', CUSTOM);
 			const form = field('lookup');
 			const help = form.querySelector<HTMLButtonElement>('button[popovertarget]');
@@ -4440,7 +4443,6 @@ describe('Model fit page to Worker', () => {
 	test('associates the specific lookup failure with the field until it changes', async () => {
 		const { site, field, change, submit, settled } = page(nativeHub(PARAMS, []));
 		try {
-			field('paste').click();
 			change('repo', NEMO);
 			submit();
 			await settled();
@@ -4490,9 +4492,8 @@ describe('Model fit page to Worker', () => {
 	test('validates custom URLs and restores the preset without a second lookup', async () => {
 		const { site, field, calls, submit, change, settled } = page();
 		try {
-			field('paste').click();
-			expect(field('result').hidden).toBe(true);
 			change('repo', 'https://example.com/other/model');
+			expect(field('result').hidden).toBe(true);
 			submit();
 			expect(field('repo').getAttribute('aria-invalid')).toBe('true');
 			expect(calls).toHaveLength(0);
@@ -4508,7 +4509,8 @@ describe('Model fit page to Worker', () => {
 			expect(field('cloud-init').hidden).toBe(false);
 			expect(field('command').textContent).toContain(`--revision ${FIT_MODELS[0].revision}`);
 			expect(calls).toEqual([`${ORIGIN}${MODEL_LOOKUP_PATH}`]);
-			field('paste').click();
+			expect(field('lookup').hidden).toBe(false);
+			expect(field('repo').value).toBe(FIT_MODELS[0].id);
 			change('repo', 'another/model');
 			expect(field('result').hidden).toBe(true);
 		} finally {

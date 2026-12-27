@@ -1,0 +1,387 @@
+[
+	{
+		"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16",
+		"engine": "vLLM",
+		"checkpoint": "tencent/Hy4.1-flash",
+		"revision": "e08355106a4203e212bc512c809912a28d2509ff",
+		"gpu": "MI300X",
+		"gpus": 2,
+		"testedAt": "2026-12-27T01:57:29Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev217+g124544149 (patched)",
+		"workload": "warm-38-40-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"hostMemoryGiB": 151,
+			"outputTokensPerSecond": { "1": 41.13, "4": 130.4 },
+			"method": "Each request used 38–40 input tokens and generated 128 tokens. Rates include prompt processing and show the median of three warm runs at each concurrency level."
+		}
+	},
+	{
+		"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/qwen3-30b-a3b-bf16",
+		"engine": "vLLM",
+		"checkpoint": "Qwen/Qwen3-30B-A3B",
+		"revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T02:53:43Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev217+g124544149",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": {
+				"1": 225.42,
+				"16": 1563.96,
+				"64": 3310.3
+			}
+		}
+	},
+	{
+		"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/deepseek-r1-fp8-sglang",
+		"engine": "SGLang",
+		"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+		"revision": "4236a6af538feda4548eca9ab308586007567f52",
+		"gpu": "MI300X",
+		"gpus": 8,
+		"testedAt": "2026-12-27T02:59:12Z",
+		"timeSource": "observed",
+		"testedVersion": "17c0bb6bf (patched)",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": {
+				"1": 112.31,
+				"16": 875.48,
+				"64": 1701.99
+			}
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/Qwen/Qwen3.8-27B?hardware=mi300x&variant=fp8",
+		"engine": "vLLM",
+		"checkpoint": "Qwen/Qwen3.8-27B-FP8",
+		"revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:06:00Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.36.0rc1.dev666+gc389fd6fa",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": { "1": 86.87, "16": 762.92, "64": 1355.75 }
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/Qwen/Qwen3.6-35B-A3B?hardware=mi300x&variant=fp8",
+		"engine": "vLLM",
+		"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8",
+		"revision": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:09:58Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.35.0",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 193.13,
+				"16": 1524.16,
+				"64": 3271.74
+			}
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/openai/gpt-oss-20b?hardware=mi300x",
+		"engine": "vLLM",
+		"checkpoint": "openai/gpt-oss-20b",
+		"revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:13:25Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.35.0",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 337.89,
+				"16": 1828.45,
+				"64": 3402.54
+			}
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/Qwen/Qwen3.6-27B?hardware=mi300x",
+		"engine": "vLLM",
+		"checkpoint": "Qwen/Qwen3.6-27B",
+		"revision": "1cda14dd71a3f47115850eb790f416f165da1cb5",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:22:15Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.31.0",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": { "1": 65.38, "16": 557.97, "64": 1085.95 }
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x",
+		"engine": "vLLM",
+		"checkpoint": "openai/gpt-oss-120b",
+		"revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:26:21Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.35.0",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 228.58,
+				"16": 970.46,
+				"64": 1438.11
+			}
+		}
+	},
+	{
+		"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&mambaCache=v1&quantization=fp8&toolcall=enabled",
+		"engine": "SGLang",
+		"checkpoint": "Qwen/Qwen3-Coder-Next-FP8",
+		"revision": "da6e2ed27304dd39abadd9c82ef50e8de67bdd4c",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:28:54Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.5.22",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 154.02,
+				"16": 1248.73,
+				"64": 2290.01
+			}
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/mistralai/Ministral-3-14B-Instruct-2512?hardware=mi300x",
+		"engine": "vLLM",
+		"checkpoint": "mistralai/Ministral-3-14B-Instruct-2512",
+		"revision": "d5c22c88d8d86ab6a1eb7a0a804720a111810dee",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:36:48Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.35.0",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 158.01,
+				"16": 1602.82,
+				"64": 3501.35
+			}
+		}
+	},
+	{
+		"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=7b&quantization=bf16",
+		"engine": "SGLang",
+		"checkpoint": "Qwen/Qwen2.5-VL-7B-Instruct",
+		"revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:45:58Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.5.22",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 177.83,
+				"16": 2016.21,
+				"64": 4047.07
+			}
+		}
+	},
+	{
+		"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=3b&quantization=bf16",
+		"engine": "SGLang",
+		"checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+		"revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T05:55:00Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.5.22",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 253.16,
+				"16": 2994.76,
+				"64": 6629.15
+			}
+		}
+	},
+	{
+		"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#hardware=mi300x&modelSize=30b&quantization=bf16&toolcall=disabled",
+		"engine": "SGLang",
+		"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+		"revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T06:02:05Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "0.5.22",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": false,
+			"outputTokensPerSecond": {
+				"1": 75.83,
+				"16": 1028.98,
+				"64": 2119.98
+			}
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16",
+		"engine": "vLLM",
+		"checkpoint": "Qwen/Qwen4-35B-A3B",
+		"revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T07:01:42Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev879+g20a55dfe0",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": {
+				"1": 188.11,
+				"16": 1202.85,
+				"64": 2397.68
+			}
+		}
+	},
+	{
+		"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.4#deployment",
+		"engine": "SGLang",
+		"checkpoint": "zai-org/GLM-5.4-FP8",
+		"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd",
+		"gpu": "MI300X",
+		"gpus": 8,
+		"testedAt": "2026-12-27T07:45:41Z",
+		"timeSource": "observed",
+		"testedVersion": "1.0.1.dev20261223 (patched)",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": { "1": 36.64, "16": 352.32, "64": 693.75 }
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x&variant=fp8_1214",
+		"engine": "vLLM",
+		"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+		"revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+		"gpu": "MI300X",
+		"gpus": 4,
+		"testedAt": "2026-12-27T08:02:03Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev901+g145e89dc1",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": { "1": 7.04, "16": 108.64, "64": 458.16 }
+		}
+	},
+	{
+		"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16",
+		"engine": "vLLM",
+		"checkpoint": "tencent/Hy4.1-flash",
+		"revision": "e08355106a4203e212bc512c809912a28d2509ff",
+		"gpu": "MI300X",
+		"gpus": 2,
+		"testedAt": "2026-12-27T08:14:27Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev217+g124544149 (patched)",
+		"supplemental": true,
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": { "1": 41.54, "16": 132.56, "64": 133.12 }
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/PrimeIntellect/INTELLECT-4?hardware=mi300x",
+		"engine": "vLLM",
+		"checkpoint": "PrimeIntellect/INTELLECT-4",
+		"revision": "77108025f8f549cb7a31a0d344ad4ce10ad46812",
+		"gpu": "MI300X",
+		"gpus": 4,
+		"testedAt": "2026-12-27T08:14:36Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev901+g145e89dc1",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": { "1": 6.94, "16": 105.31, "64": 400.02 }
+		}
+	},
+	{
+		"source": "https://huggingface.co/zai-org/GLM-5.4-FP8",
+		"engine": "vLLM",
+		"checkpoint": "zai-org/GLM-5.4-FP8",
+		"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd",
+		"gpu": "MI300X",
+		"gpus": 8,
+		"testedAt": "2026-12-27T08:20:28Z",
+		"timeSource": "observed",
+		"testedVersion": "0.34.1rc1.dev316+gd2bc78fe4 (patched)",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": { "1": 45.25, "16": 455.27, "64": 978.86 }
+		}
+	},
+	{
+		"source": "https://recipes.vllm.ai/inclusionAI/Ling-3.3-flash?hardware=mi300x",
+		"engine": "vLLM",
+		"checkpoint": "inclusionAI/Ling-3.3-flash",
+		"revision": "dc830a57e4d00d675978946b7a48f33115a6af6c",
+		"gpu": "MI300X",
+		"gpus": 8,
+		"testedAt": "2026-12-27T08:30:43Z",
+		"timeSource": "observed",
+		"testedVersion": "0.36.0rc1.dev901+g145e89dc1",
+		"workload": "random-512-in-128-out-v1",
+		"benchmark": {
+			"bareMetal": true,
+			"outputTokensPerSecond": { "1": 68.57, "16": 517.85, "64": 1206.76 }
+		}
+	},
+	{
+		"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/worldflow-bf16",
+		"engine": "PyTorch",
+		"checkpoint": "TianxingWu/WorldFlow",
+		"revision": "0330cf0351aa5129c503f0c02cacffafde58d03c",
+		"gpu": "MI300X",
+		"gpus": 1,
+		"testedAt": "2026-12-27T08:39:54Z",
+		"timeSource": "measurement-log",
+		"testedVersion": "2.15.0",
+		"workload": "worldflow-demo-v1",
+		"render": {
+			"bareMetal": true,
+			"secondsIncludingLoad": 203,
+			"sampledGpuMemoryGiB": 50.6,
+			"rocmVersion": "10.2.0"
+		}
+	}
+]

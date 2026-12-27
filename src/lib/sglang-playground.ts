@@ -366,6 +366,7 @@ export function playgroundRecipe(
 		source,
 		benchmark: undefined,
 		launchVersion: sglangVersion(launch),
+		testedAt: undefined,
 		testedVersion: undefined,
 		example: undefined,
 		trustRemoteCode: flags.includes(TRUST_REMOTE_CODE),

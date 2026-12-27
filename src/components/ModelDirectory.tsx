@@ -31,13 +31,13 @@ function ModelLinks({ entries, recent = false }: ModelLinksProps) {
 								</time>
 							) : null}
 						</small>
-						{choices.map(({ id, detail, testedVersion, tools }) => (
+						{choices.map(({ id, detail, testedAt, testedVersion, tools }) => (
 							<div data-model-choice={id} key={id}>
 								<span>
 									{detail}
 									<FitBadges tools={tools} />
 								</span>
-								<FitBadges testedVersion={testedVersion} />
+								<FitBadges testedAt={testedAt} testedVersion={testedVersion} />
 							</div>
 						))}
 					</a>

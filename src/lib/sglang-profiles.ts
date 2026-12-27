@@ -1,7 +1,6 @@
 import images from '@/data/recipes/images.json';
 import cookbook from '@/data/recipes/sglang.json';
 import { ENGINES } from '@/lib/model-fit.ts';
-import type { ServingBenchmark } from '@/lib/serving-recipes.ts';
 import type { ServingCommand } from '@/lib/sglang-disaggregation.ts';
 import type { ContainerOptions } from '@/worker/recipe-commands.ts';
 import {
@@ -22,7 +21,6 @@ export type StrategyRecipe = Extract<
 >;
 
 export interface SglangProfile {
-	benchmark?: ServingBenchmark & { testedVersion: string };
 	checkpoint: string;
 	container?: ContainerOptions;
 	env?: string[];
@@ -46,7 +44,6 @@ interface Variants {
 	sourceSetup?: string;
 	toolcall?: Record<string, string[]>;
 	variants: (Pick<SglangProfile, 'checkpoint' | 'flags' | 'gpus' | 'options'> & {
-		benchmark?: SglangProfile['benchmark'] & { toolcall?: string };
 		trustRemoteCode?: boolean;
 	})[];
 }
@@ -91,16 +88,10 @@ const PATCHED_AITER = {
 	},
 };
 
-// Only the patched low-latency template has a measured result. The cookbook
-// uses the same launch arguments with the standard SGLang image instead.
+// The cookbook uses the same launch arguments with the standard image.
 export const DEEPSEEK_AITER: SglangProfile = {
 	...advancedR1Profile('low-latency'),
 	...PATCHED_AITER,
-	benchmark: {
-		testedVersion: '17c0bb6bf (patched)',
-		bareMetal: true,
-		outputTokensPerSecond: { 1: 112.31, 16: 875.48, 64: 1701.99 },
-	},
 };
 
 export function aiterProfile(strategy: string): SglangProfile | undefined {
@@ -201,12 +192,7 @@ function variantProfile(recipe: Variants, selection: URLSearchParams): SglangPro
 	if (variant.trustRemoteCode) {
 		flags.push(TRUST_REMOTE_CODE);
 	}
-	const measured =
-		variant.benchmark &&
-		variant.benchmark.toolcall === options.toolcall &&
-		options.mambaCache === recipe.options.mambaCache;
 	return {
-		benchmark: measured ? variant.benchmark : undefined,
 		checkpoint: variant.checkpoint,
 		gpus: variant.gpus,
 		options,

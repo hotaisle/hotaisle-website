@@ -392,7 +392,11 @@ function GuideConfigurations({ guide }: { guide: ModelPage }) {
 			selection,
 			`${name} recipe`,
 			`${name.replaceAll(' ', '-')}-option`,
-			{ testedVersion: recipe.testedVersion, tools: recipeTools(recipe) },
+			{
+				testedAt: recipe.testedAt,
+				testedVersion: recipe.testedVersion,
+				tools: recipeTools(recipe),
+			},
 		]);
 	}
 	return options.length > 1 ? <ChoiceGroup name="configuration" options={options} /> : null;
@@ -407,7 +411,7 @@ function ModelChoices({
 	guide?: ModelPage;
 	initial: ReturnType<typeof initialSelection>;
 }) {
-	const { recipe, selection } = initial;
+	const { selection } = initial;
 	return (
 		<div className="flex min-w-0 flex-col">
 			<div
@@ -423,9 +427,6 @@ function ModelChoices({
 					/>
 					Tested first
 				</label>
-				<button className={LINK} id="fit-paste" type="button">
-					Paste a model or recipe URL
-				</button>
 			</div>
 			<div className="relative" id="fit-model-search">
 				<Search
@@ -478,7 +479,6 @@ function ModelChoices({
 				action={MODEL_LOOKUP_PATH}
 				aria-labelledby="fit-label-repo"
 				className="mt-6"
-				hidden={!recipe}
 				id="fit-lookup"
 				method="post"
 			>
@@ -490,7 +490,6 @@ function ModelChoices({
 						autoComplete="off"
 						autoCorrect="off"
 						className={`${FIELD} user-invalid:border-destructive flex-[1_1_12rem]`}
-						defaultValue={recipe && selection}
 						id="fit-repo"
 						maxLength={RECIPE_URL_LIMIT}
 						name="repository"
@@ -1217,13 +1216,25 @@ export function ModelFit({
 										{summary.terms}
 									</p>
 									<div className="flex flex-wrap gap-x-2">
-										<strong
-											className="fit-tested mt-2"
+										<button
+											aria-describedby="fit-tested-date"
+											aria-expanded="false"
+											className="fit-tested mt-2 cursor-help [interest-delay:var(--interest-delay)]"
 											hidden={!initial.recipe?.testedVersion}
 											id="fit-tested"
+											{...{ interestfor: 'fit-tested-date' }}
+											popoverTarget="fit-tested-date"
+											popoverTargetAction="show"
+											type="button"
 										>
 											{testStatus(initial.recipe)}
-										</strong>
+										</button>
+										<time
+											dateTime={initial.recipe?.testedAt}
+											id="fit-tested-date"
+											popover="hint"
+											role="tooltip"
+										/>
 										<strong
 											className="fit-tools mt-2"
 											hidden={!tools}

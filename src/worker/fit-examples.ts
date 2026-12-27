@@ -12,6 +12,7 @@ import {
 } from '@/lib/serving-recipes.ts';
 import { HY41_SETUP } from '@/worker/hy41-flash.ts';
 import { hasKey, pinnedImage, pinnedRevision } from '@/worker/recipe-commands.ts';
+import { withRecipeTest } from '@/worker/recipe-tests.ts';
 import { deepseekAiterRecipe, loadSglangRecipe } from '@/worker/sglang-recipes.ts';
 import { buildRecipe } from '@/worker/vllm-recipes.ts';
 
@@ -33,7 +34,7 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 		return;
 	}
 	if (id === WORLDFLOW_MODEL) {
-		return {
+		return withRecipeTest({
 			checkpoint: id,
 			engine: 'PyTorch',
 			task: 'Text to video',
@@ -42,7 +43,6 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 			source: WORLDFLOW_TEMPLATE,
 			port: null,
 			launchVersion: '2.15.0',
-			testedVersion: '2.15.0',
 			trustRemoteCode: false,
 			note: 'One MI300X on a bare-metal server rendered this clip in 3 minutes 23 seconds with BF16 weights, ROCm 10.2.0 and PyTorch 2.15.0. That includes model loading, not the image build or downloads. The highest GPU memory reading we sampled was 50.6 GiB, not a measured peak.',
 			commands: [
@@ -51,7 +51,7 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 			],
 			checkCommand:
 				'scp "hotaisle@$VM_IP:/opt/worldflow/outputs/coast/rgb.mp4" ./worldflow-coast.mp4',
-		};
+		});
 	}
 	if (id === DEEPSEEK_MODEL) {
 		return deepseekAiterRecipe();
@@ -89,14 +89,8 @@ export function fitExample(id: unknown): ServingRecipe | undefined {
 	if ('spx' in recipe) {
 		launch.spx = recipe.spx;
 	}
-	if ('testedVersion' in recipe) {
-		launch.testedVersion = recipe.testedVersion;
-		if ('benchmark' in recipe) {
-			launch.benchmark = recipe.benchmark;
-		}
-	}
 	if ('note' in recipe) {
 		launch.note = recipe.note;
 	}
-	return launch;
+	return withRecipeTest(launch);
 }

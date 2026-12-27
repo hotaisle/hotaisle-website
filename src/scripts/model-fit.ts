@@ -64,7 +64,7 @@ import { renderInstruction } from '@/scripts/copy-command.ts';
 import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 import { element } from '@/scripts/fit-element.ts';
 import { initializeModelDirectory } from '@/scripts/model-directory.ts';
-import { setupModelSearch } from '@/scripts/model-picker.ts';
+import { setupModelSearch, testedDate } from '@/scripts/model-picker.ts';
 import { clearSglangParams, setupSglangPlayground } from '@/scripts/sglang-playground.ts';
 
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
@@ -507,7 +507,6 @@ function setupModelPicker(
 	const selectGuide = initializeModelDirectory(doc);
 	const configurations = doc.querySelector<HTMLFieldSetElement>('#fit-configuration');
 	const options = configurations?.querySelectorAll('input');
-	const paste = element<HTMLButtonElement>(doc, 'paste');
 	const form = element<HTMLFormElement>(doc, 'lookup');
 	const repo = element<HTMLInputElement>(doc, 'repo');
 	const configure = setupSglangPlayground(doc, site, repo, select);
@@ -540,9 +539,7 @@ function setupModelPicker(
 		current = choice ?? CUSTOM_MODEL;
 		display(choice);
 		selectGuide?.(current.id);
-		const isRecipe = URL.canParse(current.value);
-		form.hidden = !!current.value && !isRecipe;
-		if (isRecipe || !choice) {
+		if (current.value || !choice) {
 			repo.value = current.value;
 		}
 		if (configurations && options) {
@@ -553,7 +550,7 @@ function setupModelPicker(
 			}
 			configurations.hidden = !matched;
 		}
-		return isRecipe;
+		return URL.canParse(current.value);
 	};
 	const resetLookup = () => {
 		if (pending) {
@@ -579,11 +576,8 @@ function setupModelPicker(
 		const source = local ? 'recipe' : 'preset';
 		const model = configure(local?.recipe, !!current.value) ?? presetModel(current.value);
 		select(model, userSelected && choice ? source : undefined);
-		if (userSelected && choice && !choice.value) {
-			repo.focus();
-		}
 	};
-	const editModel = () => {
+	repo.addEventListener('input', () => {
 		const params = new URLSearchParams(site.location.search);
 		if (current.value || !params.has('model') || params.has('recipe')) {
 			choose(CUSTOM_MODEL);
@@ -592,16 +586,7 @@ function setupModelPicker(
 			configure(undefined, false);
 			select();
 		}
-	};
-	paste.addEventListener('click', () => {
-		if (form.hidden) {
-			editModel();
-		} else {
-			repo.focus();
-			repo.select();
-		}
 	});
-	repo.addEventListener('input', editModel);
 	for (const option of options ?? []) {
 		const choice = choices.find(({ value }) => value === option.value);
 		if (choice) {
@@ -787,6 +772,17 @@ function renderRecipeStatus(doc: Document, recipe?: ServingRecipe) {
 	const tested = element(doc, 'tested');
 	tested.textContent = testStatus(recipe);
 	tested.hidden = !recipe?.testedVersion;
+	const date = element<HTMLTimeElement>(doc, 'tested-date');
+	if (tested.getAttribute('aria-expanded') === 'true') {
+		date.hidePopover();
+	}
+	if (recipe?.testedAt) {
+		date.dateTime = recipe.testedAt;
+		date.textContent = testedDate(recipe.testedAt);
+	} else {
+		date.removeAttribute('datetime');
+		date.textContent = '';
+	}
 	const change = element(doc, 'launch-change');
 	change.textContent = launchChange(recipe);
 	change.hidden = !change.textContent;
@@ -964,6 +960,11 @@ export function initializeModelFit(doc: Document) {
 	});
 	context.value = String(DEFAULT_CONTEXT);
 	const updateOptions = setupModelOptions(doc);
+	for (const badge of doc.querySelectorAll<HTMLElement>('.fit-tested[data-tested-at]')) {
+		if (badge.dataset.testedAt) {
+			badge.title = testedDate(badge.dataset.testedAt);
+		}
+	}
 	const triggers = calculator.querySelectorAll<HTMLButtonElement>('button[popovertarget]');
 	for (const trigger of triggers) {
 		const hint = doc.querySelector<HTMLElement>(`#${trigger.getAttribute('popovertarget')}`);
