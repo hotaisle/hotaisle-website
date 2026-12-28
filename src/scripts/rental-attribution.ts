@@ -5,6 +5,7 @@ import { SITE_ORIGINS } from '@/lib/site-counts.ts';
 
 const ENDPOINT = '/api/attribution';
 const CONSOLE = 'https://console.hotaisle.app';
+const HANDOFF_WAIT_MS = 900;
 const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"])`;
 const VISIT_KEY = 'hotaisle:rental-visit';
 const INVESTOR_KEY = 'hotaisle:investor-campaign';
@@ -199,6 +200,58 @@ export async function recordFitAction(
 	}
 }
 
+function consoleLink(doc: Document, visit?: string) {
+	const link = doc.createElement('a');
+	link.rel = 'noopener noreferrer';
+	link.href = visit ? `${CONSOLE}/#ref=${visit}` : CONSOLE;
+	return link;
+}
+
+// Reserve the requested tab during the gesture. Waiting to open it until after
+// the network round trip would let popup blockers swallow the navigation.
+async function pendingHandoff(
+	site: Window,
+	event: MouseEvent,
+	pending: Promise<string | undefined>
+) {
+	const tab = site.open('about:blank', '_blank');
+	if (!tab) {
+		return null; // Keep the original link's default action.
+	}
+	tab.opener = null;
+	const doc = tab.document;
+	const fallback = consoleLink(doc);
+	fallback.textContent = 'Open Hot Aisle Console';
+	let followed = false;
+	fallback.addEventListener('click', () => {
+		followed = true;
+	});
+	doc.body.append(fallback);
+	event.preventDefault();
+
+	let timer: number | undefined;
+	const timeout = new Promise<undefined>((resolve) => {
+		timer = site.setTimeout(() => resolve(undefined), HANDOFF_WAIT_MS);
+	});
+	let visit: string | undefined;
+	try {
+		visit = await Promise.race([pending, timeout]);
+	} catch {
+		// The plain link must still work after an offline or rejected landing.
+	} finally {
+		site.clearTimeout(timer);
+	}
+	if (followed || tab.closed || tab.document !== doc) {
+		return null;
+	}
+	if (!visit || rentalVisit(site) !== visit) {
+		fallback.click();
+		return null;
+	}
+	consoleLink(doc, visit).click();
+	return visit;
+}
+
 function attachRentalHandoff(doc: Document, site: Window) {
 	let sentVisit: string | null = null;
 	const click = async (event: MouseEvent) => {
@@ -211,19 +264,19 @@ function attachRentalHandoff(doc: Document, site: Window) {
 		) {
 			return;
 		}
-		const visit = rentalVisit(site);
-		if (!visit) {
-			return;
-		}
 		try {
-			// Leave the visible link clean for copy-link, accessibility and outbound analytics.
-			const handoff = doc.createElement('a');
-			handoff.href = `${CONSOLE}/#ref=${visit}`;
-			handoff.target = '_blank';
-			handoff.rel = 'noopener noreferrer';
-			handoff.click();
-			event.preventDefault();
-			if (sentVisit !== visit) {
+			let visit = rentalVisit(site);
+			const pending = preparing.get(site);
+			if (visit) {
+				// Keep the public link clean for copy-link and outbound analytics.
+				const handoff = consoleLink(doc, visit);
+				handoff.target = '_blank';
+				handoff.click();
+				event.preventDefault();
+			} else if (pending && canMeasure(site)) {
+				visit = await pendingHandoff(site, event, pending);
+			}
+			if (visit && sentVisit !== visit) {
 				sentVisit = visit;
 				await post(site, new URLSearchParams({ kind: 'console_click', visit }));
 			}
