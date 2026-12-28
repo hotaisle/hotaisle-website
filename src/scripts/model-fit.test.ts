@@ -1788,6 +1788,29 @@ describe('Will it fit? model links', () => {
 });
 
 describe('Will it fit? analytics', () => {
+	test('opening a shared recipe restores the result without starting a visit until interaction', async () => {
+		const url = `${SGLANG_ROOT}Qwen/Qwen3.8`;
+		const { site, field, settled, actions, metrics, events, change } = page(
+			hub,
+			true,
+			`?model=${modelChoice(url).id}`
+		);
+		try {
+			await settled();
+			expect(field('console').hidden).toBe(false);
+			expect(actions).toEqual([]);
+			expect(events.filter((e) => e.name !== 'model_fit_view')).toEqual([]);
+			expect(metrics).not.toContain('start');
+			expect(site.localStorage.getItem('hotaisle:rental-visit')).toBeNull();
+			change('model', url, 'change');
+			await settled();
+			expect(actions.map((e) => e.action)).toEqual(['recipe_lookup', 'recipe']);
+			expect(actions[0].start).toBe('1');
+			expect(metrics.filter((k) => k === 'start')).toHaveLength(1);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
 	test('counts a visible picker once without minting a rental visit on scroll', async () => {
 		const site = new Window({ url: ORIGIN });
 		try {

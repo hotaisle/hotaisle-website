@@ -570,7 +570,8 @@ function setupModelPicker(
 		}
 		const local = localRecipe();
 		if (isRecipe && !local) {
-			form.requestSubmit();
+			// Restoring a shared URL needs the recipe, but isn't a user selection.
+			void runLookup(userSelected);
 			return;
 		}
 		const source = local ? 'recipe' : 'preset';
@@ -612,8 +613,11 @@ function setupModelPicker(
 			status.append(' ', link);
 		}
 	};
-	const startLookup = (recipe?: RecipeLink) => {
+	const startLookup = (userSelected: boolean, recipe?: RecipeLink) => {
 		status.textContent = recipe ? `Loading ${recipe.engine} recipe…` : 'Loading model details…';
+		if (!userSelected) {
+			return;
+		}
 		const source = recipe ? 'recipe' : 'hugging_face';
 		analytics.lookup(source, 'started');
 		return source;
@@ -622,21 +626,33 @@ function setupModelPicker(
 		analytics.lookup('unknown', 'invalid');
 		invalid(INVALID_ID);
 	});
-	const acceptLookup = (
-		result: Selection,
+	const finishLookup = (
+		result: Selection | string,
 		choice: ModelChoice | undefined,
-		source: ReturnType<typeof startLookup>
+		source: ReturnType<typeof startLookup>,
+		recipe?: RecipeLink
 	) => {
+		setPending();
+		if (typeof result === 'string') {
+			configure(undefined, false);
+			select();
+			if (source) {
+				analytics.lookup(source, result === RATE_LIMIT ? 'rate_limited' : 'error');
+			}
+			showError(result, recipe);
+			return;
+		}
 		status.textContent = '';
-		analytics.lookup(source, 'success');
+		if (source) {
+			analytics.lookup(source, 'success');
+		}
 		if (choice && !current.value) {
 			displayChoice(choice);
 			saveModel(site, choice);
 		}
 		select('commands' in result ? configure(result, !!current.value) : result, source);
 	};
-	form.addEventListener('submit', async (event) => {
-		event.preventDefault();
+	const runLookup = async (userSelected: boolean) => {
 		if (!button || button.disabled) {
 			return;
 		}
@@ -644,7 +660,9 @@ function setupModelPicker(
 		const recipe = parseRecipeURL(input);
 		const id = recipe?.id ?? repositoryId(input);
 		if (!id) {
-			analytics.lookup('unknown', 'invalid');
+			if (userSelected) {
+				analytics.lookup('unknown', 'invalid');
+			}
 			invalid(lookupHelp(input));
 			repo.focus();
 			return;
@@ -656,7 +674,7 @@ function setupModelPicker(
 		resetLookup();
 		const request = new AbortController();
 		setPending(request);
-		const source = startLookup(recipe);
+		const source = startLookup(userSelected, recipe);
 		const choice = current.value ? current : pastedChoice(choices, id, recipe);
 		element(doc, 'loading-name').textContent = choice?.checkpoint || id;
 		// A pinned boot file is keyed by recipe ID, not by variant.
@@ -665,15 +683,11 @@ function setupModelPicker(
 		if (request.signal.aborted) {
 			return;
 		}
-		setPending();
-		if (typeof result === 'string') {
-			configure(undefined, false);
-			select();
-			analytics.lookup(source, result === RATE_LIMIT ? 'rate_limited' : 'error');
-			showError(result, recipe);
-			return;
-		}
-		acceptLookup(result, choice, source);
+		finishLookup(result, choice, source, recipe);
+	};
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		void runLookup(true);
 	});
 	choose(current, false);
 }
