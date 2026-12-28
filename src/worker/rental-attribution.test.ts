@@ -108,6 +108,45 @@ describe('anonymous calculator counts', () => {
 			expect(events).toEqual([]);
 		}
 	);
+	test.each([
+		{ verifiedBotCategory: 'AI Crawler' },
+		{ verifiedBotCategory: 'Search Engine Crawler' },
+		{ botManagement: { verifiedBot: true } },
+	])('ignores verified automation even with a browser user agent %#', async (cf) => {
+		const { env, events } = capture();
+		const headers = { 'User-Agent': 'Mozilla/5.0 (Android) Chrome/135 Mobile' };
+		const tagged = request(input, headers);
+		const fit = request(
+			{
+				kind: 'model_fit',
+				placement: 'standalone',
+				visit: 'a'.repeat(32),
+				action: 'recipe_lookup',
+			},
+			headers
+		);
+		const responses = await Promise.all(
+			[tagged, fit].map((req) => handleRentalAttribution(Object.assign(req, { cf }), env))
+		);
+		expect(responses.map((res) => res.status)).toEqual([204, 204]);
+		expect(
+			(await handlePageCounts(Object.assign(counter(sample, headers), { cf }), env)).status
+		).toBe(204);
+		expect(events).toEqual([]);
+	});
+
+	test('empty bot metadata and spoofed browser headers do not exclude a visitor', async () => {
+		const { env, events } = capture();
+		const cf = { verifiedBotCategory: '', botManagement: { verifiedBot: false } };
+		const headers = { 'CF-Verified-Bot-Category': 'AI Crawler' };
+		const res = await handleRentalAttribution(
+			Object.assign(request(input, headers), { cf }),
+			env
+		);
+		expect(res.status).toBe(200);
+		await handlePageCounts(Object.assign(counter(sample, headers), { cf }), env);
+		expect(events).toHaveLength(2);
+	});
 	test('never promotes opt-outs to attributable starts and honors rate limits', async () => {
 		const { events, env } = capture();
 		const fields = {

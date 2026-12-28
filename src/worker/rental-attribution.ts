@@ -59,8 +59,27 @@ function fitAction(fields: URLSearchParams) {
 	return { visit, placement, action, ...(first ? { start: crypto.randomUUID() } : {}) };
 }
 
-function excluded(headers: Headers, agent: string) {
-	return headers.get('Sec-GPC') === '1' || headers.get('DNT') === '1' || BOT.test(agent);
+interface AttributionRequest extends Request {
+	cf?: {
+		country?: string;
+		verifiedBotCategory?: string;
+		botManagement?: { verifiedBot?: boolean };
+	};
+}
+
+// Some verified crawlers execute the calculator with a normal mobile browser UA.
+// Read the edge's classification only, never a caller-supplied bot header.
+function automated({ cf, headers }: AttributionRequest) {
+	return Boolean(
+		cf?.verifiedBotCategory?.trim() ||
+			cf?.botManagement?.verifiedBot ||
+			BOT.test(headers.get('User-Agent') ?? '')
+	);
+}
+
+function excluded(request: Request) {
+	const h = request.headers;
+	return h.get('Sec-GPC') === '1' || h.get('DNT') === '1' || automated(request);
 }
 
 function validRequest(request: Request) {
@@ -143,7 +162,7 @@ export async function handlePageCounts(request: Request, env?: AttributionBindin
 	) {
 		return response(400);
 	}
-	if (BOT.test(h.get('User-Agent') ?? '')) {
+	if (automated(request)) {
 		return response(204);
 	}
 	if (!(env?.ATTRIBUTION_QUEUE && env.ATTRIBUTION_LIMIT)) {
@@ -190,8 +209,7 @@ export async function handleRentalAttribution(request: Request, env?: Attributio
 		return response(400);
 	}
 	const h = request.headers;
-	const agent = h.get('User-Agent') ?? '';
-	if (excluded(h, agent)) {
+	if (excluded(request)) {
 		return response(204);
 	}
 	if (!(env?.ATTRIBUTION_QUEUE && env.ATTRIBUTION_LIMIT)) {
@@ -229,7 +247,7 @@ export async function handleRentalAttribution(request: Request, env?: Attributio
 		if (kind !== 'landing_view' || !campaign) {
 			return response(400);
 		}
-		const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? '';
+		const country = (request as AttributionRequest).cf?.country ?? '';
 		const visit = crypto.randomUUID().replaceAll('-', '');
 		await env.ATTRIBUTION_QUEUE.send({
 			v: 1,
@@ -239,7 +257,7 @@ export async function handleRentalAttribution(request: Request, env?: Attributio
 			...campaign,
 			...paidClick(fields, campaign),
 			country: COUNTRY.test(country) ? country : 'XX',
-			device: device(agent),
+			device: device(h.get('User-Agent') ?? ''),
 		});
 		return response(200, visit);
 	} catch {
