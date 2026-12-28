@@ -1,5 +1,7 @@
 /// <reference types="bun-types" />
+
 import { describe, expect, setSystemTime, test } from 'bun:test';
+import { sleep } from 'bun';
 import { Window } from 'happy-dom';
 import { VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 import { prepareRentalLinks, recordFitAction, rentalVisit } from '@/scripts/rental-attribution.ts';
@@ -179,6 +181,108 @@ describe('rental handoff', () => {
 });
 
 describe('calculator handoff', () => {
+	test.each([
+		'success',
+		'blocked',
+		'failed',
+		'timeout',
+		'denied',
+		'superseded',
+		'closed',
+		'manual',
+	])('Console click during a pending landing · %s', async (scenario) => {
+		const page = new Window({ url: landing });
+		const tab = new Window();
+		const popup = { document: tab.document, opener: page, closed: false };
+		try {
+			const doc = page.document as unknown as Document;
+			const link = doc.createElement('a');
+			link.href = 'https://console.hotaisle.app';
+			link.target = '_blank';
+			doc.body.append(link);
+			const response = Promise.withResolvers<Response>();
+			const calls: URLSearchParams[] = [];
+			stubAttribution(page, calls);
+			const capture = page.fetch;
+			const opened: string[] = [];
+			let opens = 0;
+			let expire: (() => void) | undefined;
+			const create = tab.document.createElement.bind(tab.document);
+			Object.assign(tab.document, {
+				createElement(name: string) {
+					const node = create(name);
+					if (node instanceof tab.HTMLAnchorElement) {
+						node.click = () => opened.push(node.href);
+					}
+					return node;
+				},
+			});
+			Object.assign(page, {
+				fetch: () => response.promise,
+				open: () => {
+					opens += 1;
+					return scenario === 'blocked' ? null : popup;
+				},
+				setTimeout: (fn: () => void) => {
+					expire = fn;
+					return 42;
+				},
+				clearTimeout: () => undefined,
+			});
+			const preparing = prepareRentalLinks(doc);
+			let originalAllowed = false;
+			link.addEventListener('click', (event) => {
+				originalAllowed = !event.defaultPrevented;
+				event.preventDefault();
+			});
+			link.click();
+			expect(opens).toBe(1);
+			expect(originalAllowed).toBe(scenario === 'blocked');
+			if (scenario !== 'blocked') {
+				expect(popup.opener).toBeNull();
+			}
+			expect(link.hash).toBe('');
+			expect(opened).toEqual([]);
+			Object.assign(page, { fetch: capture });
+			if (scenario === 'denied') {
+				page.localStorage.setItem('hotaisle:analytics', 'denied');
+			} else if (scenario === 'superseded') {
+				page.localStorage.setItem('hotaisle:rental-visit', 'b'.repeat(32));
+			} else if (scenario === 'closed') {
+				popup.closed = true;
+			} else if (scenario === 'manual') {
+				const fallback = tab.document.querySelector('a');
+				expect(fallback?.href).toBe('https://console.hotaisle.app/');
+				fallback?.addEventListener('click', (event) => event.preventDefault());
+				fallback?.dispatchEvent(new tab.MouseEvent('click', { cancelable: true }));
+				opened.push(fallback?.href ?? '');
+			} else if (scenario === 'timeout') {
+				expire?.();
+			}
+			if (scenario === 'failed') {
+				response.reject(new Error('Offline'));
+			} else {
+				response.resolve(new Response(visit));
+			}
+			await preparing;
+			// Let the listener finish the handoff and its click event in the same turn.
+			await sleep(0);
+			if (scenario === 'success') {
+				expect(opened).toEqual([`https://console.hotaisle.app/#ref=${visit}`]);
+				expect(calls.map((body) => Object.fromEntries(body))).toEqual([
+					{ kind: 'console_click', visit },
+				]);
+			} else {
+				const skipped = scenario === 'blocked' || scenario === 'closed';
+				expect(opened).toEqual(skipped ? [] : ['https://console.hotaisle.app/']);
+				expect(calls).toEqual([]);
+			}
+		} finally {
+			await page.happyDOM.close();
+			await tab.happyDOM.close();
+		}
+	});
+
 	test('an interaction during a tagged landing uses that campaign after it resolves', async () => {
 		const page = new Window({ url: landing });
 		try {
