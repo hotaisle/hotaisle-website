@@ -1251,6 +1251,26 @@ export function ModelFit({
 										{versionChange}
 									</p>
 								</div>
+								<div className="mt-4" hidden id="fit-rent">
+									<a
+										aria-describedby="fit-title fit-rate fit-terms fit-rent-note"
+										className={`${BUTTON} w-full py-3 sm:w-auto`}
+										href="https://console.hotaisle.app"
+										id="fit-rent-link"
+										rel="noopener noreferrer"
+										target="_blank"
+									>
+										Rent this configuration
+										<ArrowUpRight aria-hidden="true" size={18} />
+									</a>
+									<p
+										className="text-muted-foreground mt-2 text-sm"
+										id="fit-rent-note"
+									>
+										Check availability and confirm in the Console. Opens in a
+										new tab.
+									</p>
+								</div>
 								<RecipeMemory fit={memory} recipe={initial.recipe} />
 								<div className="mt-4 space-y-3 pb-3" hidden id="fit-weights-only">
 									<p>

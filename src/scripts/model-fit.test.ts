@@ -1292,6 +1292,8 @@ describe('Will it fit? model links', () => {
 				expect(field('loading-name').textContent).toBe(QWEN3_MODEL);
 				expect(field('serve').textContent).toBe(original);
 				expect(output.getAttribute('aria-busy')).toBe('true');
+				expect(field('rent').hidden).toBe(true);
+				expect(field('rent-link').hasAttribute('href')).toBe(false);
 				expect(field('serve-copy').closest('[inert]')).toBe(output);
 				expect(field('context').closest('[inert]')).toBe(field('options'));
 				expect(field('model').closest('[inert]')).toBeNull();
@@ -1788,6 +1790,119 @@ describe('Will it fit? model links', () => {
 });
 
 describe('Will it fit? analytics', () => {
+	test('counts each rental type once but only one handoff, never for a cluster', async () => {
+		const { site, field, change, settled, actions, events, metrics } = page();
+		try {
+			const link = field('rent-link');
+			link.addEventListener('click', (event) => event.preventDefault());
+			change('model', `${SGLANG_ROOT}Qwen/Qwen3.8`, 'change');
+			await settled();
+			expect(field('rent').hidden).toBe(true);
+			expect(link.hasAttribute('href')).toBe(false);
+			link.click();
+			change('model', RECIPE_URL, 'change');
+			await settled();
+			expect(field('rent').hidden).toBe(false);
+			expect(link.getAttribute('href')).toBe('https://console.hotaisle.app/?gpus=8');
+			link.click();
+			link.click();
+			expect(events.at(-1)).toMatchObject({
+				name: 'model_fit_rent_click',
+				result_type: 'recipe',
+				gpu_count: '8',
+			});
+			change('model', FIT_MODELS[1].id, 'change');
+			link.dispatchEvent(new site.MouseEvent('auxclick', { button: 1 }) as unknown as Event);
+			expect(
+				actions.map(({ action }) => action).filter((action) => action.startsWith('rent_'))
+			).toEqual(['rent_recipe', 'rent_estimate']);
+			expect(metrics.filter((m) => m.startsWith('rent_'))).toEqual([
+				'rent_view',
+				'rent_click',
+				'rent_recipe',
+				'rent_estimate',
+			]);
+			expect(metrics.filter((m) => m === 'handoff')).toHaveLength(1);
+			expect(events.at(-1)).toMatchObject({
+				name: 'model_fit_rent_click',
+				result_type: 'estimate',
+				gpu_count: '1',
+			});
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+	test.each([true, false])(
+		'default rental keeps the GPU count without a fabricated estimate, opt-out=%s',
+		async (denied) => {
+			const { site, doc, field, events, metrics, actions } = page(hub, false);
+			try {
+				if (denied) {
+					site.localStorage.setItem('hotaisle:analytics', 'denied');
+				}
+				await prepareRentalLinks(doc);
+				const link = field('rent-link');
+				const destination = 'https://console.hotaisle.app/?gpus=1';
+				expect(field('rent').hidden).toBe(false);
+				expect(link.getAttribute('href')).toBe(destination);
+				const opened: string[] = [];
+				const create = doc.createElement.bind(doc);
+				Object.assign(doc, {
+					createElement(name: string) {
+						const el = create(name);
+						if (name === 'a') {
+							el.click = () => opened.push((el as HTMLAnchorElement).href);
+						}
+						return el;
+					},
+				});
+				link.addEventListener('click', (event) => event.preventDefault());
+				link.dispatchEvent(
+					new site.MouseEvent('auxclick', { button: 2 }) as unknown as Event
+				);
+				field('output').setAttribute('inert', '');
+				link.click();
+				field('output').removeAttribute('inert');
+				for (const bad of ['?gpus=16', '?gpus=1&model=private', '?gpus=1#private']) {
+					link.setAttribute('href', `https://console.hotaisle.app/${bad}`);
+					link.click();
+				}
+				expect(metrics).toEqual([]);
+				expect(actions).toEqual([]);
+				link.setAttribute('href', destination);
+				link.click();
+				expect(metrics).toEqual([
+					'view',
+					'start',
+					'handoff',
+					'console',
+					'rent_view',
+					'rent_click',
+					'rent_estimate',
+				]);
+				expect(link.getAttribute('href')).toBe(destination);
+				if (denied) {
+					expect(actions).toEqual([]);
+					expect(events).toEqual([]);
+					expect(opened).toEqual([]);
+					expect(site.localStorage.getItem('hotaisle:rental-visit')).toBeNull();
+				} else {
+					expect(actions[0]).toMatchObject({ action: 'rent_estimate', start: '1' });
+					expect(opened).toEqual([`${destination}#ref=${actions[0].visit}`]);
+					expect(actions[1]).toMatchObject({
+						kind: 'console_click',
+						visit: actions[0].visit,
+					});
+					expect(events.map((e) => e.name)).toEqual([
+						'model_fit_start',
+						'model_fit_rent_click',
+					]);
+				}
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
 	test('opening a shared recipe restores the result without starting a visit until interaction', async () => {
 		const url = `${SGLANG_ROOT}Qwen/Qwen3.8`;
 		const { site, field, settled, actions, metrics, events, change } = page(
@@ -1811,59 +1926,69 @@ describe('Will it fit? analytics', () => {
 			await site.happyDOM.close();
 		}
 	});
-	test('counts a visible picker once without minting a rental visit on scroll', async () => {
-		const site = new Window({ url: ORIGIN });
-		try {
-			const doc = site.document as unknown as Document;
-			const events: string[] = [];
-			const intersections: ((ratio: number) => void)[] = [];
-			const views: string[] = [];
-			Object.defineProperty(site.navigator, 'webdriver', { value: false });
-			Object.assign(site, {
-				gtag: (_command: string, name: string) => events.push(name),
-				fetch: (url: string, init: RequestInit) => {
-					views.push(`${url}?${String(init.body)}`);
-					return Promise.resolve(new Response(null, { status: 204 }));
-				},
-				IntersectionObserver: class {
-					target?: Element;
-					constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
-						intersections.push((ratio) =>
-							callback([{ isIntersecting: ratio > 0, intersectionRatio: ratio }])
-						);
-					}
-					observe(target: Element) {
-						this.target = target;
-					}
-					disconnect() {
-						expect(this.target?.id).toBe('fit-model');
-						intersections.length = 0;
-					}
-				},
-			});
-			doc.body.innerHTML = '<input id="fit-model" />';
-			if (!doc.defaultView) {
-				throw new Error('Missing window');
+	test.each(['fit-model', 'fit-rent-link'])(
+		'counts a visible %s once without minting a rental visit on scroll',
+		async (id) => {
+			const site = new Window({ url: ORIGIN });
+			try {
+				const doc = site.document as unknown as Document;
+				const events: string[] = [];
+				const intersections: ((ratio: number) => void)[] = [];
+				const views: string[] = [];
+				Object.defineProperty(site.navigator, 'webdriver', { value: false });
+				Object.assign(site, {
+					gtag: (_command: string, name: string) => events.push(name),
+					fetch: (url: string, init: RequestInit) => {
+						views.push(`${url}?${String(init.body)}`);
+						return Promise.resolve(new Response(null, { status: 204 }));
+					},
+					IntersectionObserver: class {
+						target?: Element;
+						constructor(
+							callback: (entries: Partial<IntersectionObserverEntry>[]) => void
+						) {
+							intersections.push((ratio) =>
+								callback([{ isIntersecting: ratio > 0, intersectionRatio: ratio }])
+							);
+						}
+						observe(target: Element) {
+							this.target = target;
+						}
+						disconnect() {
+							expect(this.target?.id).toBe(id);
+							intersections.length = 0;
+						}
+					},
+				});
+				const rent = id === 'fit-rent-link';
+				doc.body.innerHTML = rent
+					? '<a id="fit-rent-link" href="https://console.hotaisle.app/?gpus=2">Rent this configuration</a>'
+					: '<input id="fit-model" />';
+				if (!doc.defaultView) {
+					throw new Error('Missing window');
+				}
+				initializeFitAnalytics(doc.body, doc.defaultView);
+				const [intersect] = intersections;
+				intersect(0.3);
+				expect(events).toEqual([]);
+				expect(views).toEqual([]);
+				Object.defineProperty(doc, 'hidden', { configurable: true, value: true });
+				intersect(0.5);
+				expect(views).toEqual([]);
+				Object.defineProperty(doc, 'hidden', { value: false });
+				doc.dispatchEvent(new site.Event('visibilitychange') as unknown as Event);
+				intersect(1);
+				expect(intersections).toHaveLength(0);
+				expect(events).toEqual(rent ? [] : ['model_fit_view']);
+				expect(views).toEqual([
+					`${METRICS_PATH}?placement=homepage&metric=${rent ? 'rent_view' : 'view'}`,
+				]);
+				expect(site.localStorage.length).toBe(0);
+			} finally {
+				await site.happyDOM.close();
 			}
-			initializeFitAnalytics(doc.body, doc.defaultView);
-			const [intersect] = intersections;
-			intersect(0.3);
-			expect(events).toEqual([]);
-			expect(views).toEqual([]);
-			Object.defineProperty(doc, 'hidden', { configurable: true, value: true });
-			intersect(0.5);
-			expect(views).toEqual([]);
-			Object.defineProperty(doc, 'hidden', { value: false });
-			doc.dispatchEvent(new site.Event('visibilitychange') as unknown as Event);
-			intersect(1);
-			expect(intersections).toHaveLength(0);
-			expect(events).toEqual(['model_fit_view']);
-			expect(views).toEqual([`${METRICS_PATH}?placement=homepage&metric=view`]);
-			expect(site.localStorage.length).toBe(0);
-		} finally {
-			await site.happyDOM.close();
 		}
-	});
+	);
 	test.each([true, false])(
 		'measures deliberate estimates only, standalone=%s',
 		async (standalone) => {
@@ -1882,12 +2007,17 @@ describe('Will it fit? analytics', () => {
 				change('context', '32768');
 				change('context', '32768', 'change');
 				expect(events.at(-1)).toMatchObject({ name: 'model_fit_result', gpu_count: '2' });
+				expect(field('rent-link').getAttribute('href')).toBe(
+					'https://console.hotaisle.app/?gpus=2'
+				);
 				change('sequences', '64');
 				change('sequences', '128');
 				expect(events).toHaveLength(4);
 				change('sequences', '128', 'change');
 				expect(events.at(-1)).toMatchObject({ fit_result: 'no_fit', gpu_count: 'none' });
 				expect(field('actions').hidden).toBe(true);
+				expect(field('rent').hidden).toBe(true);
+				expect(field('rent-link').hasAttribute('href')).toBe(false);
 				expect(actions.map((a) => a.action)).toEqual([
 					'preset',
 					'fit_1',
@@ -4345,6 +4475,8 @@ describe('Model fit page to Worker', () => {
 			expect(field('rate').textContent).toBe('');
 			expect(field('weights-only').hidden).toBe(false);
 			expect(field('benchmark').hidden).toBe(true);
+			expect(field('rent').hidden).toBe(true);
+			expect(field('rent-link').hasAttribute('href')).toBe(false);
 			expect(field('settings').hidden).toBe(true);
 			expect(field('estimate').hidden).toBe(true);
 			expect(field('recipe').hidden).toBe(true);

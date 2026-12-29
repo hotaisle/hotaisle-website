@@ -65,6 +65,7 @@ import { initializeFitAnalytics } from '@/scripts/fit-analytics.ts';
 import { element } from '@/scripts/fit-element.ts';
 import { initializeModelDirectory } from '@/scripts/model-directory.ts';
 import { setupModelSearch, testedDate } from '@/scripts/model-picker.ts';
+import { RENTAL_OPTIONS } from '@/scripts/rental-attribution.ts';
 import { clearSglangParams, setupSglangPlayground } from '@/scripts/sglang-playground.ts';
 
 const RATE_LIMIT = 'Too many attempts. Wait a minute and try again.';
@@ -293,7 +294,21 @@ function renderTitle(doc: Document, { label, gpus }: FitEstimate['title']) {
 	hardware.replaceChildren(' ', count, ' × MI300X');
 }
 
+function renderRental(doc: Document, gpus: number | null, type?: 'estimate' | 'recipe') {
+	const link = element<HTMLAnchorElement>(doc, 'rent-link');
+	const option = RENTAL_OPTIONS.find(({ count }) => Number(count) === gpus);
+	element(doc, 'rent').hidden = !option;
+	if (option && type) {
+		link.href = option.href;
+		link.dataset.resultType = type;
+	} else {
+		link.removeAttribute('href');
+		delete link.dataset.resultType;
+	}
+}
+
 function renderWeightsOnly(doc: Document, model: WeightSummary) {
+	renderRental(doc, null);
 	renderTitle(doc, { label: `${formatGB(model.weightBytes / GB)} of model weights`, gpus: null });
 	element(doc, 'terms').textContent = 'MI300X compatibility: unverified';
 	element(doc, 'rate').textContent = '';
@@ -306,6 +321,7 @@ function renderWeightsOnly(doc: Document, model: WeightSummary) {
 function renderResult(doc: Document, model: FitModel, settings: FitSettings) {
 	const fit = estimateFit(model, settings);
 	renderTitle(doc, fit.title);
+	renderRental(doc, fit.command ? fit.title.gpus : null, 'estimate');
 	element(doc, 'terms').textContent = fit.terms;
 	element(doc, 'rate').textContent = fit.rate;
 	element(doc, 'launch').hidden = !fit.command;
@@ -527,6 +543,9 @@ function setupModelPicker(
 		) {
 			output.style.minHeight = `${output.getBoundingClientRect().height}px`;
 			renderRecipeStatus(doc);
+		}
+		if (busy) {
+			renderRental(doc, null);
 		}
 		controls.toggleAttribute('inert', busy);
 		output.toggleAttribute('inert', busy);
@@ -840,6 +859,7 @@ function renderRecipe(doc: Document, recipe: ServingRecipe, sharedNode?: string)
 	note.hidden = !recipe.note;
 	element(doc, 'rate').textContent = rate;
 	const disaggregated = engine === 'SGLang' && !!recipe.routerCommand;
+	renderRental(doc, rate && !cluster && !disaggregated ? gpus : null, 'recipe');
 	element(doc, 'terms').textContent = disaggregated
 		? `Per worker · Two machines required · ${terms}`
 		: terms;
@@ -1039,6 +1059,7 @@ export function initializeModelFit(doc: Document) {
 			return;
 		}
 		if (!selected) {
+			renderRental(doc, null);
 			return;
 		}
 		const { checkpoint } = selected;
