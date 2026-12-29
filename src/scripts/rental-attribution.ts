@@ -1,4 +1,5 @@
 import type { FitAction, FitPlacement } from '@/lib/fit-analytics.ts';
+import { FIT_GPU_COUNTS } from '@/lib/fit-analytics.ts';
 import { investorCampaign } from '@/lib/investor-campaign.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 import { SITE_ORIGINS } from '@/lib/site-counts.ts';
@@ -6,7 +7,11 @@ import { SITE_ORIGINS } from '@/lib/site-counts.ts';
 const ENDPOINT = '/api/attribution';
 const CONSOLE = 'https://console.hotaisle.app';
 const HANDOFF_WAIT_MS = 900;
-const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"])`;
+const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"], #fit-rent-link)`;
+export const RENTAL_OPTIONS = FIT_GPU_COUNTS.map((count) => ({
+	count,
+	href: `${CONSOLE}/?gpus=${count}`,
+}));
 const VISIT_KEY = 'hotaisle:rental-visit';
 const INVESTOR_KEY = 'hotaisle:investor-campaign';
 
@@ -200,10 +205,10 @@ export async function recordFitAction(
 	}
 }
 
-function consoleLink(doc: Document, visit?: string) {
+function consoleLink(doc: Document, destination: string, visit?: string) {
 	const link = doc.createElement('a');
 	link.rel = 'noopener noreferrer';
-	link.href = visit ? `${CONSOLE}/#ref=${visit}` : CONSOLE;
+	link.href = visit ? `${destination}#ref=${visit}` : destination;
 	return link;
 }
 
@@ -212,6 +217,7 @@ function consoleLink(doc: Document, visit?: string) {
 async function pendingHandoff(
 	site: Window,
 	event: MouseEvent,
+	destination: string,
 	pending: Promise<string | undefined>
 ) {
 	const tab = site.open('about:blank', '_blank');
@@ -220,7 +226,7 @@ async function pendingHandoff(
 	}
 	tab.opener = null;
 	const doc = tab.document;
-	const fallback = consoleLink(doc);
+	const fallback = consoleLink(doc, destination);
 	fallback.textContent = 'Open Hot Aisle Console';
 	let followed = false;
 	fallback.addEventListener('click', () => {
@@ -248,14 +254,21 @@ async function pendingHandoff(
 		fallback.click();
 		return null;
 	}
-	consoleLink(doc, visit).click();
+	consoleLink(doc, destination, visit).click();
 	return visit;
 }
 
 function attachRentalHandoff(doc: Document, site: Window) {
 	let sentVisit: string | null = null;
-	const click = async (event: MouseEvent) => {
+	async function click(this: HTMLAnchorElement, event: MouseEvent) {
+		const destination = this.href;
+		const allowed =
+			this.id === 'fit-rent-link'
+				? RENTAL_OPTIONS.some(({ href }) => href === destination)
+				: destination === `${CONSOLE}/`;
 		if (
+			!allowed ||
+			this.closest('[hidden], [inert]') ||
 			event.defaultPrevented ||
 			!event.cancelable ||
 			event.altKey ||
@@ -269,12 +282,12 @@ function attachRentalHandoff(doc: Document, site: Window) {
 			const pending = preparing.get(site);
 			if (visit) {
 				// Keep the public link clean for copy-link and outbound analytics.
-				const handoff = consoleLink(doc, visit);
+				const handoff = consoleLink(doc, destination, visit);
 				handoff.target = '_blank';
 				handoff.click();
 				event.preventDefault();
 			} else if (pending && canMeasure(site)) {
-				visit = await pendingHandoff(site, event, pending);
+				visit = await pendingHandoff(site, event, destination, pending);
 			}
 			if (visit && sentVisit !== visit) {
 				sentVisit = visit;
@@ -283,7 +296,7 @@ function attachRentalHandoff(doc: Document, site: Window) {
 		} catch {
 			/* Attribution must never interrupt navigation. */
 		}
-	};
+	}
 	for (const link of doc.querySelectorAll<HTMLAnchorElement>(CONSOLE_LINKS)) {
 		if (wired.has(link)) {
 			continue;

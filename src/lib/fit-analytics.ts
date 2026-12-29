@@ -16,6 +16,8 @@ export const FIT_ACTIONS = [
 	'cloud_download',
 	'quick_start',
 	'console',
+	'rent_estimate',
+	'rent_recipe',
 ] as const;
 
 // These counters contain no reference to a browser, visit or customer.
@@ -40,11 +42,17 @@ export const FIT_COUNTERS = [
 	'no_fit',
 	'quick_start',
 	'console',
+	'rent_view',
+	'rent_click',
+	'rent_estimate',
+	'rent_recipe',
 	'launch_copy',
 	'cloud_copy',
 	'cloud_download',
 ] as const;
 export type FitCounter = (typeof FIT_COUNTERS)[number];
+export const FIT_GPU_COUNTS = ['1', '2', '4', '8'] as const;
+type FitGpuCount = (typeof FIT_GPU_COUNTS)[number];
 
 export type FitAction = (typeof FIT_ACTIONS)[number];
 export type FitPlacement = 'homepage' | 'standalone';
@@ -60,7 +68,12 @@ export type FitEvent = { placement: FitPlacement } & (
 			name: 'model_fit_result';
 			engine: 'vllm' | 'sglang';
 			fit_result: 'fits' | 'no_fit';
-			gpu_count: '1' | '2' | '4' | '8' | 'none';
+			gpu_count: FitGpuCount | 'none';
+	  }
+	| {
+			name: 'model_fit_rent_click';
+			result_type: 'estimate' | 'recipe';
+			gpu_count: FitGpuCount;
 	  }
 	| {
 			name:

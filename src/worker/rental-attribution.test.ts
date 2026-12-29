@@ -77,6 +77,7 @@ describe('anonymous calculator counts', () => {
 			expect(events[0]).toEqual({
 				v: 1,
 				kind: 'fit_count',
+				rentAvailable: true,
 				metrics: ['view', 'start'],
 				placement: 'standalone',
 				at: expect.any(Number),
@@ -93,11 +94,30 @@ describe('anonymous calculator counts', () => {
 		'&placement=homepage',
 		'&delivery=abc',
 		'&optedOut=1',
+		'&rentAvailable=true',
 	])('drops ambiguous or identifying data %s', async (extra) => {
 		const { events, env } = capture();
 		expect((await handlePageCounts(counter(sample + extra), env)).status).toBe(400);
 		expect(events).toEqual([]);
 	});
+	test.each(['rent_estimate', 'rent_recipe'])(
+		'accepts an initial %s activation',
+		async (type) => {
+			const { events, env } = capture();
+			const metrics = [
+				'view',
+				'start',
+				'handoff',
+				'console',
+				'rent_view',
+				'rent_click',
+				type,
+			];
+			const payload = `placement=homepage&metric=${metrics.join('&metric=')}`;
+			expect((await handlePageCounts(counter(payload), env)).status).toBe(204);
+			expect(events).toMatchObject([{ kind: 'fit_count', metrics, rentAvailable: true }]);
+		}
+	);
 	test.each(['Cookie', 'Referer', 'Authorization', 'Origin'])(
 		'rejects %s on a counter',
 		async (key) => {
@@ -247,6 +267,11 @@ describe('rental attribution endpoint', () => {
 		placement: 'homepage',
 		action: 'fit_4',
 	};
+	test.each(['rent_estimate', 'rent_recipe'])('accepts attributed %s', async (action) => {
+		const { env, events } = capture();
+		expect((await handleRentalAttribution(request({ ...fit, action }), env)).status).toBe(204);
+		expect(events).toMatchObject([{ ...fit, action }]);
+	});
 	test.each(['homepage', 'standalone'])(
 		'forwards only fixed calculator values on %s',
 		async (placement) => {
@@ -259,6 +284,8 @@ describe('rental attribution endpoint', () => {
 	);
 	test.each([
 		{ ...fit, action: 'rental_created' },
+		{ ...fit, action: 'rent_view' },
+		{ ...fit, action: 'rent_click' },
 		{ ...fit, visit: 'private' },
 		{ ...fit, action: 'fit_77' },
 		{ ...fit, placement: 'https://example.com' },

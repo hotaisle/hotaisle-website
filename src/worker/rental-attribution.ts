@@ -123,7 +123,7 @@ function counterValues(fields: URLSearchParams) {
 		metrics.length <= 8 &&
 		metrics.every((metric) => FIT_COUNTERS.some((key) => key === metric))
 	) {
-		return { placement, metrics, kind: 'fit_count' };
+		return { placement, metrics, kind: 'fit_count', rentAvailable: true };
 	}
 	return null;
 }

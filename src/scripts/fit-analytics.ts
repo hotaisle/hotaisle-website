@@ -1,11 +1,11 @@
 import type { FitAction, FitCounter, FitEvent, FitSelection } from '@/lib/fit-analytics.ts';
+import { FIT_GPU_COUNTS } from '@/lib/fit-analytics.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
-import { canMeasure, recordFitAction } from '@/scripts/rental-attribution.ts';
+import { canMeasure, RENTAL_OPTIONS, recordFitAction } from '@/scripts/rental-attribution.ts';
 import { trackSiteEvent } from '@/scripts/site-analytics.ts';
 import { observeOnce, recordCounts } from '@/scripts/site-counts.ts';
 
 const copies = ['#fit-command-copy', '#fit-serve-copy', '#fit-router-copy'];
-const recommendations = ['1', '2', '4', '8'] as const;
 type Lookup = Extract<FitEvent, { name: 'model_fit_lookup' }>;
 
 function lookupAction(type: Lookup['lookup_type'], status: Lookup['lookup_status']) {
@@ -30,7 +30,7 @@ function lookupCounter({ lookup_status: status, lookup_type: type }: Lookup): Fi
 // visibility even if the observer is missing or the picker is offscreen.
 function pageCounters() {
 	const seen = new Set<FitCounter>();
-	return (event: FitEvent, selectedEngine: boolean) => {
+	return (event: FitEvent | 'rent_view', selectedEngine = false) => {
 		const metrics: FitCounter[] = [];
 		const once = (key: FitCounter) => {
 			if (!seen.has(key)) {
@@ -38,6 +38,10 @@ function pageCounters() {
 				metrics.push(key);
 			}
 		};
+		if (event === 'rent_view') {
+			once(event);
+			return metrics;
+		}
 		once('view');
 		if (event.name !== 'model_fit_view') {
 			once('start');
@@ -55,6 +59,13 @@ function pageCounters() {
 				break;
 			case 'model_fit_lookup':
 				metrics.push(lookupCounter(event));
+				break;
+			case 'model_fit_rent_click':
+				once('handoff');
+				once('console');
+				once('rent_view');
+				once('rent_click');
+				once(`rent_${event.result_type}`);
 				break;
 			case 'model_fit_console_click':
 			case 'model_fit_quick_start_click':
@@ -100,12 +111,42 @@ export function initializeFitAnalytics(calculator: HTMLElement, site: Window & t
 		}
 	};
 
+	const rent = calculator.querySelector<HTMLAnchorElement>('#fit-rent-link');
 	try {
 		observeOnce(calculator.querySelector('#fit-model'), site, () =>
 			track({ name: 'model_fit_view', placement })
 		);
+		observeOnce(rent, site, () => {
+			void recordCounts(site, placement, counters('rent_view'));
+		});
 	} catch {
 		// Privacy extensions can disable observation independently of the calculator.
+	}
+	if (rent) {
+		const activated = (event: MouseEvent) => {
+			if (
+				event.defaultPrevented ||
+				(event.type === 'auxclick' && event.button !== 1) ||
+				rent.closest('[hidden], [inert]')
+			) {
+				return;
+			}
+			const option = RENTAL_OPTIONS.find(({ href }) => href === rent.href);
+			const { resultType } = rent.dataset;
+			if (option && (resultType === 'estimate' || resultType === 'recipe')) {
+				track(
+					{
+						name: 'model_fit_rent_click',
+						placement,
+						result_type: resultType,
+						gpu_count: option.count,
+					},
+					`rent_${resultType}`
+				);
+			}
+		};
+		rent.addEventListener('click', activated, true);
+		rent.addEventListener('auxclick', activated, true);
 	}
 	for (const selector of copies) {
 		calculator
@@ -156,7 +197,7 @@ export function initializeFitAnalytics(calculator: HTMLElement, site: Window & t
 		},
 		result(fit: FitEstimate, engine: FitSettings['engine'], selectedEngine = false) {
 			// The raw layout count on a failed estimate is the largest machine tried.
-			const gpus = recommendations.find((n) => Number(n) === fit.title.gpus);
+			const gpus = FIT_GPU_COUNTS.find((n) => Number(n) === fit.title.gpus);
 			track(
 				{
 					name: 'model_fit_result',

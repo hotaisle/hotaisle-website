@@ -197,7 +197,8 @@ describe('calculator handoff', () => {
 		try {
 			const doc = page.document as unknown as Document;
 			const link = doc.createElement('a');
-			link.href = 'https://console.hotaisle.app';
+			const destination = 'https://console.hotaisle.app/?gpus=4';
+			link.id = 'fit-rent-link';
 			link.target = '_blank';
 			doc.body.append(link);
 			const response = Promise.withResolvers<Response>();
@@ -230,6 +231,7 @@ describe('calculator handoff', () => {
 				clearTimeout: () => undefined,
 			});
 			const preparing = prepareRentalLinks(doc);
+			link.href = destination;
 			let originalAllowed = false;
 			link.addEventListener('click', (event) => {
 				originalAllowed = !event.defaultPrevented;
@@ -237,6 +239,7 @@ describe('calculator handoff', () => {
 			});
 			link.click();
 			expect(opens).toBe(1);
+			link.href = 'https://console.hotaisle.app/?gpus=2';
 			expect(originalAllowed).toBe(scenario === 'blocked');
 			if (scenario !== 'blocked') {
 				expect(popup.opener).toBeNull();
@@ -252,7 +255,7 @@ describe('calculator handoff', () => {
 				popup.closed = true;
 			} else if (scenario === 'manual') {
 				const fallback = tab.document.querySelector('a');
-				expect(fallback?.href).toBe('https://console.hotaisle.app/');
+				expect(fallback?.href).toBe(destination);
 				fallback?.addEventListener('click', (event) => event.preventDefault());
 				fallback?.dispatchEvent(new tab.MouseEvent('click', { cancelable: true }));
 				opened.push(fallback?.href ?? '');
@@ -268,13 +271,13 @@ describe('calculator handoff', () => {
 			// Let the listener finish the handoff and its click event in the same turn.
 			await sleep(0);
 			if (scenario === 'success') {
-				expect(opened).toEqual([`https://console.hotaisle.app/#ref=${visit}`]);
+				expect(opened).toEqual([`${destination}#ref=${visit}`]);
 				expect(calls.map((body) => Object.fromEntries(body))).toEqual([
 					{ kind: 'console_click', visit },
 				]);
 			} else {
 				const skipped = scenario === 'blocked' || scenario === 'closed';
-				expect(opened).toEqual(skipped ? [] : ['https://console.hotaisle.app/']);
+				expect(opened).toEqual(skipped ? [] : [destination]);
 				expect(calls).toEqual([]);
 			}
 		} finally {
