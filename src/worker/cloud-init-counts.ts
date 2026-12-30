@@ -4,8 +4,20 @@ import { SITE_ORIGINS } from '@/lib/site-counts.ts';
 import type { AttributionBindings } from '@/worker/rental-attribution.ts';
 
 const MINUTE = 60_000;
+const CLOUD_CONFIG = '#cloud-config';
 const PREFETCH = /prefetch|prerender/iu;
 let catalog: ReturnType<typeof cloudInitCatalog> | undefined;
+
+// Only the deployed handler's bytes identify the file. Never accept a digest
+// from a query parameter, a request header or the public metrics endpoint.
+async function fingerprint(reply: Response) {
+	const bytes = await reply.clone().arrayBuffer();
+	if (new TextDecoder().decode(bytes.slice(0, CLOUD_CONFIG.length)) !== CLOUD_CONFIG) {
+		return;
+	}
+	const hash = await crypto.subtle.digest('SHA-256', bytes);
+	return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 // Run only after the existing handler has validated and served the configuration.
 // Preserve template variants, but never retain user-supplied strings or settings.
@@ -48,6 +60,11 @@ export async function countCloudInit(
 		if (!Object.hasOwn(catalog, key)) {
 			return;
 		}
+		const at = Math.floor(Date.now() / MINUTE) * MINUTE;
+		const sha256 = await fingerprint(reply);
+		if (!sha256) {
+			return;
+		}
 		// Command-line and provisioning clients load the same files as browsers.
 		// A fresh receipt counts each GET while deduplicating queue redelivery.
 		await env.ATTRIBUTION_QUEUE.send({
@@ -55,8 +72,9 @@ export async function countCloudInit(
 			kind: 'cloud_init_count',
 			action: 'yaml_load',
 			file,
+			sha256,
 			...catalog[key],
-			at: Math.floor(Date.now() / MINUTE) * MINUTE,
+			at,
 			delivery: crypto.randomUUID(),
 		});
 	} catch {

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { SHA256 } from 'bun';
 import { cloudInitCatalog } from '@/lib/cloud-init-catalog.ts';
 import { FIT_ORIGIN, modelCloudInitPath, recipeCloudInitPath } from '@/lib/fit-cloud-init.ts';
 import { presetModel } from '@/lib/fit-models.ts';
@@ -37,7 +38,8 @@ function collect(status = 200) {
 test('counts each successful YAML GET, including provisioning clients, without tracking the URL or caller', async () => {
 	const { tasks, events, load } = collect();
 	const headers = {
-		'User-Agent': 'Go-http-client/2.0',
+		'User-Agent': 'hotManager',
+		'X-Content-SHA256': 'a'.repeat(64),
 		Cookie: 'private',
 		Referer: 'https://private.invalid/',
 		'CF-Connecting-IP': '192.0.2.5',
@@ -52,7 +54,10 @@ test('counts each successful YAML GET, including provisioning clients, without t
 	const texts = await Promise.all(responses.map((r) => r.text()));
 	expect(texts.every((text) => text.startsWith('#cloud-config'))).toBe(true);
 	await Promise.all(tasks);
+	const hashes = texts.map((body) => SHA256.hash(body, 'hex'));
+	expect(new Set(hashes).size).toBe(4);
 	const base = {
+		sha256: hashes[0],
 		v: 1,
 		kind: 'cloud_init_count',
 		action: 'yaml_load',
@@ -65,18 +70,22 @@ test('counts each successful YAML GET, including provisioning clients, without t
 		model: 'Qwen/Qwen3-8B',
 		engine: 'SGLang',
 	};
-	expect(events).toEqual([
+	// Responses are hashed asynchronously, so queue messages can arrive out of order.
+	const order = (event: unknown) => hashes.indexOf((event as { sha256: string }).sha256);
+	expect(events.toSorted((a, b) => order(a) - order(b))).toEqual([
 		base,
 		base,
-		{ ...base, file: 'omp' },
+		{ ...base, file: 'omp', sha256: hashes[2] },
 		{
 			...base,
 			file: 'node2',
+			sha256: hashes[3],
 			...cloudInitCatalog()['recipe:Qwen/Qwen3.8'],
 		},
 		{
 			...base,
 			file: 'private',
+			sha256: hashes[4],
 			recipe: `demo-${RECIPES[0].slug}`,
 			model: RECIPES[0].model,
 			engine: 'vLLM',
@@ -101,6 +110,21 @@ test('skips HEAD, prefetch, unknown templates, invalid parameters and non-produc
 	]);
 	await Promise.all(tasks);
 	expect(events).toEqual([]);
+});
+
+test('fingerprints exact public bytes without reading the delivered stream or trusting a caller', async () => {
+	const { tasks, events, load, env } = collect();
+	const body = '#cloud-config\r\n# 🚀\r\n';
+	env.ASSETS.fetch = () => Promise.resolve(new Response(body));
+	const response = await load(`${demo}?sha256=${'f'.repeat(64)}`);
+	await Promise.all(tasks);
+	expect(response.bodyUsed).toBe(false);
+	expect(await response.text()).toBe(body);
+	expect(events).toMatchObject([{ sha256: SHA256.hash(body, 'hex') }]);
+	env.ASSETS.fetch = () => Promise.resolve(new Response('not YAML'));
+	await load(demo);
+	await Promise.all(tasks);
+	expect(events).toHaveLength(1);
 });
 
 test.each([206, 404, 500])(
