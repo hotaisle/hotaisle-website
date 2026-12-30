@@ -23,7 +23,7 @@ const DESCRIPTION = `Send an inquiry to Hot Aisle at ${INQUIRY_RECIPIENT} about 
 
 export const MCP_INQUIRY_TOOL = {
 	name: 'hotaisle_send_inquiry',
-	description: `${DESCRIPTION} Before calling, show the recipient, topic, sender details and exact message. Get explicit approval to send that draft.`,
+	description: `${DESCRIPTION} Use the user’s own reply address on a domain that can receive public email. Never invent an address. Before calling, show the recipient, topic, sender details and exact message. Get explicit approval to send that draft.`,
 	inputSchema: {
 		type: 'object',
 		additionalProperties: false,

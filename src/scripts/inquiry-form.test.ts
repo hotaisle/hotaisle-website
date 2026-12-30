@@ -12,6 +12,7 @@ import { prepareRentalLinks } from '@/scripts/rental-attribution.ts';
 import { webMcpTools } from '@/scripts/webmcp-tools.ts';
 import type { InquiryBindings, InquiryMessage } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
+import { mailResolver } from '@/worker/mail-route-fixture.ts';
 
 const INQUIRY_PAGES = {
 	'/contact': ContactPage,
@@ -25,7 +26,8 @@ const DEV_ORIGIN = 'https://localhost:4174';
 const ACTION = `${ORIGIN}/api/investor-inquiry`;
 const CONTACT_ACTION = `${ORIGIN}/api/contact-inquiry`;
 const DEV_ACTION = `${DEV_ORIGIN}/api/investor-inquiry`;
-const EMAIL = 'ada@example.org';
+const EMAIL = 'ada@hotaisle.ai';
+const UNROUTABLE = 'reply-only@mailbox.hotaisle-verify.invalid';
 const DETAILS = { name: 'Ada Example', email: EMAIL, intent: 'lead' };
 const UTM =
 	'utm_source=twitter&utm_medium=paid_social&utm_campaign=lead_investor&utm_term=infra_followers&utm_content=week02_group_chat';
@@ -42,6 +44,7 @@ function request(
 function inbox(success = true) {
 	const mail: InquiryMessage[] = [];
 	const env: InquiryBindings = {
+		INQUIRY_DNS: mailResolver(),
 		INQUIRY_EMAIL: {
 			send: (message) => {
 				mail.push(message);
@@ -53,10 +56,25 @@ function inbox(success = true) {
 	return { mail, env };
 }
 
+describe('Website reply addresses', () => {
+	test.each([CONTACT_ACTION, ACTION])('rejects an unverified mail route at %s', async (url) => {
+		const { env, mail } = inbox();
+		const body = { ...DETAILS, topic: 'support', message: 'Help' };
+		env.INQUIRY_DNS = mailResolver({
+			'hotaisle.ai MX': [{ type: 15, data: '0 .' }],
+			'hotaisle.ai A': [{ type: 1, data: '1.1.1.1' }],
+		});
+		const response = await handleInquiry(request(body, { url }), env);
+		expect(response.status).toBe(422);
+		expect(await response.json()).toEqual({ accepted: false });
+		expect(mail).toEqual([]);
+	});
+});
+
 describe('Investor email endpoint', () => {
 	test('keeps delivery addresses fixed and directs replies to the submitted email', async () => {
 		const { env, mail } = inbox();
-		const email = 'ada+round@example.org';
+		const email = 'ada+round@hotaisle.ai';
 		const result = await handleInquiry(
 			request({
 				...DETAILS,
@@ -211,6 +229,44 @@ function fillTool(doc: Document) {
 	}
 	return tool;
 }
+
+describe('Reply address correction', () => {
+	test.each(Object.keys(INQUIRY_PAGES) as (keyof typeof INQUIRY_PAGES)[])(
+		'keeps the draft on %s and only sends after the address is corrected',
+		async (path) => {
+			const f = createFixture('', path);
+			try {
+				const email = f.form.querySelector<HTMLInputElement>('#inquiry-email');
+				if (!email) {
+					throw new Error('Missing email input');
+				}
+				email.value = UNROUTABLE;
+				const rejected = f.settled();
+				f.submit();
+				await rejected;
+				expect(f.mail).toEqual([]);
+				expect(f.dataLayer).toEqual([]);
+				expect(f.doc.activeElement?.textContent).toContain('Check your email address');
+				expect(f.form.querySelector('textarea')?.value).toBe('Private text');
+				expect(email.value).toBe(UNROUTABLE);
+				expect(f.form.querySelector('fieldset')?.disabled).toBe(false);
+				expect(f.form.querySelector('button')?.disabled).toBe(false);
+
+				email.value = EMAIL;
+				const corrected = f.settled();
+				f.submit();
+				await corrected;
+				expect(f.mail.map(({ replyTo }) => replyTo)).toEqual([EMAIL]);
+				expect(f.mail[0].text).toContain('Private text');
+				expect(f.dataLayer.map((command) => command[1])).toEqual([
+					path === '/investors' ? 'investor_inquiry_submit' : 'contact_inquiry_submit',
+				]);
+			} finally {
+				await f.close();
+			}
+		}
+	);
+});
 
 describe('WebMCP inquiry drafts', () => {
 	for (const [page, topic, subject] of [

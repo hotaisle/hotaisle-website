@@ -12,6 +12,8 @@ import {
 	isRecord,
 	readBoundedJson,
 } from '@/worker/form-request.ts';
+import type { DnsResolver } from '@/worker/mail-route.ts';
+import { hasMailRoute } from '@/worker/mail-route.ts';
 
 const MAX_BODY = 12_288;
 
@@ -25,6 +27,7 @@ export interface InquiryMessage {
 
 export interface InquiryBindings {
 	INQUIRY_DEV_ORIGIN?: string;
+	INQUIRY_DNS?: DnsResolver;
 	INQUIRY_EMAIL?: { send: (email: InquiryMessage) => Promise<{ messageId: string }> };
 	INQUIRY_RATE_LIMIT?: { limit: (item: { key: string }) => Promise<{ success: boolean }> };
 }
@@ -124,6 +127,9 @@ export async function deliverInquiry(
 		parseFormInquiry(await readBoundedJson(request, MAX_BODY).catch(() => null), investor);
 	if (!inquiry) {
 		return 400;
+	}
+	if (!(await hasMailRoute(inquiry.email, env.INQUIRY_DNS))) {
+		return 422;
 	}
 	try {
 		const receipt = await env.INQUIRY_EMAIL.send(messageFor(inquiry, investor, !!agent));

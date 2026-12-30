@@ -162,6 +162,11 @@ async function sendInquiry(input: Record<string, unknown>, context: McpContext) 
 	}
 	const investor = isInvestorIntent(inquiry.topic);
 	const status = await deliverInquiry(context.request, context.env, investor, inquiry);
+	if (status === 422) {
+		return {
+			error: 'Could not verify a public mail route for the reply email. Nothing was sent. Ask the user to check their email address. Do not retry automatically.',
+		};
+	}
 	if (status === 429) {
 		return { error: 'Too many inquiries. Nothing was sent. Do not retry automatically.' };
 	}

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import { METRICS_PATH } from '@/lib/site-counts.ts';
 import worker from '@/worker/index.ts';
+import { mailResolver } from '@/worker/mail-route-fixture.ts';
 import { handlePageCounts, handleRentalAttribution } from '@/worker/rental-attribution.ts';
 
 const visitPattern = /^[a-f0-9]{32}$/u;
@@ -268,6 +269,7 @@ describe('website counters and inquiry confirmations', () => {
 			};
 			const bindings = {
 				...env,
+				INQUIRY_DNS: mailResolver(),
 				INQUIRY_RATE_LIMIT: { limit: () => Promise.resolve({ success: true }) },
 				INQUIRY_EMAIL: { send: () => Promise.resolve({ messageId: '' }) },
 			};
@@ -281,6 +283,9 @@ describe('website counters and inquiry confirmations', () => {
 					bindings as never,
 					ctx
 				);
+			expect((await send()).status).toBe(422);
+			expect(tasks).toHaveLength(0);
+			body.email = 'test@hotaisle.ai';
 			expect((await send()).status).toBe(503);
 			expect(tasks).toHaveLength(0);
 			bindings.INQUIRY_EMAIL.send = () => Promise.resolve({ messageId: 'private-receipt' });
