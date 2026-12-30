@@ -112,7 +112,7 @@ describe('anonymous calculator counts', () => {
 			sampleRecipe.replace(String(id), 'unknown-recipe'),
 			sampleRecipe.replace('homepage', 'site'),
 			sampleRecipe.replace('rent_click', 'custom'),
-			sampleRecipe.replace('rent_click', 'vm_create'),
+			sampleRecipe.replace('rent_click', 'yaml_load'),
 			sampleRecipe.replace('homepage', 'console'),
 		];
 		const responses = await Promise.all(

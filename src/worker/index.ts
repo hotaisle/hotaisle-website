@@ -3,6 +3,7 @@ import { MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { INQUIRY_PATHS } from '@/lib/inquiry.ts';
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
 import { METRICS_PATH, SITE_ORIGINS } from '@/lib/site-counts.ts';
+import { countCloudInit } from '@/worker/cloud-init-counts.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 import type { InquiryBindings } from '@/worker/inquiry.ts';
 import { handleInquiry } from '@/worker/inquiry.ts';
@@ -60,7 +61,9 @@ const worker = {
 		}
 
 		if (requestUrl.pathname === CLOUD_INIT_PATH) {
-			return handleFitCloudInit(request, requestUrl.searchParams);
+			const reply = handleFitCloudInit(request, requestUrl.searchParams);
+			_ctx?.waitUntil(countCloudInit(request, requestUrl, reply, env));
+			return reply;
 		}
 
 		if (requestUrl.pathname === MODEL_LOOKUP_PATH) {
@@ -104,7 +107,11 @@ const worker = {
 			});
 		}
 
-		return await env.ASSETS.fetch(request);
+		const asset = await env.ASSETS.fetch(request);
+		if (requestUrl.pathname.endsWith('.yaml')) {
+			_ctx?.waitUntil(countCloudInit(request, requestUrl, asset, env));
+		}
+		return asset;
 	},
 };
 

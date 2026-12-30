@@ -4,8 +4,7 @@ import { RECIPES, recipePath } from '@/lib/inference-recipes.ts';
 import { ENGINES } from '@/lib/model-fit.ts';
 import { recipeMetrics } from '@/lib/recipe-metrics.ts';
 
-// Console matches a successful user-data action locally against these public
-// template families. No lookup requests contain user-supplied URLs or parameters.
+// Only locally published templates can supply labels for a successful YAML response.
 export function cloudInitCatalog() {
 	const files = new Map<
 		string,
