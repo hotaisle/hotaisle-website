@@ -101,6 +101,12 @@ const DIMENSIONS = [
 const positiveInteger = (value: unknown) =>
 	typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 
+function catalogRecipe(choice?: ModelChoice) {
+	return choice && choice.id !== CUSTOM_MODEL.id && URL.canParse(choice.value)
+		? choice.id
+		: undefined;
+}
+
 function lookupHelp(input: string) {
 	if (input.replace(DIRECTORY_SUFFIX, '') === SGLANG_BROWSE) {
 		return COOKBOOK_HELP;
@@ -519,8 +525,15 @@ function setupModelPicker(
 		? JSON.parse(search.dataset.recipes)
 		: [];
 	let current = restoreModel(site, choices, search.dataset.initial);
-	const display = setupModelSearch(search, choices, (choice) => choose(choice));
-	const selectGuide = initializeModelDirectory(doc);
+	const display = setupModelSearch(
+		search,
+		choices,
+		(choice) => choose(choice),
+		(choice) => analytics.search(catalogRecipe(choice))
+	);
+	const selectGuide = initializeModelDirectory(doc, (id) =>
+		analytics.search(catalogRecipe(choices.find((choice) => choice.id === id)))
+	);
 	const configurations = doc.querySelector<HTMLFieldSetElement>('#fit-configuration');
 	const options = configurations?.querySelectorAll('input');
 	const form = element<HTMLFormElement>(doc, 'lookup');
@@ -572,6 +585,7 @@ function setupModelPicker(
 		return URL.canParse(current.value);
 	};
 	const resetLookup = () => {
+		analytics.recipe();
 		if (pending) {
 			pending.abort();
 			setPending();
@@ -596,6 +610,9 @@ function setupModelPicker(
 		const source = local ? 'recipe' : 'preset';
 		const model = configure(local?.recipe, !!current.value) ?? presetModel(current.value);
 		select(model, userSelected && choice ? source : undefined);
+		if (local) {
+			analytics.recipe(catalogRecipe(choice));
+		}
 	};
 	repo.addEventListener('input', () => {
 		const params = new URLSearchParams(site.location.search);
@@ -653,6 +670,7 @@ function setupModelPicker(
 	) => {
 		setPending();
 		if (typeof result === 'string') {
+			analytics.recipe(catalogRecipe(choice), true);
 			configure(undefined, false);
 			select();
 			if (source) {
@@ -670,6 +688,19 @@ function setupModelPicker(
 			saveModel(site, choice);
 		}
 		select('commands' in result ? configure(result, !!current.value) : result, source);
+		if ('commands' in result) {
+			analytics.recipe(catalogRecipe(choice));
+		}
+	};
+	const lookupChoice = (id: string, userSelected: boolean, recipe?: RecipeLink) => {
+		if (current.value) {
+			return current;
+		}
+		const choice = pastedChoice(choices, id, recipe);
+		if (userSelected) {
+			analytics.search(catalogRecipe(choice));
+		}
+		return choice;
 	};
 	const runLookup = async (userSelected: boolean) => {
 		if (!button || button.disabled) {
@@ -694,7 +725,7 @@ function setupModelPicker(
 		const request = new AbortController();
 		setPending(request);
 		const source = startLookup(userSelected, recipe);
-		const choice = current.value ? current : pastedChoice(choices, id, recipe);
+		const choice = lookupChoice(id, userSelected, recipe);
 		element(doc, 'loading-name').textContent = choice?.checkpoint || id;
 		// A pinned boot file is keyed by recipe ID, not by variant.
 		const example = !!choice && !recipe?.page.hash && !choice.live;

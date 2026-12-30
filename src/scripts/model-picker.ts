@@ -10,6 +10,7 @@ import { TOOL_LABELS } from '@/lib/fit-tools.ts';
 import { element } from '@/scripts/fit-element.ts';
 
 const ANNOUNCE_DELAY = 250;
+const SEARCH_PAUSE = 1000;
 const LOCAL_DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 const optionId = (choice: ModelChoice) => `fit-option-${choice.id}`;
 
@@ -55,7 +56,8 @@ function createOption(list: HTMLElement, choice: ModelChoice, select: () => void
 export function setupModelSearch(
 	input: HTMLInputElement,
 	choices: ModelChoice[],
-	choose: (choice?: ModelChoice) => void
+	choose: (choice?: ModelChoice) => void,
+	searched: (choice: ModelChoice) => void
 ) {
 	const doc = input.ownerDocument;
 	const popup = element(doc, 'model-popup');
@@ -73,6 +75,7 @@ export function setupModelSearch(
 	let results: HTMLElement[] = [];
 	let active = -1;
 	let announcement: ReturnType<typeof setTimeout> | undefined;
+	let searchPause: ReturnType<typeof setTimeout> | undefined;
 
 	const highlight = (index: number) => {
 		results[active]?.removeAttribute('data-active');
@@ -96,6 +99,7 @@ export function setupModelSearch(
 		}
 	};
 	const close = () => {
+		clearTimeout(searchPause);
 		clearTimeout(announcement);
 		highlight(-1);
 		popup.hidden = true;
@@ -105,7 +109,14 @@ export function setupModelSearch(
 	};
 	const orderedRows = () => {
 		// Leave the hundreds of options out of the DOM until the picker is used.
-		original ??= choices.map((choice) => createOption(list, choice, () => choose(choice)));
+		original ??= choices.map((choice) =>
+			createOption(list, choice, () => {
+				if (modelSearchTerms(query ?? '').length) {
+					searched(choice);
+				}
+				choose(choice);
+			})
+		);
 		if (!selected && committed?.value) {
 			selected = list.querySelector<HTMLElement>(`[id="${optionId(committed)}"]`);
 			selected?.setAttribute('aria-selected', 'true');
@@ -124,6 +135,7 @@ export function setupModelSearch(
 		return rows;
 	};
 	const filter = () => {
+		clearTimeout(searchPause);
 		const terms = modelSearchTerms(query ?? '');
 		highlight(-1);
 		results = [];
@@ -190,6 +202,18 @@ export function setupModelSearch(
 	input.addEventListener('input', () => {
 		query = input.value;
 		filter();
+		// An unambiguous, settled search also shows demand when nobody clicks.
+		// Never attribute every match for a family name or a transient keystroke.
+		if (results.length === 1 && modelSearchTerms(query).length) {
+			const match = choices.find((choice) => optionId(choice) === results[0].id);
+			if (match) {
+				searchPause = setTimeout(() => {
+					if (!(doc.hidden || popup.hidden)) {
+						searched(match);
+					}
+				}, SEARCH_PAUSE);
+			}
+		}
 	});
 	input.addEventListener('blur', closeOnExit);
 	testedFirst.addEventListener('blur', closeOnExit);
