@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => ({
 				'/api/site-metrics',
 				'/api/terminal',
 				'/api/ws',
+				'/private-inference/*',
 			],
 		},
 		compatibilityDate: '2026-07-26',
