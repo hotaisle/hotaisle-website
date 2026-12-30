@@ -78,6 +78,8 @@ async function sendInquiry(
 		switch (response.status) {
 			case 400:
 				return 'Check your details and try again.';
+			case 422:
+				return 'We couldn’t verify that your email domain accepts mail. Check your email address or try again later.';
 			case 429:
 				return 'Too many attempts. Please wait before trying again, or email hello@hotaisle.ai.';
 			default:

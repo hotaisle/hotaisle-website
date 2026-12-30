@@ -1,6 +1,8 @@
 /// <reference types="bun-types" />
 import { describe, expect, test } from 'bun:test';
 import type { InquiryMessage } from '@/worker/inquiry.ts';
+import type { Zone } from '@/worker/mail-route-fixture.ts';
+import { MAIL_DNS, mailResolver } from '@/worker/mail-route-fixture.ts';
 import type { McpBindings } from '@/worker/mcp.ts';
 import { handleMcp } from '@/worker/mcp.ts';
 
@@ -19,7 +21,7 @@ const INQUIRY = 'hotaisle_send_inquiry';
 const APPROVED = {
 	topic: 'partnerships',
 	name: 'Ada Example',
-	email: 'ada@example.org',
+	email: 'ada+reply@hotaisle.ai',
 	organization: 'Example Co',
 	message: 'Can we discuss a partnership?',
 	confirmed: true,
@@ -179,11 +181,18 @@ describe('MCP Streamable HTTP', () => {
 	});
 });
 
-function inquiryInbox() {
+function inquiryInbox(dns = mailResolver()) {
+	const queries: string[] = [];
 	const mail: InquiryMessage[] = [];
 	const accepted: boolean[] = [];
 	const env: McpBindings = {
 		INQUIRY_DEV_ORIGIN: DEV,
+		INQUIRY_DNS: {
+			fetch(url, init) {
+				queries.push(url.href);
+				return dns.fetch(url, init);
+			},
+		},
 		INQUIRY_RATE_LIMIT: { limit: () => Promise.resolve({ success: true }) },
 		INQUIRY_EMAIL: {
 			send(email) {
@@ -201,7 +210,7 @@ function inquiryInbox() {
 			env,
 			(investor) => accepted.push(investor)
 		);
-	return { mail, accepted, env, submit };
+	return { mail, accepted, env, submit, queries };
 }
 
 describe('MCP inquiries', () => {
@@ -264,18 +273,149 @@ describe('MCP inquiries', () => {
 		{ campaign: 'external' },
 		{ token: 'private' },
 	])('rejects unapproved or invalid input without sending: %o', async (fields) => {
-		const { submit, mail, accepted } = inquiryInbox();
+		const { submit, mail, accepted, queries } = inquiryInbox();
 		const response = await submit(fields);
 		expect(await response.json()).toMatchObject({ result: { isError: true } });
+		expect(queries).toEqual([]);
 		expect(mail).toHaveLength(0);
 		expect(accepted).toHaveLength(0);
 	});
 
+	test.each([
+		'reply-only@mailbox.hotaisle-verify.invalid',
+		'ada@private.InVaLiD',
+		'ada@local.test',
+		'ada@site.example',
+		'ada@host.localhost',
+		'ada@printer.local',
+		'ada@example.com',
+		'ada@inbox.EXAMPLE.NET',
+		'ada@example.org',
+		'ada@127.0.0.1',
+		'ada@-bad.ai',
+		'ada@bad-.ai',
+		`ada@${'a'.repeat(64)}.ai`,
+		'.ada@hotaisle.ai',
+		'ada..reply@hotaisle.ai',
+		'ada.@hotaisle.ai',
+		`${'a'.repeat(65)}@hotaisle.ai`,
+	])('rejects %s before DNS, delivery or conversion', async (email) => {
+		const { submit, queries, mail, accepted } = inquiryInbox();
+		const reply = await submit({ topic: 'investment', email });
+		const output = await reply.text();
+		expect(JSON.parse(output)).toMatchObject({
+			result: {
+				isError: true,
+				content: [{ text: expect.stringContaining('Nothing was sent') }],
+			},
+		});
+		expect(output).not.toContain(email);
+		expect(queries).toEqual([]);
+		expect(mail).toEqual([]);
+		expect(accepted).toEqual([]);
+	});
+
+	test.each([
+		{ reason: 'no records', zone: {} },
+		{
+			reason: 'null MX even when the domain has a web server',
+			zone: {
+				'hotaisle.ai MX': [{ type: 15, data: '0 .' }],
+				'hotaisle.ai A': [{ type: 1, data: '1.1.1.1' }],
+			},
+		},
+		{
+			reason: 'malformed MX data despite a public address',
+			zone: {
+				'hotaisle.ai MX': [{ type: 15, data: 'malformed' }],
+				'hotaisle.ai A': [{ type: 1, data: '1.1.1.1' }],
+			},
+		},
+		{
+			reason: 'unresolvable MX despite an address on the domain',
+			zone: {
+				'hotaisle.ai MX': MAIL_DNS['hotaisle.ai MX'],
+				'hotaisle.ai A': [{ type: 1, data: '1.1.1.1' }],
+			},
+		},
+		{
+			reason: 'private, loopback and documentation addresses only',
+			zone: {
+				...MAIL_DNS,
+				'mail.hotaisle.ai A': [
+					{ type: 1, data: '127.0.0.1' },
+					{ type: 1, data: '10.1.2.3' },
+					{ type: 1, data: '192.0.2.5' },
+				],
+				'mail.hotaisle.ai AAAA': [
+					{ type: 28, data: '::1' },
+					{ type: 28, data: 'fd00::1' },
+					{ type: 28, data: '2001:db8::1' },
+				],
+			},
+		},
+	] satisfies { reason: string; zone: Zone }[])('blocks $reason', async ({ zone }) => {
+		const { submit, mail, accepted } = inquiryInbox(mailResolver(zone));
+		const reply = await submit({});
+		expect(await reply.json()).toMatchObject({ result: { isError: true } });
+		expect(mail).toEqual([]);
+		expect(accepted).toEqual([]);
+	});
+
+	test.each([
+		{ reason: 'NXDOMAIN', response: () => Response.json({ Status: 3, TC: false }) },
+		{ reason: 'SERVFAIL', response: () => Response.json({ Status: 2, TC: false }) },
+		{ reason: 'truncated', response: () => Response.json({ Status: 0, TC: true }) },
+		{ reason: 'malformed', response: () => new Response('{') },
+		{ reason: 'redirect', response: () => Response.redirect(SITE) },
+		{ reason: 'unavailable', response: () => new Response(null, { status: 503 }) },
+		{
+			reason: 'timeout',
+			response: () => Promise.reject(new DOMException('Timed out', 'TimeoutError')),
+		},
+	])('fails closed on DNS $reason without assuming implicit MX', async ({ response }) => {
+		const { submit, mail, accepted, queries } = inquiryInbox({
+			fetch: () => Promise.resolve(response()),
+		});
+		const reply = await submit({});
+		expect(await reply.json()).toMatchObject({ result: { isError: true } });
+		expect(queries).toHaveLength(1);
+		expect(mail).toEqual([]);
+		expect(accepted).toEqual([]);
+	});
+
+	test.each([
+		{
+			reason: 'an IPv6-only backup MX',
+			zone: {
+				'hotaisle.ai MX': [
+					{ type: 15, data: '20 mail.hotaisle.ai.' },
+					{ type: 15, data: '10 missing.hotaisle.ai.' },
+				],
+				'mail.hotaisle.ai AAAA': [{ type: 28, data: '2606:4700:4700::1111' }],
+			},
+		},
+		{
+			reason: 'an implicit MX when the domain has no explicit MX',
+			zone: { 'hotaisle.ai A': [{ type: 1, data: '1.1.1.1' }] },
+		},
+	] satisfies { reason: string; zone: Zone }[])('accepts $reason', async ({ zone }) => {
+		const { submit, mail, accepted, queries } = inquiryInbox(mailResolver(zone));
+		const reply = await submit({});
+		expect(await reply.json()).toMatchObject({ result: { isError: false } });
+		expect(mail.map(({ replyTo }) => replyTo)).toEqual([APPROVED.email]);
+		expect(accepted).toEqual([false]);
+		for (const query of queries) {
+			expect(query).not.toContain('ada');
+		}
+	});
+
 	test('does not report success on throttling, missing receipt or mail failure', async () => {
-		const { env, submit, mail, accepted } = inquiryInbox();
+		const { env, submit, mail, accepted, queries } = inquiryInbox();
 		env.INQUIRY_RATE_LIMIT = { limit: () => Promise.resolve({ success: false }) };
 		expect(await (await submit({})).json()).toMatchObject({ result: { isError: true } });
 		expect(mail).toHaveLength(0);
+		expect(queries).toEqual([]);
 		env.INQUIRY_RATE_LIMIT = { limit: () => Promise.resolve({ success: true }) };
 		env.INQUIRY_EMAIL = { send: () => Promise.resolve({ messageId: '' }) };
 		expect(await (await submit({})).json()).toMatchObject({ result: { isError: true } });

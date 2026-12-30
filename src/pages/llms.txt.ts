@@ -36,7 +36,7 @@ To contact hello@hotaisle.ai, draft a brief \`message\` and select a \`topic\`:
 
 WebMCP: if the right form isn’t open, call \`hotaisle_contact_team\` with only the topic. On that page, call \`hotaisle_fill_inquiry\` with the topic, message and any known contact details. Leave missing details and the Send button to the user.
 
-Direct MCP: ask for missing \`name\` and reply \`email\`. Include \`organization\` only if provided. Show the recipient, topic, sender details and exact message. Only after explicit approval, call \`hotaisle_send_inquiry\` once with \`confirmed: true\`. Never retry automatically. An inquiry makes no financial commitment.
+Direct MCP: ask for missing \`name\` and reply \`email\`. Use the user’s own address on a domain that can receive public email. Never invent an address. Include \`organization\` only if provided. Show the recipient, topic, sender details and exact message. Only after explicit approval, call \`hotaisle_send_inquiry\` once with \`confirmed: true\`. Never retry automatically. An inquiry makes no financial commitment.
 
 - [Hot Aisle API skill](https://hotaisle.xyz/.well-known/agent-skills/hotaisle-api/SKILL.md): Check access, pricing, provisioning and cleanup.
 - [Hot Aisle CLI](https://github.com/hotaisle/hotaisle-cli): Installation and source.
