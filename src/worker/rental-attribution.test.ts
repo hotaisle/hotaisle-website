@@ -103,6 +103,7 @@ describe('anonymous calculator counts', () => {
 		'&label=other',
 		'&metric=view',
 		'&testedAt=1',
+		`&sha256=${'f'.repeat(64)}`,
 	])('rejects extra recipe data %s', async (extra) => {
 		const { env, events } = capture();
 		const id = MODEL_CHOICES.find((choice) => choice.live)?.id;
