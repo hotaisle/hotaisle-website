@@ -3,7 +3,7 @@ import { FIT_GPU_COUNTS } from '@/lib/fit-analytics.ts';
 import type { FitEstimate, FitSettings } from '@/lib/model-fit.ts';
 import { canMeasure, RENTAL_OPTIONS, recordFitAction } from '@/scripts/rental-attribution.ts';
 import { trackSiteEvent } from '@/scripts/site-analytics.ts';
-import { observeOnce, recordCounts } from '@/scripts/site-counts.ts';
+import { observeOnce, recordCounts, recordRecipe } from '@/scripts/site-counts.ts';
 
 const copies = ['#fit-command-copy', '#fit-serve-copy', '#fit-router-copy'];
 type Lookup = Extract<FitEvent, { name: 'model_fit_lookup' }>;
@@ -94,9 +94,20 @@ export function initializeFitAnalytics(calculator: HTMLElement, site: Window & t
 	// only once per page, even if a visitor compares many configurations.
 	const sent = new Set<FitAction>();
 	const counters = pageCounters();
+	let activeRecipe: string | undefined;
 	const track = (event: FitEvent, action?: FitAction, selectedEngine = false) => {
 		// Only the unlinked, fixed-label counts can run without attribution consent.
 		void recordCounts(site, placement, counters(event, selectedEngine));
+		if (action === 'rent_recipe') {
+			recordRecipe(site, placement, activeRecipe, 'rent_click');
+		} else if (
+			action === 'launch_copy' ||
+			action === 'cloud_copy' ||
+			action === 'cloud_download' ||
+			action === 'console'
+		) {
+			recordRecipe(site, placement, activeRecipe, action);
+		}
 		if (!canMeasure(site)) {
 			return;
 		}
@@ -183,6 +194,13 @@ export function initializeFitAnalytics(calculator: HTMLElement, site: Window & t
 	}
 
 	return {
+		search(id?: string) {
+			recordRecipe(site, placement, id, 'search');
+		},
+		recipe(id?: string, failed = false) {
+			activeRecipe = failed ? undefined : id;
+			recordRecipe(site, placement, id, failed ? 'failed' : 'loaded');
+		},
 		select(selection: FitSelection) {
 			track(
 				{ name: 'model_fit_select', placement, selection_type: selection },

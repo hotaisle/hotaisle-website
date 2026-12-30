@@ -1,5 +1,6 @@
 /// <reference types="bun-types" />
 import { describe, expect, test } from 'bun:test';
+import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import { METRICS_PATH } from '@/lib/site-counts.ts';
 import worker from '@/worker/index.ts';
 import { handlePageCounts, handleRentalAttribution } from '@/worker/rental-attribution.ts';
@@ -61,6 +62,65 @@ describe('anonymous calculator counts', () => {
 			body: new URLSearchParams(payload),
 			headers: { Origin: origin, 'Content-Length': String(payload.length), ...headers },
 		});
+	test('resolves only public selections and enriches them from the deployed catalog', async () => {
+		const ids = new Set<string>();
+		await Promise.all(
+			MODEL_CHOICES.map(async ({ id, value, label, detail, checkpoint, testedAt }) => {
+				const { env, events } = capture();
+				const response = await handlePageCounts(
+					counter(`placement=site&recipe=${id}&action=search`, { DNT: '1' }),
+					env
+				);
+				if (!URL.canParse(value)) {
+					expect(response.status).toBe(400);
+					expect(events).toHaveLength(0);
+					return;
+				}
+				expect(response.status).toBe(204);
+				expect(ids.has(id)).toBe(false);
+				ids.add(id);
+				expect(events.at(-1)).toEqual({
+					v: 1,
+					kind: 'recipe_count',
+					recipe: id,
+					model: checkpoint,
+					engine: expect.any(String),
+					placement: 'site',
+					action: 'search',
+					label: `${label} · ${detail}`,
+					testedAt: testedAt ? Date.parse(testedAt) : null,
+					delivery: expect.any(String),
+					at: expect.any(Number),
+				});
+			})
+		);
+	});
+	test.each([
+		'&visit=private',
+		'&recipe=other',
+		'&action=search',
+		'&query=personal',
+		'&label=other',
+		'&metric=view',
+		'&testedAt=1',
+	])('rejects extra recipe data %s', async (extra) => {
+		const { env, events } = capture();
+		const id = MODEL_CHOICES.find((choice) => choice.live)?.id;
+		const sampleRecipe = `placement=homepage&recipe=${id}&action=rent_click`;
+		const invalid = [
+			sampleRecipe + extra,
+			sampleRecipe.replace(String(id), 'unknown-recipe'),
+			sampleRecipe.replace('homepage', 'site'),
+			sampleRecipe.replace('rent_click', 'custom'),
+			sampleRecipe.replace('rent_click', 'vm_create'),
+			sampleRecipe.replace('homepage', 'console'),
+		];
+		const responses = await Promise.all(
+			invalid.map((payload) => handlePageCounts(counter(payload), env))
+		);
+		expect(responses.every((response) => response.status === 400)).toBe(true);
+		expect(events).toEqual([]);
+	});
 	test.each([{}, { 'Sec-GPC': '1' }, { DNT: '1' }] as Record<string, string>[])(
 		'keeps only placement and counters with headers %o',
 		async (headers) => {

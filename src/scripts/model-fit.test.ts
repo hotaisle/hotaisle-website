@@ -1,7 +1,7 @@
 /// <reference types="bun-types" />
 
 import { describe, expect, setSystemTime, test } from 'bun:test';
-import { spawnSync, YAML } from 'bun';
+import { sleep, spawnSync, YAML } from 'bun';
 import { DOMRect, Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -535,6 +535,7 @@ function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: 
 	const actions: Record<string, string>[] = [];
 	const metrics: string[] = [];
 	const counts: RequestInit[] = [];
+	const demand: Record<string, string>[] = [];
 	const events: Record<string, string>[] = [];
 	Object.defineProperty(site.navigator, 'webdriver', { value: false });
 	const doc = site.document as unknown as Document;
@@ -547,6 +548,9 @@ function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: 
 		fetch: (url: string, init: RequestInit) => {
 			if (url === METRICS_PATH) {
 				const params = new URLSearchParams(String(init.body));
+				if (params.has('recipe')) {
+					demand.push(Object.fromEntries(params));
+				}
 				counts.push(init);
 				metrics.push(...params.getAll('metric'));
 				return Promise.resolve(new Response(null, { status: 204 }));
@@ -605,7 +609,20 @@ function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: 
 		observer.observe(node, { childList: true });
 		return promise;
 	};
-	return { field, calls, site, change, submit, settled, events, actions, doc, metrics, counts };
+	return {
+		field,
+		calls,
+		site,
+		change,
+		submit,
+		settled,
+		events,
+		actions,
+		doc,
+		metrics,
+		counts,
+		demand,
+	};
 }
 
 function helpTarget(trigger?: HTMLButtonElement) {
@@ -1790,6 +1807,119 @@ describe('Will it fit? model links', () => {
 });
 
 describe('Will it fit? analytics', () => {
+	test.each([true, false])(
+		'records anonymous demand per recipe and ignores repeat actions and estimates, standalone=%s',
+		async (standalone) => {
+			const { site, field, change, settled, actions, events, demand, counts, submit } = page(
+				hub,
+				standalone
+			);
+			try {
+				site.localStorage.setItem('hotaisle:analytics', 'denied');
+				const placement = standalone ? 'standalone' : 'homepage';
+				const a = modelChoice(RECIPE_URL);
+				const b = modelChoice(`${SGLANG_ROOT}Qwen/Qwen3.8`);
+				const copied = () =>
+					field('serve-copy').dispatchEvent(
+						new site.Event('hotaisle:command-copied') as unknown as Event
+					);
+				change('model', 'qwen');
+				expect(demand).toEqual([]);
+				change('model', a.value, 'change');
+				await settled();
+				const rent = field('rent-link');
+				rent.addEventListener('click', (event) => event.preventDefault());
+				rent.click();
+				rent.click();
+				copied();
+				copied();
+				change('model', b.value, 'change');
+				await settled();
+				copied();
+				change('model', a.value, 'change');
+				await settled();
+				change('model', FIT_MODELS[1].id, 'change');
+				copied();
+				rent.click();
+				change('repo', CUSTOM);
+				submit();
+				await settled();
+				copied();
+				expect(demand).toEqual([
+					{ placement, recipe: a.id, action: 'search' },
+					{ placement, recipe: a.id, action: 'loaded' },
+					{ placement, recipe: a.id, action: 'rent_click' },
+					{ placement, recipe: a.id, action: 'launch_copy' },
+					{ placement, recipe: b.id, action: 'search' },
+					{ placement, recipe: b.id, action: 'loaded' },
+					{ placement, recipe: b.id, action: 'launch_copy' },
+				]);
+				expect(actions).toEqual([]);
+				expect(events).toEqual([]);
+				for (const countRequest of counts) {
+					expect(countRequest).toMatchObject({
+						credentials: 'omit',
+						referrerPolicy: 'no-referrer',
+						keepalive: true,
+					});
+					expect(String(countRequest.body)).not.toContain(encodeURIComponent(CUSTOM));
+				}
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+	test('records only the settled single match before selection and never a transient search', async () => {
+		const { site, change, demand, settled } = page();
+		try {
+			const recipe = modelChoice(RECIPE_URL);
+			change('model', recipe.label);
+			change('model', 'qwen');
+			await sleep(1050);
+			expect(demand).toEqual([]);
+			change('model', recipe.label);
+			await sleep(1050);
+			expect(demand).toEqual([
+				{ placement: 'standalone', recipe: recipe.id, action: 'search' },
+			]);
+			change('model', recipe.value, 'change');
+			await settled();
+			expect(demand.map((item) => item.action)).toEqual(['search', 'loaded']);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+	test('keeps a direct guide load and a failed lookup distinct from search and from the previous selection', async () => {
+		const guide = MODEL_PAGES.find(({ recipes, estimate }) => !estimate && recipes.length > 0);
+		if (!guide) {
+			throw new Error('Missing recipe guide');
+		}
+		const recipe = modelChoice(guide.recipes[0].selection).id;
+		const { site, demand, change, field, settled } = page(
+			() => Promise.resolve(new Response(null, { status: 503 })),
+			true,
+			'',
+			guide
+		);
+		try {
+			expect(demand).toEqual([{ placement: 'standalone', recipe, action: 'loaded' }]);
+			const live = MODEL_CHOICES.find((choice) => choice.live);
+			if (!live) {
+				throw new Error('Missing live recipe');
+			}
+			change('model', live.value, 'change');
+			await settled();
+			field('serve-copy').dispatchEvent(
+				new site.Event('hotaisle:command-copied') as unknown as Event
+			);
+			expect(demand.slice(1)).toEqual([
+				{ placement: 'standalone', recipe: live.id, action: 'search' },
+				{ placement: 'standalone', recipe: live.id, action: 'failed' },
+			]);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
 	test('counts each rental type once but only one handoff, never for a cluster', async () => {
 		const { site, field, change, settled, actions, events, metrics } = page();
 		try {
@@ -1802,14 +1932,18 @@ describe('Will it fit? analytics', () => {
 			link.click();
 			change('model', RECIPE_URL, 'change');
 			await settled();
+			const gpus = MODEL_PAGES.flatMap(({ recipes }) => recipes).find(
+				({ selection }) => selection === RECIPE_URL
+			)?.recipe.gpus;
+			expect(gpus).toBeGreaterThan(0);
 			expect(field('rent').hidden).toBe(false);
-			expect(link.getAttribute('href')).toBe('https://console.hotaisle.app/?gpus=8');
+			expect(link.getAttribute('href')).toBe(`https://console.hotaisle.app/?gpus=${gpus}`);
 			link.click();
 			link.click();
 			expect(events.at(-1)).toMatchObject({
 				name: 'model_fit_rent_click',
 				result_type: 'recipe',
-				gpu_count: '8',
+				gpu_count: String(gpus),
 			});
 			change('model', FIT_MODELS[1].id, 'change');
 			link.dispatchEvent(new site.MouseEvent('auxclick', { button: 1 }) as unknown as Event);

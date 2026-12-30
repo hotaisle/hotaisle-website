@@ -68,6 +68,30 @@ function links(root: Element) {
 }
 
 describe('MI300X model directory', () => {
+	test('counts only the opened search result after filtering to a specific engine', async () => {
+		const window = new Window({ url: 'https://hotaisle.xyz/will-it-fit' });
+		try {
+			const doc = window.document as unknown as Document;
+			doc.body.innerHTML = directory;
+			const ids: string[] = [];
+			initializeModelDirectory(doc, (id) => ids.push(id));
+			const [input] = doc.querySelectorAll<HTMLInputElement>('search input');
+			const [link] = doc.querySelectorAll<HTMLAnchorElement>('details a');
+			doc.addEventListener('click', (event) => event.preventDefault());
+			link.click();
+			expect(ids).toEqual([]);
+			input.value = 'sglang';
+			input.dispatchEvent(new window.Event('input') as unknown as Event);
+			const target = new URL(link.href).searchParams.get('model');
+			if (!target) {
+				throw new Error('Search did not point to the requested configuration');
+			}
+			link.click();
+			expect(ids).toEqual([target]);
+		} finally {
+			await window.happyDOM.close();
+		}
+	});
 	test('exposes every indexed guide and live variant as a link before JavaScript runs', async () => {
 		const window = new Window();
 		try {

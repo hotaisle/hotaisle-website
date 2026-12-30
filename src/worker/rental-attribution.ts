@@ -1,4 +1,5 @@
-import { FIT_ACTIONS, FIT_COUNTERS } from '@/lib/fit-analytics.ts';
+import { FIT_ACTIONS, FIT_COUNTERS, RECIPE_COUNTERS } from '@/lib/fit-analytics.ts';
+import { recipeMetrics } from '@/lib/recipe-metrics.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 import { METRICS_PATH, SITE_COUNTERS } from '@/lib/site-counts.ts';
 
@@ -103,6 +104,18 @@ function validRequest(request: Request) {
 // attribution or opt-out fields, even on a browser with storage enabled.
 function counterValues(fields: URLSearchParams) {
 	const placement = fields.get('placement');
+	if (fields.has('recipe')) {
+		const recipe = recipeMetrics.get(fields.get('recipe') ?? '');
+		const action = RECIPE_COUNTERS.find((key) => key === fields.get('action'));
+		const valid =
+			placement === 'homepage' ||
+			placement === 'standalone' ||
+			(placement === 'site' && action === 'search');
+		if (fields.size !== 3 || !recipe || !action || !valid) {
+			return null;
+		}
+		return { kind: 'recipe_count', placement, action, ...recipe };
+	}
 	const metrics = fields.getAll('metric');
 	if (
 		fields.size !== 1 + metrics.length ||

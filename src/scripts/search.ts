@@ -1,4 +1,5 @@
 import type { SearchResult } from '@/lib/search.ts';
+import { recordRecipe } from '@/scripts/site-counts.ts';
 
 interface SearchScriptConfig {
 	searchIndexUrl: string;
@@ -20,12 +21,13 @@ const isSearchResult = (value: unknown): value is SearchResult => {
 		return false;
 	}
 
-	const { category, description, searchText, title, type, url } = value;
+	const { category, description, recipeId, searchText, title, type, url } = value;
 
 	return (
 		typeof category === 'string' &&
 		SEARCH_RESULT_CATEGORIES.has(category) &&
 		typeof description === 'string' &&
+		(recipeId === undefined || typeof recipeId === 'string') &&
 		(searchText === undefined || typeof searchText === 'string') &&
 		typeof title === 'string' &&
 		typeof type === 'string' &&
@@ -191,6 +193,9 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 				'group grid gap-3 border-border border-b px-5 py-5 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none sm:grid-cols-[9rem_minmax(0,1fr)] sm:px-6';
 			node.setAttribute('data-astro-prefetch', '');
 			node.href = toCanonicalDocumentHref(result.url);
+			if (result.recipeId) {
+				node.dataset.recipeId = result.recipeId;
+			}
 			category.className =
 				'font-mono text-hot-orange-contrast text-xs uppercase tracking-[0.12em]';
 			category.textContent = result.category;
@@ -317,17 +322,29 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 				return;
 			}
 
+			if (input.value.trim()) {
+				recordRecipe(window, 'site', firstResult.recipeId, 'search');
+			}
 			window.location.href = toCanonicalDocumentHref(firstResult.url).replace(
 				INDEX_FILE_SUFFIX,
 				'/'
 			);
 		});
 
-		resultsContainer.addEventListener('click', ({ target }) => {
-			if (target instanceof Element && target.closest('a')) {
+		const activated = ({ target, type, button, defaultPrevented }: MouseEvent) => {
+			const link = target instanceof Element && target.closest('a');
+			if (!link || defaultPrevented || (type === 'auxclick' && button !== 1)) {
+				return;
+			}
+			if (input.value.trim()) {
+				recordRecipe(window, 'site', link.dataset.recipeId, 'search');
+			}
+			if (type === 'click') {
 				setOpenState(false);
 			}
-		});
+		};
+		resultsContainer.addEventListener('click', activated);
+		resultsContainer.addEventListener('auxclick', activated);
 	};
 
 	if (document.readyState === 'loading') {

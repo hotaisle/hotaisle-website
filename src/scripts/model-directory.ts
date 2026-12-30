@@ -177,8 +177,8 @@ function directoryHeading(title: string, filtering: boolean, matches: number, te
 	return tested ? `${results} · Tested first` : results;
 }
 
-export function initializeModelDirectory(doc: Document) {
-	const directory = doc.querySelector('[data-model-directory]');
+export function initializeModelDirectory(doc: Document, searched?: (id: string) => void) {
+	const directory = doc.querySelector<HTMLElement>('[data-model-directory]');
 	const search = directory?.querySelector('search');
 	const input = search?.querySelector('input');
 	const sort = search?.querySelector('select');
@@ -201,6 +201,30 @@ export function initializeModelDirectory(doc: Document) {
 		return;
 	}
 
+	const activated = (event: MouseEvent) => {
+		if (
+			!searched ||
+			event.defaultPrevented ||
+			(event.type === 'auxclick' && event.button !== 1) ||
+			!modelSearchTerms(input.value).length
+		) {
+			return;
+		}
+		const link = (event.target as Element | null)?.closest('a');
+		if (!link || link.closest('[hidden]')) {
+			return;
+		}
+		const id =
+			(event.target as Element).closest<HTMLElement>('[data-model-choice]')?.dataset
+				.modelChoice ??
+			new URL(link.href).searchParams.get('model') ??
+			link.querySelector<HTMLElement>('[data-model-choice]')?.dataset.modelChoice;
+		if (id) {
+			searched(id);
+		}
+	};
+	directory.addEventListener('click', activated);
+	directory.addEventListener('auxclick', activated);
 	const recent = directory.querySelector<HTMLElement>('[data-recent-models]');
 	const title = status.textContent;
 	let browsing = true;

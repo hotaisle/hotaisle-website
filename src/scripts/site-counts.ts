@@ -1,24 +1,51 @@
-import type { FitCounter, FitPlacement } from '@/lib/fit-analytics.ts';
+import type { FitCounter, FitPlacement, RecipeCounter } from '@/lib/fit-analytics.ts';
 import type { SiteCounter } from '@/lib/site-counts.ts';
 import { METRICS_PATH, SITE_ORIGINS } from '@/lib/site-counts.ts';
 
-// The same aggregate signal for every privacy setting. This function has no
-// storage, attribution or campaign access, and cannot send arbitrary data.
-export async function recordCounts(
+type Placement = FitPlacement | 'site';
+const recipes = new WeakMap<Window, Set<string>>();
+const RECIPE_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/u;
+
+// Only a public selection ID can cross this boundary. The Worker also checks
+// catalog membership. Reopening a result or copying twice on a page counts once.
+export function recordRecipe(
 	site: Window,
-	placement: FitPlacement | 'site',
+	placement: Placement,
+	recipe: string | undefined,
+	action: RecipeCounter
+) {
+	if (!(recipe && RECIPE_ID.test(recipe))) {
+		return;
+	}
+	const seen = recipes.get(site) ?? new Set<string>();
+	const key = `${recipe}:${action}`;
+	if (!seen.has(key)) {
+		seen.add(key);
+		recipes.set(site, seen);
+		void sendCounts(site, new URLSearchParams({ placement, recipe, action }));
+	}
+}
+
+export function recordCounts(
+	site: Window,
+	placement: Placement,
 	metrics: (FitCounter | SiteCounter)[]
 ) {
+	if (!metrics.length) {
+		return;
+	}
+	const body = new URLSearchParams({ placement });
+	for (const metric of metrics) {
+		body.append('metric', metric);
+	}
+	return sendCounts(site, body);
+}
+
+// The same aggregate signal for every privacy setting. No storage or campaign access.
+async function sendCounts(site: Window, body: URLSearchParams) {
 	try {
-		if (
-			!(metrics.length && SITE_ORIGINS.includes(site.location.origin)) ||
-			site.navigator.webdriver
-		) {
+		if (!SITE_ORIGINS.includes(site.location.origin) || site.navigator.webdriver) {
 			return;
-		}
-		const body = new URLSearchParams({ placement });
-		for (const metric of metrics) {
-			body.append('metric', metric);
 		}
 		await site.fetch(METRICS_PATH, {
 			method: 'POST',
