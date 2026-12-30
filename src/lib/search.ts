@@ -4,6 +4,7 @@ import { MI300X_VM_PRICE } from '@/lib/pricing.ts';
 export interface SearchResult {
 	category: 'Page' | 'Blog' | 'Policy' | 'Recipe';
 	description: string;
+	recipeId?: string;
 	searchText?: string;
 	title: string;
 	type: string;
