@@ -20,6 +20,19 @@ export const FIT_ACTIONS = [
 	'rent_recipe',
 ] as const;
 
+// Per public catalog selection, independent of the visit and GA events.
+export const RECIPE_COUNTERS = [
+	'search',
+	'loaded',
+	'failed',
+	'launch_copy',
+	'cloud_copy',
+	'cloud_download',
+	'console',
+	'rent_click',
+] as const;
+export type RecipeCounter = (typeof RECIPE_COUNTERS)[number];
+
 // These counters contain no reference to a browser, visit or customer.
 export const FIT_COUNTERS = [
 	'view',
