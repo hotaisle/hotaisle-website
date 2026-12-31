@@ -267,6 +267,8 @@ describe('MCP inquiries', () => {
 		{ name: 'Ada\nOther' },
 		{ organization: 'Co\rBcc: other@example.org' },
 		{ email: 'bad-address' },
+		{ email: 'ada@grokbot.com' },
+		{ email: 'ada@reply.GrokBot.COM' },
 		{ topic: 'investment', message: ' ' },
 		{ message: 'a'.repeat(1201) },
 		{ to: 'untrusted@example.org' },

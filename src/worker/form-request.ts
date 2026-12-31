@@ -3,6 +3,7 @@ import { INQUIRY_LIMITS } from '@/lib/inquiry.ts';
 const ORIGINS = new Set(['https://hotaisle.xyz', 'https://www.hotaisle.xyz']);
 export const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 const EMAIL = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/u;
+const BLOCKED_INQUIRY_DOMAIN = /[.@]grokbot\.com$/iu;
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -20,7 +21,8 @@ export function inquiryDetails(
 		typeof name !== 'string' ||
 		name.length > INQUIRY_LIMITS.name ||
 		LINE_BREAK.test(name) ||
-		!validEmail(email)
+		!validEmail(email) ||
+		BLOCKED_INQUIRY_DOMAIN.test(email)
 	) {
 		return null;
 	}
