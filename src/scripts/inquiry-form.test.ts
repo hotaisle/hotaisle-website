@@ -114,6 +114,8 @@ describe('Investor email endpoint', () => {
 	});
 	test.each([
 		{ email: 'a@invalid' },
+		{ email: 'ada@grokbot.com' },
+		{ email: 'ada@reply.GrokBot.COM' },
 		{ name: ' ' },
 		{ email: 'a@example.org\nb@example.org' },
 		{ email: 'ada@example.org\r\nBcc:other@example.org' },
@@ -398,6 +400,8 @@ describe('Contact form', () => {
 		{ message: '  \n' },
 		{ message: 'a'.repeat(1201) },
 		{ company: 'one\ntwo' },
+		{ email: 'ada@GrokBot.COM' },
+		{ email: 'ada@reply.grokbot.com' },
 		{ topic: 'lead' },
 		{ topic: 'constructor' },
 		{ fax: 'spam' },
