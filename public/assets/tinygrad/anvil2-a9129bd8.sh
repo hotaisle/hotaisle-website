@@ -161,7 +161,7 @@ main() {
     echo 'Use a non-root account with Docker access.' >&2
     exit 1
   fi
-  local -a nodes devices groups base args=()
+  local -a nodes devices groups base args=(--data_dir /data)
   local node group work tokenizer
   mapfile -t nodes < <(render_nodes /sys/class/kfd/kfd/topology/nodes/*/properties)
   selected=$(select_nodes "$width" "${nodes[@]}")
@@ -181,7 +181,7 @@ main() {
   if (( width < 8 )); then
     adapt_width
     factor=$((8 / width))
-    args=(--gpus "$width" --t_base "$((16384 * factor))" --ga_schedule "$factor,$factor,$factor"
+    args+=(--gpus "$width" --t_base "$((16384 * factor))" --ga_schedule "$factor,$factor,$factor"
           --s3_taper_ga "$factor" --ngram_max_cache "$((450000 * factor))")
     if (( width == 1 )); then
       adapt_one_rank
@@ -229,8 +229,8 @@ WHEELS
         test.runtime.test_tensor_cores.TestTC_2_16x16x32_fp8e4m3fnuz_fp8e5m2fnuz_f32 \
         test.runtime.test_tensor_cores.TestTC_3_16x16x32_fp8e5m2fnuz_fp8e4m3fnuz_f32
       shift
-      echo "Training: python3 examples/modded_nanogpt/train.py --data_dir /data $*"
-      time -p python3 examples/modded_nanogpt/train.py --data_dir /data "$@"
+      echo "Training: python3 examples/modded_nanogpt/train.py $*"
+      time -p python3 examples/modded_nanogpt/train.py "$@"
     ' bash "$tokenizer" "${args[@]}" 2>&1 | tee run.log
   echo 'f3907ea6a993a1edfe5806ed0391b0af23865d9bd7e227398a251a355832c8a1  data/.canon_mask_50304.npy' | sha256sum -c -
   check_result run.log "$width"

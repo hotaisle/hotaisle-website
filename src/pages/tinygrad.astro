@@ -227,7 +227,7 @@ const prompt = `Use the Hot Aisle CLI (hotaisle skill). Confirm team and minimum
 		}
 	});
 
-	for (const date of document.querySelectorAll<HTMLTimeElement>('article time')) {
+	for (const date of document.querySelectorAll<HTMLTimeElement>('#fit-validation time')) {
 		date.textContent = measurementDate(date.dateTime);
 	}
 </script>
