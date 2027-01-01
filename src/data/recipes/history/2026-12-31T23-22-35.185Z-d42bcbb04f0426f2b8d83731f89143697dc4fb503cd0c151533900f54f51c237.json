@@ -1,0 +1,4803 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T23:22:35.185Z",
+	"workloads": [
+		{
+			"id": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"task": "chat",
+			"parameters": {
+				"endpoint": "/v1/chat/completions",
+				"checks": ["arithmetic", "geography"],
+				"require": "at least one exact answer and stop",
+				"temperature": 0,
+				"maxTokens": 1536,
+				"stream": false,
+				"freshServer": true
+			}
+		},
+		{
+			"id": "infx-check:f70d1ae6c06285d6807410f0e1e992426d5a7a8d763e9ae374c5c08af5c90d6e",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"client": "SemiAnalysis InferenceX",
+				"commit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"dataset": "random",
+				"concurrency": 4,
+				"unit": "requests",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 4,
+				"warmups": 1,
+				"rate": "inf",
+				"ignoreEos": true,
+				"batches": 1,
+				"launch": "shared after chat probes",
+				"order": [4, 8, 16, 32, 64]
+			}
+		},
+		{
+			"id": "infx-check:4ad47f53aab4ceb17ae194407bee06d8cb75921ebb618b91720d7a0536ba1fe6",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"client": "SemiAnalysis InferenceX",
+				"commit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"dataset": "random",
+				"concurrency": 8,
+				"unit": "requests",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 8,
+				"warmups": 1,
+				"rate": "inf",
+				"ignoreEos": true,
+				"batches": 1,
+				"launch": "shared after chat probes",
+				"order": [4, 8, 16, 32, 64]
+			}
+		},
+		{
+			"id": "infx-check:c058e1ebd4eca40c8cd8c796691acf49e700945c180274b816d8cc81245003d6",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"client": "SemiAnalysis InferenceX",
+				"commit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"dataset": "random",
+				"concurrency": 16,
+				"unit": "requests",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 16,
+				"warmups": 1,
+				"rate": "inf",
+				"ignoreEos": true,
+				"batches": 1,
+				"launch": "shared after chat probes",
+				"order": [4, 8, 16, 32, 64]
+			}
+		},
+		{
+			"id": "infx-check:8f95c432b1cc0eabf175751952b2d5195b2f25009efbe3687e47e173e37f03ce",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"client": "SemiAnalysis InferenceX",
+				"commit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"dataset": "random",
+				"concurrency": 32,
+				"unit": "requests",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 32,
+				"warmups": 1,
+				"rate": "inf",
+				"ignoreEos": true,
+				"batches": 1,
+				"launch": "shared after chat probes",
+				"order": [4, 8, 16, 32, 64]
+			}
+		},
+		{
+			"id": "infx-check:e0ebb7ded4cf7ce41d5a274f15b8c8f107209d77bde495430dcc303e50d3f22f",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"client": "SemiAnalysis InferenceX",
+				"commit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"dataset": "random",
+				"concurrency": 64,
+				"unit": "requests",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 64,
+				"warmups": 1,
+				"rate": "inf",
+				"ignoreEos": true,
+				"batches": 1,
+				"launch": "shared after chat probes",
+				"order": [4, 8, 16, 32, 64]
+			}
+		},
+		{
+			"id": "infx-check:d5dcc1fcb8431cd3e770a0547b3c4c07fabeefc3bb355ae6f2541d0688804755",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 1,
+				"unit": "requests",
+				"prompts": 1,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1]
+			}
+		},
+		{
+			"id": "infx-check:6f9e8cabe82decb78344cc69cbff9d86b1f7b074e33e53e211907912dc1aa002",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 1,
+				"unit": "requests",
+				"prompts": 1,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:5ed0427ca532dc5a58338c9857e592485f580fb0be1bb9646a460550b9287dcf",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 2,
+				"unit": "requests",
+				"prompts": 2,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:2bd49f31ca162bdf89c68deee0a05581a223cfc1498c1077c2a6ebcf05d29009",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 4,
+				"unit": "requests",
+				"prompts": 4,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:c84cacdf4a29efb1eb2edf23cac57f077468fdd8494a21c4c13ff7bbde574480",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 8,
+				"unit": "requests",
+				"prompts": 8,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:b802b8de2373b4261ab6df12cfd71ed45cc1d30bbd97c484b4caa563cb9e8373",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 16,
+				"unit": "requests",
+				"prompts": 16,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:70e8e80a91b6a510b65b5ef54a9436eae040c50fda12d0b8f223ff1fdc0cf6e0",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 20,
+				"unit": "requests",
+				"prompts": 20,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:d3db09ab88facc495ca09053f573fa05c98ec3a62b99996b8d01ccaf466bf39f",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 24,
+				"unit": "requests",
+				"prompts": 24,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:af2f79c2957be400c70fb9ba41b8b631813ec46cad4a8c98b3bc9e75f7884376",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 28,
+				"unit": "requests",
+				"prompts": 28,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:5c023c65aa3d48c978085ebb1d8d657def15efe1894be47dfba30f9f48b23a3d",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 32,
+				"unit": "requests",
+				"prompts": 32,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 20, 24, 28, 32]
+			}
+		},
+		{
+			"id": "infx-check:c6425af7e86ad6493c3acf05467b8baa607380cb24ccbc21fc51e0073d16e828",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 1,
+				"unit": "requests",
+				"prompts": 1,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 32]
+			}
+		},
+		{
+			"id": "infx-check:fa4c96d91e40075257106e896724586a9591406ad9692bf1224f6bcc7a71967e",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 2,
+				"unit": "requests",
+				"prompts": 2,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 32]
+			}
+		},
+		{
+			"id": "infx-check:de775d5934dad5080b7ee85a6c30ba181e4eb0997dc7292e0e28726090978645",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 4,
+				"unit": "requests",
+				"prompts": 4,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 32]
+			}
+		},
+		{
+			"id": "infx-check:c9cf7f3f2fb8ef63894193ae417bff10ef73f86a7a913b950af52ea9049ea6e5",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 8,
+				"unit": "requests",
+				"prompts": 8,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 32]
+			}
+		},
+		{
+			"id": "infx-check:b92ce1dd1163e0c660ec28d160894389b20d0f4f91728b817c51cb2a016a2e2f",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 16,
+				"unit": "requests",
+				"prompts": 16,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 32]
+			}
+		},
+		{
+			"id": "infx-check:971b7101e9b7e3d96e21ad7dc72a03b600ccf81570b027c445bb047c68bed275",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 32,
+				"unit": "requests",
+				"prompts": 32,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [1, 2, 4, 8, 16, 32]
+			}
+		},
+		{
+			"id": "infx-check:e174ea572d6220723f039f87363117f95530fb3e47eba0c966931ad18f7ce5ba",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 2,
+				"unit": "requests",
+				"prompts": 2,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [2]
+			}
+		},
+		{
+			"id": "infx-check:b8e9cd5f583588825e05486486486e818d21f0096d514bd4fb9ca3f8aa0a29f0",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 4,
+				"unit": "requests",
+				"prompts": 4,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [4]
+			}
+		},
+		{
+			"id": "infx-check:7528cf66a92503b63006de301e6008f9a9959e3430ae616b331ba0a6b985df75",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 8,
+				"unit": "requests",
+				"prompts": 8,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [8]
+			}
+		},
+		{
+			"id": "infx-check:c869d93855b66b394f64c2688b52fb63871bad23d4aebdb87e07af481adf0449",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 12,
+				"unit": "requests",
+				"prompts": 12,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [12]
+			}
+		},
+		{
+			"id": "infx-check:b873133448987da0f22b9d2c672b52358f18390691fe96ada2e7085cff9e64ee",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 16,
+				"unit": "requests",
+				"prompts": 16,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [16]
+			}
+		},
+		{
+			"id": "infx-check:7136fb07a41a4e4785a3eab8595f434c91c85fb7d10b7f8f5034bef64171bd20",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 24,
+				"unit": "requests",
+				"prompts": 24,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [24]
+			}
+		},
+		{
+			"id": "infx-check:365ce03df75445c47c71f3633d8bbc14113354e6e35285da36a265a381900d07",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 32,
+				"unit": "requests",
+				"prompts": 32,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [32]
+			}
+		},
+		{
+			"id": "infx-check:6d73539fae9d907dc1af500c8cffac5de670efb6383f5137f822b9be50004ac1",
+			"task": "agentic-coding",
+			"parameters": {
+				"client": "AgentX harness 1.0.15 Weka reconstruction with a short streaming chat client",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"datasetRevision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+				"datasetSha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+				"seed": 42,
+				"selection": "One seeded main-trace turn per distinct trace from 56 eligible traces; 2,048–16,384 recorded input tokens and 64–384 output tokens. No truncation. Prefix includes the concurrency to separate batches.",
+				"concurrency": 40,
+				"unit": "requests",
+				"prompts": 40,
+				"batches": 1,
+				"temperature": 0,
+				"ignoreEos": true,
+				"sessionTrees": false,
+				"syntheticAcceptance": false,
+				"launch": "after chat probes",
+				"order": [40]
+			}
+		}
+	],
+	"revisions": [],
+	"retired": [],
+	"runs": [
+		{
+			"id": "infx:9dd70a17498d8cf58060e8173e25183ca01a3eff1a11e6ba135433a0488458ac",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T21:47:47.103Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "failed",
+			"reason": "The offline model cache directory was inaccessible to a container with all capabilities dropped. Retried with the same files individually mounted read-only.",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "972ebfb8a5c40386b1a0297890ea0302ce959825f4ac5014555b647a931398a7",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "0a479dec9f39c4ef1d8245e02d66e44e769e117dc603af340b7a6ad3964a2ff0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T21:47:34.454Z",
+				"finishedAt": "2026-12-31T21:47:47.103Z",
+				"serverLogSha256": "33b4c22a43ee01e86bd514fb10e099af6ec4fb446fd2ca4317a2fb0fe8692a47",
+				"stateSha256": "fcdae3411fbbc48ed431ca1a197656cb48525ecf4068882f7ffbd8de63bd3cad"
+			}
+		},
+		{
+			"id": "sweep:135e498a54ed7f36adea8122f7c6674846f31e0f933523cc344092517528bf2a",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T21:53:18.547Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "6bca7416cb15cb9fa82a0e9399e0ac69458449fd2ebcac7228b39efcf536a863",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "88b6a349bcc8777ffeddf3f9f3a0dcab44ea2df7134cefb0d5c2c0583bc859a0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T21:49:12.858Z",
+				"finishedAt": "2026-12-31T21:58:08.326Z",
+				"serverLogSha256": "8cbca1f1ffb0f6ecf8f0199292162c48cd4e290db3a2b01e5bf7996cbef111e2",
+				"stateSha256": "2a5050889881fb0788700c9d3963eae277d88f3a39d75039f9121b8b1a696199",
+				"readySeconds": 235.6529,
+				"probe": {
+					"elapsedSeconds": 9.85706286499044,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 8.048390415002359,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 154,
+								"prompt_tokens": 17
+							}
+						},
+						{
+							"elapsedSeconds": 1.8086724499880802,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 142,
+								"prompt_tokens": 17
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "0749a974707b8f351102ffffdb487399d1f9421c063dac8e849e74fdade08238"
+			}
+		},
+		{
+			"id": "infx:477ab3c43076a711dcfd20f93518c9091d255188a52f15a811f2cbfd5ea282dd",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:f70d1ae6c06285d6807410f0e1e992426d5a7a8d763e9ae374c5c08af5c90d6e",
+			"testedAt": "2026-12-31T21:53:39.653Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 182.13611668292108,
+					"concurrency": 4
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 22.767014585365136,
+					"concurrency": 4
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 209.16089148763587,
+					"concurrency": 4
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"unit": "s",
+					"value": 2.9205416644981597,
+					"concurrency": 4
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"unit": "s",
+					"value": 17.86767781499657,
+					"concurrency": 4
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 19.78739892799058,
+					"concurrency": 4
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 4,
+					"concurrency": 4
+				}
+			],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "6bca7416cb15cb9fa82a0e9399e0ac69458449fd2ebcac7228b39efcf536a863",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "88b6a349bcc8777ffeddf3f9f3a0dcab44ea2df7134cefb0d5c2c0583bc859a0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:135e498a54ed7f36adea8122f7c6674846f31e0f933523cc344092517528bf2a",
+				"concurrency": 4,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:3a1f19840b3735bea2e9d638bce3c2f6f1751ca6e49beb48d4f0dfa29fddfa88",
+				"clientCommit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"clientFilesSha256": "102fd18adf1660a3e99aeac8944dd2badfe39e3c5fc2a489902c0bb9fc4a2491",
+				"timingSha256": "5a7bea52de9cbb13d9181abda8bee13f634bf5232a857ce8ed87d4e174d043ac",
+				"clientLogSha256": "094b884cce4df8a033e6995dd97e6d9f8e934879f2baba57e594d19d4e60b215",
+				"warmups": 1,
+				"startedAt": "2026-12-31T21:53:39.653Z",
+				"finishedAt": "2026-12-31T21:53:59.440Z",
+				"completedRequests": 4,
+				"inputTokens": 29506,
+				"outputTokens": 3604,
+				"durationSeconds": 19.78739892799058,
+				"resultSha256": "eee637a5e045a1c0e780bf89d35cafbede62803dd82aa8f3d9827531368e5191"
+			}
+		},
+		{
+			"id": "infx:a6306b2ecee1bfcb0a79f82428af42cb5af56fca66af3bac0aee8ccdb693f1fc",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:4ad47f53aab4ceb17ae194407bee06d8cb75921ebb618b91720d7a0536ba1fe6",
+			"testedAt": "2026-12-31T21:54:17.475Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 329.3861968287601,
+					"concurrency": 8
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 41.17327460359501,
+					"concurrency": 8
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 376.62520237354283,
+					"concurrency": 8
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"unit": "s",
+					"value": 3.749350643498474,
+					"concurrency": 8
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"unit": "s",
+					"value": 20.329349332489073,
+					"concurrency": 8
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 22.050104315014323,
+					"concurrency": 8
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 8,
+					"concurrency": 8
+				}
+			],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "6bca7416cb15cb9fa82a0e9399e0ac69458449fd2ebcac7228b39efcf536a863",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "88b6a349bcc8777ffeddf3f9f3a0dcab44ea2df7134cefb0d5c2c0583bc859a0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:135e498a54ed7f36adea8122f7c6674846f31e0f933523cc344092517528bf2a",
+				"concurrency": 8,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:512cd4226d9659d12a8ae898c1a0c09072d77a522b4bb574583029e34cf153db",
+				"clientCommit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"clientFilesSha256": "102fd18adf1660a3e99aeac8944dd2badfe39e3c5fc2a489902c0bb9fc4a2491",
+				"timingSha256": "5b3356ddc0702de68f3b504e7e7ac4a98b242f51340df366d08734d6a5d155b7",
+				"clientLogSha256": "4fe3ca8c80e40ea2ee86295f31e9bdd4d94dd4ec9caa2d2eeda39b6cbe72f9fc",
+				"warmups": 1,
+				"startedAt": "2026-12-31T21:54:17.475Z",
+				"finishedAt": "2026-12-31T21:54:39.525Z",
+				"completedRequests": 8,
+				"inputTokens": 59174,
+				"outputTokens": 7263,
+				"durationSeconds": 22.050104315014323,
+				"resultSha256": "2786f46b0dc6dc6c2fdf82909c5340dcaeb63ac53c3388e2a05d1155c7d3cc9c"
+			}
+		},
+		{
+			"id": "infx:a3e0177eadb8f30ac4f20341d6c5797c173040fde5b429aa123bd57569d563c8",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:c058e1ebd4eca40c8cd8c796691acf49e700945c180274b816d8cc81245003d6",
+			"testedAt": "2026-12-31T21:54:57.998Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 514.4968978403364,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 64.31211223004205,
+					"concurrency": 16
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 581.9320100572693,
+					"concurrency": 16
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"unit": "s",
+					"value": 5.596240963001037,
+					"concurrency": 16
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"unit": "s",
+					"value": 26.845721945501282,
+					"concurrency": 16
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 28.81844392500352,
+					"concurrency": 16
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 16,
+					"concurrency": 16
+				}
+			],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "6bca7416cb15cb9fa82a0e9399e0ac69458449fd2ebcac7228b39efcf536a863",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "88b6a349bcc8777ffeddf3f9f3a0dcab44ea2df7134cefb0d5c2c0583bc859a0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:135e498a54ed7f36adea8122f7c6674846f31e0f933523cc344092517528bf2a",
+				"concurrency": 16,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:63f638bc706fb1c53effc4108adacf490528b92068ecacad9481fe88e9c914a9",
+				"clientCommit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"clientFilesSha256": "102fd18adf1660a3e99aeac8944dd2badfe39e3c5fc2a489902c0bb9fc4a2491",
+				"timingSha256": "b530a86cc05157d26833183d9c5fe00cf6434bba8890b4cff03c5c00dc89f8f9",
+				"clientLogSha256": "148f38fa05deb4d324d21eac0d3456ad0985dcfaf8b98ffb100e047f36533f57",
+				"warmups": 1,
+				"startedAt": "2026-12-31T21:54:57.998Z",
+				"finishedAt": "2026-12-31T21:55:26.817Z",
+				"completedRequests": 16,
+				"inputTokens": 119336,
+				"outputTokens": 14827,
+				"durationSeconds": 28.81844392500352,
+				"resultSha256": "d571826d19374906a4bb85cda389d3fc2fbbf077e37e517ec761e756df0b9378"
+			}
+		},
+		{
+			"id": "infx:de4ff8031ba2663da43647aefc046f8671986dfe232955de1d451f2408189bd6",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:8f95c432b1cc0eabf175751952b2d5195b2f25009efbe3687e47e173e37f03ce",
+			"testedAt": "2026-12-31T21:55:47.170Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 661.8611487870787,
+					"concurrency": 32
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 82.73264359838484,
+					"concurrency": 32
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 735.1690125441241,
+					"concurrency": 32
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"unit": "s",
+					"value": 9.999538920499617,
+					"concurrency": 32
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"unit": "s",
+					"value": 43.468511483995826,
+					"concurrency": 32
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 44.90821081501781,
+					"concurrency": 32
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 32,
+					"concurrency": 32
+				}
+			],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "6bca7416cb15cb9fa82a0e9399e0ac69458449fd2ebcac7228b39efcf536a863",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "88b6a349bcc8777ffeddf3f9f3a0dcab44ea2df7134cefb0d5c2c0583bc859a0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:135e498a54ed7f36adea8122f7c6674846f31e0f933523cc344092517528bf2a",
+				"concurrency": 32,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:947a54add23bf55fc340e6596be010cbb7014d822dcd85f545ced8973f8e2145",
+				"clientCommit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"clientFilesSha256": "102fd18adf1660a3e99aeac8944dd2badfe39e3c5fc2a489902c0bb9fc4a2491",
+				"timingSha256": "d26115e62aed80a1636cb76c6202c7b4a9b769794fd28d5c7317e0da297000b2",
+				"clientLogSha256": "01a993a4fa0d975223a3c9fd235d0715356f52956660ee68226cc6e573a3cf2a",
+				"warmups": 1,
+				"startedAt": "2026-12-31T21:55:47.170Z",
+				"finishedAt": "2026-12-31T21:56:32.079Z",
+				"completedRequests": 32,
+				"inputTokens": 234398,
+				"outputTokens": 29723,
+				"durationSeconds": 44.90821081501781,
+				"resultSha256": "792324d44c013d46f35b2375ea4b5e2cb4d32f9b58629e434a19aa3973305a20"
+			}
+		},
+		{
+			"id": "infx:677af609607996d9433fcd1b9eb21ce4867407ae00f36c8f5de8ff45f26600bf",
+			"revisionId": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:e0ebb7ded4cf7ce41d5a274f15b8c8f107209d77bde495430dcc303e50d3f22f",
+			"testedAt": "2026-12-31T21:56:51.764Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 781.4755759157066,
+					"concurrency": 64
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 97.68444698946332,
+					"concurrency": 64
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 867.5584625669006,
+					"concurrency": 64
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"unit": "s",
+					"value": 17.474414456490194,
+					"concurrency": 64
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"unit": "s",
+					"value": 73.5789300184988,
+					"concurrency": 64
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 75.97038452600827,
+					"concurrency": 64
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 64,
+					"concurrency": 64
+				}
+			],
+			"evidence": {
+				"testedVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"imageId": "sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"modelRevision": "4236a6af538feda4548eca9ab308586007567f52",
+				"runnerSha256": "6bca7416cb15cb9fa82a0e9399e0ac69458449fd2ebcac7228b39efcf536a863",
+				"launchSha256": "886c3487c336b3ada3f0fc98f8a22f399e2acc1ec3b8af971a173a953228342a",
+				"collectionSha256": "88b6a349bcc8777ffeddf3f9f3a0dcab44ea2df7134cefb0d5c2c0583bc859a0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "89cf863a18134ef21ebddd3fe24a031ad4bf39d7c72661ad6bdd3272b9fd3611",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:135e498a54ed7f36adea8122f7c6674846f31e0f933523cc344092517528bf2a",
+				"concurrency": 64,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:efe3a48d9ce308b3c22aae697fadc150d009810b8baf6a1cccd8519fdc81f092",
+				"clientCommit": "3aaeaa10d71ebf308435013ee8a91caf0d02ff65",
+				"clientFilesSha256": "102fd18adf1660a3e99aeac8944dd2badfe39e3c5fc2a489902c0bb9fc4a2491",
+				"timingSha256": "510cb33ed079617d7d691914043bbca6ebfe6fc340d139822b1eac2ab4c1756c",
+				"clientLogSha256": "6a13af5ca3f066d22bf6d1b44a9837af8a87f48998898d9bd1b59f38a5499bb7",
+				"warmups": 1,
+				"startedAt": "2026-12-31T21:56:51.764Z",
+				"finishedAt": "2026-12-31T21:58:07.735Z",
+				"completedRequests": 64,
+				"inputTokens": 467901,
+				"outputTokens": 59369,
+				"durationSeconds": 75.97038452600827,
+				"resultSha256": "d1702fd1470aa78e11a954f5fa118fa8b9f1d61c3b2909e0f71834f88846f4cb"
+			}
+		},
+		{
+			"id": "infx:bbff1238958e410bfb23f57dfa8a158003943833ed2ae039e7c713027194f12e",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:08:53.376Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "failed",
+			"reason": "The vLLM Rust frontend stopped before serving any requests: engine input registration timed out after 600s.",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "378971573989c61a9e0d6ebaefc6ddc7fb03c2e474d002e31a208deaa5936ac7",
+				"launchSha256": "036641d616a6fd543eab418f9fe0af2463349e9e63a4343534071deeb6893aba",
+				"collectionSha256": "c0c5ad4050d9707dc545594e8b112f78e17cc9830fe82412106241b2a6a17472",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"readinessTimeoutSeconds": 600,
+				"monokernel": true,
+				"phase": "startup-timeout",
+				"deadlineSeconds": 600,
+				"startedAt": "2026-12-31T21:58:11.186Z",
+				"finishedAt": "2026-12-31T22:08:53.376Z",
+				"serverLogSha256": "ada689b2fe3c0e4387524038718baf67586f418b12a96c24d0740c65ba0a6e2f",
+				"stateSha256": "a33c635a039269c8bed74eaa929ab1ee36edc5edaaaada9f64bc9f29677126ed"
+			}
+		},
+		{
+			"id": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:32:01.553Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"readinessTimeoutSeconds": 5400,
+				"monokernel": true,
+				"startupOverride": "VLLM_ENGINE_READY_TIMEOUT_S=5400",
+				"startedAt": "2026-12-31T22:19:24.532Z",
+				"finishedAt": "2026-12-31T22:33:28.389Z",
+				"serverLogSha256": "c710128223c4ac37de47374ac95a62e92022eb1702264f67525a30f12af4e54c",
+				"stateSha256": "f2b975321537a8a316cce3d2d590694f9f1f635d32a8a42b8872d775f8e5aaf2",
+				"readySeconds": 756.3488,
+				"probe": {
+					"elapsedSeconds": 0.49727610702393577,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.2690408380003646,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 20,
+								"prompt_tokens": 44
+							}
+						},
+						{
+							"elapsedSeconds": 0.22823526902357116,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 23,
+								"prompt_tokens": 44
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "ebb0cb47883c51af9576d8bc417af4a33a6d04fc8d8e40d57ec4ba1d145bd8a0"
+			}
+		},
+		{
+			"id": "infx:b6e27e45d4ad3441d917dc54df8ff36330293eff6efcf1caf29b600e61149406",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:6f9e8cabe82decb78344cc69cbff9d86b1f7b074e33e53e211907912dc1aa002",
+			"testedAt": "2026-12-31T22:32:02.353Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 46.91059044493103,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 5.863823805616379,
+					"concurrency": 1
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 106.44635255297489,
+					"concurrency": 1
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 3.717311038,
+					"concurrency": 1
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 4.178161011,
+					"concurrency": 1
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 4.178161011,
+					"concurrency": 1
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 1,
+					"concurrency": 1
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 1,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:f57f08ad4cf7ae8f86b4f86edf59956720bb14623d8807fdc43820069cc6267c",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "980558acfcc00a706ffb6f723f5d57f4fc09013f2623b681bc45580e767ffd26",
+				"startedAt": "2026-12-31T22:32:02.353Z",
+				"finishedAt": "2026-12-31T22:32:06.532Z",
+				"completedRequests": 1,
+				"inputTokens": 3362,
+				"outputTokens": 196,
+				"durationSeconds": 4.178161011,
+				"resultSha256": "4f8e73ff7221b0057027af9601c796e3f45df4e39231bfd3aa9336e7cc97daa4"
+			}
+		},
+		{
+			"id": "infx:fed2e5e2525362d6681138a1777b8771c1595f3d938d6a7e4ebf2326c6372b02",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:5ed0427ca532dc5a58338c9857e592485f580fb0be1bb9646a460550b9287dcf",
+			"testedAt": "2026-12-31T22:32:06.538Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 133.83283132508052,
+					"concurrency": 2
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 16.729103915635065,
+					"concurrency": 2
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 785.291002054373,
+					"concurrency": 2
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.4193626443,
+					"concurrency": 2
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 3.0545104326,
+					"concurrency": 2
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 3.07099533,
+					"concurrency": 2
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 2,
+					"concurrency": 2
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 2,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:aac68977ec08fa9d5dca7eb5a4ff8d0b7aa45fd8cbc5641c0315f1191cb7aeb3",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "86d9d449ed41e3840d84daa6043a097a192b8ca499752e1eba9e4994f4a98e59",
+				"startedAt": "2026-12-31T22:32:06.538Z",
+				"finishedAt": "2026-12-31T22:32:09.610Z",
+				"completedRequests": 2,
+				"inputTokens": 18882,
+				"outputTokens": 411,
+				"durationSeconds": 3.07099533,
+				"resultSha256": "5ac7bf6294c2fc0ab46e4faf8db688c9d5de084763c8a8d8b242e87738399b6e"
+			}
+		},
+		{
+			"id": "infx:413187c165cef0d931b397900e7bafa87bf090ed515d250814531082238bfb02",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:2bd49f31ca162bdf89c68deee0a05581a223cfc1498c1077c2a6ebcf05d29009",
+			"testedAt": "2026-12-31T22:32:09.619Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 245.4631928169797,
+					"concurrency": 4
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 30.682899102122462,
+					"concurrency": 4
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 949.0459228136792,
+					"concurrency": 4
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.7160362072,
+					"concurrency": 4
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 3.7981006056,
+					"concurrency": 4
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 3.825420786,
+					"concurrency": 4
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 4,
+					"concurrency": 4
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 4,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:f62a77abbc427b5ba2125fd1ca76fa7a43fc3fc610c3449e2426a1682ea5c657",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "a66973316c84ec00f954737f4832c4841eedf008224faab580ee22017ea602ed",
+				"startedAt": "2026-12-31T22:32:09.619Z",
+				"finishedAt": "2026-12-31T22:32:13.444Z",
+				"completedRequests": 4,
+				"inputTokens": 28105,
+				"outputTokens": 939,
+				"durationSeconds": 3.825420786,
+				"resultSha256": "c6002dd4123a7fe4fb7f3abc7e7f02539fccc65791d683844a144e340228ff4b"
+			}
+		},
+		{
+			"id": "infx:1e9e6c63367e08c915d0cb419108ba615104eb894d18925164e52354a3bffcb9",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:c84cacdf4a29efb1eb2edf23cac57f077468fdd8494a21c4c13ff7bbde574480",
+			"testedAt": "2026-12-31T22:32:13.457Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 302.4033516312925,
+					"concurrency": 8
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 37.80041895391156,
+					"concurrency": 8
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 729.634388136872,
+					"concurrency": 8
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 5.1384000351,
+					"concurrency": 8
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 7.1687644213,
+					"concurrency": 8
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 7.241983226,
+					"concurrency": 8
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 8,
+					"concurrency": 8
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 8,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:402cb004d2f3e7afcf521174c13d29f42bce5e014a2e8b1adeea3b62eb331f80",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "12f6e7a4b5d4b1973581b831e4de2d237b4a361ce609f2204d959b6862004668",
+				"startedAt": "2026-12-31T22:32:13.457Z",
+				"finishedAt": "2026-12-31T22:32:20.700Z",
+				"completedRequests": 8,
+				"inputTokens": 40082,
+				"outputTokens": 2190,
+				"durationSeconds": 7.241983226,
+				"resultSha256": "91917835a058cad1d1dc77d96ab706652d9040c185f1423c7251bbfaf87d709d"
+			}
+		},
+		{
+			"id": "infx:00875f113372e407ce93f01c3cac5a690524aa04623c638532de2e0425e45b18",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:b802b8de2373b4261ab6df12cfd71ed45cc1d30bbd97c484b4caa563cb9e8373",
+			"testedAt": "2026-12-31T22:32:20.733Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 710.9777431968871,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 88.87221789961089,
+					"concurrency": 16
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 2557.1379596983547,
+					"concurrency": 16
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.969470845,
+					"concurrency": 16
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 5.6493799195,
+					"concurrency": 16
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 5.699193876000001,
+					"concurrency": 16
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 16,
+					"concurrency": 16
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 16,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:abbde9af3eae63f4a4147d92b2dc584a19d259fc88720544889a2e4681f43f1a",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "7ce25cb1af96317293bb32a1a2cbed4a60d89a951faa0e2ffe1403a92c16d459",
+				"startedAt": "2026-12-31T22:32:20.733Z",
+				"finishedAt": "2026-12-31T22:32:26.432Z",
+				"completedRequests": 16,
+				"inputTokens": 112537,
+				"outputTokens": 4052,
+				"durationSeconds": 5.699193876000001,
+				"resultSha256": "781a4555294e8135e872b6d5ba5b47b0b8fa769a265d14d3454520678560bd71"
+			}
+		},
+		{
+			"id": "infx:69f200bdff3d2ac39c43bfd81fda64bd1fa24caf8ffeb367161cad6af2e5e81d",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:70e8e80a91b6a510b65b5ef54a9436eae040c50fda12d0b8f223ff1fdc0cf6e0",
+			"testedAt": "2026-12-31T22:32:26.466Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 931.93635780669,
+					"concurrency": 20
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 116.49204472583625,
+					"concurrency": 20
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 2308.03702322797,
+					"concurrency": 20
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.7520637521,
+					"concurrency": 20
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 6.0668968421,
+					"concurrency": 20
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 6.105567137,
+					"concurrency": 20
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 20,
+					"concurrency": 20
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 20,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:7b7719c2e3a44dfcc62d79f8d8eacc4ce34ff0ec627e67b3642b277cf79575ae",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "7428e989bf70da91c54706475125fdb29ce6c3269f6eab6c3dd9c020e127ee42",
+				"startedAt": "2026-12-31T22:32:26.466Z",
+				"finishedAt": "2026-12-31T22:32:32.572Z",
+				"completedRequests": 20,
+				"inputTokens": 107045,
+				"outputTokens": 5690,
+				"durationSeconds": 6.105567137,
+				"resultSha256": "a2e572a46b3533f2683b8ba63eed6932b158948906513705a5ac5da6393d4dd6"
+			}
+		},
+		{
+			"id": "infx:fee1b5351333c51bda8bbb06b502c37ce811c297b60364c64e5c07fb5e836479",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:d3db09ab88facc495ca09053f573fa05c98ec3a62b99996b8d01ccaf466bf39f",
+			"testedAt": "2026-12-31T22:32:32.616Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 693.8429629733808,
+					"concurrency": 24
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 86.7303703716726,
+					"concurrency": 24
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 2238.8673314836046,
+					"concurrency": 24
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 3.6879063416,
+					"concurrency": 24
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 8.5015492896,
+					"concurrency": 24
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 8.559573732,
+					"concurrency": 24
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 24,
+					"concurrency": 24
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 24,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:0d8b4ff113536c4d5553f37d9dda1953304079106f004b9db8c227f769fc50d5",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "5ef6a5777d36e6238db98d32538d73bfa0a84f99718e1dda329852b2ffbfdbc2",
+				"startedAt": "2026-12-31T22:32:32.616Z",
+				"finishedAt": "2026-12-31T22:32:41.176Z",
+				"completedRequests": 24,
+				"inputTokens": 147371,
+				"outputTokens": 5939,
+				"durationSeconds": 8.559573732,
+				"resultSha256": "6b830165db42cbb35f2902205d64f4140ab5f1a65f577225178914318d30ed4b"
+			}
+		},
+		{
+			"id": "infx:943614b2ee8d88e6097c5c86739a45a9b150bc7f724cec028ab0ecd80e24cf60",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:af2f79c2957be400c70fb9ba41b8b631813ec46cad4a8c98b3bc9e75f7884376",
+			"testedAt": "2026-12-31T22:32:41.227Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 499.1142704215728,
+					"concurrency": 28
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 62.3892838026966,
+					"concurrency": 28
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 1597.8643856839162,
+					"concurrency": 28
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 9.3473279885,
+					"concurrency": 28
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 15.0235831359,
+					"concurrency": 28
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 15.134810699,
+					"concurrency": 28
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 28,
+					"concurrency": 28
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 28,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:988f55f66f3d7f70f8f609ee05be7d54125006ca8643c72938e4a2c1f7c75674",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "6184e9d6a620130384477876e131ebe0ae1d4a4c1bcd3e08b5340e455e5de543",
+				"startedAt": "2026-12-31T22:32:41.227Z",
+				"finishedAt": "2026-12-31T22:32:56.363Z",
+				"completedRequests": 28,
+				"inputTokens": 185913,
+				"outputTokens": 7554,
+				"durationSeconds": 15.134810699,
+				"resultSha256": "cb03f3bc15136c76e9f42bdc0042a198d9b9e667c8e2fa5bc37fe6b11d1d248e"
+			}
+		},
+		{
+			"id": "infx:f17102925d611e940d1e753f01df7a95de8820ac211bf31c864c54a7469f3ea9",
+			"revisionId": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:5c023c65aa3d48c978085ebb1d8d657def15efe1894be47dfba30f9f48b23a3d",
+			"testedAt": "2026-12-31T22:32:56.417Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 291.7488083330543,
+					"concurrency": 32
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 36.468601041631786,
+					"concurrency": 32
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 832.7208099944153,
+					"concurrency": 32
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 27.2228202059,
+					"concurrency": 32
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 31.4843946657,
+					"concurrency": 32
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 31.616238821000003,
+					"concurrency": 32
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 32,
+					"concurrency": 32
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "43565456bc47657e140c2455cef3bb3a0cda5fa49af97a5f0d0ce83f6e36ba79",
+				"collectionSha256": "6726ddee840010ad9151d0166c51f387b95009cc435d9f047bfbea33f3404c83",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d0d9b6be197b81e4e387c7f157706b607ed9548ee71c08335f650cafc0e9474c",
+				"concurrency": 32,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:3b555b0f5d039e801310a8a54fefa2f7d46385af10c33fd196a34493fe79ef7d",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "c607390af975452605f4aa70c59a7974ccfa79fbaaa15d1d2c3ae087d98a6ad1",
+				"requestSetSha256": "3740d4e6c5e193530561f9e47f8a0901cf6799f4750b1190d19e85642ffe5bf8",
+				"startedAt": "2026-12-31T22:32:56.417Z",
+				"finishedAt": "2026-12-31T22:33:28.034Z",
+				"completedRequests": 32,
+				"inputTokens": 201396,
+				"outputTokens": 9224,
+				"durationSeconds": 31.616238821000003,
+				"resultSha256": "e0ec691bc700363f3865b4ae69fda9e11a8e9ecebe3b8e1469b4bcffea5aecd8"
+			}
+		},
+		{
+			"id": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:40:01.319Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"readinessTimeoutSeconds": 5400,
+				"monokernel": false,
+				"startupOverride": "VLLM_ENGINE_READY_TIMEOUT_S=5400",
+				"startedAt": "2026-12-31T22:33:38.450Z",
+				"finishedAt": "2026-12-31T22:40:48.403Z",
+				"serverLogSha256": "fd4d8e5e9ce0368f4873b93b56cb8c0658f6d7d05670be782ecc16f16c5c1307",
+				"stateSha256": "f1dd541634ec01f7f6ee01d34661266ac90e25c7455f7708e0094a2923d56438",
+				"readySeconds": 382.1473,
+				"probe": {
+					"elapsedSeconds": 0.5787904289900325,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.29368303398950957,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 20,
+								"prompt_tokens": 44
+							}
+						},
+						{
+							"elapsedSeconds": 0.28510739500052296,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 21,
+								"prompt_tokens": 44
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "35a6937671e05eb2e1bcc6df3c7b87e0bb6a77eb74d5b7fbfc79bc65676ab154"
+			}
+		},
+		{
+			"id": "infx:ddf3ca33d47dfa622062bd09cb6f8a8c89d52a44147c4bfe747ec8e68230d7c2",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:c6425af7e86ad6493c3acf05467b8baa607380cb24ccbc21fc51e0073d16e828",
+			"testedAt": "2026-12-31T22:40:02.106Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 49.976586721319684,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 12.494146680329921,
+					"concurrency": 1
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 226.807009635785,
+					"concurrency": 1
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.954908098,
+					"concurrency": 1
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 3.921836461,
+					"concurrency": 1
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 3.9218364610000003,
+					"concurrency": 1
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 1,
+					"concurrency": 1
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+				"concurrency": 1,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:dd03585b785aff7cb1d5dc9a291c5f325587fe66a1b500bcd50110cc55f57412",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "fbb5ef1235a7ed3d25595cbd31d1094fc758e65529391ffb2fc05ab0d7182ca0",
+				"requestSetSha256": "980558acfcc00a706ffb6f723f5d57f4fc09013f2623b681bc45580e767ffd26",
+				"startedAt": "2026-12-31T22:40:02.106Z",
+				"finishedAt": "2026-12-31T22:40:06.029Z",
+				"completedRequests": 1,
+				"inputTokens": 3362,
+				"outputTokens": 196,
+				"durationSeconds": 3.9218364610000003,
+				"resultSha256": "b26b2034b9e86df7e4991f2545a772fef25db1bc21f683352dc6f23eb8575b18"
+			}
+		},
+		{
+			"id": "infx:1b69bf35947556a57a86791fa1d90d4632539dc69125825f81a3962a9c007f5b",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:fa4c96d91e40075257106e896724586a9591406ad9692bf1224f6bcc7a71967e",
+			"testedAt": "2026-12-31T22:40:06.034Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 109.46551816641758,
+					"concurrency": 2
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 27.366379541604395,
+					"concurrency": 2
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 1284.621801693853,
+					"concurrency": 2
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.3231113441,
+					"concurrency": 2
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 3.7225589436999997,
+					"concurrency": 2
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 3.7546069930000003,
+					"concurrency": 2
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 2,
+					"concurrency": 2
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+				"concurrency": 2,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:b7d19148979ff3e5b0f6e82eeb47fac3377967c6993dd7f9e714a78236fb3a5d",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "fbb5ef1235a7ed3d25595cbd31d1094fc758e65529391ffb2fc05ab0d7182ca0",
+				"requestSetSha256": "86d9d449ed41e3840d84daa6043a097a192b8ca499752e1eba9e4994f4a98e59",
+				"startedAt": "2026-12-31T22:40:06.034Z",
+				"finishedAt": "2026-12-31T22:40:09.789Z",
+				"completedRequests": 2,
+				"inputTokens": 18882,
+				"outputTokens": 411,
+				"durationSeconds": 3.7546069930000003,
+				"resultSha256": "a7af0e3b03e36d1c7121db8058275da2ca2675be223d8dc9b6795ac5f7790fba"
+			}
+		},
+		{
+			"id": "infx:df9cbb7f1b86996dfc84fc19fc1dd340979bdd0740f62b4a6711906e89eb0602",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:de775d5934dad5080b7ee85a6c30ba181e4eb0997dc7292e0e28726090978645",
+			"testedAt": "2026-12-31T22:40:09.798Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 117.43909101869401,
+					"concurrency": 4
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 29.359772754673504,
+					"concurrency": 4
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 908.1205962585061,
+					"concurrency": 4
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 5.6351780588,
+					"concurrency": 4
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 7.9786080574,
+					"concurrency": 4
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 7.9956340930000005,
+					"concurrency": 4
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 4,
+					"concurrency": 4
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+				"concurrency": 4,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:8b5011f3b98cd87d78d20da875ab0f066b790a30d208c735b9cdb0b3db82ba43",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "fbb5ef1235a7ed3d25595cbd31d1094fc758e65529391ffb2fc05ab0d7182ca0",
+				"requestSetSha256": "a66973316c84ec00f954737f4832c4841eedf008224faab580ee22017ea602ed",
+				"startedAt": "2026-12-31T22:40:09.798Z",
+				"finishedAt": "2026-12-31T22:40:17.794Z",
+				"completedRequests": 4,
+				"inputTokens": 28105,
+				"outputTokens": 939,
+				"durationSeconds": 7.9956340930000005,
+				"resultSha256": "be451b86f893da25813378093cac58f4ec8d963c75382002d9cb25841840f74c"
+			}
+		},
+		{
+			"id": "infx:f9f5bd105e67dc4c509a3e4b5e7747236198a0dd706ef043969115fb0c715206",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:c9cf7f3f2fb8ef63894193ae417bff10ef73f86a7a913b950af52ea9049ea6e5",
+			"testedAt": "2026-12-31T22:40:17.807Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 341.3238704499838,
+					"concurrency": 8
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 85.33096761249595,
+					"concurrency": 8
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 1647.082494481931,
+					"concurrency": 8
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 2.8605849343,
+					"concurrency": 8
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 6.2042470636,
+					"concurrency": 8
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 6.416193503000001,
+					"concurrency": 8
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 8,
+					"concurrency": 8
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+				"concurrency": 8,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:19d0eb42c371e60874527dea0585a4d90ac9354c1444467f48503f10ac891b3e",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "fbb5ef1235a7ed3d25595cbd31d1094fc758e65529391ffb2fc05ab0d7182ca0",
+				"requestSetSha256": "12f6e7a4b5d4b1973581b831e4de2d237b4a361ce609f2204d959b6862004668",
+				"startedAt": "2026-12-31T22:40:17.807Z",
+				"finishedAt": "2026-12-31T22:40:24.223Z",
+				"completedRequests": 8,
+				"inputTokens": 40082,
+				"outputTokens": 2190,
+				"durationSeconds": 6.416193503000001,
+				"resultSha256": "3bb059cd3717fad3d6df1c4d6f7e57112caf022a203666c52211c4400a179dda"
+			}
+		},
+		{
+			"id": "infx:dd295a14a27b5354d7256cac97cb437be45bae5419528f473e0f4b71c1259e87",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:b92ce1dd1163e0c660ec28d160894389b20d0f4f91728b817c51cb2a016a2e2f",
+			"testedAt": "2026-12-31T22:40:24.257Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 513.6298742573172,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 128.4074685643293,
+					"concurrency": 16
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 3694.69357167981,
+					"concurrency": 16
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 3.197960429,
+					"concurrency": 16
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 7.456541888,
+					"concurrency": 16
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 7.888949228,
+					"concurrency": 16
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 16,
+					"concurrency": 16
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+				"concurrency": 16,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:46fa8365f70af59b6cfa0d69baf4e5c05f1606e913879aa3b0ace8163480e467",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "fbb5ef1235a7ed3d25595cbd31d1094fc758e65529391ffb2fc05ab0d7182ca0",
+				"requestSetSha256": "7ce25cb1af96317293bb32a1a2cbed4a60d89a951faa0e2ffe1403a92c16d459",
+				"startedAt": "2026-12-31T22:40:24.257Z",
+				"finishedAt": "2026-12-31T22:40:32.146Z",
+				"completedRequests": 16,
+				"inputTokens": 112537,
+				"outputTokens": 4052,
+				"durationSeconds": 7.888949228,
+				"resultSha256": "5ed965ff4adbf76705491627bbe2642447f79c537f9d7c7a72a9948b4dece04a"
+			}
+		},
+		{
+			"id": "infx:dd9eefeb70cb273cc36576c21f560d65e678c0673433f5bedde8c93ae0c7f478",
+			"revisionId": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"workloadId": "infx-check:971b7101e9b7e3d96e21ad7dc72a03b600ccf81570b027c445bb047c68bed275",
+			"testedAt": "2026-12-31T22:40:32.200Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 581.9767696849095,
+					"concurrency": 32
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 145.49419242122738,
+					"concurrency": 32
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 3322.201518620871,
+					"concurrency": 32
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 8.9959516872,
+					"concurrency": 32
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 15.6411555854,
+					"concurrency": 32
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 15.849429875,
+					"concurrency": 32
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 32,
+					"concurrency": 32
+				}
+			],
+			"evidence": {
+				"testedVersion": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"imageId": "sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"modelRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "918d8c7e3c45a3319d5c7919654c84a89448f603ee0305b0c183527d679eeef6",
+				"collectionSha256": "d63cb2a8c830d19e1eabd62686855d931905c2b6efaa13a89ae920b2422b8af7",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "a536afaedfd8be81d9bc404f392e03fc17cb549394d9a8f2b569921b9813ece1",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:f2cbb71c5bb651cb0941c2b1689a66245da003c5ad26a386e59491d4cabf4a3a",
+				"concurrency": 32,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:d438d44a421cd9325a001096c6672d17f051b3a770cd9e521d530e3fb5376349",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "f2f85fdf5122b7ce8129cdc1ff2da65cfb854049f1e01da38101552f4a3c518f",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "fbb5ef1235a7ed3d25595cbd31d1094fc758e65529391ffb2fc05ab0d7182ca0",
+				"requestSetSha256": "3740d4e6c5e193530561f9e47f8a0901cf6799f4750b1190d19e85642ffe5bf8",
+				"startedAt": "2026-12-31T22:40:32.200Z",
+				"finishedAt": "2026-12-31T22:40:48.050Z",
+				"completedRequests": 32,
+				"inputTokens": 201396,
+				"outputTokens": 9224,
+				"durationSeconds": 15.849429875,
+				"resultSha256": "e9cd6de14e4b041b1ed59ace02c9b6555695424a025d49344a1647ea6623a85a"
+			}
+		},
+		{
+			"id": "infx:a05157d891ee9be4505e811d0ce0d90b7511b9c2d751682a1214088d1d28dcce",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c1@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:45:04.326Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "failed",
+			"reason": "The validation client connected before SGLang had finished starting. The model-list request was refused before a chat request could be sent.",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "9feab8fb1d61a87cb476fe586dae30afe9fe10ee82a12172a4da743e3a68eacb",
+				"launchSha256": "10a43a684cf030d257f9e5900c90527e2661bfe8a503685ae2ceba9b25a19093",
+				"collectionSha256": "ee163a2f7ba54a59cf706254f0f10236d66bb97f527b759946f0992a7fdcb9c3",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:40:58.368Z",
+				"finishedAt": "2026-12-31T22:45:04.326Z",
+				"serverLogSha256": "10cc318a7c571bd94b7f87faf65eac9f8f95dc0a0fd4edbdd53b9af016496814",
+				"stateSha256": "1d94f6a3044dabdee057a4fe324fe67edbe561e301d5c0e84be31183137dc0bb",
+				"phase": "readiness-probe",
+				"endpoint": "/v1/models",
+				"connectionRefused": true,
+				"chatAttempted": false
+			}
+		},
+		{
+			"id": "sweep:3fb991e4c412a6bd960b52449c7185d19732f24ac50cf7ab45727a95f611beb3",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c1@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:50:04.471Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "10a43a684cf030d257f9e5900c90527e2661bfe8a503685ae2ceba9b25a19093",
+				"collectionSha256": "aaa160fb708ed525ff58e20fc2be7c5fd8adc3d171f51432e41e340800195b28",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:46:11.076Z",
+				"finishedAt": "2026-12-31T22:51:17.036Z",
+				"serverLogSha256": "be1c1ae00ac604e336003e98b6f22015f730a2b460d09f733b3c4eb459fffc78",
+				"stateSha256": "938aaefa3db1cd0507186d049e21945191d882cb284df1d61308de01254a38cf",
+				"readySeconds": 232.0234,
+				"probe": {
+					"elapsedSeconds": 1.1983038499893155,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.6561862179951277,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 22,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.5421176319941878,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 86,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "04a7bafcd00b945af930a86991830fbd823efefb4c62b6bc510f4e0a2173316b",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:3244e523b69289ad1f32bb5ba7dde060c32426d5b2275ae6d402ae929b9cc20b",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c1@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:d5dcc1fcb8431cd3e770a0547b3c4c07fabeefc3bb355ae6f2541d0688804755",
+			"testedAt": "2026-12-31T22:50:05.263Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 2.7405946310918763,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 0.6851486577729691,
+					"concurrency": 1
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 12.374623716919952,
+					"concurrency": 1
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 70.67929091,
+					"concurrency": 1
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 71.517326122,
+					"concurrency": 1
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 71.517326122,
+					"concurrency": 1
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 1,
+					"concurrency": 1
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "10a43a684cf030d257f9e5900c90527e2661bfe8a503685ae2ceba9b25a19093",
+				"collectionSha256": "aaa160fb708ed525ff58e20fc2be7c5fd8adc3d171f51432e41e340800195b28",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:3fb991e4c412a6bd960b52449c7185d19732f24ac50cf7ab45727a95f611beb3",
+				"concurrency": 1,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:30b8acef28f1f30d3c95b87a55dedd41581039b170e0030141c79d8f785d4037",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "1cc9426dd06745033d5a69927d9f6b1f1476c0b5cee808498c5979cc115a9371",
+				"requestSetSha256": "1af9684118693fd2dee012c62c6bfc7564c4b9ee46a84eef2b717a9956efeb65",
+				"startedAt": "2026-12-31T22:50:05.263Z",
+				"finishedAt": "2026-12-31T22:51:16.781Z",
+				"completedRequests": 1,
+				"inputTokens": 3344,
+				"outputTokens": 196,
+				"durationSeconds": 71.517326122,
+				"resultSha256": "9338dbe99f29c0af1b14cfba22b9f2a87d8580e5df34f6fa6b099d0c0d1e56f9"
+			}
+		},
+		{
+			"id": "sweep:708cb1304a1ca1d4b59ea6ebd25a425b49f82cede5dca36ebbed85bc911779e3",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c12@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:50:15.095Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "ad3f356de0e56cd15017f6e5caba3d0e51dbbd3f460c0763133cc4fde26599a7",
+				"collectionSha256": "e507304394d23608fb97bdabf7e86fe0190b1eeb09cafcf3118ef837970be02f",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:46:11.080Z",
+				"finishedAt": "2026-12-31T22:51:35.318Z",
+				"serverLogSha256": "20f5e694b03db0d5fa9a61ce0d33deda7e07fca7ab127740f943bf6a0039840d",
+				"stateSha256": "f2137db3395c0ac11cdf062499643f872daba510bdd7c6da753270dbb8fc4958",
+				"readySeconds": 242.6912,
+				"probe": {
+					"elapsedSeconds": 1.1242658610281069,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.6534634210111108,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 29,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.4708024400169961,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 71,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "458eb9d9dcf8c46e5665f264ec6ec16783ad534e9664c59e8ab815f7aeaf3413",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:b9621382274980b9771db047faf92523d4ce605b41e85e51bdb2e05e9a21fbcf",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c12@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:c869d93855b66b394f64c2688b52fb63871bad23d4aebdb87e07af481adf0449",
+			"testedAt": "2026-12-31T22:50:15.858Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 41.50834556880896,
+					"concurrency": 12
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 10.37708639220224,
+					"concurrency": 12
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 221.70436524046698,
+					"concurrency": 12
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 74.8305173735,
+					"concurrency": 12
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 78.99133680519999,
+					"concurrency": 12
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 79.116619923,
+					"concurrency": 12
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 12,
+					"concurrency": 12
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "ad3f356de0e56cd15017f6e5caba3d0e51dbbd3f460c0763133cc4fde26599a7",
+				"collectionSha256": "e507304394d23608fb97bdabf7e86fe0190b1eeb09cafcf3118ef837970be02f",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:708cb1304a1ca1d4b59ea6ebd25a425b49f82cede5dca36ebbed85bc911779e3",
+				"concurrency": 12,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:f92681961bcf4d8d36ec55bc8a28ddd68e5f3c0ca135391cc1e14dce83c48d96",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "57d76b597a15e3e253abe4aad7ec770760423ab528e538df9c2ed2ed19cd702e",
+				"requestSetSha256": "c15c334ded1a5ca73c24c29bdfd7691e9b8674b20d89d30717aa76a53a7c6304",
+				"startedAt": "2026-12-31T22:50:15.858Z",
+				"finishedAt": "2026-12-31T22:51:34.975Z",
+				"completedRequests": 12,
+				"inputTokens": 66878,
+				"outputTokens": 3284,
+				"durationSeconds": 79.116619923,
+				"resultSha256": "ce659b92d5a260470784623136d43d434b5f518ee4cb84929fe470b31e60c11e"
+			}
+		},
+		{
+			"id": "sweep:d898506f3500484aa89d6c45f30c2019744aecf1a13ea4a25aee137cbab71ee5",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c16@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:55:47.868Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "fb106c4724c85a8ce609fb402617d5d8194a056a3cdab92ec168e00e4a46e936",
+				"collectionSha256": "124f8ae9be006f5eb8290104cc6e18b2f6af6666fa6e43064909a327f4206a33",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:51:42.020Z",
+				"finishedAt": "2026-12-31T22:57:10.999Z",
+				"serverLogSha256": "001b5e54b614279f4bdbb726e91c8adf1c5dc2e55ec091433e5b6d1abe38636c",
+				"stateSha256": "67c6d615c70c06fcd52104ab8d7cafd9244833e99dca2602275d1b7001dca47b",
+				"readySeconds": 244.5769,
+				"probe": {
+					"elapsedSeconds": 1.0830317189975176,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.653000073012663,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 22,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.43003164598485455,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 70,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "64f75af138e7a082a1bc646c3f06451bdbb94b0b6bd9d3ddcbdd5db0e57444ea",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:662744f65d5cfafd3b4f06b9e72cabbc2d6cb511c374c606f9ccdf98a09a6b6d",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c16@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:b873133448987da0f22b9d2c672b52358f18390691fe96ada2e7085cff9e64ee",
+			"testedAt": "2026-12-31T22:55:48.659Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 49.37693756121268,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 12.34423439030317,
+					"concurrency": 16
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 354.3087729666928,
+					"concurrency": 16
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 77.3933525315,
+					"concurrency": 16
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 81.7165101445,
+					"concurrency": 16
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 82.062602505,
+					"concurrency": 16
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 16,
+					"concurrency": 16
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "fb106c4724c85a8ce609fb402617d5d8194a056a3cdab92ec168e00e4a46e936",
+				"collectionSha256": "124f8ae9be006f5eb8290104cc6e18b2f6af6666fa6e43064909a327f4206a33",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d898506f3500484aa89d6c45f30c2019744aecf1a13ea4a25aee137cbab71ee5",
+				"concurrency": 16,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:057bbd5924567f67bc8e9785be7480288285662fedc8236d9bd32373243e0456",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "f923002c2aec5ec123626d7231af4ef65a614cff3bf60956f2da0be9bb708abb",
+				"requestSetSha256": "3dc40a8270360885fae0410f15ff6eaa4bb64287192cf13067bd222e8085c7a2",
+				"startedAt": "2026-12-31T22:55:48.659Z",
+				"finishedAt": "2026-12-31T22:57:10.722Z",
+				"completedRequests": 16,
+				"inputTokens": 112250,
+				"outputTokens": 4052,
+				"durationSeconds": 82.062602505,
+				"resultSha256": "1c18035b53d8994d447808ff560d809f35fbc641e9169c22f4ec500ebd90f2a2"
+			}
+		},
+		{
+			"id": "sweep:ef997cfc081cc506836e9e01f52df8f9845d658ffd0d060333aa07795ed5502e",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c2@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T22:56:09.880Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "eb4df0bf1f5870bd951764e8b6daa4cdd873e06028401515781b6d11cb7dd7be",
+				"collectionSha256": "022875c1188939f7eac8460dd705fcb0d0fa29e20b06372e86b85c54c00a3950",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:52:14.307Z",
+				"finishedAt": "2026-12-31T22:57:25.346Z",
+				"serverLogSha256": "11c2f6182f2c25751bede756090ee4385b3042ff6b98acfad1e792b2e688e406",
+				"stateSha256": "93425c173ad5155e2bb754cc626200f7fb163e6f1f2666db920a19f2d0f99c1f",
+				"readySeconds": 234.2506,
+				"probe": {
+					"elapsedSeconds": 1.131780694006011,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.6741425070213154,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 22,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.4576381869846955,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 70,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "3ef23c21d9a286e09e1e7375650fdaad8602fd6908585498a37e97e93da63d2f",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:296467c8038470b6ccb4dad6be2cb796c135c9f2bd265b07f83049d011cf7957",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c2@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:e174ea572d6220723f039f87363117f95530fb3e47eba0c966931ad18f7ce5ba",
+			"testedAt": "2026-12-31T22:56:10.667Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 5.528685765561675,
+					"concurrency": 2
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 1.3821714413904187,
+					"concurrency": 2
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 64.756917945046,
+					"concurrency": 2
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 73.1228271664,
+					"concurrency": 2
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 74.31144167240001,
+					"concurrency": 2
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 74.339547847,
+					"concurrency": 2
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 2,
+					"concurrency": 2
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "eb4df0bf1f5870bd951764e8b6daa4cdd873e06028401515781b6d11cb7dd7be",
+				"collectionSha256": "022875c1188939f7eac8460dd705fcb0d0fa29e20b06372e86b85c54c00a3950",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:ef997cfc081cc506836e9e01f52df8f9845d658ffd0d060333aa07795ed5502e",
+				"concurrency": 2,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:f82294f8d4f86d00d370cf3a93cfeabadd4174cdc6f5b3afacea88639c6cb8fb",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "611e200abbc1d388617218e5d7bfd6175730f6b5255f337913694b86a33a55d3",
+				"requestSetSha256": "c4bf6f708f0506d309102e1b2512232ff3810e4ff226ebd858d6a8d3752ed57f",
+				"startedAt": "2026-12-31T22:56:10.667Z",
+				"finishedAt": "2026-12-31T22:57:25.007Z",
+				"completedRequests": 2,
+				"inputTokens": 18845,
+				"outputTokens": 411,
+				"durationSeconds": 74.339547847,
+				"resultSha256": "a9c09921b3fe4f4f635dfa2265052605286b36ff0905bbd77dfb9efbca995de0"
+			}
+		},
+		{
+			"id": "sweep:c0061a3fd15b01d11a2472cd238f2688f76e39f278e103640654ab63be9fae0d",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c4@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T23:01:57.037Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "f4cc0a3b4474a1ff6a074e276987c7f62fb8f521966da6fa05e0c6fa9c2e1fc7",
+				"collectionSha256": "f8402d5e33193ba18fd6a688e0d1d6d6a42157206edd20b447e1e584a1178bc8",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:57:58.269Z",
+				"finishedAt": "2026-12-31T23:03:15.156Z",
+				"serverLogSha256": "7262ac87c55b46db4c54e42589dd15761fa8b36a49eb7c05128a4b2be801e4fb",
+				"stateSha256": "046d3bbc252733cbe19ccb9ebf12aa66ffbcbea0ce76bd46d759e9dfdb3f8116",
+				"readySeconds": 237.3894,
+				"probe": {
+					"elapsedSeconds": 1.1849523340060841,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.6404142059909645,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 22,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.5445381280151196,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 84,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "32df66c5ac5d8d81ce39cfc0e8d87246ced89879181f370599fd669e30ac06f4",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:0f266637392d3ece95646300d866086d064d27b127d850f160bd3de960a5b07d",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c4@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:b8e9cd5f583588825e05486486486e818d21f0096d514bd4fb9ca3f8aa0a29f0",
+			"testedAt": "2026-12-31T23:01:57.839Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 12.200831121281245,
+					"concurrency": 4
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 3.0502077803203114,
+					"concurrency": 4
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 94.12440962999078,
+					"concurrency": 4
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 74.8657896351,
+					"concurrency": 4
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 76.9357108751,
+					"concurrency": 4
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 76.961970104,
+					"concurrency": 4
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 4,
+					"concurrency": 4
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "f4cc0a3b4474a1ff6a074e276987c7f62fb8f521966da6fa05e0c6fa9c2e1fc7",
+				"collectionSha256": "f8402d5e33193ba18fd6a688e0d1d6d6a42157206edd20b447e1e584a1178bc8",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:c0061a3fd15b01d11a2472cd238f2688f76e39f278e103640654ab63be9fae0d",
+				"concurrency": 4,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:1b19103327a791f310855955be727c8c4e56e7243953cd6d1f4d551417023199",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "f067d74e27b08c6d1153ddf4ed22a16113ec3d3f2351512f16ff7516f74b61d6",
+				"requestSetSha256": "82411fb314f2cb21f8e38afcdaf1afc64a0608520d7ec6f401458505dfa60390",
+				"startedAt": "2026-12-31T23:01:57.839Z",
+				"finishedAt": "2026-12-31T23:03:14.802Z",
+				"completedRequests": 4,
+				"inputTokens": 28037,
+				"outputTokens": 939,
+				"durationSeconds": 76.961970104,
+				"resultSha256": "c5f1b1b962a6b023d6048a29e341f2f405d063fa067a22b77a152591a46d1d3f"
+			}
+		},
+		{
+			"id": "sweep:2eadecd8602cda9e7c46d43a0573efbb885a470a9d69dafee47d0197af1c486f",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c24@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T23:04:05.425Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "6dc00a4ba939152f18b58132db6ee901d2bf8cf864e3ac186e159c220044ef50",
+				"collectionSha256": "01ef84ad476d6b9b1e8def04698a7bd928a53c28dfecf83f36a8ff573163ab39",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T22:57:54.550Z",
+				"finishedAt": "2026-12-31T23:05:35.770Z",
+				"serverLogSha256": "1fccf32587c13aa967218a17ed633717d93cc7fe072b8baf97e259ef050138fa",
+				"stateSha256": "47735df99095f166c46c7d08580f10e7a9f458a036e7b662405cf897653dd04a",
+				"readySeconds": 369.5019,
+				"probe": {
+					"elapsedSeconds": 1.1800694409757853,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.7249366569740232,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 29,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.45513278400176205,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 70,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "486d47de6625c22bea3b26fbca911de5bc5999562380ef76ac521bba42ea49bd",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:1291b104f6ce70013f0442319d1212e519f458a36f10cf1746342c5817d9ba26",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c24@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:7136fb07a41a4e4785a3eab8595f434c91c85fb7d10b7f8f5034bef64171bd20",
+			"testedAt": "2026-12-31T23:04:06.183Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 66.55058918653005,
+					"concurrency": 24
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 16.63764729663251,
+					"concurrency": 24
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 428.26183788147875,
+					"concurrency": 24
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 83.96066841,
+					"concurrency": 24
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 88.7356219948,
+					"concurrency": 24
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 89.24038198000001,
+					"concurrency": 24
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 24,
+					"concurrency": 24
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "6dc00a4ba939152f18b58132db6ee901d2bf8cf864e3ac186e159c220044ef50",
+				"collectionSha256": "01ef84ad476d6b9b1e8def04698a7bd928a53c28dfecf83f36a8ff573163ab39",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:2eadecd8602cda9e7c46d43a0573efbb885a470a9d69dafee47d0197af1c486f",
+				"concurrency": 24,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:78914e2df8e17cdd4a9ac956e03f715f220974276b2df8f7baebf3acea9fc493",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "bd100f1e822c43e03ff13eb006d4d587742f2bf0e9dd416b22b2410b5bffc4cb",
+				"requestSetSha256": "1224edb00c76f3ee0cae179873e8de6cc46c8c6d44f038a0f7e9ad1bce3662a0",
+				"startedAt": "2026-12-31T23:04:06.183Z",
+				"finishedAt": "2026-12-31T23:05:35.424Z",
+				"completedRequests": 24,
+				"inputTokens": 146934,
+				"outputTokens": 5939,
+				"durationSeconds": 89.24038198000001,
+				"resultSha256": "8dbdac66fd3a3edbfa4696948da3faa491a045b897130fb4eb7afd06367c6fcc"
+			}
+		},
+		{
+			"id": "sweep:ca4d84473e233096c9dcd98a3de6770bf8f59e008541468a0c49977986038a74",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T23:07:49.519Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "d13b5852534607424e89236815d9655fc24cbae1860cb568fc829e88dee823ba",
+				"collectionSha256": "6fdb9e0e0fb5475ea119f50db2874ac7dbbcabd3ce20376da75ce7f390c91998",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T23:03:49.342Z",
+				"finishedAt": "2026-12-31T23:09:08.294Z",
+				"serverLogSha256": "fd5db1b18fa5ccb912397d21b4f079a2daf3d49a896f4b287abf7b9a3c05bd3e",
+				"stateSha256": "f997f0bd53860d79efadb30cafc996a61cffcea37f9583b57d5a075f22598098",
+				"readySeconds": 238.8541,
+				"probe": {
+					"elapsedSeconds": 1.1599075219710357,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.6844358329835813,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 29,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.4754716889874544,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 70,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "daae858142645d76fe6f8419f8ba376713d23135029cc5b1caa570e2caed1b77",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:93c66ea80ff99523367e74985b0acad09b9986ba0b56ccf0badb24c620e5bb45",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c8@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:7528cf66a92503b63006de301e6008f9a9959e3430ae616b331ba0a6b985df75",
+			"testedAt": "2026-12-31T23:07:50.350Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 28.224216542862916,
+					"concurrency": 8
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 7.056054135715729,
+					"concurrency": 8
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 135.7178850953213,
+					"concurrency": 8
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 74.376636618,
+					"concurrency": 8
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 77.46434224480001,
+					"concurrency": 8
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 77.592942099,
+					"concurrency": 8
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 8,
+					"concurrency": 8
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "d13b5852534607424e89236815d9655fc24cbae1860cb568fc829e88dee823ba",
+				"collectionSha256": "6fdb9e0e0fb5475ea119f50db2874ac7dbbcabd3ce20376da75ce7f390c91998",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [0, 1, 2, 3],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:ca4d84473e233096c9dcd98a3de6770bf8f59e008541468a0c49977986038a74",
+				"concurrency": 8,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:dccf33dd41a96f6d50ae706abdcfa8a858f1ee097bd2c735d7b6d5df19845282",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "59fe41cc782d2316812ac318f0e23f1d743cc8551a51a34bd6a6b098a93e31fd",
+				"requestSetSha256": "aebb7244c84026f5f20cedff38630748077e4fef5d1b9d2643e036e213eee87e",
+				"startedAt": "2026-12-31T23:07:50.350Z",
+				"finishedAt": "2026-12-31T23:09:07.944Z",
+				"completedRequests": 8,
+				"inputTokens": 39933,
+				"outputTokens": 2190,
+				"durationSeconds": 77.592942099,
+				"resultSha256": "ae6b849703f7881e4aa94eeb4c632954d31e83adfbb1dc539e51979cb23a4835"
+			}
+		},
+		{
+			"id": "sweep:d3e8e860a260d34ec43744f361d403e468ca34526eedd897e8cca210ab1d1238",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c32@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T23:12:24.311Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "12a67edd2c1b7497a4e6b39b3be6879873ccfb84af419d23ab9b6d7bfb4140d2",
+				"collectionSha256": "25b602a2aaa757a29fa77413b217324931a5499f0d82cd7a5a03add70fa0dac0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T23:06:31.087Z",
+				"finishedAt": "2026-12-31T23:13:38.173Z",
+				"serverLogSha256": "b251d1144890b46bccb402bf8ba102805e963edd66d3c291be14620b65313db2",
+				"stateSha256": "4e9d8c0e1cce1abec2959ab07ab6898dec7b2019491351bb86397733d6710b7e",
+				"readySeconds": 351.9002,
+				"probe": {
+					"elapsedSeconds": 1.1553542769979686,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.6994813340133987,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 22,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.4558729429845698,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 71,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "a32f56541dd9adc0396082e80c79262993072e42333444312944953d091074bc",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:17231d050f7e776fc27dbdc28c87cba131fea83ddb363bfc4f20a2be5d22191b",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c32@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:365ce03df75445c47c71f3633d8bbc14113354e6e35285da36a265a381900d07",
+			"testedAt": "2026-12-31T23:12:25.118Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 126.74221614940514,
+					"concurrency": 32
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 31.685554037351285,
+					"concurrency": 32
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 721.5711648334669,
+					"concurrency": 32
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 66.86826253000001,
+					"concurrency": 32
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 72.5918123977,
+					"concurrency": 32
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 72.777644894,
+					"concurrency": 32
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 32,
+					"concurrency": 32
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "12a67edd2c1b7497a4e6b39b3be6879873ccfb84af419d23ab9b6d7bfb4140d2",
+				"collectionSha256": "25b602a2aaa757a29fa77413b217324931a5499f0d82cd7a5a03add70fa0dac0",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:d3e8e860a260d34ec43744f361d403e468ca34526eedd897e8cca210ab1d1238",
+				"concurrency": 32,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:147b8a5a14f16ea2df5295d7d5862dd254b64b62280d94af52f65aa0bbaa21ed",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "2f45c94d1b80ebaf8e5dbef357a4aef32fcfb3aa40b7d73df8cd802a60686981",
+				"requestSetSha256": "61a776f625beb249b1587a76f19b488c270c8ccdb54f8c32c5f168c0a2398d37",
+				"startedAt": "2026-12-31T23:12:25.118Z",
+				"finishedAt": "2026-12-31T23:13:37.896Z",
+				"completedRequests": 32,
+				"inputTokens": 200833,
+				"outputTokens": 9224,
+				"durationSeconds": 72.777644894,
+				"resultSha256": "01525f453909ebb0c947f59a138019e8c88400b24c80c36e209fb766cbbe676b"
+			}
+		},
+		{
+			"id": "sweep:6f1aa3d5dc57960720dfb8bcc3845422d7423ddf2dac44aa98371fb28779b82b",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c40@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:ea1ed0dcae6e2faae8c238bc303ad8184adbd22d66a710da4e2fae2cc72fcb12",
+			"testedAt": "2026-12-31T23:20:18.906Z",
+			"timeSource": "probe-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "14dbe921d149cc42adedc43b86a7351717f8c3f6da6dfdaf22e82c5f54d90567",
+				"collectionSha256": "e6dec2410d4df57aecfbb380040104c697b8b889e5e2307b194eaa9ee3daecda",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"startedAt": "2026-12-31T23:14:30.898Z",
+				"finishedAt": "2026-12-31T23:21:34.268Z",
+				"serverLogSha256": "de8cec12a691f3b2db52b294647729b83f8ea3d23a917912ebdb85a2f683e0b3",
+				"stateSha256": "0d2a30844dba9e945c66fb971ca52aaa0a27964cccf05233fe6035a939699ec8",
+				"readySeconds": 346.7347,
+				"probe": {
+					"elapsedSeconds": 1.108702751022065,
+					"endpoint": "/v1/chat/completions",
+					"httpStatus": 200,
+					"replies": [
+						{
+							"elapsedSeconds": 0.669370109011652,
+							"finish": "stop",
+							"ok": true,
+							"type": "arithmetic",
+							"usage": {
+								"completion_tokens": 22,
+								"prompt_tokens": 26
+							}
+						},
+						{
+							"elapsedSeconds": 0.4393326420104131,
+							"finish": "stop",
+							"ok": true,
+							"type": "geography",
+							"usage": {
+								"completion_tokens": 70,
+								"prompt_tokens": 26
+							}
+						}
+					],
+					"task": "chat",
+					"validated": true
+				},
+				"probeSha256": "3d230b5b6a6c4d691e5b1a5592622ade52e6685e208c642b554de9cce84cb02a",
+				"readinessAfterWarmup": true
+			}
+		},
+		{
+			"id": "infx:36cd04777d3b32fdfd91c409371e05de5e6ca3915a5d4b5ba7a2f094712a3763",
+			"revisionId": "wif:inferencex-glm53flash-tp4-c40@2026-12-27T23:19:34.227Z",
+			"workloadId": "infx-check:6d73539fae9d907dc1af500c8cffac5de670efb6383f5137f822b9be50004ac1",
+			"testedAt": "2026-12-31T23:20:19.674Z",
+			"timeSource": "client-start",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hostMemoryGiB": 2011.12,
+				"software": {
+					"amdgpu": "7.1.9.31600000",
+					"linux": "7.0.0-56-generic"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 141.29570786078327,
+					"concurrency": 40
+				},
+				{
+					"name": "outputThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 35.32392696519582,
+					"concurrency": 40
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"unit": "tokens/s/GPU",
+					"value": 812.0530438573486,
+					"concurrency": 40
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"unit": "s",
+					"value": 67.5250897016,
+					"concurrency": 40
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"unit": "s",
+					"value": 74.0265094327,
+					"concurrency": 40
+				},
+				{
+					"name": "duration",
+					"unit": "s",
+					"value": 74.255617236,
+					"concurrency": 40
+				},
+				{
+					"name": "requests",
+					"unit": "count",
+					"value": 40,
+					"concurrency": 40
+				}
+			],
+			"evidence": {
+				"testedVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"imageId": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"runnerSha256": "8e248136456fe601a52d6bf77b8e9edcd44f0b10a088ce86d9d976bf17e371e5",
+				"launchSha256": "14dbe921d149cc42adedc43b86a7351717f8c3f6da6dfdaf22e82c5f54d90567",
+				"collectionSha256": "e6dec2410d4df57aecfbb380040104c697b8b889e5e2307b194eaa9ee3daecda",
+				"isolatedNetwork": true,
+				"offline": true,
+				"loopbackOnly": true,
+				"privateIpc": true,
+				"deviceOrdinals": [4, 5, 6, 7],
+				"snapshotProofSha256": "144d79a6dd20a51ab7eb05585ba8b199b1a6a58a710b222366a75457abe301fe",
+				"syntheticAcceptance": false,
+				"launchRunId": "sweep:6f1aa3d5dc57960720dfb8bcc3845422d7423ddf2dac44aa98371fb28779b82b",
+				"concurrency": 40,
+				"concurrencyUnit": "requests",
+				"fullReplay": false,
+				"publishedWorkloadId": "inferencex:87ab98837c119f649ff20e37c2bbc0663ea631d3d83aa98627b83c68a430460e",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"clientSha256": "350afd86693a0fe2cbc10d451e5f51eea52dbbed12d73b017e1a2568947f7f5a",
+				"prepareSha256": "7098a3ac08e9ff7207d7f6cbc6d3f761ae878f120d47bce66a4def66c407774b",
+				"turnsSha256": "22fbf24bb79046fc1aea7d649c5a6662bf07d914d344553eea6c377a6f46025e",
+				"packagesSha256": "2304fa828fd8d6355cd22c98be2a1313478fe9cc02b6010fe3b65a8d52059d09",
+				"clientImage": "python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+				"timingSha256": "65faf46285d0f9fbd43e047fc2b242926f236e938ffa01d4b47258b491ccb5c0",
+				"requestSetSha256": "57f5346a6f290f0763d9e1a3352a1eb83c1e337568c178ddbbd2f99999adace0",
+				"startedAt": "2026-12-31T23:20:19.674Z",
+				"finishedAt": "2026-12-31T23:21:33.930Z",
+				"completedRequests": 40,
+				"inputTokens": 230706,
+				"outputTokens": 10492,
+				"durationSeconds": 74.255617236,
+				"resultSha256": "88a2f36fb8fb6599fda6c201cb9a97555726d981e59fad9ffcbe0a8331fbe8d8"
+			}
+		}
+	]
+}

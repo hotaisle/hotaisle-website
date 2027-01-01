@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T00:40:38.423Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:vllm-deepseek-v4-1-flash-1214-derisked-penance@2026-12-31T00:40:38.423Z",
+			"recipeId": "wif:vllm-deepseek-v4-1-flash-1214-derisked-penance",
+			"kind": "catalog",
+			"source": "https://huggingface.co/soumyarupsarkar/DeepSeek-V4.1-Flash-1214-DERISKED-Penance",
+			"model": {
+				"checkpoint": "soumyarupsarkar/DeepSeek-V4.1-Flash-1214-DERISKED-Penance",
+				"revision": "0b5b32567a62bcf755906af3f7cfb772323ecfef",
+				"precision": "FP8 + BF16 LoRA",
+				"artifacts": {
+					"base": "Blackfrost-Research/DeepSeek-V4.1-Flash-1214-DERISKED-FP8",
+					"baseRevision": "492de51351f7e1c579df7a09a947a4c27e98e1e3"
+				}
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"patches": [
+					"penance.py@sha256:c9a77e2b952900f6d0fbbb7a6946efa4f29f45f5169719084051a254b1b0b452",
+					"vl_model.py@sha256:baaa1ecc87004cf29d85cbc8591e800b8b093d9c103b1204cb753f07217399d8",
+					"model_manager.py@sha256:7c46417fcb90673e1a01db83ab831c46a5ae81f019296be00adb3707c9d8d541"
+				]
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  --security-opt=no-new-privileges --ulimit memlock=-1:-1 -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_NO_USAGE_STATS=1 \\\n  -e OMP_NUM_THREADS=4 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e VLLM_LORA_ENABLE_DUAL_STREAM=0 \\\n  --entrypoint python3 vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 \\\n  -I -B -S -c 'import hashlib, http.client, os, sys, tempfile\n# Penance adapter 0b5b32567a62bcf755906af3f7cfb772323ecfef\nconn = http.client.HTTPSConnection(\"hotaisle.xyz\", timeout=30)\nconn.request(\"GET\", \"/assets/will-it-fit/penance-0b5b3256-c9a77e2b.py\")\nwith conn.getresponse() as response:\n    data = response.read(65537)\n    if response.status != 200 or hashlib.sha256(data).hexdigest() != \"c9a77e2b952900f6d0fbbb7a6946efa4f29f45f5169719084051a254b1b0b452\":\n        raise ValueError(\"Penance launcher verification failed\")\nconn.close()\nwith tempfile.NamedTemporaryFile(suffix=\".py\", delete=False) as script:\n    script.write(data)\nos.environ[\"HF_HUB_DISABLE_TELEMETRY\"] = \"1\"\nos.execv(sys.executable, [sys.executable, \"-I\", \"-B\", script.name, *sys.argv[1:]])' \\\n  vllm serve Blackfrost-Research/DeepSeek-V4.1-Flash-1214-DERISKED-FP8 \\\n  --revision 492de51351f7e1c579df7a09a947a4c27e98e1e3 \\\n  --tokenizer-mode deepseek_v41 \\\n  --tensor-parallel-size 4 \\\n  --moe-backend aiter \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --mm-encoder-tp-mode data \\\n  --max-model-len 8192 \\\n  --max-num-seqs 64 \\\n  --enforce-eager \\\n  --enable-lora \\\n  --max-lora-rank 32 \\\n  --max-loras 1 \\\n  --lora-split-k-reduction kernel \\\n  --no-swa-bounded-replay \\\n  --lora-modules DeepSeek-V4.1-Flash-1214-DERISKED-Penance=/tmp/penance/adapter \\\n  --port 8000 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

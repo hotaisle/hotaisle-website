@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T19:06:40.426Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:vllm-zai-org-glm-4.5-default@2026-12-28T19:06:40.426Z",
+			"recipeId": "wif:vllm-zai-org-glm-4.5-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-4.5?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "zai-org/GLM-4.5",
+				"revision": "cbb2c7cfb52fa128a9660cb1a7a78e017899e115",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve zai-org/GLM-4.5 \\\n  --revision cbb2c7cfb52fa128a9660cb1a7a78e017899e115 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --tool-call-parser glm45 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser glm45 \\\n  --max-model-len auto \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-zai-org-glm-4.6-default@2026-12-28T19:06:40.426Z",
+			"recipeId": "wif:vllm-zai-org-glm-4.6-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-4.6?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "zai-org/GLM-4.6",
+				"revision": "be72194883d968d7923a07e2f61681ea9a2826d1",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve zai-org/GLM-4.6 \\\n  --revision be72194883d968d7923a07e2f61681ea9a2826d1 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --tool-call-parser glm45 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser glm45 \\\n  --max-model-len auto \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-tencent-hy3-default@2026-12-28T19:06:40.426Z",
+			"recipeId": "wif:vllm-tencent-hy3-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/tencent/Hy3?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "tencent/Hy3",
+				"revision": "a960ebc3da325ba167f069f76c41eb62c9280d22",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=0 \\\n  -e VLLM_ROCM_USE_AITER_MHA=1 \\\n  -e VLLM_ROCM_USE_AITER_RMSNORM=1 \\\n  -e VLLM_ROCM_USE_AITER_LINEAR=1 \\\n  -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve tencent/Hy3 \\\n  --revision a960ebc3da325ba167f069f76c41eb62c9280d22 \\\n  --tensor-parallel-size 4 \\\n  --attention-backend ROCM_AITER_FA \\\n  --tool-call-parser hy_v3 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser hy_v3 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

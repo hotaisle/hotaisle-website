@@ -1,0 +1,494 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T08:46:16.939Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "experiment:582631b61a2807f66adc2707c4e2db5a354b96b52e8af6f349eb227ae8f741ee",
+			"recipeId": "wif:vllm-zai-org-glm-5.3-default",
+			"kind": "experiment",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.3?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3",
+				"revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"patches": [
+					"flat sha256:3a15fe8a079de6c9bc8331a85c533d06c2a9242dc0efd5a2bf8ad8427436a1da"
+				]
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"zai-org/GLM-5.3",
+					"--tokenizer-mode",
+					"glm5_next",
+					"--kv-cache-dtype",
+					"fp8_e4m3",
+					"--tensor-parallel-size",
+					"8",
+					"--linear-backend",
+					"aiter",
+					"--moe-backend",
+					"aiter",
+					"--tool-call-parser",
+					"glm47",
+					"--enable-auto-tool-choice",
+					"--reasoning-parser",
+					"glm47",
+					"--host",
+					"0.0.0.0",
+					"--model-loader-extra-config",
+					"{\"enable_weights_track\":true}",
+					"--enable-prefix-caching",
+					"--enable-prompt-tokens-details",
+					"--revision",
+					"ba32f8c19c8738e2c57c71798c601d477a7bf844"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"HF_HUB_DISABLE_TELEMETRY": "1",
+					"OMP_NUM_THREADS": "4",
+					"VLLM_NO_USAGE_STATS": "1",
+					"VLLM_ROCM_USE_AITER": "1",
+					"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+					"VLLM_USE_RUST_FRONTEND": "1",
+					"AITER_ONLINE_TUNE": "0",
+					"AITER_LOG_LEVEL": "INFO",
+					"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+					"TORCH_FORCE_WEIGHTS_ONLY_LOAD": "1"
+				},
+				"settings": {
+					"detached": true,
+					"customNetwork": true,
+					"securityOptions": ["no-new-privileges"],
+					"kfd": true,
+					"groups": ["video"],
+					"sharedMemory": "16g",
+					"ulimits": ["memlock=-1:-1"],
+					"mounts": [
+						{
+							"target": "/models/hub/models--zai-org--GLM-5.3",
+							"readOnly": true
+						},
+						{
+							"target": "/usr/local/lib/python3.14/dist-packages/aiter/configs/model_configs/a8w8_blockscale_tuned_fmoe_glm5_1.csv",
+							"readOnly": true
+						}
+					],
+					"pins": {
+						"glm53Safe": {
+							"dockerId": "sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+							"rustSha256": "fa75273cc829d023d27b71a3bf4b0ba6323d035b5d11c3feaa56be45c56cb3f4",
+							"policy": "f70b322360078db2d442e47faadf72dd281737fda54953f0e83631007a51ca2e",
+							"runner": {
+								"trial.py": "9bdde3df633c53128a68cb04caf9b4b29fd56d8e26c22df686c678120feb4817",
+								"prechecks.py": "423d09223c99ce92bc4ed8538bfcc97917d990fdf2025aca438215d94ff2d4f1"
+							},
+							"stockImage": "vllm/vllm-openai-rocm@sha256:e5e47f6aaab675c252c381f0dac237b31b10d87bb74d092b07fb4065efd7f5a1",
+							"vllm": "770a0d5eab903ce8c34f7fd24334cb190dabae94",
+							"aiter": "42154d8ee0a79aebe95ca621e9dbeac515eb36d5",
+							"code": {
+								"glm53safe/__init__.py": "51d9b47fa2e1d251abe92a94ec4a839faa37549abf6bd85fee61609c3326e05c",
+								"glm53safe/checkpoint.py": "2d7b3aaadb7a44503344e40bbc152b946da29688fba31d8ba781b88c8a8133e0"
+							}
+						},
+						"numerical": {
+							"mode": "flat",
+							"resultsSha256": "944932b5b1a36305d38c6bfd79906912dac8c51c3d580a7667e8cae6c00761fc",
+							"invocationSha256": "2b0ed79c4b3763377673437c04a03e8c239e5d818b0e8fcdf7d1feb1ba0e0669",
+							"logSha256": "b30d26b0cdbb316bed887f53bc9e28909adc184f15ca57db820ea46cd81aee63",
+							"scriptSha256": "0797b4aaa1b64ccaef80128b1ff96e3c82e10c72a4d37155194e7de070ca82af",
+							"moduleSha256": "e151bafd444ffbeb36ecbef3e14490fea3686c0ffcb1d537936bdd0d55cd5aa3",
+							"device": 4,
+							"finishedAt": "2026-12-28T00:55:21Z",
+							"measurements": [
+								{
+									"m": 8,
+									"us": 87.41452631578943,
+									"diff": 0.00017616885947591143,
+									"worst": 0.023011357275822205,
+									"relL2": 0.018773305717822774,
+									"passed": true
+								},
+								{
+									"m": 9,
+									"us": 92.6556842105263,
+									"diff": 0.00014005389213012087,
+									"worst": 0.027848497112341726,
+									"relL2": 0.0167420992540484,
+									"passed": true
+								},
+								{
+									"m": 10,
+									"us": 96.70905263157894,
+									"diff": 0.00019331960808188775,
+									"worst": 0.028110595006147526,
+									"relL2": 0.019670487469418962,
+									"passed": true
+								},
+								{
+									"m": 11,
+									"us": 115.14252631578942,
+									"diff": 0.00014894182972757797,
+									"worst": 0.02365128877416515,
+									"relL2": 0.017263517571924687,
+									"passed": true
+								},
+								{
+									"m": 12,
+									"us": 109.56984210526316,
+									"diff": 0.00013086893748515127,
+									"worst": 0.02252785183536444,
+									"relL2": 0.016181348370290994,
+									"passed": true
+								},
+								{
+									"m": 13,
+									"us": 117.28647368421052,
+									"diff": 0.00013036018973766605,
+									"worst": 0.022184798035360772,
+									"relL2": 0.01614996060685594,
+									"passed": true
+								},
+								{
+									"m": 14,
+									"us": 122.31673684210519,
+									"diff": 0.00019379313911260798,
+									"worst": 0.0356845294615423,
+									"relL2": 0.019694449784075238,
+									"passed": true
+								},
+								{
+									"m": 15,
+									"us": 130.027,
+									"diff": 0.00017710268310799915,
+									"worst": 0.030541253015285635,
+									"relL2": 0.018822753974039704,
+									"passed": true
+								},
+								{
+									"m": 16,
+									"us": 129.8476842105264,
+									"diff": 0.0001493805461630915,
+									"worst": 0.024457989374933316,
+									"relL2": 0.017291182329772194,
+									"passed": true
+								},
+								{
+									"m": 17,
+									"us": 145.19821052631565,
+									"diff": 0.00011979095014613694,
+									"worst": 0.02650182166241072,
+									"relL2": 0.015479531889800918,
+									"passed": true
+								}
+							]
+						},
+						"grid": {
+							"mode": "flat",
+							"patch": "adf8ee990345135aaac9593c2a328dab31058cdb97af69d7f36a80e57dd7fff9",
+							"binary": "3a15fe8a079de6c9bc8331a85c533d06c2a9242dc0efd5a2bf8ad8427436a1da",
+							"commit": null,
+							"target": "/usr/local/lib/python3.14/dist-packages/aiter/configs/model_configs/a8w8_blockscale_tuned_fmoe_glm5_1.csv",
+							"parity": "944932b5b1a36305d38c6bfd79906912dac8c51c3d580a7667e8cae6c00761fc",
+							"buildSha256": "0bd2732737c76395224432d64e442a95795dfe053d45386f0964bf7b165e3aa3"
+						}
+					},
+					"cache": {
+						"repository": "zai-org/GLM-5.3",
+						"checkpoint": "zai-org/GLM-5.3",
+						"revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+						"files": 147,
+						"bytes": 755663668046,
+						"status": "verified"
+					}
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "sweep:14779d9e53f364cd208528b600b5753670bbea29fabc70983a1de34df3b3c6a4",
+			"revisionId": "experiment:582631b61a2807f66adc2707c4e2db5a354b96b52e8af6f349eb227ae8f741ee",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-28T08:36:47Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"os": "Ubuntu 26.04"
+				},
+				"hardware": {
+					"server": "Dell XE9680",
+					"cpu": "Intel Xeon Platinum 8470",
+					"sockets": 2,
+					"installedAccelerators": 8,
+					"partition": "SPX",
+					"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7]
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 67.57,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						67.63720511136496, 67.57230504799895, 67.56648840828133
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 627.11,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						627.8851920495057, 622.4250279632214, 627.1073090625441
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1574.98,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						1542.4405789238021, 1586.303620314087,
+						1574.9826622413805
+					]
+				}
+			],
+			"evidence": {
+				"attemptId": "450506091c04fb57e976497061ba486ec3574c18e2a9a86996e1106e226c148b",
+				"sourceSha256": "1a7795513db63a2cc435ac6a5fb854dcc7cf6de28aba0ed2d2dfea977a62b6f1",
+				"filesSha256": {
+					"state.json": "1b76661e084b0934e4de00b71fb285fd90f3c7363dd240afb65f54ee2177568e",
+					"rates.jsonl": "9d3a86427d03062cdcfbc3350beb66855479336a5eaa48f9af7481ef2a37e963",
+					"output.log": "f15ad255cc9aea0dcc8a98249611b11656b03a4f66408ede15a1b64cd7ff6ea4",
+					"responses.json": "1849222754e4ce922d8d688fcca712221868163756807a3f85b7193645c4f36b",
+					"job.json": "dc76a192ceb3ae2d50de8c5c4bcf70e794891cc5c46b23ec809a9343535e090b",
+					"prefix.jsonl": "d37219b2d3bec4ab75b742f6f852a89d8a49d63a7f205c0a3d3f25766b74b07f",
+					"launch.json": "d0849531be13df44328a0f6890b5a4cfd4f8e50a673c0732ce1cc13e5d5714d4",
+					"engine.log": "336ef04ca9ff5b00d9c44602a680ab8168ab1163436e22c6132481a4175a72bc",
+					"prefix.json": "8c1ee00a8d5e3150ee9bf506bd57b41bc06060ce1450d32079054dadde36a1c3",
+					"chat-1.json": "c0ee7ace139d3a773b3703512ce61fb9d68dd3c45c3496426101adca0a30bc0d"
+				},
+				"startedAt": "2026-12-28T08:31:34Z",
+				"finishedAt": "2026-12-28T08:37:38Z",
+				"readySeconds": 222.21,
+				"elapsedSeconds": 364.04,
+				"timestampField": "testedAt",
+				"reportedStatus": "passed",
+				"engineInitialization": {
+					"dtype": "torch.bfloat16",
+					"quantization": "fp8",
+					"kvCacheDtype": "fp8_e4m3"
+				},
+				"probe": {
+					"task": "chat",
+					"validated": true,
+					"prompts": ["What is 19 plus 23? Give just the number."],
+					"replies": [
+						{
+							"type": "arithmetic",
+							"ok": true,
+							"matched": "42",
+							"usage": {
+								"prompt_tokens": 25,
+								"completion_tokens": 25,
+								"total_tokens": 50,
+								"reasoning_tokens": 22
+							},
+							"finish": "stop",
+							"sampling": {
+								"max_tokens": 2048
+							}
+						}
+					]
+				},
+				"prefix": {
+					"kind": "glm-prefix",
+					"sharedIds": 257,
+					"repeats": 9,
+					"controls": [8, 17],
+					"seconds": 89.693,
+					"byUncachedTokens": {
+						"8": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"9": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"10": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"11": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"12": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"13": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"14": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"15": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"16": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"17": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						}
+					},
+					"passed": true,
+					"reportedPass": true,
+					"helperSha256": "b37677eda4b4679952c38241f8e788317632a184613860d9ef47f899f42a4211",
+					"tokenizerSha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+					"warmCachedTokens": 0,
+					"cachedTokens": 256,
+					"errors": {},
+					"setupFailed": false,
+					"rawRows": 97,
+					"rawSha256": "d37219b2d3bec4ab75b742f6f852a89d8a49d63a7f205c0a3d3f25766b74b07f",
+					"summarySha256": "8c1ee00a8d5e3150ee9bf506bd57b41bc06060ce1450d32079054dadde36a1c3"
+				},
+				"throughput": {
+					"seed": 47,
+					"tokenIdRange": [1000, 29999],
+					"ignoreEos": true,
+					"concurrencies": [1, 16, 64],
+					"bursts": [
+						{
+							"concurrency": 1,
+							"burst": 0,
+							"output": 128,
+							"seconds": 1.896975317999022,
+							"rate": 67.4758383967893
+						},
+						{
+							"concurrency": 1,
+							"burst": 1,
+							"output": 128,
+							"seconds": 1.892449574006605,
+							"rate": 67.63720511136496
+						},
+						{
+							"concurrency": 1,
+							"burst": 2,
+							"output": 128,
+							"seconds": 1.8942671840050025,
+							"rate": 67.57230504799895
+						},
+						{
+							"concurrency": 1,
+							"burst": 3,
+							"output": 128,
+							"seconds": 1.894430257001659,
+							"rate": 67.56648840828133
+						},
+						{
+							"concurrency": 16,
+							"burst": 0,
+							"output": 2048,
+							"seconds": 3.823734344005061,
+							"rate": 535.6020622120105
+						},
+						{
+							"concurrency": 16,
+							"burst": 1,
+							"output": 2048,
+							"seconds": 3.2617427930017584,
+							"rate": 627.8851920495057
+						},
+						{
+							"concurrency": 16,
+							"burst": 2,
+							"output": 2048,
+							"seconds": 3.2903561200000695,
+							"rate": 622.4250279632214
+						},
+						{
+							"concurrency": 16,
+							"burst": 3,
+							"output": 2048,
+							"seconds": 3.265788758006238,
+							"rate": 627.1073090625441
+						},
+						{
+							"concurrency": 64,
+							"burst": 0,
+							"output": 8192,
+							"seconds": 5.182765359997575,
+							"rate": 1580.6233604995448
+						},
+						{
+							"concurrency": 64,
+							"burst": 1,
+							"output": 8192,
+							"seconds": 5.3110635909979464,
+							"rate": 1542.4405789238021
+						},
+						{
+							"concurrency": 64,
+							"burst": 2,
+							"output": 8192,
+							"seconds": 5.16420683600154,
+							"rate": 1586.303620314087
+						},
+						{
+							"concurrency": 64,
+							"burst": 3,
+							"output": 8192,
+							"seconds": 5.201327098002366,
+							"rate": 1574.9826622413805
+						}
+					]
+				}
+			}
+		}
+	]
+}

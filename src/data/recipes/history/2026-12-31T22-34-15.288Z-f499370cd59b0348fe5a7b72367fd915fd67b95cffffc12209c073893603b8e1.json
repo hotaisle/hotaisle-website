@@ -1,0 +1,139 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T22:34:15.288Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:inferencex-dsv41flash-tp8:synthetic:abedfa468f0bddde5232220159038c4acb3ac2f08a82faf7d6d46de4426687f1",
+			"recipeId": "wif:inferencex-dsv41flash-tp8",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp8",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=5400 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"synthetic\",\"enable_adaptive_verification\":false,\"synthetic_acceptance_length\":3.51}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 8 \\\n  --engram-config '{\"cpu_offload\":false}' \\\n  --monokernel \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.51
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsv41flash-tp4:synthetic:a246e931d3c7089cb39b604063769100bb1864700af1dda661587e15e8d50977",
+			"recipeId": "wif:inferencex-dsv41flash-tp4",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp4",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=5400 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"synthetic\",\"enable_adaptive_verification\":false,\"synthetic_acceptance_length\":3.51}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 4 \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.51
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsv41flash-tp8@2026-12-31T22:34:15.288Z",
+			"recipeId": "wif:inferencex-dsv41flash-tp8",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp8",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=5400 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":false}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 8 \\\n  --engram-config '{\"cpu_offload\":false}' \\\n  --monokernel \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsv41flash-tp4@2026-12-31T22:34:15.288Z",
+			"recipeId": "wif:inferencex-dsv41flash-tp4",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp4",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=5400 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":false}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 4 \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

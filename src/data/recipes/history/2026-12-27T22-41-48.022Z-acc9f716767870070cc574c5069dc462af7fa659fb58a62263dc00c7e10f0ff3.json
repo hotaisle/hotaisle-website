@@ -1,0 +1,3281 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-27T22:41:48.022Z",
+	"workloads": [
+		{
+			"id": "random-512-in-128-out-v1",
+			"task": "completion",
+			"parameters": {
+				"input": "random token IDs",
+				"inputTokens": 512,
+				"outputTokens": 128,
+				"includesPrefill": true,
+				"statistic": "median",
+				"warmupBatches": 1,
+				"measuredBatches": 3
+			}
+		},
+		{
+			"id": "warm-38-40-in-128-out-v1",
+			"task": "completion",
+			"parameters": {
+				"inputTokensMin": 38,
+				"inputTokensMax": 40,
+				"outputTokens": 128,
+				"includesPrefill": true,
+				"statistic": "median",
+				"measuredBatches": 3
+			}
+		},
+		{
+			"id": "worldflow-demo-v1",
+			"task": "text-to-video",
+			"parameters": {
+				"includesModelLoading": true,
+				"includesImageBuild": false,
+				"includesDownloads": false
+			}
+		}
+	],
+	"revisions": [
+		{
+			"id": "wif:vllm-deepseek-ocr@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-deepseek-ocr",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-OCR?hardware=mi300x",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-OCR",
+				"revision": "9f30c71f441d010e5429c532364a86705536c53a"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve deepseek-ai/DeepSeek-OCR \\\n  --revision 9f30c71f441d010e5429c532364a86705536c53a \\\n  --trust-remote-code \\\n  --mm-processor-cache-gb 0 \\\n  --tensor-parallel-size 1 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-deepseek-r1-0528@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-deepseek-r1-0528",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/DeepSeek/DeepSeek-R1#hw=mi300x&quantization=fp8&strategy=tp&thinking=disabled&toolcall=disabled",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+				"revision": "4236a6af538feda4548eca9ab308586007567f52"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path deepseek-ai/DeepSeek-R1-0528 \\\n  --revision 4236a6af538feda4548eca9ab308586007567f52 \\\n  --tp 8 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-deepseek-r1-0528-aiter@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-deepseek-r1-0528-aiter",
+			"kind": "catalog",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/deepseek-r1-fp8-sglang",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+				"revision": "4236a6af538feda4548eca9ab308586007567f52"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "17c0bb6bf (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_AITER_MLA_PERSIST=1 \\\n  --entrypoint python3 rocm/sgl-dev@sha256:cf9817246e7eef2aadd929c633d6efb9830a68d8d1893623ac0bc77bf1f45a8c \\\n  -c 'import hashlib, os, subprocess, sys, tempfile\nfrom pathlib import Path\nfrom urllib.request import urlopen\n\nbase = \"https://raw.githubusercontent.com/hotaisle/cloud-init-templates/f44867c7b64cbc803286ac9d83c5dc652b34d02c/deepseek-r1-fp8-sglang/opt/\"\nextra = {}\nwith tempfile.TemporaryDirectory() as folder:\n    manifest = hashlib.sha256()\n    for name in [\"install.sh\",\"aiter.files\",\"aiter.parts\",\"prs.txt\",\"sglang.files\",\"sglang.parts\"]:\n        with urlopen(base + name, timeout=30) as response:\n            data = response.read(65536) + extra.get(name, \"\").encode()\n        manifest.update(f\"{hashlib.sha256(data).hexdigest()}  {name}\\n\".encode())\n        Path(folder, name).write_bytes(data)\n    if manifest.hexdigest() != \"6b41b435fca70d9b3766d6d806f9c4056de599c3f268d556d329a9a8ddc0eaa9\":\n        sys.exit(\"Unexpected MI300X installer checksum\")\n    subprocess.run([\"bash\", folder + \"/install.sh\"], check=True)\n    for marker in [\"/.hotaisle-sglang\"]:\n        if not Path(marker).is_file() or Path(marker + \".copying\").exists():\n            sys.exit(\"Missing MI300X patch: \" + marker)\nos.execvp(sys.argv[1], sys.argv[1:])' \\\n  python3 -m sglang.launch_server \\\n  --model-path deepseek-ai/DeepSeek-R1-0528 \\\n  --revision 4236a6af538feda4548eca9ab308586007567f52 \\\n  --tp 8 \\\n  --mem-fraction-static 0.8 \\\n  --disable-radix-cache \\\n  --cuda-graph-max-bs-decode 128 \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --attention-backend aiter \\\n  --chunked-prefill-size 131072 \\\n  --max-prefill-tokens 131072 \\\n  --trust-remote-code \\\n  --host 0.0.0.0 --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-deepseek-v4-flash-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-deepseek-v4-flash-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/DeepSeek/DeepSeek-V4#hw=mi300x&variant=flash&quant=fp8&strategy=balanced&nodes=single&pdMode=prefill",
+			"model": {
+				"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
+				"revision": "ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_ROCM700A=0 \\\n  -e TORCH_BLAS_PREFER_HIPBLASLT=1 \\\n  -e SGLANG_DP_USE_GATHERV=1 \\\n  -e SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911 -m sglang.launch_server \\\n  --model-path sgl-project/DeepSeek-V4-Flash-FP8 \\\n  --revision ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17 \\\n  --trust-remote-code \\\n  --tp 8 \\\n  --attn-dp-size 8 \\\n  --enable-prefill-delayer \\\n  --attention-backend dsv4 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.90 \\\n  --swa-full-tokens-ratio 0.1 \\\n  --disable-shared-experts-fusion \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --chunked-prefill-size 65536 \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 3 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 4 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-deepseek-v4-1-flash-1017@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-deepseek-v4-1-flash-1017",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+				"revision": "08c8657f02291e11b6f6b63e0e16014f8e748518"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.34.1rc1.dev254+gde7cf7f8c"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:c520c1c71a0d83daebde2d9c17ba0c1b666526a8d041d13ea0fe03cc13a595bd serve deepseek-ai/DeepSeek-V4.1-Flash-1017 \\\n  --revision 08c8657f02291e11b6f6b63e0e16014f8e748518 \\\n  --tokenizer-mode deepseek_v41 \\\n  --tensor-parallel-size 4 \\\n  --gpu-memory-utilization 0.9 \\\n  --moe-backend aiter \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-deepseek-ai-deepseek-v4.1-flash-fp8_1214@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-deepseek-ai-deepseek-v4.1-flash-fp8_1214",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x&variant=fp8_1214",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+				"revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve deepseek-ai/DeepSeek-V4.1-Flash-1214 \\\n  --revision 1589ebaad349c28fa53ee02584ff0b48c1728522 \\\n  --tokenizer-mode deepseek_v41 \\\n  --tensor-parallel-size 4 \\\n  --moe-backend aiter \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --mm-encoder-tp-mode data \\\n  --max-model-len 8192 \\\n  --max-num-seqs 64 \\\n  --enforce-eager \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-glm-4-7@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-glm-4-7",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-4.7?hardware=mi300x",
+			"model": {
+				"checkpoint": "zai-org/GLM-4.7",
+				"revision": "602d01efcdd332c5238ca4bcede555defbe83eb7"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve zai-org/GLM-4.7 \\\n  --revision 602d01efcdd332c5238ca4bcede555defbe83eb7 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 8 \\\n  --tool-call-parser glm47 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser glm47 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-glm-5-1-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-glm-5-1-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.1#fp8-recommended",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.1-FP8",
+				"revision": "f396cf805182f4ca10fa675e1a99815b3ca384db"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.1-FP8 \\\n  --revision f396cf805182f4ca10fa675e1a99815b3ca384db \\\n  --tp 8 \\\n  --trust-remote-code \\\n  --tool-call-parser glm47 \\\n  --reasoning-parser glm45 \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --chunked-prefill-size 131072 \\\n  --mem-fraction-static 0.80 \\\n  --watchdog-timeout 1200 \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 3 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 4 \\\n  --disable-custom-all-reduce \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-glm-5-2-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-glm-5-2-fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.2?hardware=mi300x",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.2-FP8",
+				"revision": "f33c6dc501ee5a2c7e35155653b1b1abbc320951"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev481+g5abeebdb5"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4 serve zai-org/GLM-5.2-FP8 \\\n  --revision f33c6dc501ee5a2c7e35155653b1b1abbc320951 \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --tensor-parallel-size 8 \\\n  --linear-backend aiter \\\n  --moe-backend aiter \\\n  --tool-call-parser glm47 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser glm47 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-glm-5-2-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-glm-5-2-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.2#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=single&pdMode=unified",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.2-FP8",
+				"revision": "f33c6dc501ee5a2c7e35155653b1b1abbc320951"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.13.post1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.13.post1-rocm700-mi30x-20260616@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19 -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.2-FP8 \\\n  --revision f33c6dc501ee5a2c7e35155653b1b1abbc320951 \\\n  --tp 8 \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --chunked-prefill-size 32768 \\\n  --mem-fraction-static 0.85 \\\n  --max-running-requests 80 \\\n  --watchdog-timeout 1200 \\\n  --cuda-graph-max-bs 128 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-glm-5-3@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-glm-5-3",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=single&pdMode=unified&parsers=auto",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3",
+				"revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.20"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.20-rocm720-mi30x-20260920@sha256:daa8667bb8226bcd54a2e1b013336cfb7426f819149f544b533cd4c4f86b13b9 -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.3 \\\n  --revision ba32f8c19c8738e2c57c71798c601d477a7bf844 \\\n  --tp 8 \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --chunked-prefill-size 32768 \\\n  --mem-fraction-static 0.85 \\\n  --max-running-requests 80 \\\n  --watchdog-timeout 1200 \\\n  --cuda-graph-max-bs-decode 128 \\\n  --reasoning-parser auto \\\n  --tool-call-parser auto \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-glm-5-3-flash@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-glm-5-3-flash",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3-Flash#mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm10-mi30x@sha256:5658cd0d8de0c68de10d2e349296f55ceff98053182fa87b2a7e942e5e7f3c2a -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --trust-remote-code \\\n  --tp-size 4 \\\n  --ep-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --max-running-requests 16 \\\n  --cuda-graph-max-bs-decode 16 \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-glm-5-4-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-glm-5-4-fp8",
+			"kind": "catalog",
+			"source": "https://huggingface.co/zai-org/GLM-5.4-FP8",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.4-FP8",
+				"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.34.1rc1.dev316+gd2bc78fe4 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"image=$(docker build --network=none --quiet - <<'DOCKERFILE'\nFROM vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1 AS upstream\nFROM vllm/vllm-openai-rocm@sha256:e9fdd2480f76e0c5649b1a61513564a1e3c92f8e604df9a0c70dc2667933152e\nCOPY --from=upstream /usr/local/lib/python3.12/dist-packages/vllm/_*.abi3.so /usr/local/lib/python3.14/dist-packages/vllm/\nDOCKERFILE\n) &&\ndocker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  --entrypoint vllm \"$image\" serve zai-org/GLM-5.4-FP8 \\\n  --revision 8821d1de13c36c09d7eb89c3b5c95dc6d24599cd \\\n  --tensor-parallel-size 8 \\\n  --max-model-len 8192 \\\n  --max-num-seqs 64 \\\n  --attention-backend ROCM_AITER_MLA_SPARSE \\\n  --kv-cache-dtype bfloat16 \\\n  --language-model-only \\\n  --tool-call-parser glm47 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser glm47 \\\n  --model-loader-extra-config '{\"enable_multithread_load\":true,\"num_threads\":6}' \\\n  --compilation-config '{\"mode\":0,\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[1,2,4,8,16,32,64]}' \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-glm-5-4-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-glm-5-4-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.4#deployment",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.4-FP8",
+				"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1.dev20261223 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"image=$(docker build --network=none --quiet - <<'DOCKERFILE'\nFROM lmsysorg/sglang-rocm@sha256:bb46c284a6ae7d749b6e0e8df9220bd259dc9e4ad336e87d9114cc2d82ded40e AS upstream\nFROM lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a\nCOPY --from=upstream /sgl-workspace/sglang/python/sglang /opt/glm54/sglang\nENV PYTHONPATH=/opt/glm54\nRUN sed -i 's/return config.model_type == \"glm5_next_text\"$/return config.model_type in (\"glm5_next_text\", \"glm_loop\", \"glm_loop_text\")/' /opt/glm54/sglang/srt/models/deepseek_v2.py\nRUN sed -i 's/if _is_fp8_fnuz and not is_ue8m0_uint8:/if _is_fp8_fnuz and w.dtype == torch.float8_e4m3fn and not is_ue8m0_uint8:/' /opt/glm54/sglang/srt/models/deepseek_common/deepseek_weight_loader.py\nRUN sed -i 's/^TRITON_DUAL_BANK_FUSED_MAX_ROWS = 8$/TRITON_DUAL_BANK_FUSED_MAX_ROWS = 0/' /opt/glm54/sglang/srt/layers/attention/dsa/dsa_loop_hip.py\nDOCKERFILE\n) &&\ndocker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  --entrypoint python3 \"$image\" -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.4-FP8 \\\n  --revision 8821d1de13c36c09d7eb89c3b5c95dc6d24599cd \\\n  --tp 8 \\\n  --context-length 8192 \\\n  --max-running-requests 64 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend triton \\\n  --dsa-decode-backend triton \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --cuda-graph-backend-prefill disabled \\\n  --cuda-graph-backend-decode full \\\n  --cuda-graph-bs-decode 1 2 4 8 16 32 64 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-gpt-oss-20b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-gpt-oss-20b",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/openai/gpt-oss-20b?hardware=mi300x",
+			"model": {
+				"checkpoint": "openai/gpt-oss-20b",
+				"revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e HSA_NO_SCRATCH_RECLAIM=1 \\\n  -e AMDGCN_USE_BUFFER_OPS=0 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve openai/gpt-oss-20b \\\n  --revision 6cee5e81ee83917806bbde320786a8fb61efebee \\\n  --tensor-parallel-size 1 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  -cc.pass_config.fuse_rope_kvcache=True \\\n  -cc.use_inductor_graph_partition=True \\\n  --block-size=64 \\\n  --tool-call-parser openai \\\n  --reasoning-parser openai_gptoss \\\n  --enable-auto-tool-choice \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-gpt-oss-120b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-gpt-oss-120b",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x",
+			"model": {
+				"checkpoint": "openai/gpt-oss-120b",
+				"revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e HSA_NO_SCRATCH_RECLAIM=1 \\\n  -e AMDGCN_USE_BUFFER_OPS=0 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve openai/gpt-oss-120b \\\n  --revision b5c939de8f754692c1647ca79fbf85e8c1e70f8a \\\n  --tensor-parallel-size 1 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  -cc.pass_config.fuse_rope_kvcache=True \\\n  -cc.use_inductor_graph_partition=True \\\n  --block-size=64 \\\n  --tool-call-parser openai \\\n  --reasoning-parser openai_gptoss \\\n  --enable-auto-tool-choice \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-hy4-1-flash@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-hy4-1-flash",
+			"kind": "catalog",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16",
+			"model": {
+				"checkpoint": "tencent/Hy4.1-flash",
+				"revision": "e08355106a4203e212bc512c809912a28d2509ff",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev217+g124544149 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_NO_USAGE_STATS=1 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint python3 vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d \\\n  -c 'import hashlib, os, subprocess, sys, tempfile\nfrom pathlib import Path\nfrom urllib.request import urlopen\n\nbase = \"https://raw.githubusercontent.com/hotaisle/cloud-init-templates/f44867c7b64cbc803286ac9d83c5dc652b34d02c/hy4-flash-bf16/opt/\"\nextra = {\"prs.txt\":\"a8a0566cc6225723bf522cc023754ee02259dda3 vllm-project/vllm#77374\\n\",\"vllm-needed.parts\":\"get 48a69fcec8b2d757e547252c03cd206fb0128e3f250b66c3c87ac815d6e2a66f a8a0566cc6225723bf522cc023754ee02259dda3 vllm/models/hy_v4_flash/common/model.py\\nfile 253fee05ccefd99d75578810a2b6d3eea0451667c5f258c1ce3d0c3f94784805 vllm/models/hy_v4_flash/common/model.py\\nimage 1 361\\na8a0566cc6225723bf522cc023754ee02259dda3 379 380\\nimage 362 381\\n\"}\nwith tempfile.TemporaryDirectory() as folder:\n    manifest = hashlib.sha256()\n    for name in [\"install.sh\",\"prs.txt\",\"vllm-needed.files\",\"vllm-needed.parts\",\"vllm-opt.files\",\"vllm-opt.parts\"]:\n        with urlopen(base + name, timeout=30) as response:\n            data = response.read(65536) + extra.get(name, \"\").encode()\n        manifest.update(f\"{hashlib.sha256(data).hexdigest()}  {name}\\n\".encode())\n        Path(folder, name).write_bytes(data)\n    if manifest.hexdigest() != \"b372360025c4ebc50ff0389a9822ab728092dd531907bb75246c4fcd17bc5f7c\":\n        sys.exit(\"Unexpected MI300X installer checksum\")\n    subprocess.run([\"bash\", folder + \"/install.sh\", \"1\"], check=True)\n    for marker in [\"/.hotaisle-vllm-needed\",\"/.hotaisle-vllm-opt\"]:\n        if not Path(marker).is_file() or Path(marker + \".copying\").exists():\n            sys.exit(\"Missing MI300X patch: \" + marker)\nos.execvp(sys.argv[1], sys.argv[1:])' \\\n  vllm serve tencent/Hy4.1-flash \\\n  --revision e08355106a4203e212bc512c809912a28d2509ff \\\n  --tensor-parallel-size 2 \\\n  --dtype bfloat16 \\\n  --max-model-len 8192 \\\n  --max-num-seqs 4 \\\n  --max-num-batched-tokens 8192 \\\n  --limit-mm-per-prompt.image 1 \\\n  --limit-mm-per-prompt.video 0 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-inkling-2-small-mxfp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-inkling-2-small-mxfp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small-MXFP8?hardware=mi300x",
+			"model": {
+				"checkpoint": "thinkingmachines/Inkling-2-Small-MXFP8",
+				"revision": "14f2cb29a5d0f4c1fda8f645fa339e936c2147a2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev481+g5abeebdb5"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4 serve thinkingmachines/Inkling-2-Small-MXFP8 \\\n  --revision 14f2cb29a5d0f4c1fda8f645fa339e936c2147a2 \\\n  --tensor-parallel-size 8 \\\n  --max-num-seqs 256 \\\n  --max-model-len 131072 \\\n  --reasoning-parser inkling \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}' \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-primeintellect-intellect-4-default@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-primeintellect-intellect-4-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/PrimeIntellect/INTELLECT-4?hardware=mi300x",
+			"model": {
+				"checkpoint": "PrimeIntellect/INTELLECT-4",
+				"revision": "77108025f8f549cb7a31a0d344ad4ce10ad46812",
+				"precision": "MXFP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve PrimeIntellect/INTELLECT-4 \\\n  --revision 77108025f8f549cb7a31a0d344ad4ce10ad46812 \\\n  --tokenizer-mode intellect4 \\\n  --kv-cache-dtype fp8 \\\n  --block-size 256 \\\n  --tensor-parallel-size 4 \\\n  --reasoning-parser intellect4 \\\n  --tool-call-parser intellect4 \\\n  --enable-auto-tool-choice \\\n  --max-model-len 8192 \\\n  --max-num-seqs 64 \\\n  --enforce-eager \\\n  --model-loader-extra-config '{\"enable_multithread_load\":true,\"num_threads\":4}' \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-lfm3-1-7b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-lfm3-1-7b",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/LiquidAI/LFM3#hw=mi300x&variant=1.7b&quant=bf16&strategy=balanced&nodes=single",
+			"model": {
+				"checkpoint": "LiquidAI/LFM3-1.7B",
+				"revision": "f72dfe953f534820b0cbbbff63b003fd2d43ced5"
+			},
+			"engine": {
+				"id": "SGLang"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "SGLang",
+				"commands": [
+					"SGLANG_USE_AITER=1 \\\n  python3 -m sglang.launch_server \\\n  --model-path LiquidAI/LFM3-1.7B \\\n  --revision f72dfe953f534820b0cbbbff63b003fd2d43ced5 \\\n  --trust-remote-code \\\n  --attention-backend aiter \\\n  --reasoning-parser auto \\\n  --tool-call-parser auto \\\n  --host 127.0.0.1 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-lfm3-vl-2b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-lfm3-vl-2b",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/LiquidAI/LFM3#hw=mi300x&variant=vl&quant=bf16&strategy=balanced&nodes=single",
+			"model": {
+				"checkpoint": "LiquidAI/LFM3-VL-2B",
+				"revision": "f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e"
+			},
+			"engine": {
+				"id": "SGLang"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "SGLang",
+				"commands": [
+					"SGLANG_USE_AITER=1 \\\n  python3 -m sglang.launch_server \\\n  --model-path LiquidAI/LFM3-VL-2B \\\n  --revision f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e \\\n  --trust-remote-code \\\n  --attention-backend aiter \\\n  --reasoning-parser auto \\\n  --tool-call-parser auto \\\n  --host 127.0.0.1 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-ling-3-1-flash@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-ling-3-1-flash",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/InclusionAI/Ling-3.1-flash#hw=mi300x&variant=default&quant=fp8&strategy=high-throughput&nodes=single",
+			"model": {
+				"checkpoint": "inclusionAI/Ling-3.1-flash",
+				"revision": "c252f7838ab7192c982ec503f3a32b32bad0bd1f"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.21"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=1 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.21-rocm724-mi30x-20261011@sha256:c778892b6bd8648e8b39950e1ca17b691c5c2a22c21aee0ffeec505761ae3cdf -m sglang.launch_server \\\n  --model-path inclusionAI/Ling-3.1-flash \\\n  --revision c252f7838ab7192c982ec503f3a32b32bad0bd1f \\\n  --tp 8 \\\n  --ep 8 \\\n  --mem-fraction-static 0.8 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-decode full \\\n  --cuda-graph-backend-prefill disabled \\\n  --cuda-graph-bs-decode 1 2 4 8 16 32 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-inclusionai-ling-3.3-flash-default@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-inclusionai-ling-3.3-flash-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/inclusionAI/Ling-3.3-flash?hardware=mi300x",
+			"model": {
+				"checkpoint": "inclusionAI/Ling-3.3-flash",
+				"revision": "dc830a57e4d00d675978946b7a48f33115a6af6c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve inclusionAI/Ling-3.3-flash \\\n  --revision dc830a57e4d00d675978946b7a48f33115a6af6c \\\n  --trust-remote-code \\\n  --dtype bfloat16 \\\n  --tensor-parallel-size 8 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser ling3 \\\n  --reasoning-parser ling3 \\\n  --max-model-len 2048 \\\n  --max-num-seqs 64 \\\n  --language-model-only \\\n  --hf-overrides '{\"text_config\":{\"index_topk\":null}}' \\\n  --model-loader-extra-config '{\"enable_multithread_load\":true,\"num_threads\":6}' \\\n  --compilation-config '{\"mode\":0,\"custom_ops\":[\"all\",\"-rotary_embedding\"],\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[1,2,4,8,16,32,64]}' \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": true,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-llama-3-3-70b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-llama-3-3-70b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Meta/Llama3.3-70B#hardware=mi300x&quantization=bf16&toolcall=enabled",
+			"model": {
+				"checkpoint": "meta-llama/Llama-3.3-70B-Instruct",
+				"revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path meta-llama/Llama-3.3-70B-Instruct \\\n  --revision 6f6073b423013f6a7d4d9f39144961bfbfbc386b \\\n  --tp 1 \\\n  --tool-call-parser llama3 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-llama-3-3-70b-instruct-fp8-kv@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-llama-3-3-70b-instruct-fp8-kv",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Meta/Llama3.3-70B#hardware=mi300x&quantization=fp8&toolcall=enabled",
+			"model": {
+				"checkpoint": "amd/Llama-3.3-70B-Instruct-FP8-KV",
+				"revision": "48ecf9e082634419b816dad3bf9b5966affd142c"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path amd/Llama-3.3-70B-Instruct-FP8-KV \\\n  --revision 48ecf9e082634419b816dad3bf9b5966affd142c \\\n  --tp 1 \\\n  --tool-call-parser llama3 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-mellum2-12b-a2-5b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-mellum2-12b-a2-5b-instruct",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/JetBrains/Mellum2-12B-A2.5B-Instruct?hardware=mi300x",
+			"model": {
+				"checkpoint": "JetBrains/Mellum2-12B-A2.5B-Instruct",
+				"revision": "273d9c1c6882ac8e1562e5b7e043857d35a787b6"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve JetBrains/Mellum2-12B-A2.5B-Instruct \\\n  --revision 273d9c1c6882ac8e1562e5b7e043857d35a787b6 \\\n  --max-model-len 131072 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 1 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser hermes \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-minimax-m2-5@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-minimax-m2-5",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M2.5?hardware=mi300x",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M2.5",
+				"revision": "36f171c15db66576b4b40a4011eb77fe9ac770c2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve MiniMaxAI/MiniMax-M2.5 \\\n  --revision 36f171c15db66576b4b40a4011eb77fe9ac770c2 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 2 \\\n  --attention-backend ROCM_AITER_FA \\\n  --tool-call-parser minimax_m2 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser minimax_m2 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-minimax-m2-7@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-minimax-m2-7",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M2.7?hardware=mi300x",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M2.7",
+				"revision": "0a6536713b0b03f3be97494e5cf8d22f668a3164"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve MiniMaxAI/MiniMax-M2.7 \\\n  --revision 0a6536713b0b03f3be97494e5cf8d22f668a3164 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 2 \\\n  --attention-backend ROCM_AITER_FA \\\n  --tool-call-parser minimax_m2 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser minimax_m2 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-minimax-m3-mxfp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-minimax-m3-mxfp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/MiniMax/MiniMax-M3#hw=mi300x&variant=default&quant=mxfp8&strategy=balanced&nodes=single",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M3-MXFP8",
+				"revision": "d2be410f483297907301ec94fdf0ca5385f9b169"
+			},
+			"engine": {
+				"id": "SGLang"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=1 \\\n  --entrypoint python3 aigmkt/minimax-m3-sglang-rocm700-mi30x@sha256:b1382faa79db4b3f33f16a491c1a6ea9fdec3764a6fcec7dcaf235aab4f13774 -m sglang.launch_server \\\n  --model-path MiniMaxAI/MiniMax-M3-MXFP8 \\\n  --revision d2be410f483297907301ec94fdf0ca5385f9b169 \\\n  --trust-remote-code \\\n  --reasoning-parser auto \\\n  --tool-call-parser auto \\\n  --tp 8 \\\n  --quantization mxfp8 \\\n  --dtype bfloat16 \\\n  --attention-backend aiter \\\n  --moe-runner-backend triton \\\n  --chunked-prefill-size 8192 \\\n  --mem-fraction-static 0.80 \\\n  --watchdog-timeout 3600 \\\n  --skip-server-warmup \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-ministral-3-8b-reasoning-2512@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-ministral-3-8b-reasoning-2512",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/mistralai/Ministral-3-8B-Reasoning-2512?hardware=mi300x",
+			"model": {
+				"checkpoint": "mistralai/Ministral-3-8B-Reasoning-2512",
+				"revision": "f92c85ca4ef2ea45cb3f5ac7445ff8243a997460"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve mistralai/Ministral-3-8B-Reasoning-2512 \\\n  --revision f92c85ca4ef2ea45cb3f5ac7445ff8243a997460 \\\n  --tokenizer_mode mistral \\\n  --config_format mistral \\\n  --load_format mistral \\\n  --tensor-parallel-size 1 \\\n  --no-enable-prefix-caching \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser mistral \\\n  --reasoning-parser mistral \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-ministral-3-14b-instruct-2512@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-ministral-3-14b-instruct-2512",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/mistralai/Ministral-3-14B-Instruct-2512?hardware=mi300x",
+			"model": {
+				"checkpoint": "mistralai/Ministral-3-14B-Instruct-2512",
+				"revision": "d5c22c88d8d86ab6a1eb7a0a804720a111810dee"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve mistralai/Ministral-3-14B-Instruct-2512 \\\n  --revision d5c22c88d8d86ab6a1eb7a0a804720a111810dee \\\n  --tokenizer_mode mistral \\\n  --tensor-parallel-size 1 \\\n  --config_format mistral \\\n  --load_format mistral \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser mistral \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen2-5-vl-3b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-3b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=3b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+				"revision": "66285546d2b821cf421d4f5eb2576359d3770cd3"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-3B-Instruct \\\n  --revision 66285546d2b821cf421d4f5eb2576359d3770cd3 \\\n  --tp 1 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen2-5-vl-7b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-7b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=7b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-7B-Instruct",
+				"revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-7B-Instruct \\\n  --revision cc594898137f460bfe9f0759e9844b3ce807cfb5 \\\n  --tp 1 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen2-5-vl-32b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-32b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=32b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-32B-Instruct",
+				"revision": "7cfb30d71a1f4f49a57592323337a4a4727301da"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-32B-Instruct \\\n  --revision 7cfb30d71a1f4f49a57592323337a4a4727301da \\\n  --tp 2 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen2-5-vl-72b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-72b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=72b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-72B-Instruct",
+				"revision": "89c86200743eec961a297729e7990e8f2ddbc4c5"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-72B-Instruct \\\n  --revision 89c86200743eec961a297729e7990e8f2ddbc4c5 \\\n  --tp 8 \\\n  --context-length 128000 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3-30b-a3b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen3-30b-a3b",
+			"kind": "catalog",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/qwen3-30b-a3b-bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-30B-A3B",
+				"revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev217+g124544149"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_NO_USAGE_STATS=1 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:fa6a0f2be0cde031fd4969c6df9538cc35804bcb0de27a9e4c4587aff61a566d serve Qwen/Qwen3-30B-A3B \\\n  --revision ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 \\\n  --dtype bfloat16 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-30b-a3b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-coder-30b-a3b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#hardware=mi300x&modelSize=30b&quantization=bf16&toolcall=disabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+				"revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=0 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-30B-A3B-Instruct \\\n  --revision b2cff646eb4bb1d68355c01b18ae02e7cf42d120 \\\n  --tp 1 \\\n  --context-length 8192 \\\n  --page-size 32 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-30b-a3b-instruct-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-coder-30b-a3b-instruct-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#hardware=mi300x&modelSize=30b&quantization=fp8&toolcall=disabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
+				"revision": "dcaee4d4dfc5ee71ad501f01f530e5652438fde0"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=0 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8 \\\n  --revision dcaee4d4dfc5ee71ad501f01f530e5652438fde0 \\\n  --tp 1 \\\n  --context-length 8192 \\\n  --page-size 32 \\\n  --trust-remote-code \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3-coder-480b-a35b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen3-coder-480b-a35b-instruct",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3-Coder-480B-A35B-Instruct?hardware=mi300x",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+				"revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3-Coder-480B-A35B-Instruct \\\n  --revision 9d90cf8fca1bf7b7acca42d3fc9ae694a2194069 \\\n  --tensor-parallel-size 8 \\\n  --attention-backend rocm_aiter_fa \\\n  --moe-backend aiter \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-480b-a35b-instruct@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-coder-480b-a35b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#hardware=mi300x&modelSize=480b&quantization=bf16&toolcall=disabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+				"revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=0 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-480B-A35B-Instruct \\\n  --revision 9d90cf8fca1bf7b7acca42d3fc9ae694a2194069 \\\n  --tp 8 \\\n  --context-length 8192 \\\n  --page-size 32 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-480b-a35b-instruct-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-coder-480b-a35b-instruct-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#hardware=mi300x&modelSize=480b&quantization=fp8&toolcall=disabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8",
+				"revision": "003f183a92fbe5b9a8325aaa8b2ae797c91dd90f"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=0 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8 \\\n  --revision 003f183a92fbe5b9a8325aaa8b2ae797c91dd90f \\\n  --tp 8 \\\n  --ep 2 \\\n  --context-length 8192 \\\n  --page-size 32 \\\n  --trust-remote-code \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-next@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-coder-next",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&mambaCache=v1&quantization=bf16&toolcall=enabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-Next",
+				"revision": "a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-Next \\\n  --revision a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb \\\n  --tp 2 \\\n  --tool-call-parser qwen3_coder \\\n  --attention-backend triton \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-next-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-coder-next-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&mambaCache=v1&quantization=fp8&toolcall=enabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-Next-FP8",
+				"revision": "da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-Next-FP8 \\\n  --revision da6e2ed27304dd39abadd9c82ef50e8de67bdd4c \\\n  --tp 1 \\\n  --tool-call-parser qwen3_coder \\\n  --attention-backend triton \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3-6-27b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen3-6-27b",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.6-27B?hardware=mi300x",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.6-27B",
+				"revision": "1cda14dd71a3f47115850eb790f416f165da1cb5"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3.6-27B \\\n  --revision 1cda14dd71a3f47115850eb790f416f165da1cb5 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 1 \\\n  --attention-backend ROCM_AITER_FA \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --reasoning-parser qwen3 \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3-6-35b-a3b-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen3-6-35b-a3b-fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.6-35B-A3B?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8",
+				"revision": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3.6-35B-A3B-FP8 \\\n  --revision c653bba46dfa06e9658dcc0b0dc87fe4685f14a2 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 1 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --reasoning-parser qwen3 \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-8-2-4t-a95b-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:sglang-qwen3-8-2-4t-a95b-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3.8#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=multi-2",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.8-2.4T-A95B-FP8",
+				"revision": "20eb193648df645e73f4572dbf53df50cb4d9fdd"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 16
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g --network host \\\n  -e SGLANG_USE_AITER=1 \\\n  -e GLOO_SOCKET_IFNAME=\"${IFACE_NAME:?Set IFACE_NAME}\" \\\n  -e NCCL_SOCKET_IFNAME=\"$IFACE_NAME\" \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911 -m sglang.launch_server \\\n  --node-rank 0 \\\n  --nnodes 2 \\\n  --dist-init-addr \"${HEAD_IP:?Set HEAD_IP}:20000\" \\\n  --model-path Qwen/Qwen3.8-2.4T-A95B-FP8 \\\n  --revision 20eb193648df645e73f4572dbf53df50cb4d9fdd \\\n  --trust-remote-code \\\n  --tp-size 8 \\\n  --pp-size 2 \\\n  --disable-custom-all-reduce \\\n  --dist-timeout 3600 \\\n  --page-size 16 \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --chunked-prefill-size 8192 \\\n  --mem-fraction-static 1.0 \\\n  --reasoning-parser qwen3 \\\n  --tool-call-parser qwen3_coder \\\n  --host 127.0.0.1 --port 30000",
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g --network host \\\n  -e SGLANG_USE_AITER=1 \\\n  -e GLOO_SOCKET_IFNAME=\"${IFACE_NAME:?Set IFACE_NAME}\" \\\n  -e NCCL_SOCKET_IFNAME=\"$IFACE_NAME\" \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911 -m sglang.launch_server \\\n  --node-rank 1 \\\n  --nnodes 2 \\\n  --dist-init-addr \"${HEAD_IP:?Set HEAD_IP}:20000\" \\\n  --model-path Qwen/Qwen3.8-2.4T-A95B-FP8 \\\n  --revision 20eb193648df645e73f4572dbf53df50cb4d9fdd \\\n  --trust-remote-code \\\n  --tp-size 8 \\\n  --pp-size 2 \\\n  --disable-custom-all-reduce \\\n  --dist-timeout 3600 \\\n  --page-size 16 \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --chunked-prefill-size 8192 \\\n  --mem-fraction-static 1.0 \\\n  --reasoning-parser qwen3 \\\n  --tool-call-parser qwen3_coder \\\n  --host 127.0.0.1 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3-8-27b-fp8@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen3-8-27b-fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.8-27B?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.8-27B-FP8",
+				"revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3.8-27B-FP8 \\\n  --revision c3a462cc3d38cf351f3b26cbd763469eeb74ef81 \\\n  --attention-backend ROCM_AITER_FA \\\n  --kv-cache-dtype fp8 \\\n  --tensor-parallel-size 1 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --reasoning-parser qwen3 \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3guard-gen-8b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen3guard-gen-8b",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3Guard-Gen-8B?hardware=mi300x",
+			"model": {
+				"checkpoint": "Qwen/Qwen3Guard-Gen-8B",
+				"revision": "4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3Guard-Gen-8B \\\n  --revision 4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb \\\n  --tensor-parallel-size 1 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen4-35b-a3b@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:vllm-qwen4-35b-a3b",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen4-35B-A3B",
+				"revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev879+g20a55dfe0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:dddf3a4bf41d6416b49f389e0c99b4456c837dde8699a5030f61d10a926b4038 serve Qwen/Qwen4-35B-A3B \\\n  --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 \\\n  --trust-remote-code \\\n  --enable-prefix-caching \\\n  --tensor-parallel-size 1 \\\n  --max-model-len 8192 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen4 \\\n  --reasoning-parser qwen4 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:pytorch-worldflow@2026-12-27T22:41:48.022Z",
+			"recipeId": "wif:pytorch-worldflow",
+			"kind": "catalog",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/worldflow-bf16",
+			"model": {
+				"checkpoint": "TianxingWu/WorldFlow",
+				"revision": "0330cf0351aa5129c503f0c02cacffafde58d03c"
+			},
+			"engine": {
+				"id": "PyTorch",
+				"version": "2.15.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"sudo /opt/worldflow/worldflow --output coast --seed 42 \\\n  --prompt 'Waves roll onto a black sand beach at sunset. The camera tracks along the shoreline as white foam retreats over smooth pebbles. In the distance, sea stacks cast long shadows across the wet sand.'"
+				],
+				"settings": {
+					"port": null,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				},
+				"setup": "#cloud-config\n# WorldFlow text-to-video on one AMD MI300X. Downloads ~103 GB of checkpoints.\n# Review the LTX-2 Community License and Gemma terms in README.md before provisioning.\nwrite_files:\n  - path: /opt/worldflow/worldflow\n    permissions: '0755'\n    content: |\n      #!/bin/bash\n      set -euo pipefail\n      cd \"$(dirname \"$0\")\"\n      image=hotaisle/worldflow:fd9d8ab-rocm10.2.0\n      user=\"$(id -u hotaisle):$(id -g hotaisle)\"\n      gpu=(--device /dev/kfd --device /dev/dri --group-add video\n           --group-add \"$(stat -c %g /dev/kfd)\" -e \"ROCR_VISIBLE_DEVICES=${ROCR_VISIBLE_DEVICES:-0}\")\n\n      if [[ ${1:-} == setup ]]; then\n        docker build -t \"$image\" - <<'DOCKERFILE'\n      # rocm/pytorch:rocm10.2.0_ubuntu24.04_py3.12_pytorch_release_2.15.0\n      FROM rocm/pytorch@sha256:fe66c7b7b2d746d028471685eab44b399c8a31b89a66bf5ca6c6473cd5432fb1\n      # Keep AMD's GPU wheels instead of downgrading to PyPI's torch 2.9.\n      # This image has no Git; fetch both projects as archives at their pinned commits.\n      RUN curl -fsSL https://codeload.github.com/KlingAIResearch/WorldFlow/tar.gz/fd9d8abfc014771ce07a239b8179a206096d86b0 -o /tmp/worldflow.tar.gz \\\n          && mkdir /tmp/worldflow \\\n          && tar -xzf /tmp/worldflow.tar.gz -C /tmp/worldflow --strip-components=1 \\\n          && sed -i -e 's/torch>=2.9,<2.10/torch==2.15.0+rocm10.2.0/' \\\n                    -e 's/torchaudio>=2.9,<2.10/torchaudio==2.11.1+rocm10.2.0/' \\\n                    -e 's/torchvision>=0.24,<0.25/torchvision==0.29.2+rocm10.2.0/' \\\n                    -e 's|git+https://github.com/Lightricks/LTX-2.git@|https://codeload.github.com/Lightricks/LTX-2/tar.gz/|' \\\n                    /tmp/worldflow/pyproject.toml \\\n          && python3 -m pip install --no-cache-dir transformers==4.57.6 huggingface-hub==0.36.2 av==16.1.0 /tmp/worldflow \\\n          && rm -rf /tmp/worldflow /tmp/worldflow.tar.gz \\\n          && worldflow-generate --help\n      DOCKERFILE\n\n        docker run --rm -i --user \"$user\" -e HOME=/tmp \"${gpu[@]}\" \"$image\" python3 - <<'PY'\n      from importlib.metadata import version\n      import torch\n      if not torch.version.hip or torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():\n          raise SystemExit('WorldFlow requires one visible BF16-capable ROCm GPU')\n      print(torch.cuda.get_device_name(), 'ROCm', version('rocm'), 'PyTorch', torch.__version__)\n      PY\n\n        install -d -o hotaisle -g hotaisle checkpoints outputs\n        # Hugging Face probes the parent of the download directory for file permissions.\n        docker run --rm -i --user \"$user\" -e HOME=/tmp -e HF_HUB_DISABLE_PROGRESS_BARS=1 \\\n          -v \"$PWD/checkpoints:/tmp/weights\" \"$image\" bash -se <<'DOWNLOAD'\n      hf download TianxingWu/WorldFlow stage1.safetensors rgb.safetensors \\\n        --revision 0330cf0351aa5129c503f0c02cacffafde58d03c --local-dir /tmp/weights\n      hf download Lightricks/LTX-2.3 ltx-2.3-22b-dev.safetensors \\\n        --revision c1521179de480464f366a98a9d9b2acc4cc097b9 --local-dir /tmp/weights\n      hf download Lightricks/gemma-3-12b-it-qat-q4_0-unquantized \\\n        --revision d62fe4f1995ade703b49a0f3c0d0f161237ef437 --local-dir /tmp/weights/gemma-3-12b\n      DOWNLOAD\n\n        set -- --output demo --seed 42 --prompt 'A bright orange kayak glides across a calm turquoise mountain lake. The camera moves slowly above the water behind the kayak. Gentle ripples spread out in a V, breaking the reflections of pine trees and snow-covered peaks in the morning sunlight.'\n      fi\n\n      exec docker run --rm --network none --user \"$user\" -e HOME=/tmp -e HF_HUB_OFFLINE=1 \\\n        \"${gpu[@]}\" --shm-size=8g --ulimit memlock=-1:-1 \\\n        -v \"$PWD/checkpoints:/weights:ro\" -v \"$PWD/outputs:/outputs\" -w /outputs \\\n        \"$image\" worldflow-generate --weights /weights \"$@\"\n\n  - path: /etc/systemd/system/worldflow-setup.service\n    content: |\n      [Unit]\n      Description=Install WorldFlow and render the sample video\n      Requires=docker.service\n      After=docker.service network-online.target\n\n      [Service]\n      Type=oneshot\n      ExecStart=/opt/worldflow/worldflow setup\n      RemainAfterExit=yes\n\nruncmd:\n  - [systemctl, daemon-reload]\n  - [systemctl, start, --no-block, worldflow-setup.service]\n"
+			}
+		},
+		{
+			"id": "observed:sweep:6a353e3ab8ec0c4b209b26b07aed639578c01feef41ce4fd2b4134af7f938bc4",
+			"recipeId": "wif:vllm-hy4-1-flash",
+			"kind": "historical",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16",
+			"model": {
+				"checkpoint": "tencent/Hy4.1-flash",
+				"revision": "e08355106a4203e212bc512c809912a28d2509ff"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev217+g124544149 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			}
+		},
+		{
+			"id": "observed:sweep:96d006d7666e06446b71d6df767b74e9d80ebf31db7070bca0d94f6c336e7620",
+			"recipeId": "wif:vllm-qwen3-30b-a3b",
+			"kind": "historical",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/qwen3-30b-a3b-bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-30B-A3B",
+				"revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev217+g124544149"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			}
+		},
+		{
+			"id": "observed:sweep:8e61bd920a9a1ffe81e4d1676c680707b552ac986e57d0d25c62f6fe5d1797be",
+			"recipeId": "wif:sglang-deepseek-r1-0528-aiter",
+			"kind": "historical",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/deepseek-r1-fp8-sglang",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+				"revision": "4236a6af538feda4548eca9ab308586007567f52"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "17c0bb6bf (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			}
+		},
+		{
+			"id": "observed:sweep:632a48a6b448f941aee1f2c29ae67cce7cf09c8b369ca8c79858068cdb6e8f66",
+			"recipeId": "wif:vllm-qwen3-8-27b-fp8",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.8-27B?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.8-27B-FP8",
+				"revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev666+gc389fd6fa",
+				"image": "docker.io/vllm/vllm-openai-rocm@sha256:a447d98cd38458e0f5fab778984f3bd00002eecba4621e60096aff0ee4d0e52b"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"Qwen/Qwen3.8-27B-FP8",
+					"--revision",
+					"c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+					"--attention-backend",
+					"ROCM_AITER_FA",
+					"--kv-cache-dtype",
+					"fp8",
+					"--tensor-parallel-size",
+					"1",
+					"--enable-auto-tool-choice",
+					"--tool-call-parser",
+					"qwen3_coder",
+					"--reasoning-parser",
+					"qwen3",
+					"--mm-encoder-tp-mode",
+					"data",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"VLLM_ROCM_USE_AITER": "1",
+					"VLLM_USE_RUST_FRONTEND": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:8000:8000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:7adfa3898bc6e6b5d85366b8d3c4efb87c60aae328738b146995ce404a99ab37",
+			"recipeId": "wif:vllm-qwen3-6-35b-a3b-fp8",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.6-35B-A3B?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.6-35B-A3B-FP8",
+				"revision": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.35.0",
+				"image": "docker.io/vllm/vllm-openai-rocm@sha256:6735b43d690efc66934ccd55485913b68350de626b832b07cd27f53763256ea7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"Qwen/Qwen3.6-35B-A3B-FP8",
+					"--revision",
+					"c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
+					"--trust-remote-code",
+					"--tensor-parallel-size",
+					"1",
+					"--enable-auto-tool-choice",
+					"--tool-call-parser",
+					"qwen3_coder",
+					"--reasoning-parser",
+					"qwen3",
+					"--mm-encoder-tp-mode",
+					"data",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"VLLM_ROCM_USE_AITER": "1",
+					"VLLM_USE_RUST_FRONTEND": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:8000:8000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:a3ccc32b32395ec20c627f3f1fae9802bb9afdc2ea69c1bc29e50777c799ef39",
+			"recipeId": "wif:vllm-gpt-oss-20b",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/openai/gpt-oss-20b?hardware=mi300x",
+			"model": {
+				"checkpoint": "openai/gpt-oss-20b",
+				"revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.35.0",
+				"image": "vllm/vllm-openai-rocm@sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"openai/gpt-oss-20b",
+					"--revision",
+					"6cee5e81ee83917806bbde320786a8fb61efebee",
+					"--tensor-parallel-size",
+					"1",
+					"--attention-backend",
+					"ROCM_AITER_UNIFIED_ATTN",
+					"-cc.pass_config.fuse_rope_kvcache=True",
+					"-cc.use_inductor_graph_partition=True",
+					"--block-size=64",
+					"--tool-call-parser",
+					"openai",
+					"--reasoning-parser",
+					"openai_gptoss",
+					"--enable-auto-tool-choice",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"VLLM_ROCM_USE_AITER": "1",
+					"HSA_NO_SCRATCH_RECLAIM": "1",
+					"AMDGCN_USE_BUFFER_OPS": "0"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:8000:8000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:2e5bfa92fd98316a694ec89ca1c2cbc445c61a917f07416f1ac0aa904fe6eb1f",
+			"recipeId": "wif:vllm-qwen3-6-27b",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.6-27B?hardware=mi300x",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.6-27B",
+				"revision": "1cda14dd71a3f47115850eb790f416f165da1cb5"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.31.0",
+				"image": "docker.io/vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"Qwen/Qwen3.6-27B",
+					"--revision",
+					"1cda14dd71a3f47115850eb790f416f165da1cb5",
+					"--trust-remote-code",
+					"--tensor-parallel-size",
+					"1",
+					"--attention-backend",
+					"ROCM_AITER_FA",
+					"--enable-auto-tool-choice",
+					"--tool-call-parser",
+					"qwen3_coder",
+					"--reasoning-parser",
+					"qwen3",
+					"--mm-encoder-tp-mode",
+					"data",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"VLLM_ROCM_USE_AITER": "1",
+					"VLLM_USE_RUST_FRONTEND": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:8000:8000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:c704f4cf7b519a92309a4b506a3dffc274db0b18b1c847f0ed456c04f6fec6ac",
+			"recipeId": "wif:vllm-gpt-oss-120b",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x",
+			"model": {
+				"checkpoint": "openai/gpt-oss-120b",
+				"revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.35.0",
+				"image": "docker.io/vllm/vllm-openai-rocm@sha256:6735b43d690efc66934ccd55485913b68350de626b832b07cd27f53763256ea7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"openai/gpt-oss-120b",
+					"--revision",
+					"b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+					"--tensor-parallel-size",
+					"1",
+					"--attention-backend",
+					"ROCM_AITER_UNIFIED_ATTN",
+					"-cc.pass_config.fuse_rope_kvcache=True",
+					"-cc.use_inductor_graph_partition=True",
+					"--block-size=64",
+					"--tool-call-parser",
+					"openai",
+					"--reasoning-parser",
+					"openai_gptoss",
+					"--enable-auto-tool-choice",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"VLLM_ROCM_USE_AITER": "1",
+					"HSA_NO_SCRATCH_RECLAIM": "1",
+					"AMDGCN_USE_BUFFER_OPS": "0"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:8000:8000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:3c0b2867f1fd3da3d148c2a7aff9b85ba55baae44ed8f2930e5e4de8f50fa0e8",
+			"recipeId": "wif:sglang-qwen3-coder-next-fp8",
+			"kind": "historical",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&mambaCache=v1&quantization=fp8&toolcall=enabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-Next-FP8",
+				"revision": "da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"python3",
+					"-m",
+					"sglang.launch_server",
+					"--model-path",
+					"Qwen/Qwen3-Coder-Next-FP8",
+					"--revision",
+					"da6e2ed27304dd39abadd9c82ef50e8de67bdd4c",
+					"--tp",
+					"1",
+					"--tool-call-parser",
+					"qwen3_coder",
+					"--attention-backend",
+					"triton",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"30000"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:30000:30000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:7b66523cce2aac4319240d76431cc855b25e9ffe0e819d5bdaaf4b0cef74ceed",
+			"recipeId": "wif:vllm-ministral-3-14b-instruct-2512",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/mistralai/Ministral-3-14B-Instruct-2512?hardware=mi300x",
+			"model": {
+				"checkpoint": "mistralai/Ministral-3-14B-Instruct-2512",
+				"revision": "d5c22c88d8d86ab6a1eb7a0a804720a111810dee"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.35.0",
+				"image": "docker.io/vllm/vllm-openai-rocm@sha256:6735b43d690efc66934ccd55485913b68350de626b832b07cd27f53763256ea7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"mistralai/Ministral-3-14B-Instruct-2512",
+					"--revision",
+					"d5c22c88d8d86ab6a1eb7a0a804720a111810dee",
+					"--tokenizer_mode",
+					"mistral",
+					"--tensor-parallel-size",
+					"1",
+					"--config_format",
+					"mistral",
+					"--load_format",
+					"mistral",
+					"--enable-auto-tool-choice",
+					"--tool-call-parser",
+					"mistral",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"VLLM_ROCM_USE_AITER": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:8000:8000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:8133cf8858387a53cb0508b25ed7a3eb655ac279b4f653bf6020d6deb7b7a2b6",
+			"recipeId": "wif:sglang-qwen2-5-vl-7b-instruct",
+			"kind": "historical",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=7b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-7B-Instruct",
+				"revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"python3",
+					"-m",
+					"sglang.launch_server",
+					"--model-path",
+					"Qwen/Qwen2.5-VL-7B-Instruct",
+					"--revision",
+					"cc594898137f460bfe9f0759e9844b3ce807cfb5",
+					"--tp",
+					"1",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"30000"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:30000:30000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:9a953082e625317bf34364cd8d2f781183836983d0b99d4d6d1f388f37822ef0",
+			"recipeId": "wif:sglang-qwen2-5-vl-3b-instruct",
+			"kind": "historical",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=3b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+				"revision": "66285546d2b821cf421d4f5eb2576359d3770cd3"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"python3",
+					"-m",
+					"sglang.launch_server",
+					"--model-path",
+					"Qwen/Qwen2.5-VL-3B-Instruct",
+					"--revision",
+					"66285546d2b821cf421d4f5eb2576359d3770cd3",
+					"--tp",
+					"1",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"30000"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:30000:30000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:c55797722e7aae9c27973b517b69df23a85b0647fb6133be3648505c874e41d1",
+			"recipeId": "wif:sglang-qwen3-coder-30b-a3b-instruct",
+			"kind": "historical",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#hardware=mi300x&modelSize=30b&quantization=bf16&toolcall=disabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+				"revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"python3",
+					"-m",
+					"sglang.launch_server",
+					"--model-path",
+					"Qwen/Qwen3-Coder-30B-A3B-Instruct",
+					"--revision",
+					"b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+					"--tp",
+					"1",
+					"--context-length",
+					"8192",
+					"--page-size",
+					"32",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"30000"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"SGLANG_USE_AITER": "0"
+				},
+				"settings": {
+					"dockerArgs": [
+						"-d",
+						"--device=/dev/kfd",
+						"--device=/dev/dri",
+						"--group-add",
+						"video",
+						"--shm-size=16g",
+						"-p",
+						"127.0.0.1:30000:30000"
+					]
+				}
+			}
+		},
+		{
+			"id": "observed:sweep:108a0ac7779b12c082ca211daec05fad073e0e67a8ff5ee4133a4ac3fe1d81ff",
+			"recipeId": "wif:vllm-qwen4-35b-a3b",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=mi300x&variant=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen4-35B-A3B",
+				"revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev879+g20a55dfe0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			}
+		},
+		{
+			"id": "observed:sweep:fcac53c858fb3b807774723eba516e76e391111005df0d47aa7f08deb7e71dda",
+			"recipeId": "wif:sglang-glm-5-4-fp8",
+			"kind": "historical",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.4#deployment",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.4-FP8",
+				"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1.dev20261223 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			}
+		},
+		{
+			"id": "observed:sweep:a2b04f5e6c393e6d1791a76d4992a8900a439a8eb96473bf0c5784f7f53f8fca",
+			"recipeId": "wif:vllm-deepseek-ai-deepseek-v4.1-flash-fp8_1214",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x&variant=fp8_1214",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+				"revision": "1589ebaad349c28fa53ee02584ff0b48c1728522"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			}
+		},
+		{
+			"id": "observed:sweep:c8904a69ac0765af519261dc624b6aeb0b00498052f5f8ce557ab8d9f3c6684d",
+			"recipeId": "wif:vllm-hy4-1-flash",
+			"kind": "historical",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16",
+			"model": {
+				"checkpoint": "tencent/Hy4.1-flash",
+				"revision": "e08355106a4203e212bc512c809912a28d2509ff"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev217+g124544149 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			}
+		},
+		{
+			"id": "observed:sweep:1c3d21762071cb121e403f0493e44145fce8ef6fd870cb1930a7d6cd0303bfee",
+			"recipeId": "wif:vllm-primeintellect-intellect-4-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/PrimeIntellect/INTELLECT-4?hardware=mi300x",
+			"model": {
+				"checkpoint": "PrimeIntellect/INTELLECT-4",
+				"revision": "77108025f8f549cb7a31a0d344ad4ce10ad46812"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			}
+		},
+		{
+			"id": "observed:sweep:b8522ebe6ae7a6f2b16256148f8ccecb4dd3309377ca78ef9ac7f5a485dccf6e",
+			"recipeId": "wif:vllm-glm-5-4-fp8",
+			"kind": "historical",
+			"source": "https://huggingface.co/zai-org/GLM-5.4-FP8",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.4-FP8",
+				"revision": "8821d1de13c36c09d7eb89c3b5c95dc6d24599cd"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.34.1rc1.dev316+gd2bc78fe4 (patched)"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			}
+		},
+		{
+			"id": "observed:sweep:da851ef106ce49415b9017a6383f0fad53e2fcdde04adcd3bca4ab597110c6ce",
+			"recipeId": "wif:vllm-inclusionai-ling-3.3-flash-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/inclusionAI/Ling-3.3-flash?hardware=mi300x",
+			"model": {
+				"checkpoint": "inclusionAI/Ling-3.3-flash",
+				"revision": "dc830a57e4d00d675978946b7a48f33115a6af6c"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			}
+		},
+		{
+			"id": "observed:sweep:c83f629620061cf11ebc77b91c950b35888aae41991dd33c8f87d6a30256392c",
+			"recipeId": "wif:pytorch-worldflow",
+			"kind": "historical",
+			"source": "https://github.com/hotaisle/cloud-init-templates/tree/master/worldflow-bf16",
+			"model": {
+				"checkpoint": "TianxingWu/WorldFlow",
+				"revision": "0330cf0351aa5129c503f0c02cacffafde58d03c"
+			},
+			"engine": {
+				"id": "PyTorch",
+				"version": "2.15.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "sweep:6a353e3ab8ec0c4b209b26b07aed639578c01feef41ce4fd2b4134af7f938bc4",
+			"revisionId": "observed:sweep:6a353e3ab8ec0c4b209b26b07aed639578c01feef41ce4fd2b4134af7f938bc4",
+			"workloadId": "warm-38-40-in-128-out-v1",
+			"testedAt": "2026-12-27T01:57:29Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 2
+				},
+				"bareMetal": false,
+				"hostMemoryGiB": 151
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 41.13,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 130.4,
+					"concurrency": 4
+				}
+			],
+			"evidence": {
+				"method": "Each request used 38–40 input tokens and generated 128 tokens. Rates include prompt processing and show the median of three warm runs at each concurrency level."
+			}
+		},
+		{
+			"id": "sweep:96d006d7666e06446b71d6df767b74e9d80ebf31db7070bca0d94f6c336e7620",
+			"revisionId": "observed:sweep:96d006d7666e06446b71d6df767b74e9d80ebf31db7070bca0d94f6c336e7620",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T02:53:43Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 225.42,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1563.96,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 3310.3,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:8e61bd920a9a1ffe81e4d1676c680707b552ac986e57d0d25c62f6fe5d1797be",
+			"revisionId": "observed:sweep:8e61bd920a9a1ffe81e4d1676c680707b552ac986e57d0d25c62f6fe5d1797be",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T02:59:12Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 112.31,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 875.48,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1701.99,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:632a48a6b448f941aee1f2c29ae67cce7cf09c8b369ca8c79858068cdb6e8f66",
+			"revisionId": "observed:sweep:632a48a6b448f941aee1f2c29ae67cce7cf09c8b369ca8c79858068cdb6e8f66",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:06:00Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 86.87,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [86.87, 86.7, 86.97]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 762.92,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [757.79, 802.52, 762.92]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1355.75,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [1355.75, 1287.39, 1412.97]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://recipes.vllm.ai/Qwen/Qwen3.8-27B?hardware=mi300x&variant=fp8",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:7adfa3898bc6e6b5d85366b8d3c4efb87c60aae328738b146995ce404a99ab37",
+			"revisionId": "observed:sweep:7adfa3898bc6e6b5d85366b8d3c4efb87c60aae328738b146995ce404a99ab37",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:09:58Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 193.13,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [193.17, 171.06, 193.13]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1524.16,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [1685.62, 1502.66, 1524.16]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 3271.74,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [3271.74, 3286.68, 3261.68]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://recipes.vllm.ai/Qwen/Qwen3.6-35B-A3B?hardware=mi300x&variant=fp8",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:a3ccc32b32395ec20c627f3f1fae9802bb9afdc2ea69c1bc29e50777c799ef39",
+			"revisionId": "observed:sweep:a3ccc32b32395ec20c627f3f1fae9802bb9afdc2ea69c1bc29e50777c799ef39",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:13:25Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 337.89,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [337.89, 314.29, 339.2]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1828.45,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [1828.45, 1830.13, 1173.34]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 3402.54,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [3403.21, 2466, 3402.54]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://recipes.vllm.ai/openai/gpt-oss-20b?hardware=mi300x",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:2e5bfa92fd98316a694ec89ca1c2cbc445c61a917f07416f1ac0aa904fe6eb1f",
+			"revisionId": "observed:sweep:2e5bfa92fd98316a694ec89ca1c2cbc445c61a917f07416f1ac0aa904fe6eb1f",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:22:15Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 65.38,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [65.38, 65.45, 65.32]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 557.97,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [557.97, 557.11, 558.01]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1085.95,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [1085.02, 1085.95, 1092.35]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://recipes.vllm.ai/Qwen/Qwen3.6-27B?hardware=mi300x",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:c704f4cf7b519a92309a4b506a3dffc274db0b18b1c847f0ed456c04f6fec6ac",
+			"revisionId": "observed:sweep:c704f4cf7b519a92309a4b506a3dffc274db0b18b1c847f0ed456c04f6fec6ac",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:26:21Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 228.58,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [228.15, 228.98, 228.58]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 970.46,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [702.97, 970.46, 1011.76]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1438.11,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [1706.2, 1438.11, 1431.45]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:3c0b2867f1fd3da3d148c2a7aff9b85ba55baae44ed8f2930e5e4de8f50fa0e8",
+			"revisionId": "observed:sweep:3c0b2867f1fd3da3d148c2a7aff9b85ba55baae44ed8f2930e5e4de8f50fa0e8",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:28:54Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 154.02,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [154.02, 154.1, 153.76]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1248.73,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [1179.88, 1248.73, 1261]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 2290.01,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [2280.74, 2298.68, 2290.01]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#quantization=fp8",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:7b66523cce2aac4319240d76431cc855b25e9ffe0e819d5bdaaf4b0cef74ceed",
+			"revisionId": "observed:sweep:7b66523cce2aac4319240d76431cc855b25e9ffe0e819d5bdaaf4b0cef74ceed",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:36:48Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 158.01,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [158.01, 157.99, 158.34]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1602.82,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [1602.94, 1581.92, 1602.82]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 3501.35,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [3506.43, 3499.42, 3501.35]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://recipes.vllm.ai/mistralai/Ministral-3-14B-Instruct-2512?hardware=mi300x",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:8133cf8858387a53cb0508b25ed7a3eb655ac279b4f653bf6020d6deb7b7a2b6",
+			"revisionId": "observed:sweep:8133cf8858387a53cb0508b25ed7a3eb655ac279b4f653bf6020d6deb7b7a2b6",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:45:58Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 177.83,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [147.06, 177.9, 177.83]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 2016.21,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [2016.21, 2002.64, 2040.6]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 4047.07,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [4108.01, 3905.71, 4047.07]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#modelsize=7b&quantization=bf16",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:9a953082e625317bf34364cd8d2f781183836983d0b99d4d6d1f388f37822ef0",
+			"revisionId": "observed:sweep:9a953082e625317bf34364cd8d2f781183836983d0b99d4d6d1f388f37822ef0",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T05:55:00Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 253.16,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [218.11, 253.18, 253.16]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 2994.76,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [2991.13, 2994.76, 3047.49]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 6629.15,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [6629.15, 6505.89, 6641.73]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#modelsize=3b&quantization=bf16",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:c55797722e7aae9c27973b517b69df23a85b0647fb6133be3648505c874e41d1",
+			"revisionId": "observed:sweep:c55797722e7aae9c27973b517b69df23a85b0647fb6133be3648505c874e41d1",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T06:02:05Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": false,
+				"hardware": {
+					"device": "AMD Instinct MI300X VF",
+					"architecture": "gfx942",
+					"computeUnits": 304,
+					"vramMB": 196288
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 75.83,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [75.83, 75.84, 73.36]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1028.98,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [1028.98, 1009.06, 1040.68]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 2119.98,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [2120.22, 2119.98, 2105.5]
+				}
+			],
+			"evidence": {
+				"requestedSource": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder#modelSize=30b&quantization=bf16",
+				"harness": "measure.py",
+				"harnessSha256": "12c19c25fdcae501279667e47d9cad15e6b0b3b4f750756967f737c3ccb72637",
+				"randomSeed": 47,
+				"temperature": 0,
+				"ignoreEos": true,
+				"endpoint": "/v1/completions",
+				"tokenRange": [1000, 29999]
+			}
+		},
+		{
+			"id": "sweep:108a0ac7779b12c082ca211daec05fad073e0e67a8ff5ee4133a4ac3fe1d81ff",
+			"revisionId": "observed:sweep:108a0ac7779b12c082ca211daec05fad073e0e67a8ff5ee4133a4ac3fe1d81ff",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T07:01:42Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 188.11,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1202.85,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 2397.68,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:fcac53c858fb3b807774723eba516e76e391111005df0d47aa7f08deb7e71dda",
+			"revisionId": "observed:sweep:fcac53c858fb3b807774723eba516e76e391111005df0d47aa7f08deb7e71dda",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T07:45:41Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 36.64,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 352.32,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 693.75,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:a2b04f5e6c393e6d1791a76d4992a8900a439a8eb96473bf0c5784f7f53f8fca",
+			"revisionId": "observed:sweep:a2b04f5e6c393e6d1791a76d4992a8900a439a8eb96473bf0c5784f7f53f8fca",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T08:02:03Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 7.04,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 108.64,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 458.16,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:c8904a69ac0765af519261dc624b6aeb0b00498052f5f8ce557ab8d9f3c6684d",
+			"revisionId": "observed:sweep:c8904a69ac0765af519261dc624b6aeb0b00498052f5f8ce557ab8d9f3c6684d",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T08:14:27Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 2
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"supplemental": true,
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 41.54,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 132.56,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 133.12,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:1c3d21762071cb121e403f0493e44145fce8ef6fd870cb1930a7d6cd0303bfee",
+			"revisionId": "observed:sweep:1c3d21762071cb121e403f0493e44145fce8ef6fd870cb1930a7d6cd0303bfee",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T08:14:36Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 6.94,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 105.31,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 400.02,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:b8522ebe6ae7a6f2b16256148f8ccecb4dd3309377ca78ef9ac7f5a485dccf6e",
+			"revisionId": "observed:sweep:b8522ebe6ae7a6f2b16256148f8ccecb4dd3309377ca78ef9ac7f5a485dccf6e",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T08:20:28Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 45.25,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 455.27,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 978.86,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:da851ef106ce49415b9017a6383f0fad53e2fcdde04adcd3bca4ab597110c6ce",
+			"revisionId": "observed:sweep:da851ef106ce49415b9017a6383f0fad53e2fcdde04adcd3bca4ab597110c6ce",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-27T08:30:43Z",
+			"timeSource": "observed",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 68.57,
+					"concurrency": 1
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 517.85,
+					"concurrency": 16
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1206.76,
+					"concurrency": 64
+				}
+			]
+		},
+		{
+			"id": "sweep:c83f629620061cf11ebc77b91c950b35888aae41991dd33c8f87d6a30256392c",
+			"revisionId": "observed:sweep:c83f629620061cf11ebc77b91c950b35888aae41991dd33c8f87d6a30256392c",
+			"workloadId": "worldflow-demo-v1",
+			"testedAt": "2026-12-27T08:39:54Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"bareMetal": true,
+				"software": {
+					"rocm": "10.2.0"
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "renderIncludingLoad",
+					"unit": "s",
+					"value": 203
+				},
+				{
+					"name": "sampledGpuMemory",
+					"unit": "GiB",
+					"value": 50.6
+				}
+			]
+		}
+	]
+}

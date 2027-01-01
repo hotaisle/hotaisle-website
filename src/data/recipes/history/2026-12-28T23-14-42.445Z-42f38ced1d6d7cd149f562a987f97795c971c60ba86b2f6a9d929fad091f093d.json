@@ -1,0 +1,77 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T23:14:42.445Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:llama-cpp-step-3-5-flash-int4@2026-12-28T23:14:42.445Z",
+			"recipeId": "wif:llama-cpp-step-3-5-flash-int4",
+			"kind": "catalog",
+			"source": "https://huggingface.co/stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S",
+			"model": {
+				"checkpoint": "stepfun-ai/Step-3.5-Flash-INT4",
+				"revision": "6930492fee9ffd6f13c2e665a94244c60d2d7d83",
+				"format": "GGUF",
+				"precision": "Q4_K_S"
+			},
+			"engine": {
+				"id": "llama.cpp",
+				"version": "1.2.0-dev (b13741, 96585a55b)",
+				"commit": "96585a55b40f7262bffabb0093e13ed3de24f4e7",
+				"image": "ghcr.io/ggml-org/llama.cpp@sha256:1fc689dfb93c8a0a74d412aded481bf3c3da14e80c723c11bea255f7e09a5fb7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"curl --fail --fail-early --location --parallel --parallel-max 4 --create-dirs \\\n  --output 'Q4_K_S/step3p5_flash_Q4_K_S-#1-of-00012.gguf' \\\n  'https://huggingface.co/stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S/resolve/6930492fee9ffd6f13c2e665a94244c60d2d7d83/step3p5_flash_Q4_K_S-[00001-00012]-of-00012.gguf' &&\ndocker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8080:8080 \\\n  -e ROCR_VISIBLE_DEVICES=0 -v \"$PWD/Q4_K_S:/models:ro\" \\\n  --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp@sha256:1fc689dfb93c8a0a74d412aded481bf3c3da14e80c723c11bea255f7e09a5fb7 \\\n  --model /models/step3p5_flash_Q4_K_S-00001-of-00012.gguf \\\n  --alias stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S \\\n  --host 0.0.0.0 --port 8080 --cors-origins localhost \\\n  --gpu-layers all --fit off --split-mode layer \\\n  --ctx-size 131072 --parallel 64 --kv-unified --verbosity 4"
+				],
+				"settings": {
+					"port": 8080,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:llama-cpp-step-3-5-flash-int8@2026-12-28T23:14:42.445Z",
+			"recipeId": "wif:llama-cpp-step-3-5-flash-int8",
+			"kind": "catalog",
+			"source": "https://huggingface.co/stepfun-ai/Step-3.5-Flash-GGUF-Q8_0",
+			"model": {
+				"checkpoint": "stepfun-ai/Step-3.5-Flash-INT8",
+				"revision": "cd1b6ac3724fd6ec8b7e47091ae38c9ecb21144d",
+				"format": "GGUF",
+				"precision": "Q8_0"
+			},
+			"engine": {
+				"id": "llama.cpp",
+				"version": "1.2.0-dev (b13741, 96585a55b)",
+				"commit": "96585a55b40f7262bffabb0093e13ed3de24f4e7",
+				"image": "ghcr.io/ggml-org/llama.cpp@sha256:1fc689dfb93c8a0a74d412aded481bf3c3da14e80c723c11bea255f7e09a5fb7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"curl --fail --fail-early --location --parallel --parallel-max 4 --create-dirs \\\n  --output 'Q8_0/step3p5_flash_Q8_0-#1-of-00022.gguf' \\\n  'https://huggingface.co/stepfun-ai/Step-3.5-Flash-GGUF-Q8_0/resolve/cd1b6ac3724fd6ec8b7e47091ae38c9ecb21144d/step3p5_flash_Q8_0-[00001-00022]-of-00022.gguf' &&\ndocker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8080:8080 \\\n  -e ROCR_VISIBLE_DEVICES=0,1 -v \"$PWD/Q8_0:/models:ro\" \\\n  --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp@sha256:1fc689dfb93c8a0a74d412aded481bf3c3da14e80c723c11bea255f7e09a5fb7 \\\n  --model /models/step3p5_flash_Q8_0-00001-of-00022.gguf \\\n  --alias stepfun-ai/Step-3.5-Flash-GGUF-Q8_0 \\\n  --host 0.0.0.0 --port 8080 --cors-origins localhost \\\n  --gpu-layers all --fit off --split-mode layer \\\n  --ctx-size 131072 --parallel 64 --kv-unified --verbosity 4"
+				],
+				"settings": {
+					"port": 8080,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

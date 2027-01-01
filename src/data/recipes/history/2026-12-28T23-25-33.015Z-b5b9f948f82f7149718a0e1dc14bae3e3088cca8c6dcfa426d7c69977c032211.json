@@ -1,0 +1,398 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T23:25:33.015Z",
+	"workloads": [
+		{
+			"id": "wif:gguf-offload-validation:v1",
+			"task": "engine readiness",
+			"parameters": {
+				"requiresAllLayersOffloaded": true,
+				"chat": false
+			}
+		}
+	],
+	"revisions": [
+		{
+			"id": "wif:llama-cpp-step-3-5-flash-int4:offload-check:2026-12-28T23:06:28Z",
+			"recipeId": "wif:llama-cpp-step-3-5-flash-int4",
+			"kind": "experiment",
+			"source": "https://huggingface.co/stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S",
+			"model": {
+				"checkpoint": "stepfun-ai/Step-3.5-Flash-INT4",
+				"revision": "6930492fee9ffd6f13c2e665a94244c60d2d7d83",
+				"format": "GGUF",
+				"precision": "Q4_K_S"
+			},
+			"engine": {
+				"id": "llama.cpp",
+				"version": "1.2.0-dev (b13741, 96585a55b)",
+				"commit": "96585a55b40f7262bffabb0093e13ed3de24f4e7",
+				"image": "ghcr.io/ggml-org/llama.cpp@sha256:1fc689dfb93c8a0a74d412aded481bf3c3da14e80c723c11bea255f7e09a5fb7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"/app/llama-server",
+					"--model",
+					"/models/step3p5_flash_Q4_K_S-00001-of-00012.gguf",
+					"--alias",
+					"stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"8080",
+					"--gpu-layers",
+					"all",
+					"--fit",
+					"off",
+					"--split-mode",
+					"layer",
+					"--ctx-size",
+					"131072",
+					"--parallel",
+					"64",
+					"--kv-unified"
+				],
+				"environment": {
+					"ROCR_VISIBLE_DEVICES": "2"
+				},
+				"settings": {
+					"port": 8080,
+					"readOnlyModelMount": true,
+					"sharedMemory": "16g"
+				}
+			}
+		},
+		{
+			"id": "wif:llama-cpp-step-3-5-flash-int8:offload-check:2026-12-28T23:06:28Z",
+			"recipeId": "wif:llama-cpp-step-3-5-flash-int8",
+			"kind": "experiment",
+			"source": "https://huggingface.co/stepfun-ai/Step-3.5-Flash-GGUF-Q8_0",
+			"model": {
+				"checkpoint": "stepfun-ai/Step-3.5-Flash-INT8",
+				"revision": "cd1b6ac3724fd6ec8b7e47091ae38c9ecb21144d",
+				"format": "GGUF",
+				"precision": "Q8_0"
+			},
+			"engine": {
+				"id": "llama.cpp",
+				"version": "1.2.0-dev (b13741, 96585a55b)",
+				"commit": "96585a55b40f7262bffabb0093e13ed3de24f4e7",
+				"image": "ghcr.io/ggml-org/llama.cpp@sha256:1fc689dfb93c8a0a74d412aded481bf3c3da14e80c723c11bea255f7e09a5fb7"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"/app/llama-server",
+					"--model",
+					"/models/step3p5_flash_Q8_0-00001-of-00022.gguf",
+					"--alias",
+					"stepfun-ai/Step-3.5-Flash-GGUF-Q8_0",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"8081",
+					"--gpu-layers",
+					"all",
+					"--fit",
+					"off",
+					"--split-mode",
+					"layer",
+					"--ctx-size",
+					"131072",
+					"--parallel",
+					"64",
+					"--kv-unified"
+				],
+				"environment": {
+					"ROCR_VISIBLE_DEVICES": "0,1"
+				},
+				"settings": {
+					"port": 8081,
+					"readOnlyModelMount": true,
+					"sharedMemory": "16g"
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "wif:llama-cpp-step-3-5-flash-int4:offload-check:2026-12-28T23:06:28Z:run",
+			"revisionId": "wif:llama-cpp-step-3-5-flash-int4:offload-check:2026-12-28T23:06:28Z",
+			"workloadId": "wif:gguf-offload-validation:v1",
+			"testedAt": "2026-12-28T23:10:15Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"driver": "7.1.9.31600000",
+					"client": "Python 3.14.4 urllib",
+					"docker": "29.10.2"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"vramBytesPerGpu": 206141652992
+				}
+			},
+			"status": "failed",
+			"reason": "Model loaded and health passed. Default logging did not report the layer offload count. Stopped before output validation.",
+			"metrics": [],
+			"evidence": {
+				"phase": "offload-validation",
+				"modelLoaded": true,
+				"health": "ok",
+				"acquisition": {
+					"repository": "stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S",
+					"shards": 12,
+					"weightBytes": 111499088960,
+					"verifiedSha256": 12
+				}
+			}
+		},
+		{
+			"id": "sweep:67a1267b61fbfc67ea85d8d2f562f50a6c26cfbeff69100b53e622fb7e647a28",
+			"revisionId": "wif:llama-cpp-step-3-5-flash-int4@2026-12-28T23:14:42.445Z",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-28T23:15:09Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"driver": "7.1.9.31600000",
+					"client": "Python 3.14.4 urllib",
+					"docker": "29.10.2"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"vramBytesPerGpu": 206141652992
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 102.63,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						102.36578517807664, 102.81091623271814,
+						102.63280865047368
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 167.99,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						167.7680386506269, 167.99179354904285,
+						170.18931281777517
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 161.49,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						161.4921301261368, 161.5742219457001, 158.77303532534364
+					]
+				}
+			],
+			"evidence": {
+				"acquisition": {
+					"repository": "stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S",
+					"shards": 12,
+					"weightBytes": 111499088960,
+					"verifiedSha256": 12
+				},
+				"engineInitialization": {
+					"build": "b13741-96585a55b",
+					"resolvedMaxModelLen": 131072,
+					"slots": 64,
+					"unifiedCache": true,
+					"offloadedLayers": 46,
+					"totalLayers": 46,
+					"tensors": 754,
+					"visibleDevices": "0"
+				},
+				"chat": [
+					{
+						"task": "19-plus-23",
+						"answer": "42",
+						"finishReason": "stop",
+						"completionTokens": 121
+					},
+					{
+						"task": "capital-of-France",
+						"answer": "Paris",
+						"finishReason": "stop",
+						"completionTokens": 85
+					}
+				],
+				"completion": {
+					"inputTokenIds": [1000, 29999],
+					"seed": 47,
+					"temperature": 0,
+					"ignoreEos": true
+				}
+			}
+		},
+		{
+			"id": "wif:llama-cpp-step-3-5-flash-int8:offload-check:2026-12-28T23:06:28Z:run",
+			"revisionId": "wif:llama-cpp-step-3-5-flash-int8:offload-check:2026-12-28T23:06:28Z",
+			"workloadId": "wif:gguf-offload-validation:v1",
+			"testedAt": "2026-12-28T23:10:15Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 2
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"driver": "7.1.9.31600000",
+					"client": "Python 3.14.4 urllib",
+					"docker": "29.10.2"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"vramBytesPerGpu": 206141652992
+				}
+			},
+			"status": "failed",
+			"reason": "Model loaded and health passed. Default logging did not report the layer offload count. Stopped before output validation.",
+			"metrics": [],
+			"evidence": {
+				"phase": "offload-validation",
+				"modelLoaded": true,
+				"health": "ok",
+				"acquisition": {
+					"repository": "stepfun-ai/Step-3.5-Flash-GGUF-Q8_0",
+					"shards": 22,
+					"weightBytes": 209417873376,
+					"verifiedSha256": 22
+				}
+			}
+		},
+		{
+			"id": "sweep:1d744355855799bdb3c199b4b1e0c519061591c0422760af4a9018e39f09e526",
+			"revisionId": "wif:llama-cpp-step-3-5-flash-int8@2026-12-28T23:14:42.445Z",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-28T23:19:44Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 2
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"driver": "7.1.9.31600000",
+					"client": "Python 3.14.4 urllib",
+					"docker": "29.10.2"
+				},
+				"hardware": {
+					"partition": "SPX",
+					"vramBytesPerGpu": 206141652992
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 89.56,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						89.47939660906016, 89.55552391479013, 89.57639982548132
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 175.91,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						178.45102642472625, 173.910599691713, 175.90780375023562
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 178.68,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						178.68044225504866, 178.72586355521247,
+						175.20001283174116
+					]
+				}
+			],
+			"evidence": {
+				"acquisition": {
+					"repository": "stepfun-ai/Step-3.5-Flash-GGUF-Q8_0",
+					"shards": 22,
+					"weightBytes": 209417873376,
+					"verifiedSha256": 22
+				},
+				"engineInitialization": {
+					"build": "b13741-96585a55b",
+					"resolvedMaxModelLen": 131072,
+					"slots": 64,
+					"unifiedCache": true,
+					"offloadedLayers": 46,
+					"totalLayers": 46,
+					"tensors": 754,
+					"visibleDevices": "0,1"
+				},
+				"chat": [
+					{
+						"task": "19-plus-23",
+						"answer": "42",
+						"finishReason": "stop",
+						"completionTokens": 94
+					},
+					{
+						"task": "capital-of-France",
+						"answer": "Paris",
+						"finishReason": "stop",
+						"completionTokens": 85
+					}
+				],
+				"completion": {
+					"inputTokenIds": [1000, 29999],
+					"seed": 47,
+					"temperature": 0,
+					"ignoreEos": true
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T09:37:09.599Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:sglang-glm-5-2-fp8@2026-12-28T09:37:09.599Z",
+			"recipeId": "wif:sglang-glm-5-2-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.2#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=single&pdMode=unified",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.2-FP8",
+				"revision": "f33c6dc501ee5a2c7e35155653b1b1abbc320951"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.13.post1.dev20260616+g78b6a4fabf"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.13.post1-rocm700-mi30x-20260616@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19 -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.2-FP8 \\\n  --revision f33c6dc501ee5a2c7e35155653b1b1abbc320951 \\\n  --tp 8 \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --chunked-prefill-size 32768 \\\n  --mem-fraction-static 0.85 \\\n  --max-running-requests 80 \\\n  --watchdog-timeout 1200 \\\n  --cuda-graph-max-bs 128 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen3-coder-480b-a35b-instruct@2026-12-28T09:37:09.599Z",
+			"recipeId": "wif:vllm-qwen3-coder-480b-a35b-instruct",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3-Coder-480B-A35B-Instruct?hardware=mi300x",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+				"revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3-Coder-480B-A35B-Instruct \\\n  --revision 9d90cf8fca1bf7b7acca42d3fc9ae694a2194069 \\\n  --tensor-parallel-size 8 \\\n  --attention-backend rocm_aiter_fa \\\n  --moe-backend aiter \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

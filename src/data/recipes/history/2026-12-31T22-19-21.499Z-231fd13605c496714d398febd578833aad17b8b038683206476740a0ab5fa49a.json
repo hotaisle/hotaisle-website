@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T22:19:21.499Z",
+	"workloads": [],
+	"revisions": [],
+	"retired": [],
+	"runs": [
+		{
+			"id": "river:abdb4085a7bda394dda2c6e859c7f5722612ac58b3de2cd14f0dbcadfdac2a0c",
+			"revisionId": "wif:pytorch-river-1-base@2026-12-31T22:15:42.678Z",
+			"workloadId": "river-bf16-paged-v1",
+			"testedAt": "2026-12-31T22:18:48.573Z",
+			"timeSource": "completion-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"hardware": {
+					"partition": "SPX",
+					"installedAccelerators": 8
+				}
+			},
+			"status": "passed",
+			"metrics": [],
+			"evidence": {
+				"probe": {
+					"validated": true,
+					"task": "completion",
+					"usage": {
+						"prompt_tokens": 2,
+						"completion_tokens": 1
+					},
+					"finish": "length"
+				},
+				"modelRevision": "ddbd2d063c14c2d8f905eba3088f02e3214776cc",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"imageId": "sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"offline": true,
+				"runnerSha256": "9a197b83cc0a10a3d2bc84404817b36a40924226c22eb35a310e550504cf2256",
+				"proofSha256": "54108ae96e450d258a0ef55be6bf98f8bf40292776ca1ca3d4d59022cf9322a5",
+				"pagerSha256": "a16cd90e70efc003cc52ba1be9f8f45843cdc6278f58552d00b6122f2d2680c3",
+				"rowsSha256": "145af9baacf693c263b2cd62934451da7f89159211e4aa6ff6533ba3b07727c6",
+				"logSha256": "dcbd51bdefa49d40da17958f67214258250e46784da67659fdd3f0baa84de7ce",
+				"checkpointIndexSha256": "5c42c971de54f68ee17b044913ec103795515010f3777489ca5889e15f7739f5",
+				"pagedTensors": 188,
+				"cachedRows": 5556,
+				"fullSnapshot": false
+			}
+		}
+	]
+}

@@ -1,0 +1,1231 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-27T23:19:34.227Z",
+	"workloads": [
+		{
+			"id": "inferencex:3a1f19840b3735bea2e9d638bce3c2f6f1751ca6e49beb48d4f0dfa29fddfa88",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"config": "dsr1-fp8-mi300x-sglang",
+				"override": "zip_override_concurrency",
+				"concurrency": 4,
+				"unit": "requests",
+				"dataset": "random",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=4\nout=$(mktemp -d \"$PWD/inferencex-dsr1-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\nmkdir -p \"$out/infx/bench_serving\"\nfor file in __init__ backend_request_func benchmark_outcome benchmark_serving benchmark_utils encoding_dsv4 encoding_dsv41; do\n  curl -fsSL \"https://raw.githubusercontent.com/SemiAnalysisAI/InferenceX/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/infx/bench_serving/$file.py\" -o \"$out/infx/bench_serving/$file.py\"\ndone\ndocker run --rm --network host --user \"$(id -u):$(id -g)\" -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -v \"$out:/results\" -w /results --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930 \\\n  -m infx.bench_serving.benchmark_serving --backend vllm --base-url http://127.0.0.1:30000 \\\n  --model deepseek-ai/DeepSeek-R1-0528 --tokenizer /models/hub/models--deepseek-ai--DeepSeek-R1-0528/snapshots/4236a6af538feda4548eca9ab308586007567f52 \\\n  --dataset-name random --random-input-len 8192 --random-output-len 1024 \\\n  --random-range-ratio 0.8 --request-rate inf --ignore-eos \\\n  --max-concurrency \"$CONC\" --num-prompts \"$((10 * CONC))\" --num-warmups \"$((2 * CONC))\" \\\n  --percentile-metrics ttft,tpot,itl,e2el --save-result --result-dir /results --result-filename result.json\n)",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 40,
+				"warmups": 8
+			}
+		},
+		{
+			"id": "inferencex:512cd4226d9659d12a8ae898c1a0c09072d77a522b4bb574583029e34cf153db",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"config": "dsr1-fp8-mi300x-sglang",
+				"override": "zip_override_concurrency",
+				"concurrency": 8,
+				"unit": "requests",
+				"dataset": "random",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=8\nout=$(mktemp -d \"$PWD/inferencex-dsr1-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\nmkdir -p \"$out/infx/bench_serving\"\nfor file in __init__ backend_request_func benchmark_outcome benchmark_serving benchmark_utils encoding_dsv4 encoding_dsv41; do\n  curl -fsSL \"https://raw.githubusercontent.com/SemiAnalysisAI/InferenceX/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/infx/bench_serving/$file.py\" -o \"$out/infx/bench_serving/$file.py\"\ndone\ndocker run --rm --network host --user \"$(id -u):$(id -g)\" -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -v \"$out:/results\" -w /results --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930 \\\n  -m infx.bench_serving.benchmark_serving --backend vllm --base-url http://127.0.0.1:30000 \\\n  --model deepseek-ai/DeepSeek-R1-0528 --tokenizer /models/hub/models--deepseek-ai--DeepSeek-R1-0528/snapshots/4236a6af538feda4548eca9ab308586007567f52 \\\n  --dataset-name random --random-input-len 8192 --random-output-len 1024 \\\n  --random-range-ratio 0.8 --request-rate inf --ignore-eos \\\n  --max-concurrency \"$CONC\" --num-prompts \"$((10 * CONC))\" --num-warmups \"$((2 * CONC))\" \\\n  --percentile-metrics ttft,tpot,itl,e2el --save-result --result-dir /results --result-filename result.json\n)",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 80,
+				"warmups": 16
+			}
+		},
+		{
+			"id": "inferencex:63f638bc706fb1c53effc4108adacf490528b92068ecacad9481fe88e9c914a9",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"config": "dsr1-fp8-mi300x-sglang",
+				"override": "zip_override_concurrency",
+				"concurrency": 16,
+				"unit": "requests",
+				"dataset": "random",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=16\nout=$(mktemp -d \"$PWD/inferencex-dsr1-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\nmkdir -p \"$out/infx/bench_serving\"\nfor file in __init__ backend_request_func benchmark_outcome benchmark_serving benchmark_utils encoding_dsv4 encoding_dsv41; do\n  curl -fsSL \"https://raw.githubusercontent.com/SemiAnalysisAI/InferenceX/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/infx/bench_serving/$file.py\" -o \"$out/infx/bench_serving/$file.py\"\ndone\ndocker run --rm --network host --user \"$(id -u):$(id -g)\" -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -v \"$out:/results\" -w /results --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930 \\\n  -m infx.bench_serving.benchmark_serving --backend vllm --base-url http://127.0.0.1:30000 \\\n  --model deepseek-ai/DeepSeek-R1-0528 --tokenizer /models/hub/models--deepseek-ai--DeepSeek-R1-0528/snapshots/4236a6af538feda4548eca9ab308586007567f52 \\\n  --dataset-name random --random-input-len 8192 --random-output-len 1024 \\\n  --random-range-ratio 0.8 --request-rate inf --ignore-eos \\\n  --max-concurrency \"$CONC\" --num-prompts \"$((10 * CONC))\" --num-warmups \"$((2 * CONC))\" \\\n  --percentile-metrics ttft,tpot,itl,e2el --save-result --result-dir /results --result-filename result.json\n)",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 160,
+				"warmups": 32
+			}
+		},
+		{
+			"id": "inferencex:947a54add23bf55fc340e6596be010cbb7014d822dcd85f545ced8973f8e2145",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"config": "dsr1-fp8-mi300x-sglang",
+				"override": "zip_override_concurrency",
+				"concurrency": 32,
+				"unit": "requests",
+				"dataset": "random",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=32\nout=$(mktemp -d \"$PWD/inferencex-dsr1-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\nmkdir -p \"$out/infx/bench_serving\"\nfor file in __init__ backend_request_func benchmark_outcome benchmark_serving benchmark_utils encoding_dsv4 encoding_dsv41; do\n  curl -fsSL \"https://raw.githubusercontent.com/SemiAnalysisAI/InferenceX/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/infx/bench_serving/$file.py\" -o \"$out/infx/bench_serving/$file.py\"\ndone\ndocker run --rm --network host --user \"$(id -u):$(id -g)\" -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -v \"$out:/results\" -w /results --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930 \\\n  -m infx.bench_serving.benchmark_serving --backend vllm --base-url http://127.0.0.1:30000 \\\n  --model deepseek-ai/DeepSeek-R1-0528 --tokenizer /models/hub/models--deepseek-ai--DeepSeek-R1-0528/snapshots/4236a6af538feda4548eca9ab308586007567f52 \\\n  --dataset-name random --random-input-len 8192 --random-output-len 1024 \\\n  --random-range-ratio 0.8 --request-rate inf --ignore-eos \\\n  --max-concurrency \"$CONC\" --num-prompts \"$((10 * CONC))\" --num-warmups \"$((2 * CONC))\" \\\n  --percentile-metrics ttft,tpot,itl,e2el --save-result --result-dir /results --result-filename result.json\n)",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 320,
+				"warmups": 64
+			}
+		},
+		{
+			"id": "inferencex:efe3a48d9ce308b3c22aae697fadc150d009810b8baf6a1cccd8519fdc81f092",
+			"task": "fixed-seq-len",
+			"parameters": {
+				"config": "dsr1-fp8-mi300x-sglang",
+				"override": "zip_override_concurrency",
+				"concurrency": 64,
+				"unit": "requests",
+				"dataset": "random",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=64\nout=$(mktemp -d \"$PWD/inferencex-dsr1-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\nmkdir -p \"$out/infx/bench_serving\"\nfor file in __init__ backend_request_func benchmark_outcome benchmark_serving benchmark_utils encoding_dsv4 encoding_dsv41; do\n  curl -fsSL \"https://raw.githubusercontent.com/SemiAnalysisAI/InferenceX/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/infx/bench_serving/$file.py\" -o \"$out/infx/bench_serving/$file.py\"\ndone\ndocker run --rm --network host --user \"$(id -u):$(id -g)\" -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -v \"$out:/results\" -w /results --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930 \\\n  -m infx.bench_serving.benchmark_serving --backend vllm --base-url http://127.0.0.1:30000 \\\n  --model deepseek-ai/DeepSeek-R1-0528 --tokenizer /models/hub/models--deepseek-ai--DeepSeek-R1-0528/snapshots/4236a6af538feda4548eca9ab308586007567f52 \\\n  --dataset-name random --random-input-len 8192 --random-output-len 1024 \\\n  --random-range-ratio 0.8 --request-rate inf --ignore-eos \\\n  --max-concurrency \"$CONC\" --num-prompts \"$((10 * CONC))\" --num-warmups \"$((2 * CONC))\" \\\n  --percentile-metrics ttft,tpot,itl,e2el --save-result --result-dir /results --result-filename result.json\n)",
+				"input": 8192,
+				"output": 1024,
+				"rangeRatio": 0.8,
+				"prompts": 640,
+				"warmups": 128
+			}
+		},
+		{
+			"id": "inferencex:f57f08ad4cf7ae8f86b4f86edf59956720bb14623d8807fdc43820069cc6267c",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c1",
+				"concurrency": 1,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=1\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:aac68977ec08fa9d5dca7eb5a4ff8d0b7aa45fd8cbc5641c0315f1191cb7aeb3",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c2",
+				"concurrency": 2,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=2\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:f62a77abbc427b5ba2125fd1ca76fa7a43fc3fc610c3449e2426a1682ea5c657",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c4",
+				"concurrency": 4,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=4\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:402cb004d2f3e7afcf521174c13d29f42bce5e014a2e8b1adeea3b62eb331f80",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c8",
+				"concurrency": 8,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=8\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:abbde9af3eae63f4a4147d92b2dc584a19d259fc88720544889a2e4681f43f1a",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c16",
+				"concurrency": 16,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=16\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:7b7719c2e3a44dfcc62d79f8d8eacc4ce34ff0ec627e67b3642b277cf79575ae",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c20",
+				"concurrency": 20,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=20\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:0d8b4ff113536c4d5553f37d9dda1953304079106f004b9db8c227f769fc50d5",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c24",
+				"concurrency": 24,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=24\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:988f55f66f3d7f70f8f609ee05be7d54125006ca8643c72938e4a2c1f7c75674",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c28",
+				"concurrency": 28,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=28\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:3b555b0f5d039e801310a8a54fefa2f7d46385af10c33fd196a34493fe79ef7d",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp8_c32",
+				"concurrency": 32,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=32\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:dd03585b785aff7cb1d5dc9a291c5f325587fe66a1b500bcd50110cc55f57412",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp4_c1",
+				"concurrency": 1,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=1\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:b7d19148979ff3e5b0f6e82eeb47fac3377967c6993dd7f9e714a78236fb3a5d",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp4_c2",
+				"concurrency": 2,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=2\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:8b5011f3b98cd87d78d20da875ab0f066b790a30d208c735b9cdb0b3db82ba43",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp4_c4",
+				"concurrency": 4,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=4\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:19d0eb42c371e60874527dea0585a4d90ac9354c1444467f48503f10ac891b3e",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp4_c8",
+				"concurrency": 8,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=8\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:46fa8365f70af59b6cfa0d69baf4e5c05f1606e913879aa3b0ace8163480e467",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp4_c16",
+				"concurrency": 16,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=16\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:d438d44a421cd9325a001096c6672d17f051b3a770cd9e521d530e3fb5376349",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "dsv41flash-fp4-mi300x-vllm-agentic-dspark",
+				"override": "override_tp4_c32",
+				"concurrency": 32,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=32\nout=$(mktemp -d \"$PWD/inferencex-dsv41flash-tp4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"deepseek-ai/DeepSeek-V4.1-Flash\", revision=\"314113f8a7dadb388215396ba5fbee2c610a04d6\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_REQUIRED_SERVER_METRIC_PREFIX=vllm: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:8000 --endpoint /v1/chat/completions \\\n  --model deepseek-ai/DeepSeek-V4.1-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:8000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:30b8acef28f1f30d3c95b87a55dedd41581039b170e0030141c79d8f785d4037",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c1",
+				"concurrency": 1,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=1\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c1-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:f82294f8d4f86d00d370cf3a93cfeabadd4174cdc6f5b3afacea88639c6cb8fb",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c2",
+				"concurrency": 2,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=2\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c2-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:1b19103327a791f310855955be727c8c4e56e7243953cd6d1f4d551417023199",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c4",
+				"concurrency": 4,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=4\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c4-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:dccf33dd41a96f6d50ae706abdcfa8a858f1ee097bd2c735d7b6d5df19845282",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c8",
+				"concurrency": 8,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=8\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c8-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:f92681961bcf4d8d36ec55bc8a28ddd68e5f3c0ca135391cc1e14dce83c48d96",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c12",
+				"concurrency": 12,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=12\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c12-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:057bbd5924567f67bc8e9785be7480288285662fedc8236d9bd32373243e0456",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c16",
+				"concurrency": 16,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=16\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c16-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:78914e2df8e17cdd4a9ac956e03f715f220974276b2df8f7baebf3acea9fc493",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c24_hicache",
+				"concurrency": 24,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=24\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c24-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:147b8a5a14f16ea2df5295d7d5862dd254b64b62280d94af52f65aa0bbaa21ed",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c32_hicache",
+				"concurrency": 32,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=32\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c32-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		},
+		{
+			"id": "inferencex:87ab98837c119f649ff20e37c2bbc0663ea631d3d83aa98627b83c68a430460e",
+			"task": "agentic-coding",
+			"parameters": {
+				"config": "glm5.3flash-fp8-mi300x-sglang-agentic-mtp",
+				"override": "override_tp4_ep4_c40_hicache",
+				"concurrency": 40,
+				"unit": "session trees",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"freshServer": true,
+				"clientCommand": "(\nset -eu\nCONC=40\nout=$(mktemp -d \"$PWD/inferencex-glm53flash-tp4-c40-c$CONC-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX\")\nprintf 'Results: %s\\n' \"$out\"\npython3 -m venv \"$out/venv\"\n\"$out/venv/bin/python\" -m pip install 'agentx-harness==1.0.15' 'pyarrow<27'\n\"$out/venv/bin/python\" -m pip freeze > \"$out/packages.txt\"\ntokenizer=$(\"$out/venv/bin/python\" -c 'from huggingface_hub import snapshot_download; print(snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\", allow_patterns=[\"*.json\", \"*.py\", \"*.jinja\", \"*.model\", \"*.tiktoken\"]))')\nAIPERF_HTTP_TCP_USER_TIMEOUT=900000 AIPERF_REQUIRED_SERVER_METRIC_PREFIX=sglang: \\\n  \"$out/venv/bin/agentx\" profile --url http://127.0.0.1:30000 --endpoint /v1/chat/completions \\\n  --model zai-org/GLM-5.3-Flash --tokenizer \"$tokenizer\" --tokenizer-trust-remote-code \\\n  --concurrency \"$CONC\" --random-seed 42 \\\n  --public-dataset semianalysis_cc_traces_weka_062126 \\\n  --server-metrics http://127.0.0.1:30000/metrics --output-artifact-dir \"$out/aiperf_artifacts\"\n)",
+				"durationSeconds": 3600,
+				"warmupPerLane": 10,
+				"seed": 42
+			}
+		}
+	],
+	"revisions": [
+		{
+			"id": "wif:inferencex-dsv41flash-tp8:synthetic:ff21019244b302e50743f8ad22e9cfe376beafcf78a03d56ff4774e98b725fe8",
+			"recipeId": "wif:inferencex-dsv41flash-tp8",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp8",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"synthetic\",\"enable_adaptive_verification\":false,\"synthetic_acceptance_length\":3.51}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 8 \\\n  --engram-config '{\"cpu_offload\":false}' \\\n  --monokernel \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.51
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsv41flash-tp4:synthetic:e16ed4f3f9b9f284d47c4195414ca8d143875a61dbc6a1335219a7f308473656",
+			"recipeId": "wif:inferencex-dsv41flash-tp4",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp4",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"synthetic\",\"enable_adaptive_verification\":false,\"synthetic_acceptance_length\":3.51}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 4 \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.51
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c1:synthetic:05458b465b25f8c393cf1b4a61f52e00c3ec81d1bdd1de7c93809c4674f4ca08",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c1",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c1",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 2 \\\n  --cuda-graph-max-bs-decode 2 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c2:synthetic:994d53806b0dd4c6623480614bc4092317d238ea8b42dd771bd7f5a4d835cf8b",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c2",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c2",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 4 \\\n  --cuda-graph-max-bs-decode 4 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c4:synthetic:251884aefa3308b4abced1b98f4d6f4fb91a7f300aa7973f5b7920594f1043f9",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c4",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c4",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 8 \\\n  --cuda-graph-max-bs-decode 8 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c8:synthetic:2da48fa6593bc4e2997c5a9830710d1ef4bfa1581382243a238b7c656f7b52c8",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c8",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c8",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 16 \\\n  --cuda-graph-max-bs-decode 16 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c12:synthetic:32e82871e511a11e37dd7de0c5ac402e958c5baefcd8ed200c4c6767de6c6d39",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c12",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c12",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 24 \\\n  --cuda-graph-max-bs-decode 24 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c16:synthetic:af2ea40d7e5280e2703a880efd1641d258a96afc2e5eb4d8c5e8bf63f9393b7d",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c16",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c16",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 32 \\\n  --cuda-graph-max-bs-decode 32 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c24:synthetic:125408f9ee167260906f9450808d9011d1d4d03215b643271216e1a8d5f38ce9",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c24",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c24",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 48 \\\n  --cuda-graph-max-bs-decode 48 \\\n  --enable-hierarchical-cache \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c32:synthetic:e89428ef4848d2a955b3d64c065093a2afa21207d2d9e51c52b67e25bbd3e124",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c32",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c32",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 64 \\\n  --cuda-graph-max-bs-decode 64 \\\n  --enable-hierarchical-cache \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c40:synthetic:917da4a055936431a6282bcabbc9c77cb0a479ca8a214b49cb6d7c305e445f21",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c40",
+			"kind": "experiment",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c40",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  -e SGLANG_SIMULATE_ACC_LEN=3.6 \\\n  -e SGLANG_SIMULATE_ACC_METHOD=match-expected \\\n  -e SGLANG_SIMULATE_ACC_TOKEN_MODE=real-draft-token \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 80 \\\n  --cuda-graph-max-bs-decode 80 \\\n  --enable-hierarchical-cache \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null,
+					"syntheticAcceptanceLength": 3.6
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsr1-tp8@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-dsr1-tp8",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsr1/sglang/mi300x-fp8/8k1k.yaml?recipe=inferencex-dsr1-tp8",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+				"revision": "4236a6af538feda4548eca9ab308586007567f52",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_AITER_MLA_PERSIST=1 \\\n  --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930 -m sglang.launch_server --model-path deepseek-ai/DeepSeek-R1-0528 \\\n  --revision 4236a6af538feda4548eca9ab308586007567f52 \\\n  --served-model-name deepseek-ai/DeepSeek-R1-0528 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 8 \\\n  --mem-fraction-static 0.8 \\\n  --cuda-graph-max-bs-decode 128 \\\n  --chunked-prefill-size 131072 \\\n  --num-continuous-decode-steps 4 \\\n  --max-prefill-tokens 131072 \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --attention-backend aiter \\\n  --disable-radix-cache \\\n  --data-parallel-size 1 \\\n  --expert-parallel-size 1 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": true,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsv41flash-tp8@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-dsv41flash-tp8",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp8",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":false}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 8 \\\n  --engram-config '{\"cpu_offload\":false}' \\\n  --monokernel \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": true,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-dsv41flash-tp4@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-dsv41flash-tp4",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/mi300x-fp4-mtp/agentic.yaml?recipe=inferencex-dsv41flash-tp4",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+				"precision": "FP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "f07ca0633",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e AITER_TRITON_LOG_LEVEL=ERROR \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e OMP_NUM_THREADS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e PYTHONUNBUFFERED=1 \\\n  -e FLYDSL_RUNTIME_CACHE_DIR=/root/.cache/flydsl \\\n  --entrypoint vllm vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a serve deepseek-ai/DeepSeek-V4.1-Flash \\\n  --revision 314113f8a7dadb388215396ba5fbee2c610a04d6 \\\n  --served-model-name deepseek-ai/DeepSeek-V4.1-Flash \\\n  --language-model-only \\\n  --tokenizer-mode deepseek_v41 \\\n  --tool-call-parser deepseek_v41 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v41 \\\n  --moe-backend aiter \\\n  --gpu-memory-utilization 0.9 \\\n  --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":false}' \\\n  --max-model-len 1048576 \\\n  --max-num-seqs 128 \\\n  --max-cudagraph-capture-size 1024 \\\n  --max-num-batched-tokens 8192 \\\n  --compilation-config '{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}' \\\n  --disable-uvicorn-access-log \\\n  --tensor-parallel-size 4 \\\n  --engram-config '{\"cpu_offload\":true}' \\\n  --host 0.0.0.0 \\\n  --port 8000"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c1@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c1",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c1",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 2 \\\n  --cuda-graph-max-bs-decode 2 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c2@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c2",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c2",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 4 \\\n  --cuda-graph-max-bs-decode 4 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c4@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c4",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c4",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 8 \\\n  --cuda-graph-max-bs-decode 8 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c8@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c8",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c8",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 16 \\\n  --cuda-graph-max-bs-decode 16 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c12@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c12",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c12",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 24 \\\n  --cuda-graph-max-bs-decode 24 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c16@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c16",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c16",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 32 \\\n  --cuda-graph-max-bs-decode 32 \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c24@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c24",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c24",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 48 \\\n  --cuda-graph-max-bs-decode 48 \\\n  --enable-hierarchical-cache \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c32@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c32",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c32",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 64 \\\n  --cuda-graph-max-bs-decode 64 \\\n  --enable-hierarchical-cache \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:inferencex-glm53flash-tp4-c40@2026-12-27T23:19:34.227Z",
+			"recipeId": "wif:inferencex-glm53flash-tp4-c40",
+			"kind": "catalog",
+			"source": "https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/glm5.3flash/sglang/mi300x-fp8/agentx/agg-variants.yaml?recipe=inferencex-glm53flash-tp4-c40",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --ipc host --ulimit memlock=-1:-1 -p 127.0.0.1:30000:30000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e ROCR_VISIBLE_DEVICES=0,1,2,3 \\\n  -e PYTHONNOUSERSITE=1 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_GLM_NEXTN_MOE_PTPC=0 \\\n  -e SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE=0 \\\n  --entrypoint python3 lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44 \\\n  -c 'import os, sys\nfrom huggingface_hub import snapshot_download\npath = snapshot_download(\"zai-org/GLM-5.3-Flash\", revision=\"46a050bec13002ad29ee795c16e61cf4fa3c4a9c\")\nos.environ.update({\"HF_HUB_OFFLINE\":\"1\", \"TRANSFORMERS_OFFLINE\":\"1\"})\nargs = sys.argv[1:]\nargs[args.index(\"--model-path\") + 1] = path\nos.execvp(args[0], args)' \\\n  python3 -m sglang.launch_server --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --served-model-name zai-org/GLM-5.3-Flash \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --expert-parallel-size 4 \\\n  --quantization fp8 \\\n  --context-length 1048576 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.82 \\\n  --chunked-prefill-size 8192 \\\n  --max-prefill-tokens 8192 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --mamba-full-memory-ratio 0.9 \\\n  --mamba-radix-cache-strategy extra_buffer \\\n  --hybrid-cache-checkpoints-level 3 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --enable-metrics \\\n  --max-running-requests 80 \\\n  --cuda-graph-max-bs-decode 80 \\\n  --enable-hierarchical-cache \\\n  --host 0.0.0.0 \\\n  --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

@@ -1,0 +1,1889 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T00:53:47.635Z",
+	"workloads": [
+		{
+			"id": "wif:checkpoint-prefetch:v1",
+			"task": "Checkpoint acquisition",
+			"parameters": {
+				"phase": "checkpoint-prefetch",
+				"launch": false
+			}
+		},
+		{
+			"id": "wif:single-node-policy:v1",
+			"task": "Single-node eligibility",
+			"parameters": {
+				"phase": "single-node-policy",
+				"launch": false
+			}
+		},
+		{
+			"id": "wif:auxiliary-prefetch:v1",
+			"task": "Required auxiliary checkpoint acquisition",
+			"parameters": {
+				"phase": "auxiliary-prefetch",
+				"launch": false
+			}
+		}
+	],
+	"revisions": [
+		{
+			"id": "historical:8e04487e1972992c051054a76d701e689daa67b9ed02bb1bc35c8bfaee3bd3c6",
+			"recipeId": "wif:vllm-nvidia-cosmos3-nano-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/nvidia/Cosmos3-Nano?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "nvidia/Cosmos3-Nano",
+				"revision": "2cb71cf6eccc2a8146b1fe1de958835cdb6266d1"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:a67d6534c7d8cb055b0f70c87a3ae6fdc42ba3dd0593eadf0dcaf56a5e8b116e",
+			"recipeId": "wif:vllm-nvidia-cosmos3-super-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/nvidia/Cosmos3-Super?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "nvidia/Cosmos3-Super",
+				"revision": "db27758060060da6dce1ef468d6ff0f5275bb27d"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:a315a5f1153e8308c2f6d52a4488a4da8a05d62d68761c9e4ffa4e09f46fafad",
+			"recipeId": "wif:vllm-nvidia-cosmos3-super-image2video-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/nvidia/Cosmos3-Super-Image2Video?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "nvidia/Cosmos3-Super-Image2Video",
+				"revision": "aff3063f6864d1f426aa8b650d2448d1c2e2cf54"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:5fec71354653b682cd0778245f28cb8ba54934e959513471b737d511f8aa7859",
+			"recipeId": "wif:vllm-nvidia-cosmos3-super-text2image-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/nvidia/Cosmos3-Super-Text2Image?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "nvidia/Cosmos3-Super-Text2Image",
+				"revision": "67f2635037e7846ff167f16f972cc7198d31fa67"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:69d7b33b5268e22ec23d9d2b9e12a178d5a1e06a819cdda960e28fb9fa15ea5e",
+			"recipeId": "wif:vllm-zai-org-glm-5-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "zai-org/GLM-5",
+				"revision": "c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:latest"
+			}
+		},
+		{
+			"id": "historical:28d8604a29eb049ec8eaa8544053bd9600403392514aeff77b9c99ebc58aea69",
+			"recipeId": "wif:vllm-zai-org-glm-5.1-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.1?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.1",
+				"revision": "26e1bd6e011feb778d25ae34b09b07074139d92d"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:latest"
+			}
+		},
+		{
+			"id": "historical:c5edb8060aecfaf3b7720adb5b81faafd322484b29103f474f8a6eff48338c1e",
+			"recipeId": "wif:vllm-zai-org-glm-5.2-bf16",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.2?hardware=mi300x&variant=bf16",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.2",
+				"revision": "cf457fa734ab149ffef225f80893eb38c6ff5cdc"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:nightly"
+			}
+		},
+		{
+			"id": "historical:9cee0a8e3cd0c4d8154efe761e6098745af46a4df760b87b82404e21e2828b1a",
+			"recipeId": "wif:vllm-zai-org-glm-5.3-bf16",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.3?hardware=mi300x&variant=bf16",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-BF16",
+				"revision": "abf42e6c0e53bc29a875511301e7b7fcd220315b"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:v0.29.0"
+			}
+		},
+		{
+			"id": "historical:75239cacdc4ee2a90de31972c25d5b4b4bb898c75af1fe15bf5db07f776218fb",
+			"recipeId": "wif:vllm-tencent-hy4-preview-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/tencent/Hy4-preview?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "tencent/Hy4-preview",
+				"revision": "705d81ee51566a186d645b74c974d642ef2828fe"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:nightly"
+			}
+		},
+		{
+			"id": "historical:68efe183d7f0fe2406ced0318b5807f1d58e5aea6d51e108de5ee4ead29b629a",
+			"recipeId": "wif:vllm-moonshotai-kimi-k3-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/moonshotai/Kimi-K3?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "moonshotai/Kimi-K3",
+				"revision": "0352df43ab9ad7b90c37b473adbcdda2d4a7a66b"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:latest"
+			}
+		},
+		{
+			"id": "historical:3d44af14f2e0135cf2b948e41c23b6e8e02aaf9d14bb08ac8c35802ab2ff3521",
+			"recipeId": "wif:vllm-moonshotai-kimi-k3-fp8",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/moonshotai/Kimi-K3?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "RedHatAI/Kimi-K3-FP8-BLOCK",
+				"revision": "7381d588c1a580478ccf4eb04535c447a533fd0f"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:latest"
+			}
+		},
+		{
+			"id": "historical:bf318f092158ecea9b9237f0bce42d1299df48aa32c03efacaeaedc944996868",
+			"recipeId": "wif:vllm-meta-llama-llama-3.1-8b-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/meta-llama/Llama-3.1-8B?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "meta-llama/Llama-3.1-8B",
+				"revision": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:f932dfb21a015c63b87a406390c94049b1fcb1ec9064bd7d219bfea1a74fc3c8",
+			"recipeId": "wif:vllm-meta-llama-llama-3.1-8b-instruct-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/meta-llama/Llama-3.1-8B-Instruct?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "meta-llama/Llama-3.1-8B-Instruct",
+				"revision": "0e9e39f249a16976918f6564b8830bc894c89659"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:73e8384932487b228fd7f1f374fa493a8a75dd710d78fd42e99f33363eeac755",
+			"recipeId": "wif:vllm-meta-llama-llama-3.3-70b-instruct-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/meta-llama/Llama-3.3-70B-Instruct?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "meta-llama/Llama-3.3-70B-Instruct",
+				"revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:7ebc82b5a3b6b8f51f92625de7b25c3eafb505231e175d017b7e6272f689dd5e",
+			"recipeId": "wif:vllm-meta-llama-llama-4-scout-17b-16e-instruct-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/meta-llama/Llama-4-Scout-17B-16E-Instruct?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+				"revision": "92f3b1597a195b523d8d9e5700e57e4fbb8f20d3"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:ca081df4539cfc7b19602257f9d3e23791001ea3db640cbceba673fb36b99d00",
+			"recipeId": "wif:vllm-lightricks-ltx-2.5-diffusers-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Lightricks/LTX-2.5-Diffusers?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "Lightricks/LTX-2.5-Diffusers",
+				"revision": "6c8059af7e66620e0c6bab3237cd591e2fdf61b7"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:f640db56af34597c00cf26ad12dc447014533baee9b0eb8294d40dc824df086f",
+			"recipeId": "wif:vllm-mindlab-research-macaron-v1-coding-venti-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/mindlab-research/Macaron-V1-Coding-Venti?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "mindlab-research/Macaron-V1-Coding-Venti",
+				"revision": "0952e51887402c7c0fddd05d478651114db7b5e2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:nightly"
+			}
+		},
+		{
+			"id": "historical:5cb3771e8db1e9f04241726ed1171b95741af8accc130d50fa69c758a1a86116",
+			"recipeId": "wif:vllm-meta-models-muse-spark-open-816b-a42b-bf16",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/meta-models/Muse-Spark-Open-816B-A42B?hardware=mi300x&variant=bf16",
+			"model": {
+				"checkpoint": "meta-models/Muse-Spark-Open-816B-A42B",
+				"revision": "a604fa753b672b5dca3304d8648cf756120e29db"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:muse-spark-open"
+			}
+		},
+		{
+			"id": "historical:f9b48273d6b3c75bc8c52141cc92591b9dab37cc43b15945bb6660c28adfeb19",
+			"recipeId": "wif:vllm-bharatgenai-param2-17b-a2.4b-thinking-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/bharatgenai/Param2-17B-A2.4B-Thinking?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "bharatgenai/Param2-17B-A2.4B-Thinking",
+				"revision": "a49618234cc317129db8c77778973d3b2bb0d6d1"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:075fca9027bd47451c3d3f467bbc0862fe08c332f31dc05fbb9b851f3b8ccb4b",
+			"recipeId": "wif:vllm-pfnet-plamo-3-nict-31b-base-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/pfnet/plamo-3-nict-31b-base?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "pfnet/plamo-3-nict-31b-base",
+				"revision": "9c1fa626f431e9700f6b78f668b32480eb03c7e5"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:2af2a0200862fe6f0354c9b65620031ef731c3ecf152aa8119275d885bc65fc9",
+			"recipeId": "wif:vllm-qwen-qwen3.8-2.4t-a95b-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.8-2.4T-A95B?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.8-2.4T-A95B",
+				"revision": "4f885e51d6bbfee5866446d56d3f96f336c39723"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:qwen38"
+			}
+		},
+		{
+			"id": "historical:40cb57a36b4cfa0ca61630b9a09035eaf9aac4ab8bd062935ae4bf84b73f41ed",
+			"recipeId": "wif:vllm-qwen-qwen3.8-2.4t-a95b-fp8",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.8-2.4T-A95B?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.8-2.4T-A95B-FP8",
+				"revision": "20eb193648df645e73f4572dbf53df50cb4d9fdd"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:qwen38"
+			}
+		},
+		{
+			"id": "historical:d6b51bdc7c6889b93f88d4fa536e5cfbe41121bab3176a21b33c8873aed1f349",
+			"recipeId": "wif:vllm-qwen-qwen3.8-2.4t-a95b-mxfp4",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.8-2.4T-A95B?hardware=mi300x&variant=mxfp4",
+			"model": {
+				"checkpoint": "Inferact/Qwen3.8-2.4T-A95B-MXFP4",
+				"revision": "98b8fd6c5dec37c28ff28e7a0f577677ccbdc49f"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:qwen38"
+			}
+		},
+		{
+			"id": "historical:1dcc7d585a26473c71330707085ad876111b5486ce260805e7ab7e776ad20237",
+			"recipeId": "wif:vllm-stabilityai-stable-audio-open-1.0-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/stabilityai/stable-audio-open-1.0?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "stabilityai/stable-audio-open-1.0",
+				"revision": "f21265c1e2710b3bd2386596943f0007f55f802e"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:b2427cc31391b081ead5479307d0bc7cd7e6199ddcefe4c14aa8b5477630f5a6"
+			}
+		},
+		{
+			"id": "historical:4fb48ef5f9c499b02bec70dbe8c6c0e7171c286929c59cb41dd8dfead018d457",
+			"recipeId": "wif:vllm-stabilityai-stable-diffusion-3.5-medium-large",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/stabilityai/stable-diffusion-3.5-medium?hardware=mi300x&variant=large",
+			"model": {
+				"checkpoint": "stabilityai/stable-diffusion-3.5-large",
+				"revision": "371acb7e6e7999a3f8b9e17e4582105f3633a0ef"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:fbf10adc43409036eb8eccf7407d55d2709191913f39c156773cf996f2cf30b3",
+			"recipeId": "wif:vllm-stabilityai-stable-diffusion-3.5-medium-large_turbo",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/stabilityai/stable-diffusion-3.5-medium?hardware=mi300x&variant=large_turbo",
+			"model": {
+				"checkpoint": "stabilityai/stable-diffusion-3.5-large-turbo",
+				"revision": "39b71c684a88081ee22af747246118dc9bbaff8a"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:59f623a8723986197284bedcb3f0ea16424d560eec09e7311089adb4456021d4",
+			"recipeId": "wif:vllm-stabilityai-stable-diffusion-3.5-medium-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/stabilityai/stable-diffusion-3.5-medium?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "stabilityai/stable-diffusion-3.5-medium",
+				"revision": "176701ef482b98425535f17ec987630f110c313c"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd"
+			}
+		},
+		{
+			"id": "historical:9df2296b6e1c2960a0b84bc27a12a3a8c55b556b024b83d618c07eefceeaf1d2",
+			"recipeId": "wif:vllm-stepfun-ai-step-3.5-flash-int4",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/stepfun-ai/Step-3.5-Flash?hardware=mi300x&variant=int4",
+			"model": {
+				"checkpoint": "stepfun-ai/Step-3.5-Flash-INT4",
+				"revision": "6930492fee9ffd6f13c2e665a94244c60d2d7d83",
+				"format": "GGUF",
+				"precision": "Q4_K_S"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:0091184069d141bab54bfc6f8fd0d8ab8825442580c0c36d452210b121df109b",
+			"recipeId": "wif:vllm-stepfun-ai-step-3.5-flash-int8",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/stepfun-ai/Step-3.5-Flash?hardware=mi300x&variant=int8",
+			"model": {
+				"checkpoint": "stepfun-ai/Step-3.5-Flash-INT8",
+				"revision": "cd1b6ac3724fd6ec8b7e47091ae38c9ecb21144d",
+				"format": "GGUF",
+				"precision": "Q8_0"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:950741fc8bef8abacd4c9b0cc969cf75de7306ebca653cc75506da446c94f214",
+			"recipeId": "wif:vllm-google-translategemma-27b-it-small_4b",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Google/translategemma-27b-it?hardware=mi300x&variant=small_4b",
+			"model": {
+				"checkpoint": "google/translategemma-4b-it",
+				"revision": "10042cb0e6e7fdce748996a71dc3dc432a4e0c89"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		},
+		{
+			"id": "historical:0186577c1bd44fba9f17418d07e6387668021eb69091238bc6ac1ed9af379876",
+			"recipeId": "wif:vllm-google-translategemma-27b-it-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/Google/translategemma-27b-it?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "google/translategemma-27b-it",
+				"revision": "7d10f0b72f89a2d0f268cea30727d8b77c0d25c2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "disposition:f8d17cc2feaaddcdde3270feb254ace1cfa7020aa16663316d0e0ba7dd2a9415",
+			"revisionId": "wif:sglang-llama-3-3-70b-instruct@2026-12-27T22:41:48.022Z",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:24:12Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "pinned.json",
+					"sha256": "e84802da3b0f77f786ddbb23bf3c3604c34a6ad36c0e8b85d30be90590de40c6"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "c6e2b01944d8a2120c7c76f58ba135a114b675e9936c51176798e57812062207",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"caches/sglang-llama-3-3-70b-instruct.json": "428d9fe6edfb20e0bd4cef4341947db3076fc1ec88e06ae4709f789f04e78372",
+					"manifests/meta-llama--Llama-3.3-70B-Instruct-6f6073b423013f6a7d4d9f39144961bfbfbc386b.json": "7d384486df3acf33d3b499060ee709fa900e43c7dfb3dc990e93b4f9612f36fe"
+				},
+				"imageSource": "frozen Docker command",
+				"plannedImage": "lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 15,
+					"sha256": "fd881f3adbcc898f26b71931e631a7818e7c626d89b76c662bf5007659305d30",
+					"utc": "2026-12-27T19:24:12Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:666d13bb7df935ee5ca548a9d0477122cd06869fb7ade3631a1f42d19e941af8",
+			"revisionId": "wif:sglang-qwen3-8-2-4t-a95b-fp8@2026-12-27T22:41:48.022Z",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "pinned.json",
+					"sha256": "e84802da3b0f77f786ddbb23bf3c3604c34a6ad36c0e8b85d30be90590de40c6"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "73dbd07febddf6054792280277c9e719dfcbbb9aba43eda417bc04b220261da5",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "frozen Docker command",
+				"plannedImage": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:06c44324aaf5745056367a71f62cec6195e9862f5fe7b578a4d5f663f6fd0c7f",
+			"revisionId": "historical:8e04487e1972992c051054a76d701e689daa67b9ed02bb1bc35c8bfaee3bd3c6",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-27T19:34:55Z",
+			"timeSource": "supplement.log: AUX FAILED (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Required auxiliary nvidia/Cosmos-1.0-Guardrail prefetch failed: Hugging Face returned HTTP 401 for blocklist/custom/branding. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"launched": false,
+				"reportedStatus": "blocked-aux",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "2b6163a56d04b35009058fb11c8d5a17238c82d40f27d1483a8d1bfeb732823e",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "a839da483707554fef872c65c085c3ff4c0075a7188bf8b74ef87620b5c8ee91",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-nvidia-cosmos3-nano-default.json": "7be889309dc15864ce91a1c166dfa07701b71306c860f0981e8da66aff3e3835",
+					"manifests/nvidia--Cosmos3-Nano-2cb71cf6eccc2a8146b1fe1de958835cdb6266d1.json": "e2517a76e0d9339982a92b33479487340f52523961dca0c8e48fd2858607de89",
+					"aux/nvidia--Cosmos-1.0-Guardrail.json": "3ef2d383a16aa5f400e999cebfc5650dd1244f1240eef2b9e698b1025d41ea93",
+					"aux/Qwen--Qwen3Guard-Gen-0.6B.json": "9649b050ee38a409313c982e93424b0e4f93f6cbeb021081a1e0ff7789ddb874",
+					"manifests/nvidia--Cosmos-1.0-Guardrail-main.json": "b0c69dfa156663e25eb562f19203d4583c84fa76f557220ad7d36755afd85071"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362",
+					"start": {
+						"file": "supplement.log",
+						"line": 20,
+						"sha256": "d3160a22e7e314d957c2e79e0a8b1f6c084c87856ddbdca53bed9f81fb185b7f",
+						"utc": "2026-12-27T19:34:55Z"
+					}
+				},
+				"rejectedFile": "blocklist/custom/branding",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "supplement.log",
+					"line": 21,
+					"sha256": "2c081370eca79d729e05a2673f0094d3cadaec3154a72edb91a9d2418b62e309",
+					"utc": "2026-12-27T19:34:55Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:d946f3e4ed049991e706d26aefd27c2d5db8fa2b4a66a7d4d7c7c113b32aa0af",
+			"revisionId": "historical:a67d6534c7d8cb055b0f70c87a3ae6fdc42ba3dd0593eadf0dcaf56a5e8b116e",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-27T19:34:55Z",
+			"timeSource": "supplement.log: AUX FAILED (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Required auxiliary nvidia/Cosmos-1.0-Guardrail prefetch failed: Hugging Face returned HTTP 401 for blocklist/custom/branding. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"launched": false,
+				"reportedStatus": "blocked-aux",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "2b6163a56d04b35009058fb11c8d5a17238c82d40f27d1483a8d1bfeb732823e",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "e5c523dc09d57065f45423e15fb9a711c04b744072258e931c3f417598e467a2",
+				"plannedAccelerators": 8,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-nvidia-cosmos3-super-default.json": "a4ae375a6d0ebfa6633527f796703d7a42f051c82be8d91d0779bd3e8247617f",
+					"manifests/nvidia--Cosmos3-Super-db27758060060da6dce1ef468d6ff0f5275bb27d.json": "41cc266500597816768cdca51cf640167dbac81c166f2b3bbbb040c8a2fb80a7",
+					"aux/nvidia--Cosmos-1.0-Guardrail.json": "3ef2d383a16aa5f400e999cebfc5650dd1244f1240eef2b9e698b1025d41ea93",
+					"aux/Qwen--Qwen3Guard-Gen-0.6B.json": "9649b050ee38a409313c982e93424b0e4f93f6cbeb021081a1e0ff7789ddb874",
+					"manifests/nvidia--Cosmos-1.0-Guardrail-main.json": "b0c69dfa156663e25eb562f19203d4583c84fa76f557220ad7d36755afd85071"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362",
+					"start": {
+						"file": "supplement.log",
+						"line": 20,
+						"sha256": "d3160a22e7e314d957c2e79e0a8b1f6c084c87856ddbdca53bed9f81fb185b7f",
+						"utc": "2026-12-27T19:34:55Z"
+					}
+				},
+				"rejectedFile": "blocklist/custom/branding",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "supplement.log",
+					"line": 21,
+					"sha256": "2c081370eca79d729e05a2673f0094d3cadaec3154a72edb91a9d2418b62e309",
+					"utc": "2026-12-27T19:34:55Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:cc1a828c55b51e2a7faba376c2b842cf3340be2511fd6c2f65e642965330e3be",
+			"revisionId": "historical:a315a5f1153e8308c2f6d52a4488a4da8a05d62d68761c9e4ffa4e09f46fafad",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-27T19:34:55Z",
+			"timeSource": "supplement.log: AUX FAILED (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Required auxiliary nvidia/Cosmos-1.0-Guardrail prefetch failed: Hugging Face returned HTTP 401 for blocklist/custom/branding. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"launched": false,
+				"reportedStatus": "blocked-aux",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "2b6163a56d04b35009058fb11c8d5a17238c82d40f27d1483a8d1bfeb732823e",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "882cb5c1fa561f529a160469c04f2173b83359275e54edb49d4d8b26dbf015ab",
+				"plannedAccelerators": 8,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-nvidia-cosmos3-super-image2video-default.json": "8ad19951fc72cae6547655bec65078c90cf4c431e50b034cd0f13c2ba6bb09c3",
+					"manifests/nvidia--Cosmos3-Super-Image2Video-aff3063f6864d1f426aa8b650d2448d1c2e2cf54.json": "758b2e2fe28990f9a04e39d5ca1e0bcda712acd8c957575c647fe96608e8f349",
+					"aux/nvidia--Cosmos-1.0-Guardrail.json": "3ef2d383a16aa5f400e999cebfc5650dd1244f1240eef2b9e698b1025d41ea93",
+					"aux/Qwen--Qwen3Guard-Gen-0.6B.json": "9649b050ee38a409313c982e93424b0e4f93f6cbeb021081a1e0ff7789ddb874",
+					"manifests/nvidia--Cosmos-1.0-Guardrail-main.json": "b0c69dfa156663e25eb562f19203d4583c84fa76f557220ad7d36755afd85071"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362",
+					"start": {
+						"file": "supplement.log",
+						"line": 20,
+						"sha256": "d3160a22e7e314d957c2e79e0a8b1f6c084c87856ddbdca53bed9f81fb185b7f",
+						"utc": "2026-12-27T19:34:55Z"
+					}
+				},
+				"rejectedFile": "blocklist/custom/branding",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "supplement.log",
+					"line": 21,
+					"sha256": "2c081370eca79d729e05a2673f0094d3cadaec3154a72edb91a9d2418b62e309",
+					"utc": "2026-12-27T19:34:55Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:c4e552af53398e72b1dc9f8e1da2ca3f0930fa5f75d02b0b72cd65c38b2e5a66",
+			"revisionId": "historical:5fec71354653b682cd0778245f28cb8ba54934e959513471b737d511f8aa7859",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-27T19:34:55Z",
+			"timeSource": "supplement.log: AUX FAILED (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Required auxiliary nvidia/Cosmos-1.0-Guardrail prefetch failed: Hugging Face returned HTTP 401 for blocklist/custom/branding. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"launched": false,
+				"reportedStatus": "blocked-aux",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "2b6163a56d04b35009058fb11c8d5a17238c82d40f27d1483a8d1bfeb732823e",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "52fde91f5891f597290d4ccffb3110d0e354dcf04c4750c971f7bfab52dd5d54",
+				"plannedAccelerators": 8,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-nvidia-cosmos3-super-text2image-default.json": "9d0fd274716241167ad1b5b296a5f7b78f8daea704a2cfc93eee194a344239f8",
+					"manifests/nvidia--Cosmos3-Super-Text2Image-67f2635037e7846ff167f16f972cc7198d31fa67.json": "3d7eb4daba4ce6d83a63dcab9913281514cb1079e2b6c54cad1b1ca7282b0528",
+					"aux/nvidia--Cosmos-1.0-Guardrail.json": "3ef2d383a16aa5f400e999cebfc5650dd1244f1240eef2b9e698b1025d41ea93",
+					"aux/Qwen--Qwen3Guard-Gen-0.6B.json": "9649b050ee38a409313c982e93424b0e4f93f6cbeb021081a1e0ff7789ddb874",
+					"manifests/nvidia--Cosmos-1.0-Guardrail-main.json": "b0c69dfa156663e25eb562f19203d4583c84fa76f557220ad7d36755afd85071"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362",
+					"start": {
+						"file": "supplement.log",
+						"line": 20,
+						"sha256": "d3160a22e7e314d957c2e79e0a8b1f6c084c87856ddbdca53bed9f81fb185b7f",
+						"utc": "2026-12-27T19:34:55Z"
+					}
+				},
+				"rejectedFile": "blocklist/custom/branding",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "supplement.log",
+					"line": 21,
+					"sha256": "2c081370eca79d729e05a2673f0094d3cadaec3154a72edb91a9d2418b62e309",
+					"utc": "2026-12-27T19:34:55Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:0993c70f374801e2d1dd966ff1ef513994bbed672750a42c135fd460c3b68a92",
+			"revisionId": "historical:69d7b33b5268e22ec23d9d2b9e12a178d5a1e06a819cdda960e28fb9fa15ea5e",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "e6c15bcb3e7f5519e323de2c206ce81086cab43d5e84d9075cf0a2c94b9a5ef5",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:latest",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:75524b1417827bb8e823fb13a92bdd5235951dd4b4c0ca6695f4b134f02d0655",
+			"revisionId": "historical:28d8604a29eb049ec8eaa8544053bd9600403392514aeff77b9c99ebc58aea69",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "359976ca7d8e2fc54d7e5375ec2898e4488a08e0aa3c889cc9c1e7e513d843bd",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:latest",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:4f57f4addda69016c163b5cbd12ef06b1d5058d989c274e2d7d87b30b552344f",
+			"revisionId": "historical:c5edb8060aecfaf3b7720adb5b81faafd322484b29103f474f8a6eff48338c1e",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "adc74e0c1aabbe53d483336904c60dc2c8687390eef11d62f3d816f5fd687b6e",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:nightly",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:116b892e81ae4ec15bcce16843cc218387d554f089acc999875e70993c26696f",
+			"revisionId": "historical:9cee0a8e3cd0c4d8154efe761e6098745af46a4df760b87b82404e21e2828b1a",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "604b123e8da6bd915f20086b29a81ca949f34575757c2d71b9dc39fb6912b6c0",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:v0.29.0",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:4d64c9b94349022c729baa5a142ea21d4272936feb41ed4c45b5ff6259220adb",
+			"revisionId": "historical:75239cacdc4ee2a90de31972c25d5b4b4bb898c75af1fe15bf5db07f776218fb",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "47fa9f9bf57945b4d5f00c16d131b2ba976944879886be9ece4137e1965e25d9",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:nightly",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:a87511bbaeeb5fab01298616864ee7d91bf884acc001090dc8c79d015d16371d",
+			"revisionId": "historical:68efe183d7f0fe2406ced0318b5807f1d58e5aea6d51e108de5ee4ead29b629a",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "1e6b9265260e529fde16678ab53cb88f9ef66ff0157f267ad8caee35cf2077b8",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:latest",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:1195c61ce029979d1f69d42bf042789ba418b5943203c1976fd7bc8b1b825f69",
+			"revisionId": "historical:3d44af14f2e0135cf2b948e41c23b6e8e02aaf9d14bb08ac8c35802ab2ff3521",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "41d14e9fdf1e86d898ab9c02fc6607bb430107be10320fe8161c0dc365580f7d",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:latest",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:2fd9db1b68fd6d23316218ea918604a711f596e9288428faed6020cf0491621a",
+			"revisionId": "historical:bf318f092158ecea9b9237f0bce42d1299df48aa32c03efacaeaedc944996868",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:32:26Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "23990e827d951a0d91905be83c0d7e8850426e09728e32a0b82c09a2eecea5c8",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-meta-llama-llama-3.1-8b-default.json": "355290bc61e38cc768951fe8eb286dd2f2c7ed41721efe7e537dce37fd9e36f8",
+					"manifests/meta-llama--Llama-3.1-8B-d04e592bb4f6aa9cfee91e2e20afa771667e1d4b.json": "c286525761565f7f3f260a2495e67fb4d2c98011e0d85571deab25fca13cd323"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 176,
+					"sha256": "ae9ddf91541484b4e038c911600f91fd5dd35af591c31109c1633712aa88a119",
+					"utc": "2026-12-27T19:32:26Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:8bb5d9e0d6dc0c64a498e6470d9188f8b1d6d29628a75de06cd810b05bff0b7e",
+			"revisionId": "historical:f932dfb21a015c63b87a406390c94049b1fcb1ec9064bd7d219bfea1a74fc3c8",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:32:26Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "621b4014d1f3aa6a3ab286611283646d90fbaad4513d379af022e8948cdaa8e2",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-meta-llama-llama-3.1-8b-instruct-default.json": "900d56692792a80a2eff8f7969688f6246998b1fd9edd81ff6a4fea13f34abb0",
+					"manifests/meta-llama--Llama-3.1-8B-Instruct-0e9e39f249a16976918f6564b8830bc894c89659.json": "9d9a4ce0aed3b864c7695d2676f83f6a9c8912da262b27a2bcd0709a04d52e1a"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 177,
+					"sha256": "6c02507c399057f1a21a8340185e8a2995607e79747d321c8f05626ff8b842b1",
+					"utc": "2026-12-27T19:32:26Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:82fed13cc24b389bfb31c4076d3b571152d439d8f2ddeff323eea15425cf8b59",
+			"revisionId": "historical:73e8384932487b228fd7f1f374fa493a8a75dd710d78fd42e99f33363eeac755",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:24:12Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "12bee823b1d9ce7e2aaf225898a93ddf0ad2950069450857863aec1f9b5c0860",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-meta-llama-llama-3.3-70b-instruct-default.json": "428d9fe6edfb20e0bd4cef4341947db3076fc1ec88e06ae4709f789f04e78372",
+					"manifests/meta-llama--Llama-3.3-70B-Instruct-6f6073b423013f6a7d4d9f39144961bfbfbc386b.json": "7d384486df3acf33d3b499060ee709fa900e43c7dfb3dc990e93b4f9612f36fe"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 15,
+					"sha256": "fd881f3adbcc898f26b71931e631a7818e7c626d89b76c662bf5007659305d30",
+					"utc": "2026-12-27T19:24:12Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:6737b7759db1aedf257b282c5552387a3d6d42e140685048d486a98d1747ce0b",
+			"revisionId": "historical:7ebc82b5a3b6b8f51f92625de7b25c3eafb505231e175d017b7e6272f689dd5e",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:32:48Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "3b4a69a779b7ede443f39ea572f0040507aca602baf7ad2c2c051091c7bc9030",
+				"plannedAccelerators": 8,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-meta-llama-llama-4-scout-17b-16e-instruct-default.json": "fea64abd08880d00e00c05fdfa2e319e0a39d0043b10594c8766c0ee2406e8c7",
+					"manifests/meta-llama--Llama-4-Scout-17B-16E-Instruct-92f3b1597a195b523d8d9e5700e57e4fbb8f20d3.json": "278df7173fd22096b859d195b6b9c28dda8af7f590ee8b626c96b07f9b004db7"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 548,
+					"sha256": "7382046e26ef736c42bb750b598e02c5894528dca03ca7af231461b399269908",
+					"utc": "2026-12-27T21:32:48Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:0a2b04c811f6397d30065ddb6cc2692cc93181515f2af21053250da28b6b1da6",
+			"revisionId": "historical:ca081df4539cfc7b19602257f9d3e23791001ea3db640cbceba673fb36b99d00",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:14:53Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for audio_vae/config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "96c2b8fccf7774881024fbb531e720d5335c46fc2789c17bd3e1d26061fe77a3",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "e492bcb28a0b363bb23a48dde0a17cf1a91ea2f06b1385c5e6fca96b4649766b",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-lightricks-ltx-2.5-diffusers-default.json": "3d5db3373c17b7e83de2585e173ca8541a2ff867e3e55e681d4a6b790ce899d5",
+					"manifests/Lightricks--LTX-2.5-Diffusers-6c8059af7e66620e0c6bab3237cd591e2fdf61b7.json": "14b2692134de156473e05b8349129bc74ffc2dc22a52ba34e03118ee29bb8e8a"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"rejectedFile": "audio_vae/config.json",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 504,
+					"sha256": "f0294404970cde1bffcbf055094f955921aca7b7f0640d2787f7e68cbd7af8ca",
+					"utc": "2026-12-27T21:14:53Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:4c948020c2b626887c4271e146815f9ced7738b5040d5206889bae07d334b8d2",
+			"revisionId": "historical:f640db56af34597c00cf26ad12dc447014533baee9b0eb8294d40dc824df086f",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "420e10ff59d3232833f3e136aeee5cc0412efe79a631615c89a31b03e0a37344",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:nightly",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:ae4cef29d52458d66fa3a191039bcff7726556870510e4803f37a9e2f2b63501",
+			"revisionId": "historical:5cb3771e8db1e9f04241726ed1171b95741af8accc130d50fa69c758a1a86116",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "3a57ce071884c738899a62ce3db1396dd75fbe0f1f7cc3c1f032defc93507c19",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:muse-spark-open",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:95255332101eb6b720e85762a2203c95d6f49e14b55cef0c7d3e3eccf8c8e14b",
+			"revisionId": "historical:f9b48273d6b3c75bc8c52141cc92591b9dab37cc43b15945bb6660c28adfeb19",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:38:18Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "836aa4e0b459b85c94da8dacd9ebd3f3f7bf496230a100b4243d9a24b971785f",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-bharatgenai-param2-17b-a2.4b-thinking-default.json": "3039f36498098732274229d0db13a2c881d8fa660aa1b584714c882f702a1124",
+					"manifests/bharatgenai--Param2-17B-A2.4B-Thinking-a49618234cc317129db8c77778973d3b2bb0d6d1.json": "25819a98afa32b3c26944d922d3ece2dc6ef44b8e0236cc92146bdc70705eb9f"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 241,
+					"sha256": "509076f099148f2f4cff276c48e7e00aec7e4a0db7dff16836343b5d9967d034",
+					"utc": "2026-12-27T19:38:18Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:58ae9a3566d4c76fe93157d166ff685dc624fffaf18bf7d1de42a17cd91cd7e1",
+			"revisionId": "historical:075fca9027bd47451c3d3f467bbc0862fe08c332f31dc05fbb9b851f3b8ccb4b",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:52:43Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "c057fc2d76ba4581a78867a76312ae7abcb47e24821809cb5fdaf4b0f08d3f7c",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-pfnet-plamo-3-nict-31b-base-default.json": "30435a78352a156667e409282c57b0a59bea52da95b607a28094033ec9726ac9",
+					"manifests/pfnet--plamo-3-nict-31b-base-9c1fa626f431e9700f6b78f668b32480eb03c7e5.json": "32b152582440ff7452aa070e2ed608fc671889f2025f08461d1b1e7f6a1d9a16"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 313,
+					"sha256": "683687beea81c1c659790c00542f34fbfc5d961f6848b12c6ff146997d9151ea",
+					"utc": "2026-12-27T19:52:43Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:61143641e639646b0f277618b8760f994ac151ad25b08fa1c480946b2a275cb4",
+			"revisionId": "historical:2af2a0200862fe6f0354c9b65620031ef731c3ecf152aa8119275d885bc65fc9",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "f0fda3cc712f101666373fcb8160e5c404c4a297d6b6aa5c2d8fa2dfcdf69ec5",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:qwen38",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:5c136080833176a0fc12b175436ac9c6926de0327b9f985018d6de40070ea594",
+			"revisionId": "historical:40cb57a36b4cfa0ca61630b9a09035eaf9aac4ab8bd062935ae4bf84b73f41ed",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "556c5456074b0e874b11f315ee04f19fd32f4875cf4ce2eee270454c4a7133f5",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:qwen38",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:c68d8a4e9b2787d7bb4d8bf22944511bbe44db9040f44821d7d75dad2027f42f",
+			"revisionId": "historical:d6b51bdc7c6889b93f88d4fa536e5cfbe41121bab3176a21b33c8873aed1f349",
+			"workloadId": "wif:single-node-policy:v1",
+			"testedAt": "2026-12-27T19:35:39Z",
+			"timeSource": "dispatch.log: first DRAINED after inventory START (skip observed by this UTC boundary; exact per-recipe decision time not logged)",
+			"system": {},
+			"status": "skipped",
+			"reason": "Deferred by the single-node sweep policy: this recipe calls for 2 nodes. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "single-node-policy",
+				"launched": false,
+				"reportedStatus": "multi-box",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "cc949bb93f048edcbc3462b5f43eec7278f156614087ead46d6395156063226e",
+				"plannedRuntime": "vLLM",
+				"plannedCommandsSha256": "87a2e774422959e5c4fea2c62f20f2282e1d8c0a5207d9c74a754c9691cfd620",
+				"plannedAccelerators": 16,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {},
+				"imageSource": "live.json: body.docker_image (upstream plan only, not resolved or run)",
+				"plannedImage": "vllm/vllm-openai-rocm:qwen38",
+				"plannedNodes": 2,
+				"dispatchStart": {
+					"file": "dispatch.log",
+					"line": 1,
+					"sha256": "e2ff806bc36762ccaffd946556026f9539ed0dc3de6548867b6f03e1c14b8ed9",
+					"utc": "2026-12-27T19:26:21Z"
+				},
+				"event": {
+					"file": "dispatch.log",
+					"line": 62,
+					"sha256": "82d64814f7120a688d295cd255312a25016cafe849275796863fcee3db9713cd",
+					"utc": "2026-12-27T19:35:39Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:aefa8b19b16ff25dc7edf0a78a9116a0af759943904c777e56c4a4de61310f71",
+			"revisionId": "historical:1dcc7d585a26473c71330707085ad876111b5486ce260805e7ab7e776ad20237",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:10:20Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for model.safetensors. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "5514508b7e8d62f68f322b75ceccd2a32bfbb3aa341986fb3d297e6eacb9a177",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "b9efffc1c6f5247593cf74c0dbc1eaf0d81dc943a9e7ab0ab4b2dfd0d634bad0",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-stabilityai-stable-audio-open-1.0-default.json": "78fad0b28aab6468e5a12db48f582dc441601c5921943c0d0f5ee684a7df863d",
+					"manifests/stabilityai--stable-audio-open-1.0-f21265c1e2710b3bd2386596943f0007f55f802e.json": "7ecc89e46a33f6c8eee65d63696d01bd528bc6c8bff1809424b774ed39aa2618"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:b2427cc31391b081ead5479307d0bc7cd7e6199ddcefe4c14aa8b5477630f5a6",
+				"rejectedFile": "model.safetensors",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 481,
+					"sha256": "f5704044d6e974487fabd519558a5a976f707bc153a68a3ee6b67de8065770a9",
+					"utc": "2026-12-27T21:10:20Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:b9241863601e13cbab0697b5b09a95726f7cb4b01b5a2c72efcf7bd6825207d7",
+			"revisionId": "historical:4fb48ef5f9c499b02bec70dbe8c6c0e7171c286929c59cb41dd8dfead018d457",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:12:28Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for SD3.5L_example_workflow.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "61acc7a942db23aa0120a8cb413e4249ee0a465d8296250ada8953b7b3ad84ec",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "53ea9a8994815b7bdcdcb91d0fa8bb4204f46869c75aa1aec577a5b6a642289c",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-stabilityai-stable-diffusion-3.5-medium-large.json": "7cccec3122a3e3e014879012a81576b50c8bf1aae1c5155454516287b566660e",
+					"manifests/stabilityai--stable-diffusion-3.5-large-371acb7e6e7999a3f8b9e17e4582105f3633a0ef.json": "5cd480863cce985dc31aeff61798631ceb9cb392847b6c19c9b1b2ab24338ae1"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"rejectedFile": "SD3.5L_example_workflow.json",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 494,
+					"sha256": "386264471802f127df672d9631141cfdff1a1a5fdb9195ad18cfa5651cf0de3c",
+					"utc": "2026-12-27T21:12:28Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:6f93ec5214d872a8af275c7523889a7f2c3a20a249cd697513fe21d7bb0c8b98",
+			"revisionId": "historical:fbf10adc43409036eb8eccf7407d55d2709191913f39c156773cf996f2cf30b3",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:12:30Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for SD3.5L_Turbo_example_workflow.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "210a846cd58eeabc5e7dc042762bd444980d103ab2fb19c5f6990bebae7272e7",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "ecbaf4804a22549d95f4e2f5f333cdb4a551761e03c28e45a944f055f249ef82",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-stabilityai-stable-diffusion-3.5-medium-large_turbo.json": "ce52a2a11c886f6f3868800b1f8f900edb297e12ad8e9d209db3b4b3bb726541",
+					"manifests/stabilityai--stable-diffusion-3.5-large-turbo-39b71c684a88081ee22af747246118dc9bbaff8a.json": "1e710b49e4d3f57e2c48c4adc3e8d3fe3aecc3e228df67be516e0d375fc0d489"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"rejectedFile": "SD3.5L_Turbo_example_workflow.json",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 495,
+					"sha256": "0e5900ba253a605be55f0f031378a3bfdec37de3dbb169744194eaa717a4701c",
+					"utc": "2026-12-27T21:12:30Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:acfe993ea662925e3073696d640d07c9a04f37037f85d6174b39364f3e3b2d24",
+			"revisionId": "historical:59f623a8723986197284bedcb3f0ea16424d560eec09e7311089adb4456021d4",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:10:20Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for SD3.5L_plus_SD3.5M_upscaling_example_workflow.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "e0af426ff7a4aa8fb3002864302ec708306fc17a75f128436bf4400bb7f6f562",
+				"plannedRuntime": "vLLM-Omni",
+				"plannedCommandsSha256": "41d43bdf1fbc1c76570ba2c2a6783591e847c4d200c85081032e495e6feed384",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"omni-plan.json": "8f7673a9407fbbdb22e18ad69095245e85116cbd74448e720b927ac5dc11fbab",
+					"caches/vllm-stabilityai-stable-diffusion-3.5-medium-default.json": "5ac3be250a5791064b72ffdce023bcd43b378891f26d5bf3002ba7e261e08c65",
+					"manifests/stabilityai--stable-diffusion-3.5-medium-176701ef482b98425535f17ec987630f110c313c.json": "60d0e3b859bf35fb47b0ed2fae9597d41eee9810d70bf41ccbb621ed5eade9fa"
+				},
+				"imageSource": "omni-plan.json: planned image",
+				"plannedImage": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+				"rejectedFile": "SD3.5L_plus_SD3.5M_upscaling_example_workflow.json",
+				"httpStatus": 401,
+				"gated": "auto",
+				"event": {
+					"file": "prefetch.log",
+					"line": 482,
+					"sha256": "1a111da9687e14fbe7eec1db0b9f0b28b6db0ad4407fcf03fe5afb0295fe7bf1",
+					"utc": "2026-12-27T21:10:20Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:0d3ed07c1690a41716d8db99febe417ecc5838712ec20e3c0b3ae527dc20f348",
+			"revisionId": "historical:9df2296b6e1c2960a0b84bc27a12a3a8c55b556b024b83d618c07eefceeaf1d2",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T20:24:13Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint selection failed: stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S contains 12 GGUF Q4_K_S shards, not safetensors. The reviewed GGUF plugin lacks the Step configuration and step3p5-to-step35 mapping. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "586ced8dba0b10842d2c0c03dc945d4efded9edd65db361ebe037559942b4334",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "044fdb318f7269dd1070aca62f7165873b1cf2e1fd0f9c17e98e928f7f56a588",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-stepfun-ai-step-3.5-flash-int4.json": "804ce883f9f029c47a22db0f642743e8e6336792fc079d7caaa2fbbd0e676dfe",
+					"manifests/stepfun-ai--Step-3.5-Flash-INT4-6930492fee9ffd6f13c2e665a94244c60d2d7d83.json": "9d1bb8c1c349516d1ca7e24301e69e29997f8612aee5e78caa20211dbbc05dba"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"gguf": {
+					"repository": "stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S",
+					"quantization": "Q4_K_S",
+					"shards": 12,
+					"expectedBytes": 111499088960,
+					"reviewSha256": "58a5f0b6d84e5117ae11b29e7ec5dcab0319179f67007be2580aed644d4bc4b3",
+					"shardMetadataSha256": "0be6585b8ab5e8e160416c1a73dde075c76a6305781d6601157be6e583bcc8d8",
+					"review": "Static source and manifest review only; not a runtime result."
+				},
+				"event": {
+					"file": "prefetch.log",
+					"line": 376,
+					"sha256": "240798c99b2ac49f6604cefd7016fbae729bb64d4f6d0c218604e92604b18514",
+					"utc": "2026-12-27T20:24:13Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:b6a26f41f46a2a64f41aeed5da1cfa6258b20105836f47ce965c8abab34d5d86",
+			"revisionId": "historical:0091184069d141bab54bfc6f8fd0d8ab8825442580c0c36d452210b121df109b",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T21:28:12Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint selection failed: stepfun-ai/Step-3.5-Flash-GGUF-Q8_0 contains 22 GGUF Q8_0 shards, not safetensors. The reviewed GGUF plugin lacks the Step configuration and step3p5-to-step35 mapping. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "586ced8dba0b10842d2c0c03dc945d4efded9edd65db361ebe037559942b4334",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "01c2973954918b5913f9e21723d59d6123a6cab41cc91872a4edfe711d8d1b2e",
+				"plannedAccelerators": 8,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-stepfun-ai-step-3.5-flash-int8.json": "415ecb067bc69bc93f20ff5c7a40064455b4ec510b29a827f385c9154236e59d",
+					"manifests/stepfun-ai--Step-3.5-Flash-INT8-cd1b6ac3724fd6ec8b7e47091ae38c9ecb21144d.json": "c5f8f84636d8c9901eb1a93e713b301c7c9c649a8f6a2aefc506d8257555ba0b"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"gguf": {
+					"repository": "stepfun-ai/Step-3.5-Flash-GGUF-Q8_0",
+					"quantization": "Q8_0",
+					"shards": 22,
+					"expectedBytes": 209417873376,
+					"reviewSha256": "58a5f0b6d84e5117ae11b29e7ec5dcab0319179f67007be2580aed644d4bc4b3",
+					"shardMetadataSha256": "0be6585b8ab5e8e160416c1a73dde075c76a6305781d6601157be6e583bcc8d8",
+					"review": "Static source and manifest review only; not a runtime result."
+				},
+				"event": {
+					"file": "prefetch.log",
+					"line": 541,
+					"sha256": "eaeb45f96ce5c215629f49c96ed6b5b703ed7edb80a71a57528b36953037f7d7",
+					"utc": "2026-12-27T21:28:12Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:2580abb27df7336154eb6783602a7676e4c1f5c3b2696bf487b9e82c1539bb15",
+			"revisionId": "historical:950741fc8bef8abacd4c9b0cc969cf75de7306ebca653cc75506da446c94f214",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:29:54Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "00b26f50976e17a18c0a9aa6ae8763e037c225126a7f8d2013536cfb5cb05e1c",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-google-translategemma-27b-it-small_4b.json": "d3790e87ce43f78d19860e4eb5f6e70b4846cb4dfd484e061298cae3a7f91fcc",
+					"manifests/google--translategemma-4b-it-10042cb0e6e7fdce748996a71dc3dc432a4e0c89.json": "3463ec7d758f44e3c70e39aad1b9b23d13bcf9555f229da7edc5e26fb52a127a"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 133,
+					"sha256": "d1a3084567dafed67e6667568daa2ecba54336b4a428c4d37f55f1bea7f0b6e3",
+					"utc": "2026-12-27T19:29:54Z"
+				}
+			}
+		},
+		{
+			"id": "disposition:6970a1ceaf9627c1424f330c1de77d913bcf847171b96bb1748494525ea4fcf4",
+			"revisionId": "historical:0186577c1bd44fba9f17418d07e6387668021eb69091238bc6ac1ed9af379876",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-27T19:43:35Z",
+			"timeSource": "prefetch.log: UNAVAILABLE (shared acquisition event, not engine execution)",
+			"system": {},
+			"status": "failed",
+			"reason": "Checkpoint prefetch failed: Hugging Face returned HTTP 401 for config.json. No launch.",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"launched": false,
+				"reportedStatus": "unavailable",
+				"inventory": {
+					"name": "live.json",
+					"sha256": "2ae642d6154cb447c21ac7e01ee28f1a8534f21b14b9e9a4a30db7db2c3a328b"
+				},
+				"ledgerEntrySha256": "3452bcf553ca8e53c30fa8ef300b0db57ec19a9bf99b19a9e631a4a7f4bf6096",
+				"plannedRuntime": "Docker",
+				"plannedCommandsSha256": "e39e509a836b89f0988ef437c52f93c5a135096d49ad38d6def73b00615b7e46",
+				"plannedAccelerators": 1,
+				"acceleratorModel": "MI300X",
+				"filesSha256": {
+					"pulls/1.digest": "220c98ed2370e78e2d00decdc6b252f395fa458929e67153bbe1ada26d69dc11",
+					"caches/vllm-google-translategemma-27b-it-default.json": "b11f4c28b09d08cf62d018aa4795150fe859e9c68ca8ffbce6a831636fc1738a",
+					"manifests/google--translategemma-27b-it-7d10f0b72f89a2d0f268cea30727d8b77c0d25c2.json": "76fba30a77803cfe3ac0f4e2db709940ca6e8f68f5ff023cd268a7619995dd2e"
+				},
+				"imageSource": "frozen Docker command (vllm/vllm-openai-rocm:latest), images.txt and pulls/1.digest",
+				"plannedImage": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+				"rejectedFile": "config.json",
+				"httpStatus": 401,
+				"gated": "manual",
+				"event": {
+					"file": "prefetch.log",
+					"line": 294,
+					"sha256": "c85c5405b41a3bd4b09c5c44259392b8b4b5250ae6990834bbc93c9dac50ab5b",
+					"utc": "2026-12-27T19:43:35Z"
+				}
+			}
+		}
+	]
+}

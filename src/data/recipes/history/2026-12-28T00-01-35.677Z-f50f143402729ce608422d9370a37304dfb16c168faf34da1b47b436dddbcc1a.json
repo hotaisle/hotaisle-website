@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T00:01:35.677Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:sglang-qwen2-5-vl-72b-instruct@2026-12-28T00:01:35.677Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-72b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=72b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-72B-Instruct",
+				"revision": "89c86200743eec961a297729e7990e8f2ddbc4c5"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-72B-Instruct \\\n  --revision 89c86200743eec961a297729e7990e8f2ddbc4c5 \\\n  --tp 1 \\\n  --context-length 128000 \\\n  --mem-fraction-static 0.90 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

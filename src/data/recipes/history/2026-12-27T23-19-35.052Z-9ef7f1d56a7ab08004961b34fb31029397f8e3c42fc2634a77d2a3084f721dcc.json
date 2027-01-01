@@ -1,0 +1,279 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-27T23:19:35.052Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:sglang-deepseek-v4-flash-fp8@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-deepseek-v4-flash-fp8",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/DeepSeek/DeepSeek-V4#hw=mi300x&variant=flash&quant=fp8&strategy=balanced&nodes=single&pdMode=prefill",
+			"model": {
+				"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
+				"revision": "ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_ROCM700A=0 \\\n  -e TORCH_BLAS_PREFER_HIPBLASLT=1 \\\n  -e SGLANG_DP_USE_GATHERV=1 \\\n  -e SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911 -m sglang.launch_server \\\n  --model-path sgl-project/DeepSeek-V4-Flash-FP8 \\\n  --revision ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17 \\\n  --trust-remote-code \\\n  --tp 2 \\\n  --attn-dp-size 2 \\\n  --enable-prefill-delayer \\\n  --attention-backend dsv4 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.90 \\\n  --swa-full-tokens-ratio 0.1 \\\n  --disable-shared-experts-fusion \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --chunked-prefill-size 65536 \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 3 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 4 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-glm-5-3-flash@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-glm-5-3-flash",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3-Flash#mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.3-Flash",
+				"revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.22"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_AITER_GFX942_BLOCKSCALE_USE_CK=1 \\\n  -e AITER_ONLINE_TUNE=0 \\\n  -e ROCM_QUICK_REDUCE_QUANTIZATION=NONE \\\n  -e SGLANG_OPT_FUSE_MHC_POST_PRE=0 \\\n  -e SGLANG_OPT_FUSED_KDA_VERIFY=1 \\\n  -e SGLANG_DSA_FUSE_TOPK=0 \\\n  -e SGLANG_OPT_USE_TOPK_V2=0 \\\n  -e SGLANG_TIMEOUT_KEEP_ALIVE=900 \\\n  --entrypoint python3 lmsysorg/sglang:v0.5.22-rocm10-mi30x@sha256:5658cd0d8de0c68de10d2e349296f55ceff98053182fa87b2a7e942e5e7f3c2a -m sglang.launch_server \\\n  --model-path zai-org/GLM-5.3-Flash \\\n  --revision 46a050bec13002ad29ee795c16e61cf4fa3c4a9c \\\n  --trust-remote-code \\\n  --tp-size 2 \\\n  --ep-size 2 \\\n  --quantization fp8 \\\n  --context-length 32768 \\\n  --page-size 256 \\\n  --mem-fraction-static 0.91 \\\n  --chunked-prefill-size 2048 \\\n  --max-prefill-tokens 2048 \\\n  --prefill-decode-interval 0 \\\n  --min-free-slots-delay 1 \\\n  --attention-backend dsa \\\n  --dsa-prefill-backend tilelang \\\n  --dsa-decode-backend tilelang \\\n  --dsa-topk-backend torch \\\n  --linear-attn-backend triton \\\n  --linear-attn-verify-backend triton \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --moe-runner-backend aiter \\\n  --cuda-graph-backend-prefill disabled \\\n  --speculative-algorithm EAGLE \\\n  --speculative-num-steps 5 \\\n  --speculative-eagle-topk 1 \\\n  --speculative-num-draft-tokens 6 \\\n  --speculative-attention-mode prefill \\\n  --speculative-moe-a2a-backend none \\\n  --max-running-requests 16 \\\n  --cuda-graph-max-bs-decode 16 \\\n  --reasoning-parser glm45 \\\n  --tool-call-parser glm47 \\\n  --watchdog-timeout 1800 \\\n  --dist-timeout 600 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-lfm3-1-7b@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-lfm3-1-7b",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/LiquidAI/LFM3#hw=mi300x&variant=1.7b&quant=bf16&strategy=balanced&nodes=single",
+			"model": {
+				"checkpoint": "LiquidAI/LFM3-1.7B",
+				"revision": "f72dfe953f534820b0cbbbff63b003fd2d43ced5"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_USE_AITER_UNIFIED_ATTN=1 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path LiquidAI/LFM3-1.7B \\\n  --revision f72dfe953f534820b0cbbbff63b003fd2d43ced5 \\\n  --trust-remote-code \\\n  --attention-backend aiter \\\n  --reasoning-parser auto \\\n  --tool-call-parser auto \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-lfm3-vl-2b@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-lfm3-vl-2b",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/LiquidAI/LFM3#hw=mi300x&variant=vl&quant=bf16&strategy=balanced&nodes=single",
+			"model": {
+				"checkpoint": "LiquidAI/LFM3-VL-2B",
+				"revision": "f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  -e SGLANG_USE_AITER=1 \\\n  -e SGLANG_USE_AITER_UNIFIED_ATTN=1 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path LiquidAI/LFM3-VL-2B \\\n  --revision f0d0e1df7bbbfad5bee7ea013f07ab1e9045645e \\\n  --trust-remote-code \\\n  --attention-backend aiter \\\n  --reasoning-parser auto \\\n  --tool-call-parser auto \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-minimax-m2-5@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:vllm-minimax-m2-5",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M2.5?hardware=mi300x",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M2.5",
+				"revision": "36f171c15db66576b4b40a4011eb77fe9ac770c2"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT=0 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve MiniMaxAI/MiniMax-M2.5 \\\n  --revision 36f171c15db66576b4b40a4011eb77fe9ac770c2 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 2 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --tool-call-parser minimax_m2 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser minimax_m2 \\\n  --block-size 32 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-minimax-m2-7@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:vllm-minimax-m2-7",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M2.7?hardware=mi300x",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M2.7",
+				"revision": "0a6536713b0b03f3be97494e5cf8d22f668a3164"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT=0 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve MiniMaxAI/MiniMax-M2.7 \\\n  --revision 0a6536713b0b03f3be97494e5cf8d22f668a3164 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 2 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --tool-call-parser minimax_m2 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser minimax_m2 \\\n  --block-size 32 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen2-5-vl-32b-instruct@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-32b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=32b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-32B-Instruct",
+				"revision": "7cfb30d71a1f4f49a57592323337a4a4727301da"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-32B-Instruct \\\n  --revision 7cfb30d71a1f4f49a57592323337a4a4727301da \\\n  --tp 1 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen2-5-vl-72b-instruct@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-qwen2-5-vl-72b-instruct",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen2.5-VL#hardware=mi300x&modelsize=72b&quantization=bf16",
+			"model": {
+				"checkpoint": "Qwen/Qwen2.5-VL-72B-Instruct",
+				"revision": "89c86200743eec961a297729e7990e8f2ddbc4c5"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 2
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen2.5-VL-72B-Instruct \\\n  --revision 89c86200743eec961a297729e7990e8f2ddbc4c5 \\\n  --tp 2 \\\n  --context-length 128000 \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:sglang-qwen3-coder-next@2026-12-27T23:19:35.052Z",
+			"recipeId": "wif:sglang-qwen3-coder-next",
+			"kind": "catalog",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&mambaCache=v1&quantization=bf16&toolcall=enabled",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-Next",
+				"revision": "a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "1.0.1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:30000:30000 \\\n  --entrypoint python3 lmsysorg/sglang-rocm:v1.0.1-rocm10-mi30x@sha256:c956582d69362f6e4ee29949f186a9548763b0d7bfb457685659130d4a3e906a -m sglang.launch_server \\\n  --model-path Qwen/Qwen3-Coder-Next \\\n  --revision a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb \\\n  --tp 1 \\\n  --tool-call-parser qwen3_coder \\\n  --attention-backend triton \\\n  --host 0.0.0.0 --port 30000"
+				],
+				"settings": {
+					"port": 30000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

@@ -1,0 +1,169 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-29T01:56:11.711Z",
+	"workloads": [
+		{
+			"id": "modded-nanogpt-anvil2-fineweb10b-gpt2-v1",
+			"task": "training",
+			"parameters": {
+				"dataset": "kjj0/fineweb10B-gpt2",
+				"revision": "889765ea1f903759787add96995d81171b632d0c",
+				"trainShards": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+				"validationShard": 0,
+				"validationTokens": 10485760,
+				"canonicalLossTarget": 3.28,
+				"canonicalMask": true,
+				"seed": 1234,
+				"steps": 1200,
+				"stages": [
+					{
+						"name": "s0_main",
+						"steps": 322,
+						"batchTokens": 131072
+					},
+					{
+						"name": "s1_main",
+						"steps": 360,
+						"batchTokens": 262144
+					},
+					{
+						"name": "s2_p14k",
+						"steps": 284,
+						"batchTokens": 393216
+					},
+					{
+						"name": "s2_p24k",
+						"steps": 146,
+						"batchTokens": 393216
+					},
+					{
+						"name": "s3_taper",
+						"steps": 68,
+						"batchTokens": 327680
+					},
+					{
+						"name": "s3_full",
+						"steps": 20,
+						"batchTokens": 131072
+					}
+				]
+			}
+		}
+	],
+	"revisions": [
+		{
+			"id": "tinygrad:modded-nanogpt:a9129bd8fdd3341b834e90ae783b0fd56ffd52dc:mi300x8",
+			"recipeId": "training:tinygrad-modded-nanogpt",
+			"kind": "experiment",
+			"source": "https://git.tinygrad.win/geohot/tinygrad/pulls/45",
+			"model": {
+				"checkpoint": "ANVIL2 (random initialization)",
+				"revision": "a9129bd8fdd3341b834e90ae783b0fd56ffd52dc"
+			},
+			"engine": {
+				"id": "tinygrad",
+				"commit": "a9129bd8fdd3341b834e90ae783b0fd56ffd52dc",
+				"image": "vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1",
+				"libraries": {
+					"numpy": "2.2.6",
+					"tiktoken": "0.12.0",
+					"rocm-sdk-core": "10.0.0",
+					"LLVM": "23.0git"
+				}
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"python3",
+					"examples/modded_nanogpt/train.py",
+					"--data_dir",
+					"/data"
+				],
+				"environment": {
+					"DEV": "AMD",
+					"PYTHONPATH": ".",
+					"PYTHONDONTWRITEBYTECODE": "1",
+					"HOME": "/cache",
+					"TIKTOKEN_CACHE_DIR": "/cache/tiktoken",
+					"LLVM_PATH": "/usr/local/lib/python3.12/dist-packages/_rocm_sdk_devel/lib/llvm/lib/libLLVM.so"
+				},
+				"settings": {
+					"network": "none",
+					"shmSizeGiB": 16,
+					"interface": "KFD",
+					"memlock": "unlimited"
+				},
+				"setup": "Use the pinned source, verified FineWeb shards and cached GPT-2 tokenizer. Run the upstream tests before timing the trainer with time -p."
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "tinygrad:train:0191cae0b33402a9782af905d9fe2b391bdbc1dc22c3cad4e4bde391f45b358f",
+			"revisionId": "tinygrad:modded-nanogpt:a9129bd8fdd3341b834e90ae783b0fd56ffd52dc:mi300x8",
+			"workloadId": "modded-nanogpt-anvil2-fineweb10b-gpt2-v1",
+			"testedAt": "2026-12-29T01:48:33Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"os": "Ubuntu 26.04",
+					"kernel": "7.0.0-56-generic",
+					"python": "3.12.16"
+				},
+				"hardware": {
+					"arch": "gfx942"
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "trainTime",
+					"unit": "s",
+					"value": 57.4
+				},
+				{
+					"name": "trainerWallTime",
+					"unit": "s",
+					"value": 300.47
+				},
+				{
+					"name": "cliWallTime",
+					"unit": "s",
+					"value": 341.07
+				},
+				{
+					"name": "rawValidationLoss",
+					"unit": "nats/token",
+					"value": 3.2793
+				},
+				{
+					"name": "canonicalValidationLoss",
+					"unit": "nats/token",
+					"value": 3.2776
+				}
+			],
+			"evidence": {
+				"startedAt": "2026-12-29T01:42:52Z",
+				"exitCode": 0,
+				"testsPassed": 10,
+				"testsSkipped": 2,
+				"sourceSha256": "eaa3896f64b69601689b24d4e3defff2f684b06829fa9404d49185fa77b8d2d8",
+				"dataManifestSha256": "5769dc669b6730c5f8540ad8f7f3dfbd8acd680d06cb002c68ee6a3ae7756022",
+				"canonicalMaskSha256": "f3907ea6a993a1edfe5806ed0391b0af23865d9bd7e227398a251a355832c8a1",
+				"testLogSha256": "2e3e307c0c9b318bc5cbff91a17acad3b809754840397db7cf8e9041b2835140",
+				"trainingLogSha256": "0191cae0b33402a9782af905d9fe2b391bdbc1dc22c3cad4e4bde391f45b358f"
+			}
+		}
+	]
+}

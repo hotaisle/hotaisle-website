@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T19:40:53.727Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:vllm-amazon-fmr-ergo-default@2026-12-28T19:40:53.727Z",
+			"recipeId": "wif:vllm-amazon-fmr-ergo-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Amazon-FMR/Ergo?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "Amazon-FMR/Ergo",
+				"revision": "6c3135eb42c8ef2ae46eb693e1a503f57432ff26",
+				"precision": "MXFP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=1800 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve Amazon-FMR/Ergo \\\n  --revision 6c3135eb42c8ef2ae46eb693e1a503f57432ff26 \\\n  --max-model-len 262144 \\\n  --override-generation-config '{\"max_new_tokens\": 131072}' \\\n  --enable-prefix-caching \\\n  --async-scheduling \\\n  --enable-expert-parallel \\\n  --tensor-parallel-size 4 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser ergo \\\n  --tool-strict-level function \\\n  --reasoning-parser ergo \\\n  --speculative-config '{\"method\":\"dspark\",\"model\":\"Amazon-FMR/Ergo-dspark\",\"num_speculative_tokens\":8,\"attention_backend\":\"ROCM_AITER_UNIFIED_ATTN\",\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"revision\":\"dd6ea892381880c614a3b6167efb37ebd6dc781f\"}' \\\n  --max-num-seqs 64 \\\n  --max-num-batched-tokens 2048 \\\n  --enforce-eager \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-thinkingmachines-inkling-small-mxfp4@2026-12-28T19:40:53.727Z",
+			"recipeId": "wif:vllm-thinkingmachines-inkling-small-mxfp4",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/thinkingmachines/Inkling-Small?hardware=mi300x&variant=mxfp4",
+			"model": {
+				"checkpoint": "EmbeddedLLM/Inkling-Small-MXFP4",
+				"revision": "06b2c86cbd876383c10f02b306f0a6edac58dd41",
+				"precision": "MXFP4"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_USE_V2_MODEL_RUNNER=1 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e INKLING_GFX950_GLUON=0 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve EmbeddedLLM/Inkling-Small-MXFP4 \\\n  --revision 06b2c86cbd876383c10f02b306f0a6edac58dd41 \\\n  --trust-remote-code \\\n  --tokenizer-mode inkling \\\n  --moe-backend auto \\\n  --block-size 128 \\\n  --tensor-parallel-size 1 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser inkling \\\n  --reasoning-parser inkling \\\n  --max-model-len 4096 \\\n  --max-num-seqs 64 \\\n  --max-num-batched-tokens 4096 \\\n  --compilation-config '{\"max_cudagraph_capture_size\":64}' \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-xiaomimimo-mimo-v2.6-flash-rl-default@2026-12-28T19:40:53.727Z",
+			"recipeId": "wif:vllm-xiaomimimo-mimo-v2.6-flash-rl-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/XiaomiMiMo/MiMo-V2.6-Flash-RL?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
+				"revision": "a4e75e0c97f418be3bca40d6371c3a09638c0b94",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve XiaomiMiMo/MiMo-V2.6-Flash-MOPD \\\n  --revision a4e75e0c97f418be3bca40d6371c3a09638c0b94 \\\n  --trust-remote-code \\\n  --max-model-len auto \\\n  --generation-config vllm \\\n  --moe-backend aiter_triton_mxfp4_bf16 \\\n  --tensor-parallel-size 1 \\\n  --kv-cache-dtype fp8 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --block-size 16 \\\n  --tool-call-parser mimo \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser mimo \\\n  --max-num-seqs 64 \\\n  --max-num-batched-tokens 256 \\\n  --enforce-eager \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-xiaomimimo-mimo-v2.6-flash-rl-rl@2026-12-28T19:40:53.727Z",
+			"recipeId": "wif:vllm-xiaomimimo-mimo-v2.6-flash-rl-rl",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/XiaomiMiMo/MiMo-V2.6-Flash-RL?hardware=mi300x&variant=rl",
+			"model": {
+				"checkpoint": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+				"revision": "9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 1
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve XiaomiMiMo/MiMo-V2.6-Flash-RL \\\n  --revision 9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92 \\\n  --trust-remote-code \\\n  --max-model-len auto \\\n  --generation-config vllm \\\n  --moe-backend aiter_triton_mxfp4_bf16 \\\n  --tensor-parallel-size 1 \\\n  --kv-cache-dtype fp8 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --block-size 16 \\\n  --tool-call-parser mimo \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser mimo \\\n  --max-num-seqs 64 \\\n  --max-num-batched-tokens 256 \\\n  --enforce-eager \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

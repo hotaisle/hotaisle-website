@@ -1,0 +1,77 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T00:12:39.486Z",
+	"workloads": [],
+	"revisions": [],
+	"retired": [],
+	"runs": [
+		{
+			"id": "attempt:efdd4af7aa3afce61c8aca5c6eae016800006d01d03fb9a72aa761e4909fafaf",
+			"revisionId": "wif:vllm-deepseek-v4-1-flash-1214-derisked-penance@2026-12-30T09:11:01.695Z",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-31T00:03:40Z",
+			"timeSource": "attempt-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 4
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "failed",
+			"reason": "The adapter trial did not complete. No measurement was published.",
+			"metrics": [],
+			"evidence": {
+				"retryOf": "attempt:13d7aa5df733563f153ed95b37166d75ac1721df07b0122a2f3bfe30da5a21a7",
+				"startedAt": "2026-12-30T23:47:38Z",
+				"finishedAt": "2026-12-31T00:03:40Z",
+				"runnerSha256": "b921bce4f44f40820f66fd195dea931454d26935a9bd1d147b08b9fd44a068cc",
+				"collectionSha256": "d171f4d34c10cd0c1f4175fafdea860affb587ff986a7b0e094d5314205cdb11",
+				"filesSha256": {
+					"admission.json": "65e585a6c1ac8d44f40f3720aaa3f509512109672cc32022d8fcf20d7d45afe5",
+					"cid": "2161a1ef4bf48c1d975c2964daaa56e097771824481a648ce1313f616bc5202c",
+					"engine.log": "5f7bbeb89bd1f69495ff1e18835201792b59ecb06890a3eceef6c4e68570510a",
+					"events.jsonl": "61519694b9bda4906a5799b388f115bfef8503b7393f2b6dcefaf96e51e4dabf",
+					"inspect.json": "8cd0b7e092c17bc108ca9f989fc4c282fcdeb198595fb8b4cd94bbeeff97f653",
+					"launch.json": "896715797d11216a16b6fb9c1a2b61895f963e457373503e6b3076114b4fdf1d",
+					"models.json": "9eac37f49e6a6de6846ba8f11405d1b870c295d23a44705fe077ab1a55424a4c",
+					"proof/0/attached.json": "48c58fb71882d78f8529c2d1f704c52fe9cde7194b51d286226164397062a0f7",
+					"proof/0/restored.json": "72745609ede60add218dc3909854b6a761cfa876bc5b415680a8ca96b320b517",
+					"proof/0/rows.jsonl": "7e2b6bdc25fc98af02eb5e3c451b5ba58443167fa1250fb71899f1933ffd7322",
+					"proof/1/attached.json": "1fb8e88a4c234f52d3e1e2d97a5c1eeaad5d22ae7bfd7b2feb6c24ed32361628",
+					"proof/1/restored.json": "7a9ac8464cfbc2984631fe7b88ecdf28fb76ba4f031bb7f0bc435c5939d384b2",
+					"proof/1/rows.jsonl": "0a3a933545980b82bbb8b5e15eb9b34c384215facdac12405bcfa586a1c0481b",
+					"proof/2/attached.json": "33077400e2518ff24015954eed379ba8a6df90cb8af465f40e0dc5a7e90b8965",
+					"proof/2/restored.json": "f0298eb25e76e9abb44fcf85e43ea4cc76378c59e6d736e7cbce79a16a68fd15",
+					"proof/2/rows.jsonl": "58e628cbc861783698284ba24d101fd3ad2dc3b9a97bd3af276e13fe9ed71d54",
+					"proof/3/attached.json": "4169063187f4918a57287abb2360e479e708ca79e211c3b1af7cc36693256cd2",
+					"proof/3/restored.json": "0978801d233af4408b34e3a0920162307bfe7102bdc3ed4fc1d7bf286e0c642a",
+					"proof/3/rows.jsonl": "f04fd44df06eebf107a832527cabc0aa4157374e30e51119c7061a984a866fcf",
+					"proof/after-request.json": "b3c0c708b9232f041688aa4c4a51eb041990702b24754937fe68289af56794cf",
+					"proof/after.json": "ed03953e7220bd01f5602ee2b8f1e8ec1c682980902cbc9f37408b3d09133589",
+					"proof/before-request.json": "c918e4e774b4a059caa892f181a1da08535eddf1bdcf25a35bf32cd748b5ac26",
+					"proof/before.json": "12eb55c1065b4a51e182a50fe3192ea3755c389210a4b4fef170539805fc57ad",
+					"proof/detach-request.json": "60542ee3dcafdd094ae2596344fbbfc22d869dd817053bef77f7661504fb10ef",
+					"proof/detach.json": "c55c6de5acbcb07c354d3a16f8aeb5ee446e5cf0cc5a3265ff211f6a5b319d16",
+					"proof/final-request.json": "9e115aa95e7836a485fff4379f182b3fdb7a807e346fd7aea16415b977bb286b",
+					"proof/final.json": "055dac4df24fd3aeb08d29f8ecf6645fb66cf268826f7197f2a73762a2afb9f1",
+					"proof/penance-request.json": "3bd5c28305e334278e0af5275470e228940f980b3bc47ad139b7fd20d9c8e05c",
+					"proof/penance.json": "6e86c28dd33eb19916aa3043658110b4ba7bce2cda6acddc17fa121670b2b9b5",
+					"proof/repeat-request.json": "3e8fd54eefba25713cadc4856a9069133aa3e825d10e16fcd88252c6b8872207",
+					"proof/repeat.json": "afa26393b1e0913d8fc2a0b793fd6d7afebea4358b44ca1c326810e740b7bdca",
+					"state.json": "ccd4222bfd26957c11e90a437586ad458647b150faa8fcdbf14a89b4c91316eb",
+					"stopped.json": "8f083824126adfc04c9643011d7f6ab1fd5397cd804662b1ce9a027b4ebcaf66",
+					"traceback.txt": "5de085a91b31d593aa61fa2c7ab0dda26c4f6b0ae899d3feb49a393235fd340c"
+				},
+				"readySeconds": 938.7,
+				"launcherSha256": "368be6768c2ef2dc56bbce01da8177e4b0300347b9f44beb180e38e8b135f13a",
+				"diagnosticPatchSha256": "10155d98a5d86c6c8f060f80842d3252c44eb1eb74bba82cffca25ec3a165138",
+				"adapterSha256": "d68574456654f94f66222ba3ff0c7afc1687113de89c0f766529c33250534161",
+				"matrixReferenceSha256": "13dec990e578181a1445a542aeee7835a4593aa97d0202386bb9e97174196978",
+				"proofVerifierSha256": "3c3ba079ecc341b6e3464ec6d91bc0d5244038865fb9135dbc8dff0b8a870409",
+				"phase": "activation"
+			}
+		}
+	]
+}
