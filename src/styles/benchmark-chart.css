@@ -26,8 +26,13 @@
 	padding-inline: 0.625rem;
 	font-weight: 500;
 	cursor: pointer;
-	background-color: var(--background);
 	border: 1px solid var(--border);
+}
+
+.benchmark-heading select,
+.benchmark-heading option {
+	color: var(--foreground);
+	background-color: var(--background);
 }
 
 .benchmark-surface {
@@ -49,6 +54,7 @@
 	list-style-type: disclosure-open;
 }
 
+.benchmark-heading select:focus-visible,
 .benchmark-surface svg:focus-visible,
 .benchmark-values > summary:focus-visible {
 	outline: 2px solid var(--hot-orange-contrast);

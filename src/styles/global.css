@@ -61,6 +61,7 @@
 		--theme-hot-orange-contrast,
 		var(--hot-orange-contrast-light)
 	);
+	color-scheme: light;
 }
 
 .dark {
@@ -85,6 +86,7 @@
 	--ring: #d8d7d1;
 	--theme-hot-orange: var(--hot-orange-dark);
 	--theme-hot-orange-contrast: var(--hot-orange-contrast-dark);
+	color-scheme: dark;
 }
 
 /* @vscode/css-language-service-ignore */
