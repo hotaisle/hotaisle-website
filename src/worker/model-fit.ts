@@ -1,8 +1,12 @@
+import { LAUNCH_BLOCKED, launchBlocked, recipeBlocked } from '@/lib/fit-launch.ts';
 import type { LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REFRESH_MESSAGE, repositoryId } from '@/lib/fit-models.ts';
+import { openUncensoredModel } from '@/lib/open-uncensored.ts';
+import { isPenance } from '@/lib/penance.ts';
 import { withRecipeMemory } from '@/lib/recipe-snapshots.ts';
-import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
 import { parseRecipeURL, SGLANG_ROOT } from '@/lib/serving-recipes.ts';
+import { GGUF_UNAVAILABLE, ggufVariant, STEP_FLASH, STEP_GGUF } from '@/lib/step-gguf.ts';
 import { fitExample, VLLM_EXAMPLE_IDS } from '@/worker/fit-examples.ts';
 import { formRequestError, isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
@@ -38,6 +42,28 @@ async function checkLimit(env: ModelFitBindings, ip: string) {
 	}
 }
 
+// Refuse known stock commands before contacting the live API. GLM-5.3 also
+// has a separate, unaffected BF16 selection on the same page.
+function checkStockLaunch(link: RecipeLink) {
+	if (link.engine !== 'vLLM' || link.template) {
+		return;
+	}
+	const variant = link.page.searchParams.get('variant');
+	if (
+		ggufVariant(link.id) ||
+		(link.id === STEP_FLASH && STEP_GGUF.some((spec) => spec.variant === variant))
+	) {
+		throw new ModelLookupError(GGUF_UNAVAILABLE);
+	}
+	const checkpoint = variant === 'fp8' ? `${link.id}-FP8` : link.id;
+	if (
+		(!variant || variant === 'default' || variant === 'fp8') &&
+		launchBlocked(checkpoint, 'vLLM')
+	) {
+		throw new ModelLookupError(LAUNCH_BLOCKED);
+	}
+}
+
 async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 	const link = parseRecipeURL(body.recipe);
 	if (!link) {
@@ -45,8 +71,12 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 			'Paste a model page link from vLLM Recipes or the SGLang Cookbook.'
 		);
 	}
+	checkStockLaunch(link);
 	if (body.example === true || link.template) {
-		const example = link.engine === 'vLLM' ? VLLM_EXAMPLE_IDS.get(link.page.href) : link.id;
+		const example =
+			link.engine === 'vLLM' && !link.template
+				? VLLM_EXAMPLE_IDS.get(link.page.href)
+				: link.id;
 		const recipe = fitExample(example);
 		// The cookbook menu uses a default selector, but must never borrow a
 		// template's installer just because the URL has the same model ID.
@@ -57,9 +87,22 @@ async function lookupRecipe(body: Record<string, unknown>, hubFetch: HubFetch) {
 		) {
 			throw new ModelLookupError('Choose a recipe from the model menu.');
 		}
-		return { ...recipe, example };
+		return recipe.manualOnly ? recipe : { ...recipe, example };
 	}
-	return link.engine === 'SGLang' ? loadSglangRecipe(link) : await loadVllmRecipe(link, hubFetch);
+	requireLiveCheckpoint(link.id);
+	const live =
+		link.engine === 'SGLang' ? loadSglangRecipe(link) : await loadVllmRecipe(link, hubFetch);
+	requireLiveCheckpoint(live.checkpoint);
+	return live;
+}
+
+function requireLiveCheckpoint(id: string) {
+	if (isPenance(id)) {
+		throw new ModelLookupError('Choose the paired Penance recipe from the model menu.');
+	}
+	if (openUncensoredModel(id)) {
+		throw new ModelLookupError('Choose the OpenUncensored checkpoint from the model menu.');
+	}
 }
 
 // Older calculators would treat replicated, windowed or recurrent caches as standard KV heads.
@@ -75,6 +118,21 @@ function supportsModel(body: Record<string, unknown>, model: LookupModel) {
 			(!checkpoint.window || body.supportsWindow === true) &&
 			(!checkpoint.mlaBytesPerTokenPerGpu || body.supportsMla === true))
 	);
+}
+
+async function recipeResult(body: Record<string, unknown>, hubFetch: HubFetch) {
+	const resolved = await lookupRecipe(body, hubFetch);
+	if (resolved.engine === 'vLLM' && ggufVariant(resolved.checkpoint)) {
+		return result(422, { error: GGUF_UNAVAILABLE });
+	}
+	if (recipeBlocked(resolved)) {
+		return result(422, { error: LAUNCH_BLOCKED });
+	}
+	const recipe = withRecipeMemory(resolved);
+	if (recipe.memory?.layout?.window && body.supportsWindow !== true) {
+		return result(422, { error: MODEL_REFRESH_MESSAGE });
+	}
+	return result(200, { recipe });
 }
 
 export async function handleModelFit(
@@ -100,13 +158,10 @@ export async function handleModelFit(
 			return result(400);
 		}
 		if ('recipe' in body) {
-			const recipe = withRecipeMemory(await lookupRecipe(body, hubFetch));
-			if (recipe.memory?.layout?.window && body.supportsWindow !== true) {
-				return result(422, { error: MODEL_REFRESH_MESSAGE });
-			}
-			return result(200, { recipe });
+			return await recipeResult(body, hubFetch);
 		}
-		const id = repositoryId(body.model);
+		const gguf = typeof body.model === 'string' && ggufVariant(body.model);
+		const id = gguf && 'file' in gguf ? gguf.checkpoint : repositoryId(body.model);
 		if (!id) {
 			return result(400);
 		}

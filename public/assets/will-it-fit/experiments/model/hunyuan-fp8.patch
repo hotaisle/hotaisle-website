@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94 for hunyuan-fp8.
+--- moe.py
++++ moe.py
+@@ -457,3 +457,15 @@
+-                    fuser = MoEBlockFuser.match(
+-                        moe_block, experts_name, routed_scaling_factor
+-                    )
++                    # Keep Hunyuan's shared_mlp under its sole checkpoint path.
++                    # Full-block fusion also registers it below experts, so strict
++                    # tracking sees a different path than AutoWeightsLoader uses.
++                    if (
++                        text_config.model_type == "hunyuan_v1_moe"
++                        and self.model_config.quantization == "fp8"
++                    ):
++                        fuser = None
++                        logger.info_once(
++                            "Hunyuan FP8: retaining shared_mlp; fusing routed experts only"
++                        )
++                    else:
++                        fuser = MoEBlockFuser.match(
++                            moe_block, experts_name, routed_scaling_factor
++                        )

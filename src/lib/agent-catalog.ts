@@ -1,3 +1,4 @@
+import launchers from '@/data/recipes/launchers.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
 import { fitSelectionId, MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import {
@@ -6,6 +7,7 @@ import {
 	recipeCloudInitPath,
 	supportsCloudInit,
 } from '@/lib/fit-cloud-init.ts';
+import { LAUNCH_BLOCKED, launchBlocked, recipeBlocked } from '@/lib/fit-launch.ts';
 import { presetModel } from '@/lib/fit-models.ts';
 import {
 	DEMO_VERIFICATION_SCOPE,
@@ -21,12 +23,14 @@ import {
 	MAX_SEQUENCES,
 	parseSettings,
 } from '@/lib/model-fit.ts';
+import { PENANCE_BASE, PENANCE_MODEL } from '@/lib/penance.ts';
 import {
-	launchChange,
+	launchWarning,
 	measuredMemory,
 	recipeRuntime,
 	WORLDFLOW_MODEL,
 } from '@/lib/serving-recipes.ts';
+import { ggufVariant } from '@/lib/step-gguf.ts';
 import { pinnedRevision } from '@/worker/recipe-commands.ts';
 
 const GPU = 'AMD MI300X';
@@ -42,13 +46,50 @@ const REMOTE_CODE =
 
 type RecipeChoice = ModelPage['recipes'][number];
 
+// Agent tools describe the manual launch at calculatorUrl. Never give them the
+// upstream command or its automatic boot settings when a guide replaces it.
+const manualGuides = new Map(
+	Object.entries(launchers).flatMap(([id, pin]) =>
+		'guide' in pin ? [[id, pin.guide] as const] : []
+	)
+);
+
+function agentChoice(choice: RecipeChoice) {
+	const { recipe, selection } = choice;
+	const id = fitSelectionId(selection);
+	const guide = manualGuides.get(id);
+	if (!guide) {
+		return choice;
+	}
+	return {
+		selection,
+		recipe: {
+			...recipe,
+			example: undefined,
+			gpus: guide.gpus,
+			launchVersion: guide.version,
+			manualOnly: true,
+			note: `Experimental setup. ${guide.note}`,
+			source: `${FIT_ORIGIN}/recipe-launch/${id}.sh`,
+			testedVersion: guide.version,
+			trustRemoteCode: guide.trustRemoteCode,
+			variant: 'Experimental',
+		},
+	};
+}
+
 const calculatorUrl = (selection: string) =>
 	`${FIT_ORIGIN}/will-it-fit?model=${fitSelectionId(selection)}`;
 
 function recipeInfo({ recipe, selection }: RecipeChoice) {
 	return {
 		engine: recipe.engine.toLowerCase(),
+		...(recipe.servedModelName && { servedModelName: recipe.servedModelName }),
+		...(recipe.checkpoint === PENANCE_MODEL && {
+			baseModel: { checkpoint: PENANCE_BASE, revision: pinnedRevision(PENANCE_BASE) },
+		}),
 		...(recipe.task && { task: recipe.task }),
+		...(recipe.manualOnly && { manualOnly: true }),
 		...(recipe.variant && { variant: recipe.variant }),
 		...(recipe.launchVersion && { launchVersion: recipe.launchVersion }),
 		tested: !!recipe.testedVersion,
@@ -57,7 +98,8 @@ function recipeInfo({ recipe, selection }: RecipeChoice) {
 	};
 }
 
-const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes, url }) => {
+const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes: choices, url }) => {
+	const recipes = choices.filter(({ recipe }) => !recipeBlocked(recipe)).map(agentChoice);
 	const demo = RECIPES.find((item) => item.model === checkpoint);
 	const preset = presetModel(checkpoint);
 	const byEngine = Object.groupBy(recipes, ({ recipe }) => recipe.engine.toLowerCase());
@@ -66,6 +108,13 @@ const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes, url }) => {
 		recipeEngines.push('demo');
 	}
 	let searchText = `${slug} ${checkpoint} ${recipeEngines.join(' ')}`;
+	if (checkpoint === PENANCE_MODEL) {
+		searchText += ` LoRA ${PENANCE_BASE}`;
+	}
+	const gguf = ggufVariant(checkpoint);
+	if (gguf) {
+		searchText += ` ${gguf.repository}`;
+	}
 	for (const { recipe } of recipes) {
 		if (recipe.task) {
 			searchText += ` ${recipe.task}`;
@@ -105,7 +154,8 @@ export function searchModels(query: string, offset: number) {
 }
 
 function findModel(model: string) {
-	const id = model.trim().toLowerCase();
+	const input = model.trim();
+	const id = (ggufVariant(input)?.checkpoint ?? input).toLowerCase();
 	return CATALOG.find(({ info }) => info.slug === id || info.checkpoint.toLowerCase() === id);
 }
 
@@ -133,6 +183,9 @@ export function estimateModel(model: string, options: Record<string, unknown>) {
 		return {
 			error: `Choose vllm or sglang, bf16 or fp8, 1–${MAX_SEQUENCES} sequences and a context of ${contextOptions(preset).join(', ')} tokens.`,
 		};
+	}
+	if (launchBlocked(preset.id, settings.engine)) {
+		return { error: LAUNCH_BLOCKED };
 	}
 	const fit = estimateFit(preset, settings);
 	const { gpus } = fit.title;
@@ -168,6 +221,9 @@ export function estimateModel(model: string, options: Record<string, unknown>) {
 }
 
 function recipeSetup({ recipe }: RecipeChoice, gated: boolean) {
+	if (recipe.manualOnly) {
+		return { cloudInitUrl: null, automaticStart: false, setup: null };
+	}
 	if (recipe.example && recipe.commands.length === 1 && supportsCloudInit(recipe.gpus)) {
 		const path = recipeCloudInitPath(recipe.example, 0);
 		if (recipe.checkpoint === WORLDFLOW_MODEL) {
@@ -177,7 +233,7 @@ function recipeSetup({ recipe }: RecipeChoice, gated: boolean) {
 				setup: recipeRuntime(recipe),
 			};
 		}
-		return cloudInit(path, gated || recipe.trustRemoteCode || !!recipe.sourceSetup);
+		return cloudInit(path, gated || recipe.trustRemoteCode);
 	}
 	return { cloudInitUrl: null, automaticStart: false, setup: recipeRuntime(recipe) };
 }
@@ -185,7 +241,7 @@ function recipeSetup({ recipe }: RecipeChoice, gated: boolean) {
 function recipeDetails(choice: RecipeChoice, gated: boolean) {
 	const { commands, gpus, note, source, trustRemoteCode } = choice.recipe;
 	const warnings = gated ? [GATED] : [];
-	const change = launchChange(choice.recipe);
+	const change = launchWarning(choice.recipe);
 	if (change) {
 		warnings.push(change);
 	}
@@ -209,9 +265,12 @@ function recipeDetails(choice: RecipeChoice, gated: boolean) {
 
 export function getRecipe(
 	model: string,
-	engine: 'vllm' | 'sglang' | 'pytorch' | 'demo'
+	engine: 'vllm' | 'sglang' | 'llama.cpp' | 'pytorch' | 'demo'
 ): Record<string, unknown> {
 	const entry = findModel(model);
+	if (launchBlocked(entry?.info.checkpoint ?? model.trim(), engine)) {
+		return { error: LAUNCH_BLOCKED };
+	}
 	if (!entry) {
 		return { error: UNKNOWN_MODEL };
 	}
@@ -253,12 +312,13 @@ export function getRecipe(
 		gpu: GPU,
 		machines: recipe.commands.length,
 		gated,
-		sourceBuild: !!recipe.sourceSetup,
 		...recipeSetup(selected, gated),
 		...(alternatives.length > 0 && {
 			alternatives: alternatives.map((choice) => ({
 				...recipeDetails(choice, gated),
-				setup: 'Open this alternative’s calculatorUrl and review the commands. Run the launch command over SSH, then run the check in a second SSH session.',
+				setup: choice.recipe.manualOnly
+					? null
+					: 'Open this alternative’s calculatorUrl and review the commands. Run the launch command over SSH, then run the check in a second SSH session.',
 			})),
 		}),
 	};

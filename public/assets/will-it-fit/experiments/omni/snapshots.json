@@ -1,0 +1,3596 @@
+{
+	"models": {
+		"fishaudio/drama-3": {
+			"revision": "9718202c34c295af2c12a665b715f2669797a2c3",
+			"files": {
+				"chat_template.jinja": [
+					7756,
+					"a585dec894e63da457d9440ec6aa7caa16d20860"
+				],
+				"codec.pth": [
+					1871099728,
+					"74fc41c5a7151c6f350af8bd7e5d6e3accfcc7f3dfbfac23afd35af07052bb2f"
+				],
+				"config.json": [
+					5534,
+					"fa0e4a3621e0ee496c1bf1c99c84cf28f4ad9122"
+				],
+				"model-00001-of-00015.safetensors": [
+					2862881576,
+					"a1b7af15210d2eda2d75a2cf976295f80e345855b745b109aa3ce49d26a44497"
+				],
+				"model-00002-of-00015.safetensors": [
+					2628610248,
+					"a95e113c6f32f8fcb23ecb618cd4384fad6358f3c0ac31cfbf352daf5370db94"
+				],
+				"model-00003-of-00015.safetensors": [
+					2628610224,
+					"a34d0952d6369f5c73e6ae06138ef96bc6a3af9bb259c4e41425a33706cf5b68"
+				],
+				"model-00004-of-00015.safetensors": [
+					2628611792,
+					"13ac368d87441a18752e424e485b711a115ea1084e3a18ab13276e73eedef8b4"
+				],
+				"model-00005-of-00015.safetensors": [
+					2641525264,
+					"c432fa0dac97471f0d625bc67eb94fe084ca2e5ecd8865f457b751479b50e363"
+				],
+				"model-00006-of-00015.safetensors": [
+					2628614896,
+					"661a31433747fa9d029632a61350ea9eb105bf7276d013ff0901b6a939fb2dcb"
+				],
+				"model-00007-of-00015.safetensors": [
+					2628614880,
+					"4a7574b5c238f424b37aa945a736da1994a26bd38b86bf3ec4abf524c0969cc8"
+				],
+				"model-00008-of-00015.safetensors": [
+					2628614888,
+					"7fac6d1e899939eb03c9cf28a33b0bfd9c7a599298662f26d9a59d64c96d007f"
+				],
+				"model-00009-of-00015.safetensors": [
+					2641525264,
+					"fcf1313744ea5978e363b2bb49c3b66748d886d79f3ec102f4346a462385de4b"
+				],
+				"model-00010-of-00015.safetensors": [
+					2628614896,
+					"6db3f7cd9d49806ae4f17b6f6d17a0c8dd9686aee57728da1b50ec0c6139a629"
+				],
+				"model-00011-of-00015.safetensors": [
+					2628614880,
+					"a9027ef4db30bb1875bd2bc93b80bae785c5943807efe63bf09834b66e49fc16"
+				],
+				"model-00012-of-00015.safetensors": [
+					2628614888,
+					"c16fea955e973010064ff7bc907a6fa67821956e0de23f74807c31fb48339f3a"
+				],
+				"model-00013-of-00015.safetensors": [
+					2641525264,
+					"64861c8e1ee13a0cbb5ec9431f402cee33edcbcbc744ff63091fe3a997f0da19"
+				],
+				"model-00014-of-00015.safetensors": [
+					3749111392,
+					"ba5319475a6258984143b69af8380f166df8179af90378f2f4e02694cad87baf"
+				],
+				"model-00015-of-00015.safetensors": [
+					1409461016,
+					"1e2ddf01c1be73fb19f3022c28e90d24e730c1bc759e5de78083afb39aab3fb7"
+				],
+				"model.safetensors.index.json": [
+					6880196,
+					"ae27a3416e4509cf6cc04e290ae2865d220cd077"
+				],
+				"special_tokens_map.json": [
+					102779,
+					"aaac48f459bc88b562c2079a64d5b13aa23d2685"
+				],
+				"tokenizer.json": [
+					20791070,
+					"0e9b9db76b2f0389b04b6ef057a2ac3b89100b7e96f2dd7034d19580a09654d6"
+				],
+				"tokenizer_config.json": [
+					103580,
+					"f6d3655491f93602f82a61a6ad6fa0658d737f63"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "fishaudio/drama-3",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"voice": "default"
+				}
+			}
+		},
+		"zai-org/GLM-Image": {
+			"revision": "2c433cc0cbc293bde2ac8ca9624f279b5d23fcf4",
+			"files": {
+				"model_index.json": [
+					619,
+					"0176012b61762dd17a8bad2fddd7882f2fba7aea"
+				],
+				"processor/chat_template.jinja": [
+					435,
+					"637cd237529e862e7db5eaec7e590290178da177"
+				],
+				"processor/preprocessor_config.json": [
+					431,
+					"86aaa268db728093c5cc9ca2dc8b9dff7fa26a1e"
+				],
+				"processor/tokenizer.json": [
+					23763950,
+					"7626ee04802e81cadec0dbb983f2278aa24240b3b5c86a0b7831199ef25c6652"
+				],
+				"processor/tokenizer_config.json": [
+					4926,
+					"87f278e53c3999789e311033784d0fe25597a94c"
+				],
+				"scheduler/scheduler_config.json": [
+					482,
+					"b7051e28f47b16720b38ef9f2cb58cb090b8516a"
+				],
+				"text_encoder/config.json": [
+					781,
+					"3980a3a0e48caf1610b387b0b3a07656dca647fa"
+				],
+				"text_encoder/model.safetensors": [
+					870643240,
+					"aa1ce00ffb0fe8912dfe32c11ba235b87511604298b605ef95314668a02f2bbf"
+				],
+				"tokenizer/added_tokens.json": [
+					3018,
+					"93c190b5690dd55aac16723222a9909e2be0faec"
+				],
+				"tokenizer/special_tokens_map.json": [
+					3090,
+					"04fd58b5fbf6a36fda564a656b14c137ef045689"
+				],
+				"tokenizer/tokenizer_config.json": [
+					25602,
+					"5b1fe24c1b1962f69a7754a26e6770ae7bcb7764"
+				],
+				"transformer/config.json": [
+					349,
+					"daa148441602211a5d68d17fb1d7893f8c0ad36b"
+				],
+				"transformer/diffusion_pytorch_model-00001-of-00003.safetensors": [
+					4966398856,
+					"f58e49fd4f181d80aa4ea22de425e7f49a9e1d0f35415fe53634e722670eec55"
+				],
+				"transformer/diffusion_pytorch_model-00002-of-00003.safetensors": [
+					4984743304,
+					"828d8aa45a4ded6d32e5018d36af9f234929966df3066cbc2b77afe22e4fa59a"
+				],
+				"transformer/diffusion_pytorch_model-00003-of-00003.safetensors": [
+					3902674480,
+					"209b6fa82bd9632e44e9a2daea8727bd3f8206331dd20d784f5cdc39a65a035f"
+				],
+				"transformer/diffusion_pytorch_model.safetensors.index.json": [
+					44596,
+					"55e5ae5a0fcb5a3b3b5eb22457006054c9403cab"
+				],
+				"vae/config.json": [
+					1246,
+					"bec8d23fcc4e4aad0242578373aa869f770c61c6"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					812234342,
+					"a80a129b649cdb6d74d9c2b5bb060f3b882b7826b63a732306a7d3393deedbc0"
+				],
+				"vision_language_encoder/config.json": [
+					1473,
+					"c4b9067ac05de1ab6e3fc2be979b7b6b0deed6ec"
+				],
+				"vision_language_encoder/generation_config.json": [
+					201,
+					"9c53e5f67b68593c8adf4b343f2ec00d1da756b0"
+				],
+				"vision_language_encoder/model-00001-of-00004.safetensors": [
+					5295710600,
+					"8575ed7148893c4fb390ad84c51d9c3800b0f960af6f977c6f6fd6d1708c8c4d"
+				],
+				"vision_language_encoder/model-00002-of-00004.safetensors": [
+					5303216664,
+					"d074e03e7bf01b4a3150adec5afb968303a0310ce701c3eae47f3e78e58b0fc5"
+				],
+				"vision_language_encoder/model-00003-of-00004.safetensors": [
+					5303216648,
+					"c0b8360e705e473233b2f176bfee7ced2f1654e38d24215ae8f5515891312300"
+				],
+				"vision_language_encoder/model-00004-of-00004.safetensors": [
+					4326469720,
+					"24ba0474ffbb11163465a2961c45f2a12d88e91840214f93f355851d7d303d0a"
+				],
+				"vision_language_encoder/model.safetensors.index.json": [
+					90283,
+					"cdddcb9819d9b04ff7bf93ecdd122f87e1bd0d9f"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/images/generations",
+				"fields": {
+					"model": "zai-org/GLM-Image",
+					"prompt": "A single blue wooden cube on a plain cream tabletop in soft daylight.",
+					"size": "512x512",
+					"response_format": "b64_json",
+					"num_inference_steps": 4,
+					"seed": 42
+				}
+			}
+		},
+		"zai-org/GLM-TTS": {
+			"revision": "b3feb691fa4cf590eec4418f6275f95220e58844",
+			"files": {
+				"flow/config.yaml": [
+					180,
+					"87597757255ff290afc34cf1be97ab106f70b023"
+				],
+				"flow/flow.pt": [
+					901331642,
+					"532fb30348a9a8df727c8b4b142b3e7a272d5a4f2e2d7b70576c60662943b143"
+				],
+				"llm/config.json": [
+					674,
+					"c77c08df48e60db358f98818363df9e757dac332"
+				],
+				"llm/generation_config.json": [
+					111,
+					"064a29cd454621d6839bc137e4626b1f93934ad8"
+				],
+				"llm/model-00001-of-00002.safetensors": [
+					4999976928,
+					"12adf2b0ea8be7a39ea5d5aa2d3658556602b1d979a382d41e3cd79b546d7b30"
+				],
+				"llm/model-00002-of-00002.safetensors": [
+					1208089016,
+					"5f07a39df2aff4b4f5b68494d98584e4cc319fc7561d9823d6408979f25f5e32"
+				],
+				"llm/model.safetensors.index.json": [
+					20919,
+					"9050687acc8e83b1831db8cac545f0de991d9929"
+				],
+				"speech_tokenizer/config.json": [
+					1941,
+					"5b5ddd45a9b10844fdbc7b8c0e818f0752b8dd3b"
+				],
+				"speech_tokenizer/model.safetensors": [
+					1628135704,
+					"78e3a3542b8e111a2ecb363056c643dafdef3624eacce3af587693421a55e38e"
+				],
+				"speech_tokenizer/preprocessor_config.json": [
+					340,
+					"931c77a740890c46365c7ae0c9d350ba3cca908f"
+				],
+				"vq32k-phoneme-tokenizer/tokenizer.model": [
+					1044856,
+					"3c16309bf80bf496e823cad3a9e77967746d5f0ac55afd1755717ec9f9cc1ce0"
+				],
+				"vq32k-phoneme-tokenizer/tokenizer_config.json": [
+					6368796,
+					"f7e4dc5b7b23dde9e879ca2118d5fac04ecc8a76"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["FunAudioLLM/CosyVoice-300M"],
+			"view": {
+				"config": {
+					"model_type": "glm_tts",
+					"architectures": ["GLMTTSForConditionalGeneration"]
+				},
+				"mounts": {
+					"frontend": "FunAudioLLM/CosyVoice-300M"
+				},
+				"supplement": {
+					"vq32k-phoneme-tokenizer/tokenization_chatglm.py": [
+						8990,
+						"9dcc01e16ee9a2cac7b1e224718b5e3460e6ec141d1865365323e3138f060b91"
+					],
+					"hift/hift.pt": [
+						83390254,
+						"3386cc880324d4e98e05987b99107f49e40ed925b8ecc87c1f4939432d429879"
+					]
+				}
+			},
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "zai-org/GLM-TTS",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"ref_text": "Hello, this is a test. Today is a sunny day."
+				},
+				"reference": "special.wav"
+			}
+		},
+		"bosonai/higgs-audio-v3-tts-4b": {
+			"revision": "239f63fb7b02b1aa085f98d9efae5e35cc5523e8",
+			"source": "bosonai/higgs-tts-3-4b",
+			"files": {
+				"chat_template.jinja": [
+					2427,
+					"28028c056af412405debd878cdda0171e35fa5d1"
+				],
+				"config.json": [
+					2755,
+					"fb8848872136814c75ee10055d83ecc38f5f0169"
+				],
+				"model.safetensors": [
+					9309834930,
+					"2f7965264c360b38180885006944aa16bd1de20f4e6cff79f6473bfcf8ae3d5a"
+				],
+				"model.safetensors.index.json": [
+					90103,
+					"6f55f418d83cc485a7f7f116b919df88c3148138"
+				],
+				"tokenizer.json": [
+					11433924,
+					"eb883de2de5adc5113f1f02b54830a0ea7cd6ef191cde65c41aceb3737d4d1c1"
+				],
+				"tokenizer_config.json": [
+					1937,
+					"cfbe88c0bb630370fce5c497550b00a5b3608edc"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["bosonai/higgs-audio-v2-tokenizer"],
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "bosonai/higgs-audio-v3-tts-4b",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav"
+				}
+			}
+		},
+		"IndexTeam/IndexTTS-2.5": {
+			"revision": "c39ce5ba981572cb187443877ff559dfb246ce63",
+			"files": {
+				"codec.pth": [
+					607290935,
+					"d15cbed16a40f478438c961fb043f68dfa6353bf56c966761315db3433e9722c"
+				],
+				"config.yaml": [
+					2860,
+					"b3f15b22f394f2327de574e9b5801c1d9654e203"
+				],
+				"multilingual_zh_ja_yue_char_del.tiktoken": [
+					907395,
+					"ac47fe685d24565030965a94c0d98e00e0331eaa"
+				],
+				"qwen0.6bemo4-merge/added_tokens.json": [
+					707,
+					"b54f9135e44c1e81047e8d05cb027af8bc039eed"
+				],
+				"qwen0.6bemo4-merge/chat_template.jinja": [
+					550,
+					"d153f82f7ba7ddc6bfb46217304f0b5c8cc96044"
+				],
+				"qwen0.6bemo4-merge/config.json": [
+					727,
+					"2b9955706f283df53046c7eaa9bc4137139c11aa"
+				],
+				"qwen0.6bemo4-merge/generation_config.json": [
+					117,
+					"520e468ea8345d57d70ba673ca62c2056c3c616b"
+				],
+				"qwen0.6bemo4-merge/merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"qwen0.6bemo4-merge/model.safetensors": [
+					1192135096,
+					"11293257a8df593c154a8ecd5fc039f3076de35411e35f06d41b471e136f6641"
+				],
+				"qwen0.6bemo4-merge/special_tokens_map.json": [
+					616,
+					"17305b3603dfb19ccc0f658ec2cd2cd3adff4a58"
+				],
+				"qwen0.6bemo4-merge/tokenizer.json": [
+					11422654,
+					"aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+				],
+				"qwen0.6bemo4-merge/tokenizer_config.json": [
+					5433,
+					"275ab4b74f4d4206ca5dcb2213961d380063ffb2"
+				],
+				"qwen0.6bemo4-merge/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": [
+				"facebook/w2v-bert-2.0",
+				"amphion/MaskGCT",
+				"funasr/campplus",
+				"nvidia/bigvgan_v2_22khz_80band_256x"
+			],
+			"view": {
+				"config": {
+					"model_type": "indextts2_5",
+					"architectures": [
+						"IndexTTS25TalkerForConditionalGeneration"
+					]
+				},
+				"mounts": {
+					"wav2vec2bert": "facebook/w2v-bert-2.0",
+					"campplus": "funasr/campplus",
+					"bigvgan": "nvidia/bigvgan_v2_22khz_80band_256x"
+				},
+				"supplement": {
+					"gpt.pth": [
+						3259599833,
+						"43a8f4c30eccdf201958d3b9713511482c19d56dc20b0b1c4ee1e6b080b19d85"
+					],
+					"s2mel.pth": [
+						414908601,
+						"9b1b0003fc189c94cc349758d7ebc25f903b7eb2de4602879959cc64ce816456"
+					],
+					"feat1.pt": [
+						57170,
+						"f219cb447d80216ba615666da2ff8d63ac544eee26657f3a7b278692bf7a67c4"
+					],
+					"feat2.pt": [
+						374866,
+						"9c4292e96dee535aea9a6206e9a0c856dd578dde9212acdb16dd3ada4d12bf80"
+					],
+					"wav2vec2bert_stats.pt": [
+						9343,
+						"c9c176c2b8850ab2e3ba828bbfa969deaf4566ce55db5f2687b8430b87526ad2"
+					]
+				}
+			},
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "IndexTeam/IndexTTS-2.5",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav"
+				},
+				"reference": "special.wav"
+			}
+		},
+		"meituan-longcat/LongCat-Image-Edit": {
+			"revision": "7b54ef423aa7854be7861600024be5c56ab7875a",
+			"files": {
+				"config.json": [42, "bf8a70d6c50bbf3decb85d75ee28123b4b128763"],
+				"model_index.json": [
+					509,
+					"c26f4075c3c42819bb7c0029cf468c4ef9193c7b"
+				],
+				"scheduler/scheduler_config.json": [
+					273,
+					"a64d1e8763bef5828984682680673fb97829734b"
+				],
+				"text_encoder/config.json": [
+					1374,
+					"58ee12a9fb3d8708a1e41e49cb9aa5ac5017b6a6"
+				],
+				"text_encoder/generation_config.json": [
+					244,
+					"545039aa39cc7216246844dc015f71ebd8d168db"
+				],
+				"text_encoder/model-00001-of-00005.safetensors": [
+					3900233256,
+					"e97b877e47fde53a6c6e77aafb36e58e91ee9d95c4a3eeac6f1b5c0e6a1c986e"
+				],
+				"text_encoder/model-00002-of-00005.safetensors": [
+					3864726320,
+					"a9a300a43b4724eee2abe7c18ceb26768d0ab011eb0cad19d9bfd2476a24d024"
+				],
+				"text_encoder/model-00003-of-00005.safetensors": [
+					3864726424,
+					"111223d173e00bbee81cba1216fad28668df3476706b7fd26f4d5b50f8b3a507"
+				],
+				"text_encoder/model-00004-of-00005.safetensors": [
+					3864733680,
+					"ef47f634fa57d46ee134edcc09f34085a47da1e16c12a2abe0d67118be6d72ed"
+				],
+				"text_encoder/model-00005-of-00005.safetensors": [
+					1089994880,
+					"0c859795ad3a627a9b95bcb762e059d5b768a4a36fdd4affeff269d93fdecc67"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					57619,
+					"f0c9e9b8e043f5de0ac99fd8b2ea75515d811e7b"
+				],
+				"text_encoder/preprocessor_config.json": [
+					351,
+					"8273ab1b1c5d408d4d175defd1e9391efdab19f2"
+				],
+				"text_processor/chat_template.json": [
+					1050,
+					"732bd68bc5427d1fb6c06a59b3bf2456b2155d24"
+				],
+				"text_processor/config.json": [
+					1374,
+					"58ee12a9fb3d8708a1e41e49cb9aa5ac5017b6a6"
+				],
+				"text_processor/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"text_processor/preprocessor_config.json": [
+					351,
+					"8273ab1b1c5d408d4d175defd1e9391efdab19f2"
+				],
+				"text_processor/special_tokens_map.json": [
+					613,
+					"ac23c0aaa2434523c494330aeb79c58395378103"
+				],
+				"text_processor/tokenizer.json": [
+					7031645,
+					"443909a61d429dff23010e5bddd28ff530edda00"
+				],
+				"text_processor/tokenizer_config.json": [
+					7226,
+					"5048e7ae6126fff1921e887db4ec27a98d409f92"
+				],
+				"text_processor/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"tokenizer/chat_template.json": [
+					1050,
+					"732bd68bc5427d1fb6c06a59b3bf2456b2155d24"
+				],
+				"tokenizer/config.json": [
+					1374,
+					"58ee12a9fb3d8708a1e41e49cb9aa5ac5017b6a6"
+				],
+				"tokenizer/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"tokenizer/preprocessor_config.json": [
+					351,
+					"8273ab1b1c5d408d4d175defd1e9391efdab19f2"
+				],
+				"tokenizer/tokenizer.json": [
+					7031645,
+					"443909a61d429dff23010e5bddd28ff530edda00"
+				],
+				"tokenizer/tokenizer_config.json": [
+					7226,
+					"5048e7ae6126fff1921e887db4ec27a98d409f92"
+				],
+				"tokenizer/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"transformer/config.json": [
+					356,
+					"83f33ef901b7e5d5a9d91943da714eb546641126"
+				],
+				"transformer/diffusion_pytorch_model.safetensors": [
+					12541410152,
+					"7ad9bfe2ca5f32ec85a01c8860d1bc4f472682bc30c9f63c45fd2a61c0804fcd"
+				],
+				"vae/config.json": [
+					820,
+					"4f7c628fc8e59fc842c9846ed74414249052ba0b"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					167666902,
+					"f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:b2427cc31391b081ead5479307d0bc7cd7e6199ddcefe4c14aa8b5477630f5a6",
+			"example": {
+				"endpoint": "/v1/images/edits",
+				"fields": {
+					"model": "meituan-longcat/LongCat-Image-Edit",
+					"prompt": "Change the blue square to orange. Keep the cream background.",
+					"size": "512x512",
+					"response_format": "b64_json",
+					"num_inference_steps": 4,
+					"seed": 42,
+					"guidance_scale": 4.5
+				},
+				"reference": "omni-source.png"
+			}
+		},
+		"inclusionAI/Ming-omni-tts-0.5B": {
+			"revision": "9154772e7fbc585907b6237e3190790676f28975",
+			"files": {
+				"added_tokens.json": [
+					1785,
+					"6ed12db23265d04f85fef76b45a75fe6e0a2c5d9"
+				],
+				"campplus.onnx": [
+					28303423,
+					"a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73"
+				],
+				"chat_template.jinja": [
+					2507,
+					"bdf7919a96cfe43d50914a007b9c0877bd0ec27e"
+				],
+				"config.json": [
+					3999,
+					"83f6e3a987a14e6a49e31436b9bebfccd50617df"
+				],
+				"merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"model.safetensors": [
+					3231324920,
+					"987df9fa037d16b168da9bdf0845c87f06a58c1601d31a1585d7b9ab3b24eb2e"
+				],
+				"special_tokens_map.json": [
+					584,
+					"e98cbd6ef19ba436d9377e8482bf95be1eecf280"
+				],
+				"tokenizer.json": [
+					11431389,
+					"87d54ca3b44ea2f822ba39a0a45cb1b61644bd6606d9d3536dea75367bffb06d"
+				],
+				"tokenizer_config.json": [
+					13640,
+					"8bc8023007510363f4a92aa5b61acdd627b9b03e"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "inclusionAI/Ming-omni-tts-0.5B",
+					"input": "蓝色的盒子放在木桌上。",
+					"response_format": "wav"
+				}
+			}
+		},
+		"MiniMaxAI/MiniMax-H3": {
+			"revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+			"files": {
+				"FL2VA/audio_vae/config.json": [
+					1973,
+					"d8f3bcc62e23c7e9806970fa63cca6139c06faa3797cf9c94034f60db8512771"
+				],
+				"FL2VA/audio_vae/config.yaml": [
+					91,
+					"259f675c9f71eedc24ca4f23965cd32a1b3878fc894f56664c40328d99831a5e"
+				],
+				"FL2VA/audio_vae/metadata.json": [
+					440,
+					"755d0529d43b2b5c83590f6f44ca659bc68e6a21b01d5669c93e8b2965749bff"
+				],
+				"FL2VA/audio_vae/model.safetensors": [
+					605429308,
+					"37dddc2f3e6d5d5139d823d5ea283bbf304dadcb885b1ccda818aa13dade5ea2"
+				],
+				"FL2VA/model_index.json": [
+					719,
+					"d1113e0f123c69f79cd0de35ca1771606ebc3ec924270d257b771f96f584aa6b"
+				],
+				"FL2VA/processor/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"FL2VA/processor/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"FL2VA/processor/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"FL2VA/processor/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"FL2VA/processor/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"FL2VA/processor/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"FL2VA/processor/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"FL2VA/text_encoder/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"FL2VA/text_encoder/config.json": [
+					1474,
+					"d2dd0c60d01b9e195d9447c52da61c7302d28828524914c044d9c6e1b81d0427"
+				],
+				"FL2VA/text_encoder/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"FL2VA/text_encoder/model-00001-of-00014.safetensors": [
+					4932328944,
+					"6b9dfbc930e505402ae9d7e5091a9d7d656cda5f34614f01cfe70bfb0cca27cb"
+				],
+				"FL2VA/text_encoder/model-00002-of-00014.safetensors": [
+					4875990528,
+					"d8bb44b4ff303fe76fe9e894022fb3dc71b15a2e716592790fe0e3c3e60478fa"
+				],
+				"FL2VA/text_encoder/model-00003-of-00014.safetensors": [
+					4875990552,
+					"54f22e8b3168f8dc962fac0d313607ebf52a12b433d4cf3098a0d82d9f042940"
+				],
+				"FL2VA/text_encoder/model-00004-of-00014.safetensors": [
+					4875990584,
+					"ad09c74d3c13ee29b5d0d84548fd8a3424a651564eaccd519946c296e59c557f"
+				],
+				"FL2VA/text_encoder/model-00005-of-00014.safetensors": [
+					4875990584,
+					"fc993c8a0e2a5b0570f383e1a95dc3a1281d1b224b6f3ee908f4827941e1dfc2"
+				],
+				"FL2VA/text_encoder/model-00006-of-00014.safetensors": [
+					4875990584,
+					"82f05620d1f718a90c362b221d6a184ff1a0f53301d706882d3df49695fa1974"
+				],
+				"FL2VA/text_encoder/model-00007-of-00014.safetensors": [
+					4875990584,
+					"fb91da8cb01ff4de3eef0eab1c3e769a734b3a1aafc61734068638a0d6c86934"
+				],
+				"FL2VA/text_encoder/model-00008-of-00014.safetensors": [
+					4875990584,
+					"431ca56535c8781944ce3801f5eb61c45531e853ecc5846d936ebaf4761b764f"
+				],
+				"FL2VA/text_encoder/model-00009-of-00014.safetensors": [
+					4875990584,
+					"3825e3f4302f4d2f7d76aa7430d2ce0864fde6b9e540a5806bf0d8e38e4d9f47"
+				],
+				"FL2VA/text_encoder/model-00010-of-00014.safetensors": [
+					4875990584,
+					"aded5a4d1d5e22dbd8b6f79266b6eb88c840411b09527c53917a1419ace22e2f"
+				],
+				"FL2VA/text_encoder/model-00011-of-00014.safetensors": [
+					4875990584,
+					"3820ffe8d8d6477f6fe8d614ef3c87abb264ee39accebf43a1507b970d80946f"
+				],
+				"FL2VA/text_encoder/model-00012-of-00014.safetensors": [
+					4875990584,
+					"05ad2d08ce71963121c9b03f1d9ec5d7641052f4b23c6c12b80d71065eb8e98e"
+				],
+				"FL2VA/text_encoder/model-00013-of-00014.safetensors": [
+					4875990584,
+					"b64f2289871261fdd1abbd3b78bcd66011b341de3dc8eeb2ed1a473ee7c8d95c"
+				],
+				"FL2VA/text_encoder/model-00014-of-00014.safetensors": [
+					3270697008,
+					"e45b6c9998c77ee5a6577f9f47bc76416c1d4d387169e50c4c9d3134ea51b13b"
+				],
+				"FL2VA/text_encoder/model.safetensors.index.json": [
+					97831,
+					"b7f68f12031a25c81d72d46a284fe9e1daa448b8"
+				],
+				"FL2VA/text_encoder/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"FL2VA/text_encoder/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"FL2VA/text_encoder/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"FL2VA/text_encoder/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"FL2VA/text_encoder/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"FL2VA/tokenizer/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"FL2VA/tokenizer/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"FL2VA/tokenizer/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"FL2VA/tokenizer/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"FL2VA/transformer/config.json": [
+					604,
+					"f619093a231fcfbcc3d035bec26c50ad864e7331a500d5c519f5045dc1e50458"
+				],
+				"FL2VA/transformer/model-00001-of-00013.safetensors": [
+					5227812968,
+					"0b3386565e476bfdea287e9ea9f269d036e5c649ed14bb9b4afac1dc4661bd2a"
+				],
+				"FL2VA/transformer/model-00002-of-00013.safetensors": [
+					5164578856,
+					"9c98fd4579c9bc96d1b1bbf65c1243f9256df60bccd229570cecc61897773003"
+				],
+				"FL2VA/transformer/model-00003-of-00013.safetensors": [
+					5164578872,
+					"fa484c940d4170199fb69f5016739df2daf6ecd1150631b12a297e06e3964730"
+				],
+				"FL2VA/transformer/model-00004-of-00013.safetensors": [
+					5164578896,
+					"4a851df37cce2d14b39cb58df41def7b591b1f11b8520a32b421a5fa3e997c9f"
+				],
+				"FL2VA/transformer/model-00005-of-00013.safetensors": [
+					5164578896,
+					"3fe6ff94dc9d3107c6776a25277d2b72b5443f88cf0f4ed835fd5b65a94ea5d4"
+				],
+				"FL2VA/transformer/model-00006-of-00013.safetensors": [
+					5164578896,
+					"79b47e1b9ff03a2c6f06dd15a28972acf32c0867172ee34e5aa6e96b99494127"
+				],
+				"FL2VA/transformer/model-00007-of-00013.safetensors": [
+					5164578896,
+					"6ac4d6ce639786b722a8dd99843ed56dcab48a0d174a4b0f9b8cdcbe5160fb0f"
+				],
+				"FL2VA/transformer/model-00008-of-00013.safetensors": [
+					5164578896,
+					"03531812243fb0a333e01efa7e3d39750580bca8cbf2ba0529da419278eab736"
+				],
+				"FL2VA/transformer/model-00009-of-00013.safetensors": [
+					5164578896,
+					"7e82a80b0d0d267026eb841b81523069cc7b956c1ebd8a18c07e462ffb262487"
+				],
+				"FL2VA/transformer/model-00010-of-00013.safetensors": [
+					5164578896,
+					"ef0a1f6b65145232543dd2232d58d91a4d31f44b0da5084acf22cea123255481"
+				],
+				"FL2VA/transformer/model-00011-of-00013.safetensors": [
+					5164578896,
+					"bf885b8f2f078c5499b75fded21094a26bfe0e6e00bee276e499443ecd2f298d"
+				],
+				"FL2VA/transformer/model-00012-of-00013.safetensors": [
+					5164578896,
+					"dc717572d014ebf8527e35af815d10eb2f5a6bc87253b8a7d2f456965192db69"
+				],
+				"FL2VA/transformer/model-00013-of-00013.safetensors": [
+					4242305176,
+					"8bfd852d5817e9836de1d3ec8dbac1c5446b167568b717371f08282b22291aa2"
+				],
+				"FL2VA/transformer/model.safetensors.index.json": [
+					38323,
+					"89d6b0862f66080854b239ad7a0b50c31a6de986"
+				],
+				"FL2VA/video_vae/config.json": [
+					1807,
+					"3edd2cdd1ebc823c868be55ef917e1b3b8a398fde4d3150dae44a3bf05d9f627"
+				],
+				"FL2VA/video_vae/source/config.json": [
+					1164,
+					"66c68f541e6578ce613ce7a0fc985eb59097038829e49f7535e6d08e6d95ab12"
+				],
+				"FL2VA/video_vae/source/model.safetensors": [
+					10415548320,
+					"5f0c2e161d895a9fee7645ca32d4a7e3a22b90cacfcbeba62ec999cdbbefe0d3"
+				],
+				"Ref2VA/audio_vae/config.json": [
+					1973,
+					"d8f3bcc62e23c7e9806970fa63cca6139c06faa3797cf9c94034f60db8512771"
+				],
+				"Ref2VA/audio_vae/config.yaml": [
+					91,
+					"259f675c9f71eedc24ca4f23965cd32a1b3878fc894f56664c40328d99831a5e"
+				],
+				"Ref2VA/audio_vae/metadata.json": [
+					440,
+					"755d0529d43b2b5c83590f6f44ca659bc68e6a21b01d5669c93e8b2965749bff"
+				],
+				"Ref2VA/audio_vae/model.safetensors": [
+					605429308,
+					"37dddc2f3e6d5d5139d823d5ea283bbf304dadcb885b1ccda818aa13dade5ea2"
+				],
+				"Ref2VA/model_index.json": [
+					707,
+					"b160b13700bf08aea7fce1bc3dd0d3a49ea15036298c50082ec107f87843b90c"
+				],
+				"Ref2VA/processor/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"Ref2VA/processor/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"Ref2VA/processor/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"Ref2VA/processor/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"Ref2VA/processor/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"Ref2VA/processor/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"Ref2VA/processor/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"Ref2VA/text_encoder/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"Ref2VA/text_encoder/config.json": [
+					1474,
+					"d2dd0c60d01b9e195d9447c52da61c7302d28828524914c044d9c6e1b81d0427"
+				],
+				"Ref2VA/text_encoder/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"Ref2VA/text_encoder/model-00001-of-00014.safetensors": [
+					4932328944,
+					"6b9dfbc930e505402ae9d7e5091a9d7d656cda5f34614f01cfe70bfb0cca27cb"
+				],
+				"Ref2VA/text_encoder/model-00002-of-00014.safetensors": [
+					4875990528,
+					"d8bb44b4ff303fe76fe9e894022fb3dc71b15a2e716592790fe0e3c3e60478fa"
+				],
+				"Ref2VA/text_encoder/model-00003-of-00014.safetensors": [
+					4875990552,
+					"54f22e8b3168f8dc962fac0d313607ebf52a12b433d4cf3098a0d82d9f042940"
+				],
+				"Ref2VA/text_encoder/model-00004-of-00014.safetensors": [
+					4875990584,
+					"ad09c74d3c13ee29b5d0d84548fd8a3424a651564eaccd519946c296e59c557f"
+				],
+				"Ref2VA/text_encoder/model-00005-of-00014.safetensors": [
+					4875990584,
+					"fc993c8a0e2a5b0570f383e1a95dc3a1281d1b224b6f3ee908f4827941e1dfc2"
+				],
+				"Ref2VA/text_encoder/model-00006-of-00014.safetensors": [
+					4875990584,
+					"82f05620d1f718a90c362b221d6a184ff1a0f53301d706882d3df49695fa1974"
+				],
+				"Ref2VA/text_encoder/model-00007-of-00014.safetensors": [
+					4875990584,
+					"fb91da8cb01ff4de3eef0eab1c3e769a734b3a1aafc61734068638a0d6c86934"
+				],
+				"Ref2VA/text_encoder/model-00008-of-00014.safetensors": [
+					4875990584,
+					"431ca56535c8781944ce3801f5eb61c45531e853ecc5846d936ebaf4761b764f"
+				],
+				"Ref2VA/text_encoder/model-00009-of-00014.safetensors": [
+					4875990584,
+					"3825e3f4302f4d2f7d76aa7430d2ce0864fde6b9e540a5806bf0d8e38e4d9f47"
+				],
+				"Ref2VA/text_encoder/model-00010-of-00014.safetensors": [
+					4875990584,
+					"aded5a4d1d5e22dbd8b6f79266b6eb88c840411b09527c53917a1419ace22e2f"
+				],
+				"Ref2VA/text_encoder/model-00011-of-00014.safetensors": [
+					4875990584,
+					"3820ffe8d8d6477f6fe8d614ef3c87abb264ee39accebf43a1507b970d80946f"
+				],
+				"Ref2VA/text_encoder/model-00012-of-00014.safetensors": [
+					4875990584,
+					"05ad2d08ce71963121c9b03f1d9ec5d7641052f4b23c6c12b80d71065eb8e98e"
+				],
+				"Ref2VA/text_encoder/model-00013-of-00014.safetensors": [
+					4875990584,
+					"b64f2289871261fdd1abbd3b78bcd66011b341de3dc8eeb2ed1a473ee7c8d95c"
+				],
+				"Ref2VA/text_encoder/model-00014-of-00014.safetensors": [
+					3270697008,
+					"e45b6c9998c77ee5a6577f9f47bc76416c1d4d387169e50c4c9d3134ea51b13b"
+				],
+				"Ref2VA/text_encoder/model.safetensors.index.json": [
+					97831,
+					"b7f68f12031a25c81d72d46a284fe9e1daa448b8"
+				],
+				"Ref2VA/text_encoder/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"Ref2VA/text_encoder/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"Ref2VA/text_encoder/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"Ref2VA/text_encoder/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"Ref2VA/text_encoder/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"Ref2VA/tokenizer/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"Ref2VA/tokenizer/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"Ref2VA/tokenizer/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"Ref2VA/tokenizer/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"Ref2VA/transformer/config.json": [
+					604,
+					"f619093a231fcfbcc3d035bec26c50ad864e7331a500d5c519f5045dc1e50458"
+				],
+				"Ref2VA/transformer/model-00001-of-00013.safetensors": [
+					5227812968,
+					"902d6ae787f6d394d0104c1ef3ce19528209715fd5b0292f09d4ef7ca19c8504"
+				],
+				"Ref2VA/transformer/model-00002-of-00013.safetensors": [
+					5164578856,
+					"97b907e4d9b3ba533c820827ab4a03ec0d6be2a5cb8925a7e570de849ea8b183"
+				],
+				"Ref2VA/transformer/model-00003-of-00013.safetensors": [
+					5164578872,
+					"fbdf425e351622103419d8f1ddf50f2515917235588849afb365967615141f55"
+				],
+				"Ref2VA/transformer/model-00004-of-00013.safetensors": [
+					5164578896,
+					"3831e9ff2640a93e3601d957c81640cc6ba7aa317dc7eae1d6ac3e2428767db3"
+				],
+				"Ref2VA/transformer/model-00005-of-00013.safetensors": [
+					5164578896,
+					"ec7c6bdd26985a7ac6c83a563d5d4ad6fd961c51a2e5eeabeaaa3b45b6053e1a"
+				],
+				"Ref2VA/transformer/model-00006-of-00013.safetensors": [
+					5164578896,
+					"536c4fe01ffdeaca8f28d8df8c53cd7deb62942ec630aa1f058d0423db4438a7"
+				],
+				"Ref2VA/transformer/model-00007-of-00013.safetensors": [
+					5164578896,
+					"c7b80189722b211af43bf04066ea98ef5ca5bc4f1f13d3b06444d4c30aafead7"
+				],
+				"Ref2VA/transformer/model-00008-of-00013.safetensors": [
+					5164578896,
+					"1a7da8bb7477d27cfcc03bd7ff81b3be015411e74006da6e542ce4ce32f7ecb4"
+				],
+				"Ref2VA/transformer/model-00009-of-00013.safetensors": [
+					5164578896,
+					"33f44f03128b6d47e3c17a12d3d6f9c67a06b2facdb18a7f2b2121312ba43909"
+				],
+				"Ref2VA/transformer/model-00010-of-00013.safetensors": [
+					5164578896,
+					"adb8df74dcffebed919e15ca1e99f6a21f738ac3dbcb111f27168d9b1f03a304"
+				],
+				"Ref2VA/transformer/model-00011-of-00013.safetensors": [
+					5164578896,
+					"7175cdde6953c234ba0f518e81628ae4ed97790e1eaadabaf1783bddba030c90"
+				],
+				"Ref2VA/transformer/model-00012-of-00013.safetensors": [
+					5164578896,
+					"1c5c0bf33ab63e018e5923afaa8ce0dbb0feb07dbda1671605b11b99192450b6"
+				],
+				"Ref2VA/transformer/model-00013-of-00013.safetensors": [
+					4242305176,
+					"572e060b9b727bba6ee6c639e988d74978adfbf94f8bac9aa8e7f5bde88c1ec7"
+				],
+				"Ref2VA/transformer/model.safetensors.index.json": [
+					38323,
+					"89d6b0862f66080854b239ad7a0b50c31a6de986"
+				],
+				"Ref2VA/video_vae/config.json": [
+					1807,
+					"3edd2cdd1ebc823c868be55ef917e1b3b8a398fde4d3150dae44a3bf05d9f627"
+				],
+				"Ref2VA/video_vae/source/config.json": [
+					1164,
+					"66c68f541e6578ce613ce7a0fc985eb59097038829e49f7535e6d08e6d95ab12"
+				],
+				"Ref2VA/video_vae/source/model.safetensors": [
+					10415548320,
+					"5f0c2e161d895a9fee7645ca32d4a7e3a22b90cacfcbeba62ec999cdbbefe0d3"
+				],
+				"audio_scheduler/scheduler_config.json": [
+					96,
+					"28a3d4ed602d925031c7e5d6eeb07df8958ff0f1"
+				],
+				"audio_vae/config.json": [
+					2271,
+					"15df6fe0b288b260dca0f2aebf1cd81334d77e96"
+				],
+				"audio_vae/diffusion_pytorch_model.safetensors": [
+					605429340,
+					"52c59e67ba8de5477c81bfbced0327aabf500f1bfdeefd5ee754529241cb26cb"
+				],
+				"model_index.json": [
+					2936,
+					"5a587fe13b2371427415ac892463142683aefcd8d322e274a3a095eac37ac7d2"
+				],
+				"modular_model_index.json": [
+					2935,
+					"a2b6a210e482ffb78e613b553f570c44e101afce6741bd4ed91429d0559af031"
+				],
+				"processor/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"processor/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"processor/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"processor/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"processor/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"processor/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"processor/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"scheduler/scheduler_config.json": [
+					97,
+					"1d44f95b955a648ad4fab455e4fe11053888c30b"
+				],
+				"text_encoder/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"text_encoder/config.json": [
+					1474,
+					"29e925092dee9f14278c53e7e7d876cea8a997bc"
+				],
+				"text_encoder/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"text_encoder/model-00001-of-00014.safetensors": [
+					4932328944,
+					"6b9dfbc930e505402ae9d7e5091a9d7d656cda5f34614f01cfe70bfb0cca27cb"
+				],
+				"text_encoder/model-00002-of-00014.safetensors": [
+					4875990528,
+					"d8bb44b4ff303fe76fe9e894022fb3dc71b15a2e716592790fe0e3c3e60478fa"
+				],
+				"text_encoder/model-00003-of-00014.safetensors": [
+					4875990552,
+					"54f22e8b3168f8dc962fac0d313607ebf52a12b433d4cf3098a0d82d9f042940"
+				],
+				"text_encoder/model-00004-of-00014.safetensors": [
+					4875990584,
+					"ad09c74d3c13ee29b5d0d84548fd8a3424a651564eaccd519946c296e59c557f"
+				],
+				"text_encoder/model-00005-of-00014.safetensors": [
+					4875990584,
+					"fc993c8a0e2a5b0570f383e1a95dc3a1281d1b224b6f3ee908f4827941e1dfc2"
+				],
+				"text_encoder/model-00006-of-00014.safetensors": [
+					4875990584,
+					"82f05620d1f718a90c362b221d6a184ff1a0f53301d706882d3df49695fa1974"
+				],
+				"text_encoder/model-00007-of-00014.safetensors": [
+					4875990584,
+					"fb91da8cb01ff4de3eef0eab1c3e769a734b3a1aafc61734068638a0d6c86934"
+				],
+				"text_encoder/model-00008-of-00014.safetensors": [
+					4875990584,
+					"431ca56535c8781944ce3801f5eb61c45531e853ecc5846d936ebaf4761b764f"
+				],
+				"text_encoder/model-00009-of-00014.safetensors": [
+					4875990584,
+					"3825e3f4302f4d2f7d76aa7430d2ce0864fde6b9e540a5806bf0d8e38e4d9f47"
+				],
+				"text_encoder/model-00010-of-00014.safetensors": [
+					4875990584,
+					"aded5a4d1d5e22dbd8b6f79266b6eb88c840411b09527c53917a1419ace22e2f"
+				],
+				"text_encoder/model-00011-of-00014.safetensors": [
+					4875990584,
+					"3820ffe8d8d6477f6fe8d614ef3c87abb264ee39accebf43a1507b970d80946f"
+				],
+				"text_encoder/model-00012-of-00014.safetensors": [
+					4875990584,
+					"05ad2d08ce71963121c9b03f1d9ec5d7641052f4b23c6c12b80d71065eb8e98e"
+				],
+				"text_encoder/model-00013-of-00014.safetensors": [
+					4875990584,
+					"b64f2289871261fdd1abbd3b78bcd66011b341de3dc8eeb2ed1a473ee7c8d95c"
+				],
+				"text_encoder/model-00014-of-00014.safetensors": [
+					3270697008,
+					"e45b6c9998c77ee5a6577f9f47bc76416c1d4d387169e50c4c9d3134ea51b13b"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					97831,
+					"b7f68f12031a25c81d72d46a284fe9e1daa448b8"
+				],
+				"text_encoder/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"text_encoder/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"text_encoder/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"text_encoder/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"text_encoder/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"tokenizer/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"tokenizer/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"tokenizer/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"tokenizer/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"transformer/config.json": [
+					546,
+					"c251a4133c81852a150c6668a570e142dc776b6e"
+				],
+				"transformer/diffusion_pytorch_model-00001-of-00014.safetensors": [
+					4825958704,
+					"2d847200c45c09dd7f973c1b096663068408ef851ee0b3711d059b6dc5dcd028"
+				],
+				"transformer/diffusion_pytorch_model-00002-of-00014.safetensors": [
+					4702158032,
+					"2c4d362eddd2802180ac9c744849eb9ba8d9c8b984bdf9822cb02ed004b29184"
+				],
+				"transformer/diffusion_pytorch_model-00003-of-00014.safetensors": [
+					4933368192,
+					"949c5aafbbfa5654da730a6a7fafd75adb164d0857b095a30e8bb6d390887d69"
+				],
+				"transformer/diffusion_pytorch_model-00004-of-00014.safetensors": [
+					4567069608,
+					"eef7616790105ee839766bb2027203bf2c0d87c6aa038dca84145a8675f5ce28"
+				],
+				"transformer/diffusion_pytorch_model-00005-of-00014.safetensors": [
+					4702158080,
+					"43fdf42d638e8bc6745f713fae80c93bb301807a1a5ae7249344ce28e202a494"
+				],
+				"transformer/diffusion_pytorch_model-00006-of-00014.safetensors": [
+					4933368232,
+					"6442510b34d173653f0cce5c964b935395a8f7accf0b9cc0aa31aec59805239d"
+				],
+				"transformer/diffusion_pytorch_model-00007-of-00014.safetensors": [
+					4567069608,
+					"29f48f535c91dac76496ca821eeb16ca24bc4caf3f0cae8b920a89b1f966da6d"
+				],
+				"transformer/diffusion_pytorch_model-00008-of-00014.safetensors": [
+					4702158080,
+					"c711b096c764bd60f0b8b6ad49518bfab6d614fb788c725add8741c0674a4cd8"
+				],
+				"transformer/diffusion_pytorch_model-00009-of-00014.safetensors": [
+					4933368232,
+					"44428defe3976cbb87635ad200b958199e739986697cd29fdf27aeb7294b5944"
+				],
+				"transformer/diffusion_pytorch_model-00010-of-00014.safetensors": [
+					4567069608,
+					"3d44939c374c9da382e9c6877e1946adf7b84e08c7a881c068f228d6849411c9"
+				],
+				"transformer/diffusion_pytorch_model-00011-of-00014.safetensors": [
+					4702158080,
+					"224d24430b58127a5577721084e0e704a0e74ec96dd7c35bc6fc0994ebd87c33"
+				],
+				"transformer/diffusion_pytorch_model-00012-of-00014.safetensors": [
+					4933368232,
+					"48fa2bd8fe134eef565ab2464f1c2589a6657cba0d14283dfc06b532f8961f3c"
+				],
+				"transformer/diffusion_pytorch_model-00013-of-00014.safetensors": [
+					4567069608,
+					"be5b4b1809f9d546ffd4b3fcf41e5c1e02b819125caa6bc105c109b04c051bd3"
+				],
+				"transformer/diffusion_pytorch_model-00014-of-00014.safetensors": [
+					4644161920,
+					"8fbd5e6c1fb1df7ce988ca90f3d59e7610e465c7517e4b344eda4a214ba4b97d"
+				],
+				"transformer/diffusion_pytorch_model.safetensors.index.json": [
+					64488,
+					"da038def25abb5a5e4be509816ee55a0b7105e09"
+				],
+				"transformer_ref/config.json": [
+					546,
+					"c251a4133c81852a150c6668a570e142dc776b6e"
+				],
+				"transformer_ref/diffusion_pytorch_model-00001-of-00014.safetensors": [
+					4825958704,
+					"7a3fcad885f51560e550b2e84c9a8d8b35e62996cfd9076937e992bd23478df9"
+				],
+				"transformer_ref/diffusion_pytorch_model-00002-of-00014.safetensors": [
+					4702158032,
+					"1638ae1dc8ae26c4ba43ad28a6d851ad8983847324bb2b468719c7c81f219706"
+				],
+				"transformer_ref/diffusion_pytorch_model-00003-of-00014.safetensors": [
+					4933368192,
+					"1ef3c4954ffe5a664c2e3028e2a3241190d9c159dce6ba1136002c6af1db5353"
+				],
+				"transformer_ref/diffusion_pytorch_model-00004-of-00014.safetensors": [
+					4567069608,
+					"12d92f2975cfd5c5b786126385c52e5bf64884d4b4d6e60c3ef5d857c3f7469f"
+				],
+				"transformer_ref/diffusion_pytorch_model-00005-of-00014.safetensors": [
+					4702158080,
+					"304d41ce03d59ac94bceb055935bf4e034df0badf8b0df4ded327c08a288a4cc"
+				],
+				"transformer_ref/diffusion_pytorch_model-00006-of-00014.safetensors": [
+					4933368232,
+					"12a134b7c76d86edbe8fa2dc315f6cdaf4e1aca1b6ea4dfe4cad92df03d42eeb"
+				],
+				"transformer_ref/diffusion_pytorch_model-00007-of-00014.safetensors": [
+					4567069608,
+					"b96395261359937c00fb42f4eb29306dc59b1a3368eeba52af4fb66e3e142c69"
+				],
+				"transformer_ref/diffusion_pytorch_model-00008-of-00014.safetensors": [
+					4702158080,
+					"1897a6bf3b4fc834bb82d73ca02a7afc7d38c07f50ec5382cd54cd2f91b604d1"
+				],
+				"transformer_ref/diffusion_pytorch_model-00009-of-00014.safetensors": [
+					4933368232,
+					"edfb38235adc96b99f55a401849befce59075a745e99c2d8c63ff358dd36443d"
+				],
+				"transformer_ref/diffusion_pytorch_model-00010-of-00014.safetensors": [
+					4567069608,
+					"f8710775cf3413670edd7e23861b650a3431a71a6cc14cb1080623ab6b052385"
+				],
+				"transformer_ref/diffusion_pytorch_model-00011-of-00014.safetensors": [
+					4702158080,
+					"9e18acc09f84edb5b34df9628efa15cfcab8bb76e8e20c1c2e979a107a0f7215"
+				],
+				"transformer_ref/diffusion_pytorch_model-00012-of-00014.safetensors": [
+					4933368232,
+					"ea2e18228f8bdba1a4e0f32b155e4586df055997c45356213d05b971ba13e2f4"
+				],
+				"transformer_ref/diffusion_pytorch_model-00013-of-00014.safetensors": [
+					4567069608,
+					"1e12083b1875678f7414ff55b09cd8bb1c30b861243f9bb7ff1e75b6ad3f1bdc"
+				],
+				"transformer_ref/diffusion_pytorch_model-00014-of-00014.safetensors": [
+					4644161920,
+					"b340f44b5690cc745d48ae399381ec15b26a4fe25d483f677ccb4960dadb50d4"
+				],
+				"transformer_ref/diffusion_pytorch_model.safetensors.index.json": [
+					64488,
+					"da038def25abb5a5e4be509816ee55a0b7105e09"
+				],
+				"vae/config.json": [
+					2011,
+					"ed4874a5886972f4029fcd99cbbe72de0177b2c9"
+				],
+				"vae/diffusion_pytorch_model-00001-of-00003.safetensors": [
+					5061033024,
+					"72f4c6be84ac0674f27398cde991dd9d719762f3952c4921aa66b2ce542f6374"
+				],
+				"vae/diffusion_pytorch_model-00002-of-00003.safetensors": [
+					4955986528,
+					"2e05e8bc23fa4071043e17fd242be8acd0685e781a43987432b2eae925be4198"
+				],
+				"vae/diffusion_pytorch_model-00003-of-00003.safetensors": [
+					398539336,
+					"c05d6ac4b1a33de372799d708531da6320f6a3ce6d1ce6d895e770988e004a39"
+				],
+				"vae/diffusion_pytorch_model.safetensors.index.json": [
+					74228,
+					"05dfb255c44daa4f1ac487f57f18210fa5c19439"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"vae": {
+				"components": ["FL2VA/video_vae", "FL2VA/audio_vae"],
+				"sources": {
+					"FL2VA/audio_vae/dac_activations.py": [
+						2189,
+						"74ca8bb9e8039f1ff362ca4219eee5240a7df9502f3dbdc3161d4e86fbd6dc04"
+					],
+					"FL2VA/audio_vae/dac_alias_free_act.py": [
+						835,
+						"db8761e66c0eaf9fce2dcccb59162d52b22ca0de9f699cf7d21ec7cd507e86fd"
+					],
+					"FL2VA/audio_vae/dac_alias_free_filter.py": [
+						3300,
+						"a369523cd7f14f4f299d8e2e47f3c473da76ed1910e6e9134fd7a9fce02537e8"
+					],
+					"FL2VA/audio_vae/dac_alias_free_resample.py": [
+						1740,
+						"fe35055893833c563e42adc5e5882cbe7628c82d48d33c300fcf0a9576997910"
+					],
+					"FL2VA/audio_vae/dac_attn_proj.py": [
+						3317,
+						"0e04556fa5fd38d4a71e62fcf4d3242fd9a2464fd72ed62baef2ec0980d910c6"
+					],
+					"FL2VA/audio_vae/dac_audio_vae.py": [
+						7266,
+						"ec04939602d4710d039e83f558a7572547669652f7fa967e3de0a3b6c48cfd48"
+					],
+					"FL2VA/audio_vae/dac_bigvgan.py": [
+						7102,
+						"f5df4e6f633e74da479549ef7a6d2684964e4b65ac42c6765be42f9c7fcb7bd2"
+					],
+					"FL2VA/audio_vae/dac_utils.py": [
+						362,
+						"74ef0ba2c2a11ca35a7c0cc166fe88e564de01230000a0bcc8429103312ad9f0"
+					],
+					"FL2VA/audio_vae/minimax_h3_audio_vae.py": [
+						3532,
+						"63bc0dab6def69480cfd77ea820f9a9a84fc4bd6e56868e4f45ec1e1e200578f"
+					],
+					"FL2VA/video_vae/attention.py": [
+						5785,
+						"c9db8465c57f0bfb40c0194227be6e34b2c1ff7c5b5d63abca9964eed6283767"
+					],
+					"FL2VA/video_vae/base_module.py": [
+						9520,
+						"0e7ddf5086179a306298693ac461ffcbc27ccb28dbc786b1a05060de7a3357c0"
+					],
+					"FL2VA/video_vae/conv.py": [
+						4487,
+						"b3adee35f27e5d372543242aa86ce5e0138f13b794b6c81f919001e3e2346723"
+					],
+					"FL2VA/video_vae/flash.py": [
+						5763,
+						"c1918463d303a16f278a670bb4f33d3f8d6f7653b0d473313ff5835699b86d04"
+					],
+					"FL2VA/video_vae/func.py": [
+						5840,
+						"0612c26a65f095699cc7acd51937cd153584fa5a0476956e46a4679aa575c22d"
+					],
+					"FL2VA/video_vae/klvae.py": [
+						48594,
+						"d05a22b4918ad303f147d6b0d0ae9038bd1af1f810a5553b04f3542ab9bcff96"
+					],
+					"FL2VA/video_vae/minimax_h3_video_vae.py": [
+						5123,
+						"77fdea69a48485b5434f65d08096657b5d78b78b7cdf24e1241038f237720138"
+					],
+					"FL2VA/video_vae/norm.py": [
+						10686,
+						"258b120ca8d9a16366d7b811fe93eebf98fe1564db0995e8b7747229c651919a"
+					],
+					"FL2VA/video_vae/normalize.py": [
+						1200,
+						"8db651acb9eb551c906a2850bbca8e9d851f00d07b30ccf66ceb6057da687a13"
+					],
+					"FL2VA/video_vae/parallel.py": [
+						12997,
+						"7193522beafd65bc3dbe40b9843e360ab8da3a0bb211e9bfb67bb0d5d0e66919"
+					],
+					"FL2VA/video_vae/utils.py": [
+						764,
+						"309e45e9d9e33cd5516a10eac2d207eb9f940079a6d9bbe0ee80aaaf7eb42dcd"
+					],
+					"FL2VA/video_vae/vae_cnn.py": [
+						8836,
+						"3949b701e6893bd2ea070cd5b18ed8135a7c21d884290df449b1997212d65b11"
+					],
+					"FL2VA/video_vae/vae_module.py": [
+						1884,
+						"9558fb302e10a619f198e12e04701c68988e897d0b627f958f33d27fd2a30d94"
+					],
+					"FL2VA/video_vae/vae_processor.py": [
+						8369,
+						"32870580a1802d9163104a4d68170e35a4772106867181e1bd343dff11f87d2e"
+					],
+					"FL2VA/video_vae/vae_vit.py": [
+						13490,
+						"a372c28441b56ec2dbc6041dbd6ce2766c64c0e61b2c69a16594a97a11da3f58"
+					]
+				}
+			},
+			"example": {
+				"endpoint": "/v1/videos/sync",
+				"fields": {
+					"prompt": "A blue wooden cube slides slowly to the right across a cream tabletop. Fixed camera, soft daylight. Only the quiet scraping sound of wood sliding on wood.",
+					"width": 1024,
+					"height": 576,
+					"fps": 24,
+					"num_inference_steps": 4,
+					"seed": 1101,
+					"aspect_ratio": "16:9",
+					"flow_shift": 12,
+					"extra_params": "{\"task\": \"t2va\", \"duration\": 4.0, \"audio_flow_shift\": 3.0}"
+				}
+			}
+		},
+		"MiniMaxAI/MiniMax-H3-Image": {
+			"revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+			"files": {
+				"examples/instruction.edit.txt": [
+					305,
+					"0bdf6d1730c2480f24cb0f4a0a5178b5c141fdc5"
+				],
+				"examples/instruction.t2i.txt": [
+					177,
+					"1f929c3a1f49a2a68633b6c4065f448d230dcc34"
+				],
+				"examples/prompt.edit.txt": [
+					1822,
+					"655222b73b5de63df4586665fecd908c19880a5c"
+				],
+				"examples/request.t2i.json": [
+					1689,
+					"3cc1af8266ffbf1117d6fbb5a7095b3f077d730f"
+				],
+				"examples/revised_prompt.edit.txt": [
+					2914,
+					"a63f03a03e9e4f6d775e5cf6f8af6d0e44051103"
+				],
+				"examples/revised_prompt.t2i.txt": [
+					1504,
+					"e4a1a75d1cf66b41367202e6110cb62d03ecaa5d"
+				],
+				"examples/revised_size.edit.txt": [
+					9,
+					"acce0b67a7901227f711fbb48511e858aecc38bb"
+				],
+				"examples/revised_size.t2i.txt": [
+					9,
+					"3be7039d6ad984b211e77f73a2ed55c6b41a9b91"
+				],
+				"model_index.json": [
+					891,
+					"4da9f612a69ddfef3a618aaed7700e7db6302a22"
+				],
+				"modular_model_index.json": [
+					2217,
+					"3ee32b3b1524d61d174e480741825b5a27931027"
+				],
+				"pdd_config.json": [
+					174,
+					"a4510e8cae7ec61fb368fcab854fd698d6364f4b"
+				],
+				"pdd_fused_heads.safetensors": [
+					12388808,
+					"c07093a098e3bef4d43cd29c33e239a0c45424c5ff40dfcc864df00b8d664738"
+				],
+				"processor/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"processor/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"processor/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"processor/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"processor/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"processor/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"processor/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"scheduler/scheduler_config.json": [
+					149,
+					"b5c5ed759b9363af64a39422c1e71070f483a7ea"
+				],
+				"text_encoder/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"text_encoder/config.json": [
+					1474,
+					"29e925092dee9f14278c53e7e7d876cea8a997bc"
+				],
+				"text_encoder/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"text_encoder/model-00001-of-00014.safetensors": [
+					4932328944,
+					"6b9dfbc930e505402ae9d7e5091a9d7d656cda5f34614f01cfe70bfb0cca27cb"
+				],
+				"text_encoder/model-00002-of-00014.safetensors": [
+					4875990528,
+					"d8bb44b4ff303fe76fe9e894022fb3dc71b15a2e716592790fe0e3c3e60478fa"
+				],
+				"text_encoder/model-00003-of-00014.safetensors": [
+					4875990552,
+					"54f22e8b3168f8dc962fac0d313607ebf52a12b433d4cf3098a0d82d9f042940"
+				],
+				"text_encoder/model-00004-of-00014.safetensors": [
+					4875990584,
+					"ad09c74d3c13ee29b5d0d84548fd8a3424a651564eaccd519946c296e59c557f"
+				],
+				"text_encoder/model-00005-of-00014.safetensors": [
+					4875990584,
+					"fc993c8a0e2a5b0570f383e1a95dc3a1281d1b224b6f3ee908f4827941e1dfc2"
+				],
+				"text_encoder/model-00006-of-00014.safetensors": [
+					4875990584,
+					"82f05620d1f718a90c362b221d6a184ff1a0f53301d706882d3df49695fa1974"
+				],
+				"text_encoder/model-00007-of-00014.safetensors": [
+					4875990584,
+					"fb91da8cb01ff4de3eef0eab1c3e769a734b3a1aafc61734068638a0d6c86934"
+				],
+				"text_encoder/model-00008-of-00014.safetensors": [
+					4875990584,
+					"431ca56535c8781944ce3801f5eb61c45531e853ecc5846d936ebaf4761b764f"
+				],
+				"text_encoder/model-00009-of-00014.safetensors": [
+					4875990584,
+					"3825e3f4302f4d2f7d76aa7430d2ce0864fde6b9e540a5806bf0d8e38e4d9f47"
+				],
+				"text_encoder/model-00010-of-00014.safetensors": [
+					4875990584,
+					"aded5a4d1d5e22dbd8b6f79266b6eb88c840411b09527c53917a1419ace22e2f"
+				],
+				"text_encoder/model-00011-of-00014.safetensors": [
+					4875990584,
+					"3820ffe8d8d6477f6fe8d614ef3c87abb264ee39accebf43a1507b970d80946f"
+				],
+				"text_encoder/model-00012-of-00014.safetensors": [
+					4875990584,
+					"05ad2d08ce71963121c9b03f1d9ec5d7641052f4b23c6c12b80d71065eb8e98e"
+				],
+				"text_encoder/model-00013-of-00014.safetensors": [
+					4875990584,
+					"b64f2289871261fdd1abbd3b78bcd66011b341de3dc8eeb2ed1a473ee7c8d95c"
+				],
+				"text_encoder/model-00014-of-00014.safetensors": [
+					3270697008,
+					"e45b6c9998c77ee5a6577f9f47bc76416c1d4d387169e50c4c9d3134ea51b13b"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					97831,
+					"b7f68f12031a25c81d72d46a284fe9e1daa448b8"
+				],
+				"text_encoder/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"text_encoder/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"text_encoder/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"text_encoder/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"text_encoder/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"tokenizer/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"tokenizer/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"tokenizer/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"tokenizer/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"transformer/config.json": [
+					630,
+					"ef7bd84de2aaab19f86a42ef5057b9a4a0f39290"
+				],
+				"transformer/model-00001-of-00012.safetensors": [
+					5441123104,
+					"200667b632a6004bb8442008c4a8e975d64a7dbbc3d5569ed482650c3d61ff7b"
+				],
+				"transformer/model-00002-of-00012.safetensors": [
+					5839159856,
+					"2227018562b2d92db391bce2fe641ea7f887585b581d6a73092a8fcfc59ef348"
+				],
+				"transformer/model-00003-of-00012.safetensors": [
+					5472861152,
+					"165469f7dccbb9fb6cbdc7a88e89d2a0220697af4da7ee40a96b369ccfa5abc9"
+				],
+				"transformer/model-00004-of-00012.safetensors": [
+					5472860360,
+					"2bf7dff80d49203cee29834ce6bd86077b09c4b73174d1c4f696f8fecab83ed3"
+				],
+				"transformer/model-00005-of-00012.safetensors": [
+					5839159904,
+					"dcc7c79d46fa1ca910396fa001657985057db491af1bfadeda4cf3a82da329f2"
+				],
+				"transformer/model-00006-of-00012.safetensors": [
+					5472861168,
+					"12c76e39604f04d11d282172719bad6ad374e98479b8892f4ea0c9d2695b3086"
+				],
+				"transformer/model-00007-of-00012.safetensors": [
+					5472860360,
+					"59ed575a374c0304da09beb234225c17b5ecc1e491b76f72455f0b3b7a1fbbff"
+				],
+				"transformer/model-00008-of-00012.safetensors": [
+					5839159904,
+					"b71af5f2f42fee2530b4154caba6ce595ce98072d831090a6b63a546420c0072"
+				],
+				"transformer/model-00009-of-00012.safetensors": [
+					5472861168,
+					"a2764f44f306f6eecfd3d52567bcebe64ddfafb0a2fbdaf089efc1e74cbe82f8"
+				],
+				"transformer/model-00010-of-00012.safetensors": [
+					5472860360,
+					"0e82a47b5fd0498674718c7a0b3830d042d349f6b5fe16cd2b35cccca5063365"
+				],
+				"transformer/model-00011-of-00012.safetensors": [
+					5839159904,
+					"d728554ce210b10062e70db51080d2f6d6e41c6d0fa033dc77b021db20745d2b"
+				],
+				"transformer/model-00012-of-00012.safetensors": [
+					4644160496,
+					"8d9e1c67066a5fa646f2e87f0868f73cb50be66cc1739e51eb12791fd9123b83"
+				],
+				"transformer/model.safetensors.index.json": [
+					38049,
+					"ee0300325c3324848937c3d2bfafda4aac067e41"
+				],
+				"transformer_diffusers/config.json": [
+					546,
+					"159d729b74041a3f040e0d7808a9a5f86ec72996"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00001-of-00012.safetensors": [
+					5436941096,
+					"acb9c4df2881b529aeb18ef2c13be62a19bf20792ef067f637ae5bcac17a6766"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00002-of-00012.safetensors": [
+					5841279952,
+					"20600886fede3ee00b82b8f7f344528a4e774a8c16271e8ec5b63de9408ba3bc"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00003-of-00012.safetensors": [
+					5472841128,
+					"883a6641265a84a047b1489812e1596aa3e8ab58e14473613a806dafe129ff20"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00004-of-00012.safetensors": [
+					5472883512,
+					"472b99ea4f2ff9438458c51ca90ba971056a35035bb50eaade8b5ecc502d87a8"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00005-of-00012.safetensors": [
+					5839161384,
+					"bb4f48e6bb159cbf38852c95ee062688c0c6de2e72f873d545d6b5430dc5cef8"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00006-of-00012.safetensors": [
+					5472862856,
+					"f347869ee1f1f9ba2649f8eae5833cdecae4c683b8ef11ffa4d9315eeae2b1ad"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00007-of-00012.safetensors": [
+					5472861800,
+					"b7c12409e0f6a7f308491e780fb116dca104549ae1f9b823de0391d4850fa273"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00008-of-00012.safetensors": [
+					5839161384,
+					"00b658c99072db8c72e423a4484646d3f9d8d32d6a6ebf143fd4ea0d281dc0e2"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00009-of-00012.safetensors": [
+					5472862856,
+					"4193119f57bd7467c32e834f632efc515535110fc39abc23ee10a98129eabd64"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00010-of-00012.safetensors": [
+					5472861800,
+					"6935231d3ed470c99409912b6ef1c8986eb69ed8a1b61c0da7e198649841bd00"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00011-of-00012.safetensors": [
+					5839161384,
+					"5f9927066a8adadfb6f50d73e0c3c96080d1be5f8fdba052ed29351c9d88cbde"
+				],
+				"transformer_diffusers/diffusion_pytorch_model-00012-of-00012.safetensors": [
+					4656551424,
+					"aa9e750dadffb82781d2b239869f85950b42c9d1322b402025541686f1c2a729"
+				],
+				"transformer_diffusers/diffusion_pytorch_model.safetensors.index.json": [
+					64994,
+					"012db93d134a48cc326eacb33557f9ff2a55380e"
+				],
+				"vae/config.json": [
+					1826,
+					"419343c810f2cab3d8400e091f527b483051f99d"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					2336964672,
+					"a7c8bb1e181865e7cf87c29d3d6bc728d944ce4862b92d0e1cbdcc36b3b180b2"
+				],
+				"vae_diffusers/config.json": [
+					1975,
+					"71b0fc5fd1e6c03fccc3c686f8fbb68ac7eb7739"
+				],
+				"vae_diffusers/diffusion_pytorch_model.safetensors": [
+					2336973400,
+					"5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["MiniMaxAI/MiniMax-H3"],
+			"example": {
+				"endpoint": "/v1/images/generations",
+				"fields": {
+					"model": "MiniMaxAI/MiniMax-H3-Image",
+					"prompt": "A single blue wooden cube on a plain cream tabletop in soft daylight.",
+					"size": "512x512",
+					"response_format": "b64_json",
+					"num_inference_steps": 6,
+					"seed": 42,
+					"guidance_scale": 1,
+					"extra_params": {
+						"min_generation_area": 262144
+					}
+				}
+			}
+		},
+		"OpenMOSS-Team/MOSS-SoundEffect": {
+			"revision": "acd97461405ace5d04ea804769e8d23ba13d08f9",
+			"files": {
+				"added_tokens.json": [
+					704,
+					"82da7c72d0a900d520bfe3ef5e2b3bb95bf87f6d"
+				],
+				"chat_template.jinja": [
+					352,
+					"894e3ace884e212ae34e1f46063686e7ebcc8b2fa0153af4579dfa5685f63184"
+				],
+				"config.json": [
+					2275,
+					"6e5eebd8d1e3fbc171c2f25ad6568223f1bc5fe0ed9f8c4e3d110c0da5be8e96"
+				],
+				"merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"model-00001-of-00004.safetensors": [
+					4983138608,
+					"b0419c2b297a29d68a16ccd3f18f6317332263b056ba912adfa34eec6bc5fd22"
+				],
+				"model-00002-of-00004.safetensors": [
+					4915961640,
+					"d188c9d2e699636704569e4af7b66acf1feb6a35e9de78e73c8fe2edba8c1a09"
+				],
+				"model-00003-of-00004.safetensors": [
+					4974673472,
+					"fc023862c4f8cbecf47fb30cdfe58a8f22298019680de5bffae926ac25ad137f"
+				],
+				"model-00004-of-00004.safetensors": [
+					1837264680,
+					"9dcd2be961b4c4111af035bdb0b214e2093bac9f796e4be71ed8942a459a1d22"
+				],
+				"model.safetensors.index.json": [
+					38448,
+					"ae18f77e7b928b5428c7e8d969a945a2b7768911"
+				],
+				"processor_config.json": [
+					145,
+					"b5df3b949f047d5949fafa7d42b9cf8693fcbb94"
+				],
+				"special_tokens_map.json": [
+					631,
+					"f1e356a4bfa4ead1419a3116957555c1cbfeb26a"
+				],
+				"tokenizer.json": [
+					11422691,
+					"cb3c8fa82993d515469c2800cc455bff4aaa3c4fed9da1f2b0c0668c304f335a"
+				],
+				"tokenizer_config.json": [
+					5501,
+					"87b1f37a4a73e4c4b61637a1446763e8bdea274347f0418cd5c68ead488c8ea4"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"configuration_moss_tts.py": [
+					5584,
+					"257842f2fa90124307408f36d55b74e135ee32b7afacbe30280964f7feb329d1"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["OpenMOSS-Team/MOSS-Audio-Tokenizer"],
+			"mossConfig": "9bd8aab00992a4c876bb8531d1ace08795ba5e7b2076e6b610e22cd71a6cc67c",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "OpenMOSS-Team/MOSS-SoundEffect",
+					"input": "",
+					"response_format": "wav",
+					"ambient_sound": "Soft rain pattering on a stone path, only natural rainfall.",
+					"duration_seconds": 2
+				}
+			}
+		},
+		"OpenMOSS-Team/MOSS-TTS": {
+			"revision": "1252e4b868a6f5a26be73dcf0949f622744c7892",
+			"files": {
+				"added_tokens.json": [
+					704,
+					"82da7c72d0a900d520bfe3ef5e2b3bb95bf87f6d"
+				],
+				"chat_template.jinja": [
+					352,
+					"894e3ace884e212ae34e1f46063686e7ebcc8b2fa0153af4579dfa5685f63184"
+				],
+				"config.json": [
+					2275,
+					"214fc997d98f51ab57925a5939afc6280e76044198b664221622e70d098ed06e"
+				],
+				"merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"model-00001-of-00004.safetensors": [
+					4932667368,
+					"c1e3c63517c0b6bf1260100c3ea05277ef52b66a8d10ebc6afa50419d27e2e05"
+				],
+				"model-00002-of-00004.safetensors": [
+					4915961640,
+					"7c987704ed6fe458ddffdb1cf00a23319a0c059571f9b6f124c908497d49a4f6"
+				],
+				"model-00003-of-00004.safetensors": [
+					4983069760,
+					"cfd156bc10bac4a38beeb2c559ac4f420d7ee85ae772a29acbac32479a5ab7fc"
+				],
+				"model-00004-of-00004.safetensors": [
+					2148040304,
+					"a591fd0e24a6476a800f2ab1a1cb7b503a0b1e91e322bb81e7b282e7ab13be8e"
+				],
+				"model.safetensors.index.json": [
+					40416,
+					"ae07ffbcefc80e9f53c0c1d786836dbc295c1f6e"
+				],
+				"processor_config.json": [
+					145,
+					"b5df3b949f047d5949fafa7d42b9cf8693fcbb94"
+				],
+				"special_tokens_map.json": [
+					631,
+					"f1e356a4bfa4ead1419a3116957555c1cbfeb26a"
+				],
+				"tokenizer.json": [
+					11422691,
+					"cb3c8fa82993d515469c2800cc455bff4aaa3c4fed9da1f2b0c0668c304f335a"
+				],
+				"tokenizer_config.json": [
+					5501,
+					"87b1f37a4a73e4c4b61637a1446763e8bdea274347f0418cd5c68ead488c8ea4"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"configuration_moss_tts.py": [
+					5584,
+					"257842f2fa90124307408f36d55b74e135ee32b7afacbe30280964f7feb329d1"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["OpenMOSS-Team/MOSS-Audio-Tokenizer"],
+			"mossConfig": "b7723e6348b6cacfd8db5d5d05e8642952f210bda540b109481d988b8cebeb91",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "OpenMOSS-Team/MOSS-TTS",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav"
+				},
+				"reference": "special.wav"
+			}
+		},
+		"OpenMOSS-Team/MOSS-TTS-Realtime": {
+			"revision": "42e27c5722254347ee2f0fc72bc9ef35fa14cc6f",
+			"files": {
+				"config.json": [
+					2668,
+					"31585d9a34edb827bdbb37e91f266e6d0963e0731cde4a51e870dc8869eedf36"
+				],
+				"merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"model.safetensors": [
+					4663931664,
+					"13a7a2a0322fe63984ff982a042373a41f707d95df5963233eff40e068a070d4"
+				],
+				"tokenizer.json": [
+					11422650,
+					"a474913a182c0ad6297e47244a990659638b3093121fa92a4701fd45bd95c921"
+				],
+				"tokenizer_config.json": [
+					5542,
+					"ca4f983f22128b12d47ef3e17d7f8e067920d85ebca8bc4755125f5403a40bcf"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"configuration_mossttsrealtime.py": [
+					4192,
+					"80295056d1580d24c92ff938650c8c373e05bb836d17896c535a5b6e38380e46"
+				],
+				"processing_mossttsrealtime.py": [
+					8370,
+					"3724d05d9d651395d8fd02be518dd7886ca21f510b6c44fa6f7ff45183554505"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["OpenMOSS-Team/MOSS-Audio-Tokenizer"],
+			"mossConfig": "3eb11c30ca5ad8d70ca095555967a7a05fbb120765c882f886239d5ceb86f23e",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "OpenMOSS-Team/MOSS-TTS-Realtime",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav"
+				},
+				"reference": "special.wav"
+			}
+		},
+		"OpenMOSS-Team/MOSS-TTSD-v1.0": {
+			"revision": "0afd55a6da1d3c8207da93ca2769298d5b202ddc",
+			"files": {
+				"added_tokens.json": [
+					704,
+					"82da7c72d0a900d520bfe3ef5e2b3bb95bf87f6d"
+				],
+				"chat_template.jinja": [
+					352,
+					"894e3ace884e212ae34e1f46063686e7ebcc8b2fa0153af4579dfa5685f63184"
+				],
+				"config.json": [
+					2275,
+					"6e5eebd8d1e3fbc171c2f25ad6568223f1bc5fe0ed9f8c4e3d110c0da5be8e96"
+				],
+				"generation_config.json": [
+					132,
+					"7e1957760f97bf01d2f40ea6cf30548c17dc9e08"
+				],
+				"merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"model-00001-of-00004.safetensors": [
+					4932667368,
+					"ad8bb115b6c87c902c76e7a4ef90a6eee98041a87f741fcd163fbe81d855d87a"
+				],
+				"model-00002-of-00004.safetensors": [
+					4915961640,
+					"7cb9641e2f25651a43bc7f681337d79ab57ca50d63355660787712fcee393c40"
+				],
+				"model-00003-of-00004.safetensors": [
+					4983069760,
+					"646b345809967a41308d95afcf5af233ae94de7997befac287017af602c59687"
+				],
+				"model-00004-of-00004.safetensors": [
+					1879339648,
+					"ab0a0ed173b7a86a8cb16b82ca981ad0f1866c2c2d0ecb47c97e72b68ccbaba6"
+				],
+				"model.safetensors.index.json": [
+					38448,
+					"b0784d7b8f0643b4af2aa7787f6b5ed2673db3e5"
+				],
+				"processor_config.json": [
+					145,
+					"b5df3b949f047d5949fafa7d42b9cf8693fcbb94"
+				],
+				"special_tokens_map.json": [
+					631,
+					"f1e356a4bfa4ead1419a3116957555c1cbfeb26a"
+				],
+				"tokenizer.json": [
+					11422691,
+					"cb3c8fa82993d515469c2800cc455bff4aaa3c4fed9da1f2b0c0668c304f335a"
+				],
+				"tokenizer_config.json": [
+					5501,
+					"87b1f37a4a73e4c4b61637a1446763e8bdea274347f0418cd5c68ead488c8ea4"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"configuration_moss_tts.py": [
+					5584,
+					"56e31e8572164888ab52e3843a3b0eca8b37355d71bf89ea0d92a4595c1ead0c"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["OpenMOSS-Team/MOSS-Audio-Tokenizer"],
+			"mossConfig": "9bd8aab00992a4c876bb8531d1ace08795ba5e7b2076e6b610e22cd71a6cc67c",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "OpenMOSS-Team/MOSS-TTSD-v1.0",
+					"input": "[S1] The box is blue. [S2] It rests on the table.",
+					"response_format": "wav"
+				},
+				"reference": "special.wav"
+			}
+		},
+		"OpenMOSS-Team/MOSS-VoiceGenerator": {
+			"revision": "702ec467e43d4eb8c1ab48acc1de2f4c6455305c",
+			"files": {
+				"added_tokens.json": [
+					704,
+					"82da7c72d0a900d520bfe3ef5e2b3bb95bf87f6d"
+				],
+				"chat_template.jinja": [
+					352,
+					"894e3ace884e212ae34e1f46063686e7ebcc8b2fa0153af4579dfa5685f63184"
+				],
+				"config.json": [
+					2203,
+					"5b6ccfbf309a5844c130d09c9b5fa8b9eef55db27f1b7072695483b6f5524685"
+				],
+				"merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"model.safetensors": [
+					4228278872,
+					"dbe345257ff9f6cc84195bed830a268b39d5e0b728ff3ba90e715150a49b16d4"
+				],
+				"processor_config.json": [
+					145,
+					"b5df3b949f047d5949fafa7d42b9cf8693fcbb94"
+				],
+				"special_tokens_map.json": [
+					631,
+					"f1e356a4bfa4ead1419a3116957555c1cbfeb26a"
+				],
+				"tokenizer.json": [
+					11422691,
+					"cb3c8fa82993d515469c2800cc455bff4aaa3c4fed9da1f2b0c0668c304f335a"
+				],
+				"tokenizer_config.json": [
+					5501,
+					"87b1f37a4a73e4c4b61637a1446763e8bdea274347f0418cd5c68ead488c8ea4"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"configuration_moss_tts.py": [
+					5584,
+					"257842f2fa90124307408f36d55b74e135ee32b7afacbe30280964f7feb329d1"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["OpenMOSS-Team/MOSS-Audio-Tokenizer"],
+			"mossConfig": "cdbf47e49e84abda1862aa1ad1a257eac8e8f33f994d5934248fda1b76893cea",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "OpenMOSS-Team/MOSS-VoiceGenerator",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"instructions": "An adult speaking English in a clear neutral tone at a steady pace."
+				}
+			}
+		},
+		"IFM/PAN2": {
+			"revision": "1f05a63ff668ba1489e94e8969fa3c9d848a5313",
+			"files": {
+				"modular_model_index.json": [
+					1872,
+					"9385838325bebd704d46e521ef2a90ff7620c424"
+				],
+				"safety_checker/config.json": [
+					127,
+					"277e2260d2db7427f3324d3291a471cb10122de95c1494fd83b1cfc2b9a0ab4b"
+				],
+				"scheduler/scheduler_config.json": [
+					487,
+					"4c1bf6c1894728406e1b4077e74a21b6814a0c09"
+				],
+				"text_encoder/config.json": [
+					1979,
+					"80a019c28833fd1663838f65b31c570443dd4405"
+				],
+				"text_encoder/model-00001-of-00004.safetensors": [
+					4973901040,
+					"74f209d5299e87bbcc7de2c12e3a4b49cb56a06cd0bed6ae9a60fd5432dd6c67"
+				],
+				"text_encoder/model-00002-of-00004.safetensors": [
+					4988361936,
+					"365021e5a60c859a936e23b879695f4c7bce2cc008541afe173efdbde0500bab"
+				],
+				"text_encoder/model-00003-of-00004.safetensors": [
+					4954199896,
+					"91a8bd6ee80a0f126925c278c4e01ef2ffa8410490a369c3d619e6d350757d0e"
+				],
+				"text_encoder/model-00004-of-00004.safetensors": [
+					956953032,
+					"45d65389f300e39d4f56840c480ad791d9c6c49d3fc044962d83785b388b7192"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					33048,
+					"e75aab8b6dfe6254a27124b392a5a72346905725"
+				],
+				"tokenizer/chat_template.jinja": [
+					7756,
+					"a585dec894e63da457d9440ec6aa7caa16d20860"
+				],
+				"tokenizer/tokenizer.json": [
+					19989339,
+					"a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+				],
+				"tokenizer/tokenizer_config.json": [
+					1464,
+					"725da7ca3fd35a6c1bd15d412c3aeab4c30f9c37"
+				],
+				"transformer/config.json": [
+					495,
+					"5721d4a1c152e44418ac43cd13b6e6b7108291d4"
+				],
+				"transformer/diffusion_pytorch_model-00001-of-00014.safetensors": [
+					4940734352,
+					"8738b02827609e260992ff4d61b28f4794b849e9a7e728cf7052a4d4edf03da8"
+				],
+				"transformer/diffusion_pytorch_model-00002-of-00014.safetensors": [
+					4698904784,
+					"2cdf7d2461bba6a56d81b38a536d7696aae796956ab73b275b4cb9762e779a07"
+				],
+				"transformer/diffusion_pytorch_model-00003-of-00014.safetensors": [
+					4967333320,
+					"ef0b058d1936791187662d1f1160d942529b35ca4c26d2666d0f7e7d9e670eaf"
+				],
+				"transformer/diffusion_pytorch_model-00004-of-00014.safetensors": [
+					4833082928,
+					"f2b875b3aff19f83153ecb0901cebbcf73003b0ee0477d769e6b3a59557f4d13"
+				],
+				"transformer/diffusion_pytorch_model-00005-of-00014.safetensors": [
+					4967348760,
+					"3ceebe0ef17fcf2e0ef2e012b9e8994df571cea23d26d3c26d8301f0b7833412"
+				],
+				"transformer/diffusion_pytorch_model-00006-of-00014.safetensors": [
+					4967333424,
+					"9c047d21312f1dc986daddff49f3fb8e112738e22f911880381243a9a8a70d9e"
+				],
+				"transformer/diffusion_pytorch_model-00007-of-00014.safetensors": [
+					4833082976,
+					"9684e8fde9c4370c5705d1777593281b9f77fadd0ba6403ba2289cf1377ec581"
+				],
+				"transformer/diffusion_pytorch_model-00008-of-00014.safetensors": [
+					4967348760,
+					"4dc09ad83b933de66fd73a67abf59eb8c0b6c009c98637d07cce9d6098405e76"
+				],
+				"transformer/diffusion_pytorch_model-00009-of-00014.safetensors": [
+					4967333424,
+					"8ade00b40e0b0c5de581281bd7e1bd1daf642d57058a4f008b3aca646a07cf2c"
+				],
+				"transformer/diffusion_pytorch_model-00010-of-00014.safetensors": [
+					4833082976,
+					"9142716e0ae6b60d6c6f68807ca2345df89d89db102cf406d7d607732d39c0d4"
+				],
+				"transformer/diffusion_pytorch_model-00011-of-00014.safetensors": [
+					4967348760,
+					"dc81fdbaf9dc91421a9209d34e2bdd9779ac94793a244dde6197b45f1542fb79"
+				],
+				"transformer/diffusion_pytorch_model-00012-of-00014.safetensors": [
+					4967333424,
+					"2e7fa833fbb80f15c306fed80e7fff23dc2cd1751a444dfb00b61f2ad1b46772"
+				],
+				"transformer/diffusion_pytorch_model-00013-of-00014.safetensors": [
+					4833082976,
+					"53eb3cede5a5398f5d08c6e48401c48cf126d67792e3c0e8c48f5ab72d8b4b6a"
+				],
+				"transformer/diffusion_pytorch_model-00014-of-00014.safetensors": [
+					3626297928,
+					"b43305eabf267ec14006583bca996888ccd9a05ad0d28ec1b144235451c2645a"
+				],
+				"transformer/diffusion_pytorch_model.safetensors.index.json": [
+					145991,
+					"68b1bcbf56f42dd17440106351dcc5408444b1ce"
+				],
+				"vae/config.json": [
+					1755,
+					"edeac5c89322ddea84372224605f98ded403884f"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					2818777808,
+					"62cd18f19438e35b32ac63020e2852f566e9b02f46b6cdbd87972a356e3c6f4b"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"auxiliary": ["IFM/PAN2-guardrail-Q16", "Qwen/Qwen3Guard-Gen-4B"],
+			"example": {
+				"endpoint": "/v1/videos/sync",
+				"fields": {
+					"prompt": "{\"video_style\":\"Studio product video\",\"lighting\":\"Soft daylight\",\"perspective_view\":\"Eye-level side view\",\"subjects_lifecycle\":[],\"init_frame_visual_description\":\"A single blue wooden cube on a plain cream tabletop in soft daylight.\",\"events\":[{\"event_index\":0,\"time_range_sec\":\"0 to 1\",\"event_description\":\"A blue wooden cube slides slowly to the right across a cream tabletop. Fixed camera, soft daylight.\",\"camera_motion\":[{\"time_range_sec\":\"0 to 1\",\"camera_motion\":[\"static\"]}],\"contained_actions\":[]}],\"quality\":{\"video_quality\":\"Clear\",\"text_logos_overlays\":null,\"artifacts\":null}}",
+					"width": 512,
+					"height": 320,
+					"num_frames": 25,
+					"fps": 24,
+					"num_inference_steps": 4,
+					"seed": 42,
+					"guidance_scale": 2.5
+				}
+			}
+		},
+		"Qwen/Qwen-Image": {
+			"revision": "75e0b4be04f60ec59a75f475837eced720f823b6",
+			"files": {
+				"model_index.json": [
+					443,
+					"602665a351bf4afe6aa02a8a7f52f26fd99b88f8"
+				],
+				"scheduler/scheduler_config.json": [
+					485,
+					"637ac12d395c92a8dd54c87441e352c93c609dfc"
+				],
+				"text_encoder/config.json": [
+					3217,
+					"27d57dbd1b133179a359b6969f5d28d78e633910"
+				],
+				"text_encoder/generation_config.json": [
+					244,
+					"fb9a91993c52bd7a752938452eaee2e73b23df4d"
+				],
+				"text_encoder/model-00001-of-00004.safetensors": [
+					4968243304,
+					"d725335e4ea2399be706469e4b8807716a8fa64bd03468252e9f7acf2415fee4"
+				],
+				"text_encoder/model-00002-of-00004.safetensors": [
+					4991495816,
+					"b1830db6908dcc76df3a71492acbcf2b8cac130114cf1f3c2d9edae8de8c6de3"
+				],
+				"text_encoder/model-00003-of-00004.safetensors": [
+					4932751040,
+					"09c1807c6d00d7cab94f7db39d4c02ebb8537225ccde383861ac48db97945aa6"
+				],
+				"text_encoder/model-00004-of-00004.safetensors": [
+					1691924384,
+					"5dd068336d14d45ffb43cef374d286cc6ba9d8741b028f90a7d040d847961f4a"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					57655,
+					"92b467639266f4aa72a9b5ab73dbdf5a1f936ee4"
+				],
+				"tokenizer/added_tokens.json": [
+					605,
+					"482ced4679301bf287ebb310bdd1790eb4514232"
+				],
+				"tokenizer/chat_template.jinja": [
+					2427,
+					"28028c056af412405debd878cdda0171e35fa5d1"
+				],
+				"tokenizer/merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"tokenizer/special_tokens_map.json": [
+					613,
+					"ac23c0aaa2434523c494330aeb79c58395378103"
+				],
+				"tokenizer/tokenizer_config.json": [
+					4686,
+					"eaed590d62aaf0ba31e284b66ddcb18222f066c2"
+				],
+				"tokenizer/vocab.json": [
+					3383407,
+					"6bce3a0a3866c4791a74d83d78f6824c3af64ec3"
+				],
+				"transformer/config.json": [
+					371,
+					"4bff1e57a145b5b55dbca14d39af45c9c1b7dab7"
+				],
+				"transformer/diffusion_pytorch_model-00001-of-00009.safetensors": [
+					4989364312,
+					"9f33a59093af3abcc2836d4cf4b7bd122c238ca70a26c70f34fdde64646b3bcd"
+				],
+				"transformer/diffusion_pytorch_model-00002-of-00009.safetensors": [
+					4984214160,
+					"49d580e85b932e15c226e68a9d5549629878d3a128da7662d28401956cee0238"
+				],
+				"transformer/diffusion_pytorch_model-00003-of-00009.safetensors": [
+					4946470000,
+					"0d72f0cbd0d6c2bdc2e1e73e41ac143452fc9e4570d1362203498832302de69f"
+				],
+				"transformer/diffusion_pytorch_model-00004-of-00009.safetensors": [
+					4984213736,
+					"ee87991bfa1bc8e7553034b07099151532524101ca1581c4f3a86292814e9f0d"
+				],
+				"transformer/diffusion_pytorch_model-00005-of-00009.safetensors": [
+					4946471896,
+					"83291a65be26fe688db4cf81383749831b623a6fcb1a71c851bafb55ddc0058d"
+				],
+				"transformer/diffusion_pytorch_model-00006-of-00009.safetensors": [
+					4946451560,
+					"61e936a995e7f4ce08d44b9d6ffb56dc65dd61200288876ee2fda72da322583d"
+				],
+				"transformer/diffusion_pytorch_model-00007-of-00009.safetensors": [
+					4908690520,
+					"854bc9e4a65c11c256f2fef31606a6407e9a425e8bde394db8be71416c515ead"
+				],
+				"transformer/diffusion_pytorch_model-00008-of-00009.safetensors": [
+					4984232856,
+					"caedc7cc2914ab113cfbb3684cf072350201182ae8de1a7308e419385987ae40"
+				],
+				"transformer/diffusion_pytorch_model-00009-of-00009.safetensors": [
+					1170918840,
+					"ae0fef149890f61d54572baa1e806de97156c7ec5b7bbbbbbf27a2d87f33af61"
+				],
+				"transformer/diffusion_pytorch_model.safetensors.index.json": [
+					198887,
+					"056fddcb79864327ada8808ab3b584b6f484355d"
+				],
+				"vae/config.json": [
+					730,
+					"91a8e175d85b57be6e0d8cdef1bec11e63836c57"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					253806966,
+					"0c8bc8b758c649abef9ea407b95408389a3b2f610d0d10fcb054fe171d0a8344"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:b2427cc31391b081ead5479307d0bc7cd7e6199ddcefe4c14aa8b5477630f5a6",
+			"example": {
+				"endpoint": "/v1/images/generations",
+				"fields": {
+					"model": "Qwen/Qwen-Image",
+					"prompt": "A single blue wooden cube on a plain cream tabletop in soft daylight.",
+					"size": "512x512",
+					"response_format": "b64_json",
+					"num_inference_steps": 4,
+					"seed": 42,
+					"true_cfg_scale": 1
+				}
+			}
+		},
+		"Qwen/Qwen-Image-2.1": {
+			"revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+			"files": {
+				"model_index.json": [
+					447,
+					"85d02d05f150cbe24a8fd3542062b565767bbe7b"
+				],
+				"processor/added_tokens.json": [
+					707,
+					"b54f9135e44c1e81047e8d05cb027af8bc039eed"
+				],
+				"processor/chat_template.jinja": [
+					5292,
+					"124386803f142761528f710e77ae483f5f8c4fc4"
+				],
+				"processor/merges.txt": [
+					1671853,
+					"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+				],
+				"processor/preprocessor_config.json": [
+					782,
+					"2fa6553554f69b4e3a6b742a75264ff9dff90ad0"
+				],
+				"processor/special_tokens_map.json": [
+					613,
+					"ac23c0aaa2434523c494330aeb79c58395378103"
+				],
+				"processor/tokenizer.json": [
+					11422654,
+					"aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+				],
+				"processor/tokenizer_config.json": [
+					5445,
+					"fec7f182135c384a08ea2fc9635566ca79c45afc"
+				],
+				"processor/video_preprocessor_config.json": [
+					817,
+					"e32b1d90356f74457edbfca27aa1e121dab7cdc7"
+				],
+				"processor/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				],
+				"scheduler/scheduler_config.json": [
+					485,
+					"45cd05b021892b1cafbd16d61ce692637e88bedd"
+				],
+				"text_encoder/config.json": [
+					1517,
+					"581ce4655dde5272e577065dd08b1fda7e97d6e8"
+				],
+				"text_encoder/generation_config.json": [
+					213,
+					"bdb4e0372b04220c80df250f2b3354d1c81c97cb"
+				],
+				"text_encoder/model-00001-of-00004.safetensors": [
+					4998056552,
+					"dde00291b5f7fb92013895310a3da0ddba78674df9f10d505d375243dc01fc6f"
+				],
+				"text_encoder/model-00002-of-00004.safetensors": [
+					4915962464,
+					"9047faccc0a6d98496a52d55f27be1c94a9c259d1e283fbea0128d054a948d42"
+				],
+				"text_encoder/model-00003-of-00004.safetensors": [
+					4915962496,
+					"8c54187654c0176b73ae73785bf791dc9a14c9df7fb4310083a09d42048cb57e"
+				],
+				"text_encoder/model-00004-of-00004.safetensors": [
+					2704357976,
+					"5311532aaaeae3259eb6a7b2c600636be1159adf7ded35f53579f7d0e7d43cdd"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					67795,
+					"6d4d74c934b05b8addb0744305eef3674650cd8b"
+				],
+				"transformer/config.json": [
+					370,
+					"706df60672976086089e99f6595037f917d7602e"
+				],
+				"transformer/diffusion_pytorch_model-00001-of-00002.safetensors": [
+					9968332504,
+					"9e6bc2d641e67bf277895ea8777141044a38f3edb7101bc469b2961dd7c36b4b"
+				],
+				"transformer/diffusion_pytorch_model-00002-of-00002.safetensors": [
+					4261951904,
+					"3aaf234dcbe128530479735854a346b5e3e66283b7c11db56f836bbd1c13ebaa"
+				],
+				"transformer/diffusion_pytorch_model.safetensors.index.json": [
+					30283,
+					"bd64579cfd093a6a4ea8fb492217790018c53c0d"
+				],
+				"vae/config.json": [
+					2079,
+					"ac6fe795d898a5eff16e4527256c2d039f5b0d4b"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					1350989512,
+					"a07a1b7c4ee2966a1b3bdc37de9b4f983d56937e46619f709a80b6e490675417"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/images/generations",
+				"fields": {
+					"model": "Qwen/Qwen-Image-2.1",
+					"prompt": "A single blue wooden cube on a plain cream tabletop in soft daylight.",
+					"size": "512x512",
+					"response_format": "b64_json",
+					"num_inference_steps": 4,
+					"seed": 42,
+					"true_cfg_scale": 1
+				}
+			}
+		},
+		"Qwen/Qwen3-TTS-12Hz-0.6B-Base": {
+			"revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+			"files": {
+				"config.json": [
+					4494,
+					"4e923f500f5c3eeb78d44072e7049b28817c2e04"
+				],
+				"generation_config.json": [
+					245,
+					"1872b16d4535564abf2db5d6debe6cddd82b7f2e"
+				],
+				"merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"model.safetensors": [
+					1829344272,
+					"180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6"
+				],
+				"preprocessor_config.json": [
+					127,
+					"0525dd953bb9241912f7147666f0d535165d5d4f"
+				],
+				"speech_tokenizer/config.json": [
+					2336,
+					"06cc8dc4c5ec8a1929086b71b98c313020d9268b"
+				],
+				"speech_tokenizer/configuration.json": [
+					76,
+					"ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd"
+				],
+				"speech_tokenizer/model.safetensors": [
+					682293092,
+					"836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+				],
+				"speech_tokenizer/preprocessor_config.json": [
+					234,
+					"ba40914f4f49ab98a8ca545d4892ef7291a39592"
+				],
+				"tokenizer_config.json": [
+					7344,
+					"6ff9fd60cc623bb54bbd603cbd418c97a11528d7"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"language": "English",
+					"task_type": "Base",
+					"ref_text": "Hello, this is a test. Today is a sunny day."
+				},
+				"reference": "special.wav"
+			}
+		},
+		"Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice": {
+			"revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+			"files": {
+				"config.json": [
+					4908,
+					"5e8d5fc100536984e3a89bd87ef08e59e322b29b"
+				],
+				"generation_config.json": [
+					245,
+					"1872b16d4535564abf2db5d6debe6cddd82b7f2e"
+				],
+				"merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"model.safetensors": [
+					1811626576,
+					"bc3c7e785eb961179c25450d1acff03f839e0002f2f3a5aeb67b5735c0fa2adb"
+				],
+				"preprocessor_config.json": [
+					127,
+					"0525dd953bb9241912f7147666f0d535165d5d4f"
+				],
+				"speech_tokenizer/config.json": [
+					2336,
+					"06cc8dc4c5ec8a1929086b71b98c313020d9268b"
+				],
+				"speech_tokenizer/configuration.json": [
+					76,
+					"ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd"
+				],
+				"speech_tokenizer/model.safetensors": [
+					682293092,
+					"836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+				],
+				"speech_tokenizer/preprocessor_config.json": [
+					234,
+					"ba40914f4f49ab98a8ca545d4892ef7291a39592"
+				],
+				"tokenizer_config.json": [
+					7344,
+					"6ff9fd60cc623bb54bbd603cbd418c97a11528d7"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"language": "English",
+					"task_type": "CustomVoice",
+					"voice": "vivian"
+				}
+			}
+		},
+		"Qwen/Qwen3-TTS-12Hz-1.7B-Base": {
+			"revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+			"files": {
+				"config.json": [
+					4494,
+					"81b57e8e790c07e8fa7f82d8bdfd7574d485c396"
+				],
+				"generation_config.json": [
+					245,
+					"1872b16d4535564abf2db5d6debe6cddd82b7f2e"
+				],
+				"merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"model.safetensors": [
+					3857413744,
+					"38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c"
+				],
+				"preprocessor_config.json": [
+					127,
+					"0525dd953bb9241912f7147666f0d535165d5d4f"
+				],
+				"speech_tokenizer/config.json": [
+					2336,
+					"06cc8dc4c5ec8a1929086b71b98c313020d9268b"
+				],
+				"speech_tokenizer/configuration.json": [
+					76,
+					"ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd"
+				],
+				"speech_tokenizer/model.safetensors": [
+					682293092,
+					"836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+				],
+				"speech_tokenizer/preprocessor_config.json": [
+					234,
+					"ba40914f4f49ab98a8ca545d4892ef7291a39592"
+				],
+				"tokenizer_config.json": [
+					7344,
+					"6ff9fd60cc623bb54bbd603cbd418c97a11528d7"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"language": "English",
+					"task_type": "Base",
+					"ref_text": "Hello, this is a test. Today is a sunny day."
+				},
+				"reference": "special.wav"
+			}
+		},
+		"Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice": {
+			"revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+			"files": {
+				"config.json": [
+					4908,
+					"95d74b20b7485f5dfa09d05988d6c606ec226811"
+				],
+				"generation_config.json": [
+					245,
+					"1872b16d4535564abf2db5d6debe6cddd82b7f2e"
+				],
+				"merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"model.safetensors": [
+					3833402552,
+					"38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137"
+				],
+				"preprocessor_config.json": [
+					127,
+					"0525dd953bb9241912f7147666f0d535165d5d4f"
+				],
+				"speech_tokenizer/config.json": [
+					2336,
+					"06cc8dc4c5ec8a1929086b71b98c313020d9268b"
+				],
+				"speech_tokenizer/configuration.json": [
+					76,
+					"ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd"
+				],
+				"speech_tokenizer/model.safetensors": [
+					682293092,
+					"836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+				],
+				"speech_tokenizer/preprocessor_config.json": [
+					234,
+					"ba40914f4f49ab98a8ca545d4892ef7291a39592"
+				],
+				"tokenizer_config.json": [
+					7344,
+					"6ff9fd60cc623bb54bbd603cbd418c97a11528d7"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"language": "English",
+					"task_type": "CustomVoice",
+					"voice": "vivian"
+				}
+			}
+		},
+		"Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": {
+			"revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+			"files": {
+				"config.json": [
+					4421,
+					"2c2c027c574a85c0d5a5d48e3cfed1a8a051ff9d"
+				],
+				"generation_config.json": [
+					245,
+					"1872b16d4535564abf2db5d6debe6cddd82b7f2e"
+				],
+				"merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"model.safetensors": [
+					3833402552,
+					"391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522"
+				],
+				"preprocessor_config.json": [
+					127,
+					"0525dd953bb9241912f7147666f0d535165d5d4f"
+				],
+				"speech_tokenizer/config.json": [
+					2336,
+					"06cc8dc4c5ec8a1929086b71b98c313020d9268b"
+				],
+				"speech_tokenizer/configuration.json": [
+					76,
+					"ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd"
+				],
+				"speech_tokenizer/model.safetensors": [
+					682293092,
+					"836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+				],
+				"speech_tokenizer/preprocessor_config.json": [
+					234,
+					"ba40914f4f49ab98a8ca545d4892ef7291a39592"
+				],
+				"tokenizer_config.json": [
+					7344,
+					"6ff9fd60cc623bb54bbd603cbd418c97a11528d7"
+				],
+				"vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"language": "English",
+					"task_type": "VoiceDesign",
+					"instructions": "An adult speaking English in a clear neutral tone at a steady pace."
+				}
+			}
+		},
+		"fishaudio/s2-pro": {
+			"revision": "1de9996b6be38b745688de084d87a5633f714e4e",
+			"files": {
+				"chat_template.jinja": [
+					4116,
+					"699ff8df401fe4788525e9c1f9b86a99eadd6230"
+				],
+				"codec.pth": [
+					1871099728,
+					"74fc41c5a7151c6f350af8bd7e5d6e3accfcc7f3dfbfac23afd35af07052bb2f"
+				],
+				"config.json": [
+					1863,
+					"5214fbf56c44b20d00b1d5654d68b3b1f9ec9ea5"
+				],
+				"model-00001-of-00002.safetensors": [
+					4986872984,
+					"c4218e8ac93be83b35eee30b4f94cb2e9b5ecff40f3e21611438d2f4f8804aad"
+				],
+				"model-00002-of-00002.safetensors": [
+					4136876104,
+					"76738d23465deaac431433232c0762908cc99a6eddc3d49f67307d92680827be"
+				],
+				"model.safetensors.index.json": [
+					32686,
+					"4a355d7d68ae0885db2c3ed3e2d9846420eef9a1"
+				],
+				"special_tokens_map.json": [
+					101864,
+					"7989e2cfbbfec23cfe75e17cb5494c2354a1769e"
+				],
+				"tokenizer.json": [
+					12217872,
+					"f24e08099d45a8adf3f52f5f0b03276e433bb9d689bb15fcbcc48ce58744588b"
+				],
+				"tokenizer_config.json": [
+					860832,
+					"47a7c4ee0e88f50904020eec33f723cec6933c61"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "fishaudio/s2-pro",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"voice": "default"
+				}
+			}
+		},
+		"openbmb/VoxCPM2": {
+			"revision": "7936080b41163874f38610f46f438e2c0757f9fd",
+			"files": {
+				"audiovae.pth": [
+					376951122,
+					"94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1"
+				],
+				"config.json": [
+					4336,
+					"792f1c223ed607f9e508c0a0deb15dd9532483be"
+				],
+				"model.safetensors": [
+					4580080592,
+					"f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d"
+				],
+				"special_tokens_map.json": [
+					1632,
+					"8619dda6f3eb6d60d0a1bb274820054e46f41699"
+				],
+				"tokenizer.json": [
+					3676772,
+					"41a5c2a8dba4058dd1ad73fb898abf5e4f64f0f9"
+				],
+				"tokenizer_config.json": [
+					5059,
+					"fecf4cdae73b57053cac2ad34c67febbe4e4f08b"
+				],
+				"tokenization_voxcpm2.py": [
+					2895,
+					"84489ea32b6ee0cae22ed5480cacb6df85c46624c3119be9a2021c3649a12729"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"view": {},
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "openbmb/VoxCPM2",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"voice": "default"
+				}
+			}
+		},
+		"mistralai/Voxtral-4B-TTS-2603": {
+			"revision": "b81be46c3777f88621676791b512bb01dc1cb970",
+			"files": {
+				"consolidated.safetensors": [
+					8004752248,
+					"66c4fd998db10e1a6d9cc5baa10e6264bf10701ec22ccdc0822c7dcc45dbe55b"
+				],
+				"params.json": [
+					3482,
+					"126f50d9dad2def039fc552e8e8ffc72f612dc31"
+				],
+				"tekken.json": [
+					14894731,
+					"587989c9f56676b35e7d16d6fc61461301e402d908392a8ce16f0349f61b56d7"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"view": {
+				"supplement": {
+					"voice_embedding/ar_male.pt": [
+						413253,
+						"f44603f6433cbb4b2abc7f496a382632171118557a175cb385df168a0dc20464"
+					],
+					"voice_embedding/casual_female.pt": [
+						1316421,
+						"780637984644064ee22e60b3152e0cd43fa64b2dcd39d9cab6cd2c62f2ce0342"
+					],
+					"voice_embedding/casual_male.pt": [
+						904773,
+						"7a056c9156ad0058e9d1368363bf3a25a9fcd8fe53e211ffac97de0bbffb3504"
+					],
+					"voice_embedding/cheerful_female.pt": [
+						812613,
+						"75fe69c8fcb5a0883a3d0bc1215b28f28cc0586aff5732eeebd2b254e8288253"
+					],
+					"voice_embedding/de_female.pt": [
+						904773,
+						"282fc191fda496de2ebf2c809acb44056dde6fbe2f1cb99e85e67985bc6f6619"
+					],
+					"voice_embedding/de_male.pt": [
+						1003077,
+						"bd75d9fd3ffb9df0481668ce8781287a58f552e2388c5bbc0efdd4ebff0421bf"
+					],
+					"voice_embedding/es_female.pt": [
+						849477,
+						"90e01ad34f231cc881987c3b1c0728853fd9b904e52c296a07c71a132949d8a6"
+					],
+					"voice_embedding/es_male.pt": [
+						1279557,
+						"ec116d8f4a102291bae3d9156d7c3222d9e1056020bf5894a7504bfc09640fdf"
+					],
+					"voice_embedding/fr_female.pt": [
+						597573,
+						"82628d963670f919aa302f9c8a7336c745418a145934edb211810b07d9c8b852"
+					],
+					"voice_embedding/fr_male.pt": [
+						597573,
+						"73395073472be3fb586b487705ac4ebf35f99db664f56400137e8bfcfe4cd8a8"
+					],
+					"voice_embedding/hi_female.pt": [
+						529989,
+						"aa7718cdd6f65735226bcc701379fdec64f36d0207ca79fc4c61b445ca7bde82"
+					],
+					"voice_embedding/hi_male.pt": [
+						579141,
+						"c3cde36ab9a336f67fd33b46435cdf645cff9e10117f13bcbcb67b44b80a11b0"
+					],
+					"voice_embedding/it_female.pt": [
+						1058373,
+						"29e1714bdb3ce0726e590ce1862fbe953c168ba51a05bc7daa8cb35cddc312b4"
+					],
+					"voice_embedding/it_male.pt": [
+						1033797,
+						"b98ba2253e2a0b872e20d33d29cab32263cc81062c01e3f5a8696de89e6f47b1"
+					],
+					"voice_embedding/neutral_female.pt": [
+						1340997,
+						"2a03f4008614da7b1505a360a6b0d58d94dd72b0b0f49bf216e39de5eb733c61"
+					],
+					"voice_embedding/neutral_male.pt": [
+						1039941,
+						"439df812990e6e4bcc6010ca12f12df90916e862bc1e1b56036d6433b892834e"
+					],
+					"voice_embedding/nl_female.pt": [
+						898629,
+						"b1bad34c22e0563f05c1f13c1db96680778c297aea6a5c0bb202950648b796b6"
+					],
+					"voice_embedding/nl_male.pt": [
+						849477,
+						"43fd2de89dc08503f37ae3107273eeb3f2a6195d705ff58d2228b3b5642ff7de"
+					],
+					"voice_embedding/pt_female.pt": [
+						1076805,
+						"82f1006b2cd69118cba67085daa1795d9dab90b9bc70e1392e77f82cb616c9ce"
+					],
+					"voice_embedding/pt_male.pt": [
+						886341,
+						"7b30dca6c5d16c7b10a1c09c53e971c1bb1fab65692d7244876fbdc4ad52ba18"
+					]
+				}
+			},
+			"example": {
+				"endpoint": "/v1/audio/speech",
+				"fields": {
+					"model": "mistralai/Voxtral-4B-TTS-2603",
+					"input": "The blue box rests on the wooden table.",
+					"response_format": "wav",
+					"voice": "casual_female"
+				}
+			}
+		},
+		"Wan-AI/Wan2.2-T2V-A14B-Diffusers": {
+			"revision": "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+			"files": {
+				"model_index.json": [
+					498,
+					"f622781c91d39ea85a7a2c4e9f3e3652e6a467d8"
+				],
+				"scheduler/scheduler_config.json": [
+					820,
+					"b5c4eaa781a10db1471bba005afeb90ce0391df5"
+				],
+				"text_encoder/config.json": [
+					855,
+					"ab4a73bce055c6e32e66133032dcb3adfb26ee8d"
+				],
+				"text_encoder/model-00001-of-00003.safetensors": [
+					4935812536,
+					"a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58"
+				],
+				"text_encoder/model-00002-of-00003.safetensors": [
+					4983103192,
+					"d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7"
+				],
+				"text_encoder/model-00003-of-00003.safetensors": [
+					1442935480,
+					"0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					22476,
+					"f3d3d4da90eb33e14c92d88ea346370fa3c0b5b2"
+				],
+				"tokenizer/special_tokens_map.json": [
+					7079,
+					"2ed25bf989a28d20b5d4b5822fbc24666d12a6f7"
+				],
+				"tokenizer/spiece.model": [
+					4548313,
+					"e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+				],
+				"tokenizer/tokenizer.json": [
+					16837459,
+					"20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+				],
+				"tokenizer/tokenizer_config.json": [
+					61758,
+					"09d434f9457238f697f4c208aab47f58caa15bfe"
+				],
+				"transformer/config.json": [
+					495,
+					"7f44f6167861ec54586f0b9fd7a336de2c4726af"
+				],
+				"transformer/diffusion_pytorch_model-00001-of-00012.safetensors": [
+					4863171808,
+					"299e6304544f2783896372fa919e755a8bb9ab8caf898ce08a678dae391e1179"
+				],
+				"transformer/diffusion_pytorch_model-00002-of-00012.safetensors": [
+					4919594456,
+					"4eab1c97044607b5cd4c7647dc84d2274214b361018bbfb37f54206521d16440"
+				],
+				"transformer/diffusion_pytorch_model-00003-of-00012.safetensors": [
+					4919465128,
+					"2404f3bbd9a23e19d831ac7f3c115806f46251e2d2d175080b0ad8cdbe95abf9"
+				],
+				"transformer/diffusion_pytorch_model-00004-of-00012.safetensors": [
+					4919594536,
+					"b18cf5d61c46273ba8d347279694b58a6bdc9e29d4e517724c358430c5daa71a"
+				],
+				"transformer/diffusion_pytorch_model-00005-of-00012.safetensors": [
+					4919465224,
+					"928c0d327b1f2634be2efc2d577cd3570a229ac5af28bcd49a7687ab84206765"
+				],
+				"transformer/diffusion_pytorch_model-00006-of-00012.safetensors": [
+					4919594552,
+					"0083cb21891978e4657b46491b406f008b15dfe5da82762e30b3c9810e2838de"
+				],
+				"transformer/diffusion_pytorch_model-00007-of-00012.safetensors": [
+					4919465224,
+					"53d13464c39397bea88a5e1ee4c5cee522c9f3e094e4e49b4f4d2f88ef20ccd5"
+				],
+				"transformer/diffusion_pytorch_model-00008-of-00012.safetensors": [
+					4919594552,
+					"55bb416621d2ab08ac17542f854b98775040bd46937d8a4358e5d975f9c54a55"
+				],
+				"transformer/diffusion_pytorch_model-00009-of-00012.safetensors": [
+					4919465224,
+					"147369a6e7ec0344214b6cbca628461ca67d1a5933798dbb5be8af75f64647b5"
+				],
+				"transformer/diffusion_pytorch_model-00010-of-00012.safetensors": [
+					4919594552,
+					"88dd8a815f6458daaea0554dea7a0693c74d22bd38f116a0b489754ce6743b35"
+				],
+				"transformer/diffusion_pytorch_model-00011-of-00012.safetensors": [
+					4919465224,
+					"e9f0719271fa6363a1eae653e8922b4f5083be18f7db650f0c112ca4a39bc3d4"
+				],
+				"transformer/diffusion_pytorch_model-00012-of-00012.safetensors": [
+					3095607280,
+					"79b5fe7a2de29c3fc2a8eb0833f9d8465b3a070a7ac32bb3cc4a2577b20509cd"
+				],
+				"transformer/diffusion_pytorch_model.safetensors.index.json": [
+					97307,
+					"b29530a9c245dbd4efd4b75d65fd34111690151b"
+				],
+				"transformer_2/config.json": [
+					495,
+					"7f44f6167861ec54586f0b9fd7a336de2c4726af"
+				],
+				"transformer_2/diffusion_pytorch_model-00001-of-00012.safetensors": [
+					4863171808,
+					"a9278e6e9c82d174e6c67b3c97d8b97fef30af51dcf59160f2fc241f6819f5dc"
+				],
+				"transformer_2/diffusion_pytorch_model-00002-of-00012.safetensors": [
+					4919594456,
+					"db9212d47d0c3ce8b0e96e2f4def48e16a55b6f044067e6eff2647098c16eaa8"
+				],
+				"transformer_2/diffusion_pytorch_model-00003-of-00012.safetensors": [
+					4919465128,
+					"4764464b6d2023e7f24f135d9703fca28cc437793879292cecf229e0f2dcd564"
+				],
+				"transformer_2/diffusion_pytorch_model-00004-of-00012.safetensors": [
+					4919594536,
+					"dad95c9d4a568a8222b42cee5d391df2fd0f7c22cea03d8f5f28c71a2070f348"
+				],
+				"transformer_2/diffusion_pytorch_model-00005-of-00012.safetensors": [
+					4919465224,
+					"f11242f8014d046bb65736a64a20bbb6f8efe566373628307bfd687c811fecc3"
+				],
+				"transformer_2/diffusion_pytorch_model-00006-of-00012.safetensors": [
+					4919594552,
+					"8581b91ab7ecab2bae7f607176119bd8b8ec65ce9f67915ba7a6d9e9a36d2571"
+				],
+				"transformer_2/diffusion_pytorch_model-00007-of-00012.safetensors": [
+					4919465224,
+					"fc658a5689cd15edfc24bf1396bcd9644237ebfa18c2309ece986c99d0c9b054"
+				],
+				"transformer_2/diffusion_pytorch_model-00008-of-00012.safetensors": [
+					4919594552,
+					"c1e13c829853f10bd31725b62dc6cfc632de5a168d2520022fa3958edad63334"
+				],
+				"transformer_2/diffusion_pytorch_model-00009-of-00012.safetensors": [
+					4919465224,
+					"60cf08760beac7129e9194ecba8ecf394e484b882987704e5b54a1170837f3ba"
+				],
+				"transformer_2/diffusion_pytorch_model-00010-of-00012.safetensors": [
+					4919594552,
+					"f63297e6ecbe7f67654b87f9a1abdd93f6b369c07c91fd8e2fc9df42bd01d6f2"
+				],
+				"transformer_2/diffusion_pytorch_model-00011-of-00012.safetensors": [
+					4919465224,
+					"11fdb612135d52ac770304261f5e1a846882b72a5e81be15970c051edf20b518"
+				],
+				"transformer_2/diffusion_pytorch_model-00012-of-00012.safetensors": [
+					3095607280,
+					"23dbf3244e8dd60ef4fb1867d75407f627c771e3d248e87fba57164b4cd91593"
+				],
+				"transformer_2/diffusion_pytorch_model.safetensors.index.json": [
+					97307,
+					"b29530a9c245dbd4efd4b75d65fd34111690151b"
+				],
+				"vae/config.json": [
+					724,
+					"c190b2929391232ec2f6e493dfe93542927e74ea"
+				],
+				"vae/diffusion_pytorch_model.safetensors": [
+					507591892,
+					"d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793"
+				]
+			},
+			"image": "rocm/vllm-omni@sha256:bab2cb5ec504c4082dad83891219383198307cd7b38da4c4c6736086472b03bd",
+			"example": {
+				"endpoint": "/v1/videos/sync",
+				"fields": {
+					"prompt": "A blue wooden cube slides slowly to the right across a cream tabletop. Fixed camera, soft daylight.",
+					"width": 512,
+					"height": 320,
+					"num_frames": 17,
+					"fps": 24,
+					"num_inference_steps": 4,
+					"seed": 42,
+					"guidance_scale": 4
+				}
+			}
+		}
+	},
+	"auxiliary": {
+		"FunAudioLLM/CosyVoice-300M": {
+			"revision": "24c40509c3c5ea6fe06b5f8790ff99e3714a6bee",
+			"files": {
+				"campplus.onnx": [
+					28303423,
+					"a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73"
+				]
+			}
+		},
+		"bosonai/higgs-audio-v2-tokenizer": {
+			"revision": "815a03f1b57dcb5ae918db415f22cd0c8a6f0f54",
+			"files": {
+				"config.json": [
+					2531,
+					"3f9e5ee43d2134dfdc1e38055fbcb24a18af1635"
+				],
+				"model.safetensors": [
+					805665628,
+					"fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d"
+				],
+				"preprocessor_config.json": [
+					206,
+					"aa7431e986f9e13157c60e04be8f52501b718254"
+				]
+			}
+		},
+		"facebook/w2v-bert-2.0": {
+			"revision": "da985ba0987f70aaeb84a80f2851cfac8c697a7b",
+			"files": {
+				"config.json": [
+					1874,
+					"a383a594dac18459628cd2837168cd276342a31a"
+				],
+				"model.safetensors": [
+					2322063736,
+					"eb890c9660ed6e3414b6812e27257b8ce5454365d5490d3ad581ea60b93be043"
+				],
+				"preprocessor_config.json": [
+					275,
+					"5db61951cdf5edab6337fd84ee619500c27aaa3d"
+				]
+			}
+		},
+		"amphion/MaskGCT": {
+			"revision": "265c6cef07625665d0c28d2faafb1415562379dc",
+			"source": "Amphion/MaskGCT",
+			"files": {
+				"semantic_codec/model.safetensors": [
+					177183712,
+					"ec947271175d8cad75ec37e83aa487e27c97a0f72a303393772da5ffa84bddf2"
+				]
+			}
+		},
+		"funasr/campplus": {
+			"revision": "4fabf087b172c8d3c2e461a824025321bfab0240",
+			"files": {
+				"campplus_cn_common.bin": [
+					28036335,
+					"3388cf5fd3493c9ac9c69851d8e7a8badcfb4f3dc631020c4961371646d5ada8"
+				]
+			}
+		},
+		"nvidia/bigvgan_v2_22khz_80band_256x": {
+			"revision": "633ff708ed5b74903e86ff1298cf4a98e921c513",
+			"files": {
+				"bigvgan_generator.pt": [
+					449228171,
+					"e95ba25972d3de0628d99cd156e9315a9c018899bf739988959ebe3544080ced"
+				],
+				"config.json": [
+					1405,
+					"635bd8975629bd6d4b51c409986944a281cfe7be"
+				]
+			}
+		},
+		"MiniMaxAI/MiniMax-H3": {
+			"revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+			"files": {
+				"text_encoder/chat_template.json": [
+					5499,
+					"1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+				],
+				"text_encoder/config.json": [
+					1474,
+					"29e925092dee9f14278c53e7e7d876cea8a997bc"
+				],
+				"text_encoder/merges.txt": [
+					1671839,
+					"20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+				],
+				"text_encoder/model-00001-of-00014.safetensors": [
+					4932328944,
+					"6b9dfbc930e505402ae9d7e5091a9d7d656cda5f34614f01cfe70bfb0cca27cb"
+				],
+				"text_encoder/model-00002-of-00014.safetensors": [
+					4875990528,
+					"d8bb44b4ff303fe76fe9e894022fb3dc71b15a2e716592790fe0e3c3e60478fa"
+				],
+				"text_encoder/model-00003-of-00014.safetensors": [
+					4875990552,
+					"54f22e8b3168f8dc962fac0d313607ebf52a12b433d4cf3098a0d82d9f042940"
+				],
+				"text_encoder/model-00004-of-00014.safetensors": [
+					4875990584,
+					"ad09c74d3c13ee29b5d0d84548fd8a3424a651564eaccd519946c296e59c557f"
+				],
+				"text_encoder/model-00005-of-00014.safetensors": [
+					4875990584,
+					"fc993c8a0e2a5b0570f383e1a95dc3a1281d1b224b6f3ee908f4827941e1dfc2"
+				],
+				"text_encoder/model-00006-of-00014.safetensors": [
+					4875990584,
+					"82f05620d1f718a90c362b221d6a184ff1a0f53301d706882d3df49695fa1974"
+				],
+				"text_encoder/model-00007-of-00014.safetensors": [
+					4875990584,
+					"fb91da8cb01ff4de3eef0eab1c3e769a734b3a1aafc61734068638a0d6c86934"
+				],
+				"text_encoder/model-00008-of-00014.safetensors": [
+					4875990584,
+					"431ca56535c8781944ce3801f5eb61c45531e853ecc5846d936ebaf4761b764f"
+				],
+				"text_encoder/model-00009-of-00014.safetensors": [
+					4875990584,
+					"3825e3f4302f4d2f7d76aa7430d2ce0864fde6b9e540a5806bf0d8e38e4d9f47"
+				],
+				"text_encoder/model-00010-of-00014.safetensors": [
+					4875990584,
+					"aded5a4d1d5e22dbd8b6f79266b6eb88c840411b09527c53917a1419ace22e2f"
+				],
+				"text_encoder/model-00011-of-00014.safetensors": [
+					4875990584,
+					"3820ffe8d8d6477f6fe8d614ef3c87abb264ee39accebf43a1507b970d80946f"
+				],
+				"text_encoder/model-00012-of-00014.safetensors": [
+					4875990584,
+					"05ad2d08ce71963121c9b03f1d9ec5d7641052f4b23c6c12b80d71065eb8e98e"
+				],
+				"text_encoder/model-00013-of-00014.safetensors": [
+					4875990584,
+					"b64f2289871261fdd1abbd3b78bcd66011b341de3dc8eeb2ed1a473ee7c8d95c"
+				],
+				"text_encoder/model-00014-of-00014.safetensors": [
+					3270697008,
+					"e45b6c9998c77ee5a6577f9f47bc76416c1d4d387169e50c4c9d3134ea51b13b"
+				],
+				"text_encoder/model.safetensors.index.json": [
+					97831,
+					"b7f68f12031a25c81d72d46a284fe9e1daa448b8"
+				],
+				"text_encoder/preprocessor_config.json": [
+					390,
+					"2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+				],
+				"text_encoder/tokenizer.json": [
+					7032403,
+					"c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+				],
+				"text_encoder/tokenizer_config.json": [
+					11003,
+					"204d76f78dac6dedc820418c30bf01145de78a21"
+				],
+				"text_encoder/video_preprocessor_config.json": [
+					385,
+					"3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+				],
+				"text_encoder/vocab.json": [
+					2776833,
+					"4783fe10ac3adce15ac8f358ef5462739852c569"
+				]
+			}
+		},
+		"OpenMOSS-Team/MOSS-Audio-Tokenizer": {
+			"revision": "3cd226ba2947efa357ef453bcad111b6eafba782",
+			"files": {
+				"config.json": [
+					6601,
+					"0f669e288d39c9c0ffae4e39babe5167b57e89d3132f0785655d1096a8da8e45"
+				],
+				"model-00001-of-00002.safetensors": [
+					4998259168,
+					"037f441ed30a0ab59f6049de83b824a1b3bd6feb7dbd46c3fbca41fc2f649f28"
+				],
+				"model-00002-of-00002.safetensors": [
+					2100202560,
+					"a187d73d2cda1c2d0676586d9d03c09c0a5813450266af32029c871493fc9582"
+				],
+				"model.safetensors.index.json": [
+					148113,
+					"f29f2656102e41040db3d3e5223464249891b44e"
+				]
+			}
+		},
+		"IFM/PAN2-guardrail-Q16": {
+			"revision": "6c980eff21a691d29db8b0aa25a7569b5fbe0f4b",
+			"files": {
+				"config.json": [
+					119,
+					"ee49ee47aa798e939036f977ca4e491df6250324b7a00844188ca2f1c3c427e1"
+				],
+				"model.safetensors": [
+					608703224,
+					"0d1c28764eab629271886074e7c83d6e08656b0e495b81429ab72e79dcf923ae"
+				]
+			}
+		},
+		"Qwen/Qwen3Guard-Gen-4B": {
+			"revision": "6ec42827da0c1ff11e7a49dc269d2e810d27e108",
+			"files": {
+				"config.json": [
+					727,
+					"49f228b735a13b8d723ac710c44875aa38e91dca7629dc79978dd004db72f3b4"
+				],
+				"generation_config.json": [
+					161,
+					"5f0bc42aae9f779d06bf620ce685a02cb0cde802d0f27f05c7331aaf0e1fd2d7"
+				],
+				"merges.txt": [
+					1671853,
+					"8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+				],
+				"model-00001-of-00003.safetensors": [
+					3957900840,
+					"d73f9558059de0740f2cf77bd98705dab0073fc3b61f41460124252df60a717e"
+				],
+				"model-00002-of-00003.safetensors": [
+					3987450520,
+					"13f603d405366e68d19698e90a934eae216f9e9182e5b71c236b0043cb4f8b59"
+				],
+				"model-00003-of-00003.safetensors": [
+					877543072,
+					"e12365059f1dade58ce0df2d22f9d8618eaf60e15b01b2fcceee55b6ac5a8832"
+				],
+				"model.safetensors.index.json": [
+					32877,
+					"d8971e86d2f9e8ba379e389e6ec0137c931952b13db1cdcc6e3ca75fbb7c0901"
+				],
+				"tokenizer.json": [
+					11422654,
+					"aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+				],
+				"tokenizer_config.json": [
+					9601,
+					"934e187433b06c5d28519e0347dd293084cf28621f00a86ae7e24e42f8b53e81"
+				],
+				"vocab.json": [
+					2776833,
+					"ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+				]
+			}
+		}
+	},
+	"wheels": [
+		[
+			"https://files.pythonhosted.org/packages/ae/58/795d3d6a7add6f59f2574c26fc737fa9cd530de70bca3e9fda456ac16a91/wetextprocessing-1.3.1-py3-none-any.whl",
+			1806809,
+			"f901bfd0337870dee7a4df960f7e70f98ec8bae20708c5d3909acb1908face00"
+		],
+		[
+			"https://files.pythonhosted.org/packages/ef/16/8624f73412f4571517dc97e027c6b73db849c7c649aad70aa2dd168834a1/pynini-2.1.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+			165508989,
+			"574985fb1cae220ac96caa30476d764fe6d8991cc4f378d83e276591118eb10a"
+		],
+		[
+			"https://files.pythonhosted.org/packages/8a/db/55a262f3606bebcae07cc14095338471ad7c0bbcaa37707e6f0ee49725b7/importlib_resources-7.1.0-py3-none-any.whl",
+			37232,
+			"1bd7b48b4088eddb2cd16382150bb515af0bd2c70128194392725f82ad2c96a1"
+		]
+	],
+	"guardrails": {
+		"pan2_guardrail/__init__.py": [
+			"https://raw.githubusercontent.com/ifm-ai/pan2-guardrail/267f95a943162e56d835f3897217a7d14ee7edce/src/pan2_guardrail/__init__.py",
+			183,
+			"08d5e84156d9b87bdbb2f8cfe1ea3252d33cdf07c9266eeea5909419f04926a0"
+		],
+		"pan2_guardrail/safety_checker.py": [
+			"https://raw.githubusercontent.com/ifm-ai/pan2-guardrail/267f95a943162e56d835f3897217a7d14ee7edce/src/pan2_guardrail/safety_checker.py",
+			5539,
+			"aabc580800ddb4494ea0cf671f09e03a961e4243831d3a3e03469bb23c3de6cc"
+		],
+		"pan2_guardrail/text_guard.py": [
+			"https://raw.githubusercontent.com/ifm-ai/pan2-guardrail/267f95a943162e56d835f3897217a7d14ee7edce/src/pan2_guardrail/text_guard.py",
+			2072,
+			"bf7c6f60548fecf1b4ea928994bde2f1ae5ca446199b85062871b07e6b0704b6"
+		],
+		"pan2_guardrail/video_guard.py": [
+			"https://raw.githubusercontent.com/ifm-ai/pan2-guardrail/267f95a943162e56d835f3897217a7d14ee7edce/src/pan2_guardrail/video_guard.py",
+			2642,
+			"55dec2d2044d8bdeccdc2b932b16fc07b0bd7ffa0f5e96814973dba926b792a2"
+		],
+		"clip/model.py": [
+			"https://raw.githubusercontent.com/openai/CLIP/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/clip/model.py",
+			17374,
+			"9902cbe5ee90a1da2aa3e6f043e8a23dc1f8831193b963785c9af03d5c7bef2c"
+		]
+	}
+}

@@ -1,0 +1,218 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94 for inkling-block.
+--- moe.py
++++ moe.py
+@@ -236,0 +237,3 @@
++        if (tuple(loaded_weight.shape) != (258, 6144) or tuple(param.shape) != (264, 6144)
++                or loaded_weight.dtype != torch.bfloat16 or param.dtype != torch.bfloat16):
++            raise ValueError('unexpected Inkling gate: expected 256 routed + 2 sink rows')
+@@ -408,0 +412,155 @@
++
++
++def _block_layout(prefix, tp, rank, moe_tp, moe_rank, ep_size):
++    # Raw RedHatAI/Inkling-FP8-block names -> shape and storage before kernel conversion.
++    parts = prefix.split('.')
++    if (len(parts) != 4 or parts[:2] != ['model', 'layers'] or parts[3] != 'mlp'
++            or not parts[2].isdecimal() or not 2 <= int(parts[2]) <= 65
++            or tp != 8 or not 0 <= rank < tp or (moe_tp, moe_rank, ep_size) != (tp, rank, 1)):
++        raise ValueError(f'unexpected Inkling TP8 layer or ownership: {prefix}')
++    bf, f32, fp8 = 'torch.bfloat16', 'torch.float32', 'torch.float8_e4m3fn'
++    dtype = bf if parts[2] == '2' else fp8
++    pending = {
++        'shared_experts.shared_w13_weight': ((2, 6144, 6144), bf, (2, 768, 6144), bf),
++        'shared_experts.shared_w2_weight': ((2, 6144, 3072), bf, (6144, 768), bf),
++        'experts.w13_weight': ((256, 6144, 6144), dtype, (256, 768, 6144), dtype),
++        'experts.w2_weight': ((256, 6144, 3072), dtype, (256, 6144, 384), dtype),
++    }
++    if dtype == fp8:
++        pending['experts.w13_weight_scale'] = ((256, 48, 48), bf, (256, 12, 48), f32)
++        pending['experts.w2_weight_scale'] = ((256, 48, 24), bf, (256, 96, 3), f32)
++    return pending
++
++
++def _block_check(pending, name, shape, dtype, dest_shape, dest_dtype):
++    observed = (tuple(shape), str(dtype), tuple(dest_shape), str(dest_dtype))
++    if pending.get(name) != observed:
++        raise ValueError(f'unexpected, repeated or incompatible Inkling tensor: {name} {observed}')
++    del pending[name]
++
++
++def _block_slices(key, rank):
++    # (source TP axis, offset, length, destination row slices).
++    if not 0 <= rank < 8:
++        raise ValueError('unexpected TP rank')
++    if key == 'w13_weight_scale':
++        return 1, 6 * rank, 6, (slice(0, 6), slice(6, 12))
++    if key == 'w2_weight_scale':
++        return 2, 3 * rank, 3, (slice(0, 96, 2), slice(1, 96, 2))
++    raise ValueError('unexpected block scale: ' + key)
++
++
++def _block_check_sources():
++    from hashlib import sha256
++    from pathlib import Path
++    site = Path(__file__).resolve().parents[4]
++    expected = {'vllm/config/model.py': '4c13c695d764dee81c87d986a5a4ee95204d99d700ba6d824329a65242c55864', 'vllm/model_executor/layers/linear.py': '086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0', 'vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py': '450d328a8af0650001f4c4b4dff1e78c5e45d52f9ca4f780724700a23e77ad44', 'vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe.py': '188a170964f046f0ec841ec080bf53939ecd25a7ee9a0e9fe7bcfba3261e6159', 'vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_w8a8_fp8.py': 'ea9626c57e90cc46cdb3cc79e57e4cb0c175093731c50f9b5fc1baa574a59760', 'vllm/model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_w8a8_fp8.py': '908380c3d4e0d18d6892b4e1ecb9caa940449d429584441c1fcf76f899695e5b', 'vllm/model_executor/model_loader/default_loader.py': 'c49bc9199bdbba4b8370912fb923e1eaaf9cdb73897f270dee504be7396533eb', 'vllm/model_executor/model_loader/weight_utils.py': '94f4ed60051cb23fddb118a0a9dd5955947bc1cc2f7a94cce8c85bc712f6e03c', 'vllm/model_executor/parameter.py': 'fce33dfeb1b837feaa1a89f5bc51f8a20aea2e697ed74724a333bd060761c26b', 'vllm/models/inkling/amd/attention.py': 'd01126eb3f15b8b3b7f7a107fe24c94e8cc7ec02beca0a0dc63247ac7131fd01', 'vllm/models/inkling/amd/mlp.py': 'fe662a6450be0c80386d065dc3b60ec3db7cdadc2fb51f691c3d0774870adb3e', 'vllm/models/inkling/amd/model.py': 'c1b2b7858767492a4c562b4ed81deacf475aaa30b7558b60aecc80b82748e7a0', 'vllm/models/inkling/amd/ops/fa4_rel_attention.py': '65ac54a61da3a7e02ef5c194ed3fd6db2388a74598eaabe1a560616ac10fec29', 'vllm/models/inkling/amd/ops/qkvr_prep.py': '0e0d513903d635a83e234aff593d53c97f9392b49738bc6d1ad5b368590f7c52', 'vllm/models/inkling/amd/ops/rel_attention_decode.py': '1033c26b5d67b17dc3f4d7b174c6312365f8eee886c59240abb4bb84206a0207', 'vllm/models/inkling/amd/ops/silu_and_mul.py': 'df255981b0d211d39a21252019134dce240b2868401944527fac90b193da2c79', 'vllm/models/inkling/nvidia/moe.py': 'a64aba6116df678af8eae133aeb09c4f90a38261d190c19ba65c7f474cb6e3ae', 'vllm/utils/torch_utils.py': 'd853706ddac6bfea69461936b31abff9490b471331c6167432c1895023ce6350', 'vllm/model_executor/layers/fused_moe/layer.py': 'd75b4a843ddc0203b58268eac7328b7e2096ebfce777484b0fdeba0ff9eacaf2', 'vllm/model_executor/layers/fused_moe/routed_experts.py': '43eed006bb609db7b18415a669d5fed4dbe7173cbe00ad187c8272621665e377', 'vllm/model_executor/layers/fused_moe/oracle/fp8.py': '0ef457d9ff1c133735e3ce344039fc2c14f7f267dc42e0c4e1f935f3dc5e0511', 'vllm/model_executor/layers/fused_moe/experts/triton_moe.py': 'e16252daeb17ec1e8503bd4548622c1cdab9827f2b38003cc7d9ca2bd4064c20', 'vllm/model_executor/layers/quantization/utils/fp8_utils.py': '995496533a6192f862e0d9fb14199e86aa5b8cf91d02f142c3f80a15d23807ad', 'vllm/model_executor/layers/quantization/compressed_tensors/utils.py': 'e7c4b3b9d5bb2a6c7abfdb3f3546aafcebb4c1526250d13e3c90de8bda474f78', 'vllm/model_executor/models/utils.py': 'e22f0f1024122ab0dc3c7ed31f078b33f9973ebdc22085dc0df520fcd02edc2e', 'vllm/config/cache.py': 'f8f673696e6821112d29ccc9b67b9618eb9da487cd731e6cc71b4ba71f7ce84d'}
++    for name, digest in expected.items():
++        if sha256((site / name).read_bytes()).hexdigest() != digest:
++            raise ValueError('Inkling unreviewed wheel component: ' + name)
++
++
++_block_check_sources()
++
++
++# Inert fragment inserted in models/inkling/amd/moe.py. No global method or config changes.
++from compressed_tensors.quantization import QuantizationStrategy
++from vllm.model_executor.layers.fused_moe.experts.triton_moe import TritonExperts
++from vllm.model_executor.layers.fused_moe.oracle.fp8 import Fp8MoeBackend, select_fp8_moe_backend
++from vllm.model_executor.layers.fused_moe.routed_experts import RoutedExperts
++from vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_w8a8_fp8 import (
++    CompressedTensorsW8A8Fp8MoEMethod,
++)
++from vllm.model_executor.layers.quantization.utils.quant_utils import (
++    GroupShape, create_fp8_quant_key, kFp8Dynamic128Sym, kFp8Static128BlockSym,
++)
++
++
++class _BlockRoutedExperts(RoutedExperts):
++    def _get_quant_method(self, prefix, quant_config, moe_config):
++        # Use the native resolver (including exclusions) before size rounding and create_weights.
++        method = super()._get_quant_method(prefix, quant_config, moe_config)
++        if (type(method) is not CompressedTensorsW8A8Fp8MoEMethod
++                or method.weight_quant.strategy != QuantizationStrategy.BLOCK
++                or method.weight_quant.dynamic or not method.block_quant
++                or method.weight_block_size != [128, 128]
++                or method.weight_quant_key != kFp8Static128BlockSym
++                or method.input_quant.strategy != QuantizationStrategy.GROUP
++                or method.input_quant.group_size != 128 or method.static_input_scales
++                or not current_platform.is_rocm() or not current_platform.is_fp8_fnuz()
++                or (moe_config.num_experts, moe_config.experts_per_token, moe_config.hidden_dim,
++                    moe_config.intermediate_size_per_partition) != (256, 6, 6144, 384)):
++            raise ValueError(f'unsupported Inkling block scheme or platform: {prefix}')
++        # Rebind only this instance, never mutate weight_quant.block_structure or a shared list.
++        key = create_fp8_quant_key(static=True, group_shape=GroupShape(64, 128))
++        backend, cls = select_fp8_moe_backend(
++            config=moe_config, weight_key=key, activation_key=kFp8Dynamic128Sym, allow_vllm_cutlass=True,
++        )
++        if backend is not Fp8MoeBackend.TRITON or cls is not TritonExperts:
++            raise ValueError(f'no exact Inkling 64x128 Triton backend: {prefix}')
++        method.weight_block_size = [64, 128]
++        method.weight_quant_key = key
++        method.fp8_backend, method.experts_cls = backend, cls
++        return method
++
++
++def _block_copy_scale(param, weight, key, rank):
++    axis, start, count, rows = _block_slices(key, rank)
++    local = weight.narrow(axis, start, count).to(device=param.device, dtype=torch.float32)
++    if not ((local > 0) & torch.isfinite(local * 2)).all().item():
++        raise ValueError(f'nonpositive or non-finite scale: {key}')
++    for dest in rows:
++        param.data[:, dest, :].copy_(local)
++    # Retain only the unduplicated scales for comparing the actual post-load kernel constants.
++    return local * 2
++
++
++def _block_payload(experts):
++    # Before FN -> FNUZ. Check the observed saturation geometry on every rank and expert,
++    # not just the five reported layers. E4M3FN signless byte 126 = 448; 127 = NaN.
++    # Read the native deinterleaved storage in bounded chunks, never copy a whole weight.
++    valid = torch.ones((), device=experts.w13_weight.device, dtype=torch.bool)
++    for w in experts.w13_weight.detach().view(torch.uint8).split(8):
++        maxima = w.view(8, 2, 6, 64, 48, 128).bitwise_and(127).amax(dim=(3, 5))
++        # Source block = union of 64 gate and 64 up rows at the same index.
++        valid &= (maxima.amax(dim=1) == 126).all()
++        # The competing stock hypothesis joins adjacent blocks on just one side.
++        stock = maxima.view(8, 2, 3, 2, 48).amax(dim=3)
++        valid &= (stock < 126).any(dim=(1, 2, 3)).all()
++    for w in experts.w2_weight.detach().view(torch.uint8).split(8):
++        valid &= w.bitwise_and(127).amax() < 127
++    if not valid.item():
++        raise ValueError('Inkling block FN payload or scale-geometry evidence missing')
++
++
++_block_checked = set()
++
++
++def _block_verify_kernel(experts, expected, prefix):
++    # First eager forward: the native conversion and modular kernel setup must both have run.
++    method = experts.quant_method
++    kernel = method.moe_kernel.fused_experts
++    fnuz = torch.float8_e4m3fnuz
++    if (type(experts) is not _BlockRoutedExperts or type(kernel) is not TritonExperts
++            or method.fp8_backend is not Fp8MoeBackend.TRITON or method.experts_cls is not TritonExperts
++            or kernel.block_shape != [64, 128] or kernel.quant_dtype != fnuz or kernel.quantization_emulation
++            or kernel.per_act_token_quant or experts.w13_weight.dtype != fnuz or experts.w2_weight.dtype != fnuz
++            or tuple(experts.w13_weight.shape) != (256, 768, 6144)
++            or tuple(experts.w2_weight.shape) != (256, 6144, 384)):
++        raise ValueError(f'Inkling kernel drift: {prefix}')
++    for key, effective, shape in (('w13_weight_scale', kernel.w1_scale, (256, 12, 48)),
++                                  ('w2_weight_scale', kernel.w2_scale, (256, 96, 3))):
++        if (effective.dtype != torch.float32 or tuple(effective.shape) != shape
++                or not effective.is_contiguous() or not torch.equal(effective, getattr(experts, key))):
++            raise ValueError(f'Inkling kernel scale drift: {prefix}.{key}')
++        for rows in _block_slices(key, get_tensor_model_parallel_rank())[3]:
++            if not torch.equal(effective[:, rows, :], expected[key]):
++                raise ValueError(f'Inkling FN to FNUZ association drift: {prefix}.{key}')
++    if prefix in _block_checked:
++        raise ValueError(f'duplicate Inkling kernel: {prefix}')
++    _block_checked.add(prefix)
++    if len(_block_checked) == 63:
++        if _block_checked != {f'model.layers.{i}.mlp' for i in range(3, 66)}:
++            raise ValueError('wrong Inkling block layers')
++        rank = get_tensor_model_parallel_rank()
++        print(f'HA_INKBLOCK_TP8 rank={rank} layers=63 native=triton block=64x128 fnuz=exact geometry=checked', flush=True)
+@@ -464,0 +623 @@
++            routed_experts_cls=None if prefix == 'model.layers.2.mlp' else _BlockRoutedExperts,
+@@ -473,0 +633,19 @@
++        parallel = self.experts.routed_experts.moe_config.moe_parallel_config
++        self._block_pending = _block_layout(
++            prefix, get_tensor_model_parallel_world_size(), get_tensor_model_parallel_rank(),
++            parallel.tp_size, parallel.tp_rank, _inkling_moe_ep_size(),
++        )
++        self._block_prefix = prefix
++        self._block_scales = {}
++        self._block_ready = False
++        cfg = get_current_vllm_config()
++        if (cfg.model_config.dtype != torch.bfloat16 or cfg.cache_config.cache_dtype != 'auto'
++                or not cfg.model_config.enforce_eager or cfg.model_config.max_model_len != 1048576
++                or cfg.model_config.trust_remote_code or cfg.speculative_config is not None
++                or cfg.model_config.revision != '58344c21b72be8222e5d586672c670857901b607'
++                or (self.gate.n_routed_experts, self.gate.n_shared_experts, self.gate.topk,
++                    self.gate.route_scale) != (256, 2, 6, 8.0)):
++            raise ValueError('Inkling revision, execution mode or routing changed')
++        if (self._local_expert_slots() != {i: i for i in range(256)}
++                or get_current_vllm_config().lora_config is not None):
++            raise ValueError('unexpected Inkling expert placement or adapter')
+@@ -520,0 +699,5 @@
++        if not self._block_ready:
++            raise ValueError('Inkling forward before complete load')
++        if self._block_scales:
++            _block_verify_kernel(self.experts.routed_experts, self._block_scales, self._block_prefix)
++            self._block_scales.clear()
+@@ -564,0 +748,7 @@
++        if name not in self._block_pending:
++            raise ValueError(f'unexpected or repeated Inkling tensor: {name}')
++        if name.startswith('shared_experts.'):
++            dest = getattr(self.sink_experts, name.removeprefix('shared_experts.shared_'))
++        else:
++            dest = getattr(self.experts.routed_experts, name.removeprefix('experts.'))
++        _block_check(self._block_pending, name, weight.shape, weight.dtype, dest.shape, dest.dtype)
+@@ -611 +801,3 @@
+-        if key.endswith("_scale_2"):
++        if key in ('w13_weight_scale', 'w2_weight_scale'):
++            self._block_scales[key] = _block_copy_scale(param, weight, key, tp_rank)
++        elif key.endswith("_scale_2"):
+@@ -671,0 +864,11 @@
++        if self._block_pending:
++            raise ValueError(f'missing {self._block_prefix} tensors: {sorted(self._block_pending)}')
++        if self._block_ready or (tuple(self.gate.bias.shape), self.gate.bias.dtype,
++                tuple(self.gate.global_scale.shape), self.gate.global_scale.dtype) != (
++                (256,), torch.float32, (1,), torch.float32) or self.gate.weight[258:].count_nonzero().item():
++            raise ValueError('Inkling gate or load drift')
++        if self._block_prefix != 'model.layers.2.mlp':
++            if set(self._block_scales) != {'w13_weight_scale', 'w2_weight_scale'}:
++                raise ValueError('missing Inkling block scales')
++            _block_payload(experts)
++        self._block_ready = True

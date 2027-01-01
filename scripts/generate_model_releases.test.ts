@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import revisions from '@/data/recipes/revisions.json';
+import { PENANCE_MODEL } from '@/lib/penance.ts';
+import { QWEN_GGUF } from '@/lib/step-gguf.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import { refreshCheckpoint } from './generate_model_releases.ts';
 
@@ -27,6 +29,77 @@ function listing(siblings: unknown[], sha = SHA): HubFetch {
 }
 
 describe('Recipe memory refresh', () => {
+	test.each([true, false])(
+		'counts the base even with an adapter-only cache (rebuild %s)',
+		async (rebuild) => {
+			const revision = revisions[PENANCE_MODEL];
+			const previous = {
+				date: '2026-12-16',
+				snapshot: { revision, weightBytes: 95_051_736 },
+			};
+			const refreshed = await refreshCheckpoint(
+				PENANCE_MODEL,
+				previous,
+				listing([]),
+				rebuild
+			);
+			expect(refreshed).toEqual({
+				date: '2026-12-16',
+				snapshot: { revision, weightBytes: 510_391_765_080 },
+			});
+		}
+	);
+
+	test('selects one GGUF, not its draft, projector or neighboring quantizations', async () => {
+		const [q4, q6, q8] = QWEN_GGUF;
+		const siblings = [
+			{ rfilename: q4.file, size: 36_000_000_000 },
+			{ rfilename: q6.file, size: 51_000_000_000 },
+			{ rfilename: q8.file, size: 59_000_000_000 },
+			{ rfilename: `mtp-${q4.file}`, size: 900_000_000 },
+			{ rfilename: 'mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf', size: 800_000_000 },
+		];
+		const request: HubFetch = (url) => {
+			if (!url.includes(`/${q4.repository}/revision/${q4.revision}?`)) {
+				return Promise.resolve(new Response(null, { status: 404 }));
+			}
+			return Promise.resolve(
+				Response.json({ ...META, id: q4.repository, sha: q4.revision, siblings })
+			);
+		};
+		expect((await refreshCheckpoint(q4.checkpoint, {}, request)).snapshot).toEqual({
+			revision: q4.revision,
+			weightBytes: 36_000_000_000,
+		});
+		siblings.shift();
+		expect((await refreshCheckpoint(q4.checkpoint, {}, request)).snapshot).toBeUndefined();
+	});
+
+	test('excludes optional MTP files even if the Hub total includes them', async () => {
+		const id = 'OpenUncensored/Inkling-2-Mini-Uncensored';
+		const sha = revisions[id];
+		const siblings = [
+			{ rfilename: 'model.safetensors', size: 19_000_000_000 },
+			{ rfilename: 'mtp.safetensors', size: 1_000_000_000 },
+		];
+		const request: HubFetch = (url) =>
+			Promise.resolve(
+				url.includes('/raw/')
+					? new Response(null, { status: 404 })
+					: Response.json({
+							...META,
+							id,
+							sha,
+							siblings,
+							safetensors: { totalFileSize: 20_000_000_000 },
+						})
+			);
+		expect((await refreshCheckpoint(id, {}, request)).snapshot).toEqual({
+			revision: sha,
+			weightBytes: 19_000_000_000,
+		});
+	});
+
 	test('uses pinned bytes even if access to the configuration is gated', async () => {
 		const id = 'openai/gpt-oss-20b';
 		const pin = revisions[id];

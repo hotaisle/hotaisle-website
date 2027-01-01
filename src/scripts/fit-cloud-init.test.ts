@@ -9,7 +9,13 @@ import vllm from '@/data/recipes/vllm.json';
 import { CLOUD_INIT_PATH, modelCloudInitPath, recipeCloudInitPath } from '@/lib/fit-cloud-init.ts';
 import { FIT_MODELS, presetModel } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS } from '@/lib/model-fit.ts';
-import { DEEPSEEK_MODEL, HY41_MODEL, QWEN3_MODEL } from '@/lib/serving-recipes.ts';
+import { PENANCE_ALIAS, PENANCE_MODEL } from '@/lib/penance.ts';
+import {
+	DEEPSEEK_MODEL,
+	HY41_MODEL,
+	OPEN_QWEN4_MODEL,
+	QWEN3_MODEL,
+} from '@/lib/serving-recipes.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
 
 interface BootConfig {
@@ -61,10 +67,7 @@ function podman() { container_runtime podman "$@"; }
 function rocm-smi() { printf 'GPU[%s] SPX\\n' 0 1 2 3 4 5 6 7; }
 function ip() { return 0; }
 function mktemp() { builtin command mktemp "$EXECUTION_SCRATCH/token.XXXXXXXX"; }
-function python3() {
-  if [[ "$1" == -c ]]; then return 0; fi
-  printf '%s\\0' python3 "$@"
-}
+function python3() { [[ "$1" == -c ]]; }
 `;
 
 async function boot(path: string): Promise<BootConfig> {
@@ -128,11 +131,20 @@ const OMP_CASES = [
 		return parser ? [{ checkpoint, engine, parser, reasoning }] : [];
 	})
 );
-const RECIPE_CASES = [
-	...Object.keys(vllm.recipes),
-	...Object.keys(cookbook.recipes),
+const BLOCKED_IDS = ['GLM/GLM-5.1', 'GLM/GLM-5.3'];
+const BOOTABLE_IDS = [
+	...Object.keys(cookbook.recipes).filter((id) => !BLOCKED_IDS.includes(id)),
 	DEEPSEEK_MODEL,
-].flatMap((id) =>
+];
+const MANUAL_IDS: string[] = [];
+for (const [id, recipe] of Object.entries(vllm.recipes)) {
+	if ('chatTested' in recipe && !recipe.chatTested) {
+		MANUAL_IDS.push(id);
+	} else {
+		BOOTABLE_IDS.push(id);
+	}
+}
+const RECIPE_CASES = BOOTABLE_IDS.flatMap((id) =>
 	(id === 'Qwen/Qwen3.8' ? [0, 1] : [0]).flatMap((node) =>
 		['docker', 'podman'].map((runtime) => ({ id, node, runtime }))
 	)
@@ -297,6 +309,12 @@ function installOmp(
 describe('Optional omp setup', () => {
 	test.each([
 		{
+			path: recipeCloudInitPath(PENANCE_MODEL, 0),
+			checkpoint: PENANCE_ALIAS,
+			port: 8000,
+			supportsTools: true,
+		},
+		{
 			path: modelCloudInitPath(FIT_MODELS[0], DEFAULT_FIT_SETTINGS),
 			checkpoint: FIT_MODELS[0].id,
 			port: 8000,
@@ -421,6 +439,29 @@ describe('Optional omp setup', () => {
 });
 
 describe('Generated inference startup execution', () => {
+	test.each(
+		BLOCKED_IDS.flatMap((id) =>
+			[false, true].flatMap((omp) => ['GET', 'HEAD'].map((method) => ({ id, omp, method })))
+		)
+	)('returns no boot document for $method $id, OMP: $omp', async ({ id, omp, method }) => {
+		const url = new URL(recipeCloudInitPath(id, 0), 'https://hotaisle.xyz');
+		if (omp) {
+			url.searchParams.set('omp', '1');
+		}
+		const response = handleFitCloudInit(new Request(url, { method }), url.searchParams);
+		expect(response.status).toBe(422);
+		expect(await response.text()).toEqual(
+			method === 'GET' ? expect.stringContaining('GPU memory fault') : ''
+		);
+	});
+
+	test.each(MANUAL_IDS)('rejects direct cloud-init for %s with or without omp', (id) => {
+		const url = new URL(recipeCloudInitPath(id, 0), 'https://hotaisle.xyz');
+		expect(handleFitCloudInit(new Request(url), url.searchParams).status).toBe(400);
+		url.searchParams.set('omp', '1');
+		expect(handleFitCloudInit(new Request(url), url.searchParams).status).toBe(400);
+	});
+
 	test.each(MODEL_CASES)(
 		'executes $model.id with $engine $precision using $runtime',
 		async ({ model, engine, precision, runtime }) => {
@@ -463,19 +504,22 @@ describe('Generated inference startup execution', () => {
 		'executes menu recipe $id node $node using $runtime',
 		async ({ id, node, runtime }) => {
 			const config = await boot(recipeCloudInitPath(id, node));
-			const sourceBuild = id === 'LiquidAI/LFM3';
 			const input = id === 'Qwen/Qwen3.8' ? '10.0.0.4\neth1\n' : 'hf_fixture_read_only\n';
-			const result = execute(
-				config.write_files[0].content,
-				sourceBuild ? 'none' : runtime,
-				runtime,
-				input
-			);
+			const result = execute(config.write_files[0].content, runtime, runtime, input);
 			expect(result.exitCode).toBe(0);
 			const args = result.stdout.toString().trimStart().split('\0');
-			expect(args[0]).toBe(sourceBuild ? 'python3' : runtime);
+			expect(args[0]).toBe(runtime);
 			expect(args).toContain('--revision');
-			if (!sourceBuild) {
+			if (id === OPEN_QWEN4_MODEL) {
+				expect(config.runcmd).toBeUndefined();
+				expect(args).toContain('HF_HOME=/models');
+				expect(args).not.toContain('-v');
+				expect(args).not.toContain('--mount');
+				expect(args).not.toContain('HF_TOKEN_PATH=/run/hf-token');
+				expect(args).toContain('--security-opt=no-new-privileges');
+				expect(args).toContain('--device=/dev/dri/renderD128');
+				expect(args).toContain('--trust-remote-code');
+			} else {
 				expect(args).toContain('hotaisle-models:/models');
 			}
 			if (id === 'GLM/GLM-5.4' || id === 'zai-org/GLM-5.4-FP8') {
@@ -485,10 +529,17 @@ describe('Generated inference startup execution', () => {
 			if (TEMPLATES[id]) {
 				expectTemplate(config, args, TEMPLATES[id]);
 			}
-			if (id === 'deepseek-ai/DeepSeek-OCR') {
-				expect(args).not.toContain(
-					'vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor'
+			if (id === 'deepseek-ai/DeepSeek-R1-0528-r1_0528') {
+				const template = 'examples/tool_chat_template_deepseekr1.jinja';
+				const setup = args[args.indexOf('-c') + 1];
+				expect(setup).toContain(
+					`https://raw.githubusercontent.com/vllm-project/vllm/v0.36.0/${template}`
 				);
+				expect(setup).toContain(
+					'fe055ac311d9124c659636da3104f3dd39a19f36b8c2cc11b9bc0affb4e052f5'
+				);
+				expect(args[args.indexOf('--chat-template') + 1]).toBe(template);
+				expect(args[args.indexOf('--tensor-parallel-size') + 1]).toBe('4');
 			}
 			if (id === 'deepseek-ai/DeepSeek-V4.1-Flash') {
 				expect(args[args.indexOf('--engram-config') + 1]).toBe('{"cpu_offload":true}');

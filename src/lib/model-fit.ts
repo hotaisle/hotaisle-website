@@ -1,4 +1,5 @@
 import glm from '@/data/recipes/glm.json';
+import { LAUNCH_BLOCKED, launchBlocked } from '@/lib/fit-launch.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
 import { MI300X_BARE_METAL_CENTS, MI300X_MINIMUM_HOURS, MI300X_VM_CENTS } from '@/lib/pricing.ts';
 import type { RecipeLayout } from '@/lib/recipe-memory.ts';
@@ -226,7 +227,8 @@ export function estimateFit(model: FitModel, settings: FitSettings) {
 	const { gpus } = memory;
 	const fits = memory.remaining >= 0;
 	const { name, note, port } = ENGINES[settings.engine];
-	const command = fits ? launchCommand(model, settings, gpus) : '';
+	const blocked = launchBlocked(model.id, settings.engine);
+	const command = fits && !blocked ? launchCommand(model, settings, gpus) : '';
 	return {
 		...memory,
 		title: fits
@@ -237,6 +239,7 @@ export function estimateFit(model: FitModel, settings: FitSettings) {
 			terms: `Largest compatible layout is ${gpus} × MI300X. Try fewer requests or a shorter context.`,
 		}),
 		engineName: name,
+		...(blocked && { terms: LAUNCH_BLOCKED }),
 		estimateNote: `This estimates memory, not whether ${name} can run this model on MI300X. We use decimal GB and assume every request fills its context, including output tokens. ${note} Actual usage varies with the workload.`,
 		instructions: `Run these over SSH in a ROCm environment with ${name} installed and port ${port} free. Review the model and its license first.`,
 		launchNote: launchNote(model, settings),

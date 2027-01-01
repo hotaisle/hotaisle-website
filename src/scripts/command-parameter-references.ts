@@ -2,6 +2,7 @@ import parameterIndex from '@/data/recipes/parameter-index.json';
 import parameterSources from '@/data/recipes/parameter-sources.json';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { TEMPLATE_REVISION, WORLDFLOW_TEMPLATE } from '@/lib/serving-recipes.ts';
+import { LLAMA_COMMIT } from '@/lib/step-gguf.ts';
 
 export type Tool =
 	| ServingRecipe['engine']
@@ -10,6 +11,8 @@ export type Tool =
 	| 'Docker'
 	| 'Docker build'
 	| 'Python'
+	| 'Shell'
+	| 'River'
 	| 'curl';
 type Dictionary = Readonly<Record<string, string>>;
 
@@ -23,8 +26,26 @@ const BUILD_OPTIONS: Dictionary = {
 };
 const DOCKER_RUN = 'https://docs.docker.com/reference/cli/docker/container/run/';
 const DOCKER_GUIDE = 'https://docs.docker.com/engine/containers/run/';
+const COREUTILS = 'https://www.gnu.org/software/coreutils/manual/html_node';
+const CHECKSUMS = `${COREUTILS}/cksum-common-options.html`;
+const SHELL: Dictionary = {
+	'-eu': 'https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html',
+	'-p': `${COREUTILS}/mkdir-invocation.html`,
+	'-c': `${COREUTILS}/stat-invocation.html`,
+	'-u': `${COREUTILS}/id-invocation.html`,
+	'-g': `${COREUTILS}/id-invocation.html`,
+	'--check': CHECKSUMS,
+	'--status': CHECKSUMS,
+};
+const CURL_FLAGS: Dictionary = { '-o': '--output', '-fsS': '--fail' };
+const PYTHON_FLAGS: Dictionary = { '-IB': '-I', '-IBu': '-I' };
 const DOCKER: Dictionary = {
 	'--rm': `${DOCKER_RUN}#rm`,
+	'--user': `${DOCKER_GUIDE}#user`,
+	'--cap-drop': `${DOCKER_GUIDE}#runtime-privilege-and-linux-capabilities`,
+	'--read-only': `${DOCKER_RUN}#read-only`,
+	'--tmpfs': `${DOCKER_RUN}#tmpfs`,
+	'-i': `${DOCKER_RUN}#interactive`,
 	'--device': `${DOCKER_RUN}#device`,
 	'--cap-add': `${DOCKER_GUIDE}#runtime-privilege-and-linux-capabilities:~:text=IPC_LOCK`,
 	'--network': `${DOCKER_RUN}#network`,
@@ -35,6 +56,7 @@ const DOCKER: Dictionary = {
 	'-e': `${DOCKER_RUN}#env`,
 	'--entrypoint': `${DOCKER_GUIDE}#default-entrypoint`,
 	'--group-add': `${DOCKER_GUIDE}#additional-groups`,
+	'--security-opt': `${DOCKER_RUN}#security-opt`,
 	'--shm-size': `${DOCKER_GUIDE}#runtime-constraints-on-resources:~:text=--shm-size`,
 };
 
@@ -118,8 +140,17 @@ const NETWORK_INTERFACE =
 	'https://docs.pytorch.org/docs/2.16/distributed.html#choosing-the-network-interface-to-use';
 const SGLANG_ENV = 'https://docs.sglang.io/docs/references/environment_variables';
 const VLLM_ENV = 'https://docs.vllm.ai/en/v0.36.0/configuration/env_vars/#__codelineno-0-';
+const VLLM_SOURCE = 'https://github.com/vllm-project/vllm/blob/v0.36.0/vllm';
 const ENVIRONMENT: Dictionary = {
+	FLYDSL_RUNTIME_CACHE_DIR: 'https://github.com/ROCm/FlyDSL',
+	PYTHONNOUSERSITE: 'https://docs.python.org/3/using/cmdline.html#envvar-PYTHONNOUSERSITE',
+	PYTHONUNBUFFERED: 'https://docs.python.org/3/using/cmdline.html#envvar-PYTHONUNBUFFERED',
+	SGLANG_GLM_NEXTN_MOE_PTPC:
+		'https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/environ.py#:~:text=SGLANG_GLM_NEXTN_MOE_PTPC',
+	SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE:
+		'https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/environ.py#:~:text=SGLANG_NVFP4_CKPT_FP8_NEXTN_MOE',
 	AITER_BYPASS_TUNE_CONFIG: `${AITER}/fused_moe.py#L5091`,
+	AITER_CUSTOM_AR_MAX_SIZE: `${AITER}/dist/device_communicators/custom_all_reduce.py#L432`,
 	AITER_MOE_SORT_BACKEND: `${AITER}/moev2/segments/sort.py#L59`,
 	AITER_MXFP4_INTERMEDIATE: `${AITER}/moev2/envs.py#L111`,
 	AITER_ONLINE_TUNE: `${AITER}/fused_moe.py#L4714`,
@@ -130,8 +161,10 @@ const ENVIRONMENT: Dictionary = {
 	CUDA_VISIBLE_DEVICES:
 		'https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html#cuda-visible-devices',
 	GLOO_SOCKET_IFNAME: `${NETWORK_INTERFACE}:~:text=GLOO_SOCKET_IFNAME`,
+	GPU_MAX_HW_QUEUES: `${HIP}#debug-variables:~:text=GPU_MAX_HW_QUEUES`,
 	HEAD_IP:
 		'https://docs.vllm.ai/en/stable/serving/parallelism_scaling/#multi-node-deployment:~:text=HEAD_NODE_IP',
+	HOME: `${DOCKER_GUIDE}#environment-variables`,
 	HF_HOME: `${HF}#hfhome`,
 	HF_HUB_OFFLINE: `${HF}#hfhuboffline`,
 	HF_TOKEN: `${HF}#hftoken`,
@@ -139,10 +172,12 @@ const ENVIRONMENT: Dictionary = {
 	HIP_VISIBLE_DEVICES: `${HIP}#gpu-isolation-variables:~:text=HIP_VISIBLE_DEVICES`,
 	HSA_NO_SCRATCH_RECLAIM: `${ROCR}:~:text=HSA_NO_SCRATCH_RECLAIM`,
 	IFACE_NAME: NETWORK_INTERFACE,
+	INKLING_GFX950_GLUON: `${VLLM_SOURCE}/models/inkling/amd/ops/fa4_rel_attention.py#L36-L54`,
 	MORI_IO_QP_MAX_SEND_WR: `${MORI_RDMA}/backend_impl.cpp#L586`,
 	MORI_IO_SQ_BACKOFF_TIMEOUT_US: `${MORI_RDMA}/common.cpp#L64-L74`,
 	NCCL_DEBUG: `${NCCL}#nccl-debug`,
 	NCCL_IB_HCA: `${NCCL}#nccl-ib-hca`,
+	NCCL_MIN_NCHANNELS: `${NCCL}#nccl-min-nchannels`,
 	NCCL_SOCKET_IFNAME: `${NCCL}#nccl-socket-ifname`,
 	OMP_NUM_THREADS: 'https://www.openmp.org/spec-html/5.1/openmpse59.html#ompnumthreads',
 	ROCM_QUICK_REDUCE_QUANTIZATION: `${SGLANG_SOURCE}/distributed/device_communicators/quick_all_reduce.py#L175`,
@@ -162,10 +197,12 @@ const ENVIRONMENT: Dictionary = {
 	SGLANG_TIMEOUT_KEEP_ALIVE: `${SGLANG_ENV}#http-&-grpc-server:~:text=SGLANG_TIMEOUT_KEEP_ALIVE`,
 	SGLANG_USE_AITER: `${SGLANG_ENV}#model-specific-options:~:text=SGLANG_USE_AITER`,
 	SGLANG_USE_AITER_FP8_PER_TOKEN: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_USE_AITER_FP8_PER_TOKEN`,
+	SGLANG_USE_AITER_UNIFIED_ATTN: `${SGLANG_ENV}#amd-&-rocm:~:text=SGLANG_USE_AITER_UNIFIED_ATTN`,
 	SGLANG_USE_ROCM700A: `${SGLANG_SOURCE}/layers/dp_attention.py#L131`,
 	TORCH_BLAS_PREFER_HIPBLASLT:
 		'https://github.com/pytorch/pytorch/blob/v2.10.0/aten/src/ATen/Context.h#L494',
 	VLLM_ALLOW_LONG_MAX_MODEL_LEN: `${VLLM_ENV}591`,
+	VLLM_DEEP_GEMM_WARMUP: `${VLLM_SOURCE}/envs.py#L1793-L1797`,
 	VLLM_DISABLE_COMPILE_CACHE: `${VLLM_ENV}1030`,
 	VLLM_ENGINE_READY_TIMEOUT_S: `${VLLM_ENV}256`,
 	VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS: `${VLLM_ENV}1498`,
@@ -173,7 +210,10 @@ const ENVIRONMENT: Dictionary = {
 	VLLM_HOST_IP: `${VLLM_ENV}166`,
 	VLLM_KV_CACHE_LAYOUT: `${VLLM_ENV}1514`,
 	VLLM_LOG_STATS_INTERVAL: `${VLLM_ENV}333`,
+	VLLM_LORA_ENABLE_DUAL_STREAM: `${VLLM_ENV}1922`,
 	VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: `${VLLM_ENV}1880`,
+	VLLM_MXFP8_EMULATION_DEQUANT_AT_LOAD:
+		'https://github.com/vllm-project/vllm/blob/145e89dc1f975bc133fafb413bda1ffcea8caf44/vllm/envs.py#L1368-L1376',
 	VLLM_NIXL_SIDE_CHANNEL_PORT: `${VLLM_ENV}1351`,
 	VLLM_NO_USAGE_STATS: `${VLLM_ENV}300`,
 	VLLM_OMNI_VIDEO_SYNC_TIMEOUT:
@@ -197,6 +237,7 @@ const ENVIRONMENT: Dictionary = {
 	VLLM_ROCM_USE_SKINNY_GEMM: `${VLLM_ENV}934`,
 	VLLM_SSM_CONV_STATE_LAYOUT: `${VLLM_ENV}1523`,
 	VLLM_USE_BREAKABLE_CUDAGRAPH: `${VLLM_ENV}214`,
+	VLLM_USE_DEEP_GEMM: `${VLLM_SOURCE}/envs.py#L1767`,
 	VLLM_USE_FASTOKENS: `${VLLM_ENV}186`,
 	VLLM_USE_MODELSCOPE: `${VLLM_ENV}178`,
 	VLLM_USE_RUST_FRONTEND: `${VLLM_ENV}1038`,
@@ -208,6 +249,8 @@ const ENVIRONMENT: Dictionary = {
 };
 
 const OPTIONS: Record<Tool, (flag: string) => string> = {
+	'llama.cpp': (flag) =>
+		`https://github.com/ggml-org/llama.cpp/blob/${LLAMA_COMMIT}/tools/server/README.md#:~:text=${flag}`,
 	PyTorch: () => `${WORLDFLOW_TEMPLATE}#generate-another-video`,
 	vLLM: vllmReference,
 	SGLang: (flag) => SGLANG_EXTRA[flag] ?? `${parameterSources.SGLang}#${SGLANG_ANCHORS[flag]}`,
@@ -215,8 +258,11 @@ const OPTIONS: Record<Tool, (flag: string) => string> = {
 	'Docker build': (flag) => BUILD_OPTIONS[flag],
 	'SGLang Router': (flag) => SGLANG_ROUTER[flag],
 	'vLLM Router': (flag) => ROUTER[flag],
-	Python: (flag) => `https://docs.python.org/3/using/cmdline.html#cmdoption${flag}`,
-	curl: (flag) => `https://curl.se/docs/manpage.html#${flag}`,
+	Shell: (flag) => SHELL[flag],
+	River: () => '/assets/will-it-fit/experiments/model/river.py',
+	Python: (flag) =>
+		`https://docs.python.org/3/using/cmdline.html#cmdoption${PYTHON_FLAGS[flag] ?? flag}`,
+	curl: (flag) => `https://curl.se/docs/manpage.html#${CURL_FLAGS[flag] ?? flag}`,
 };
 
 export function reference(tool: Tool, key: string) {

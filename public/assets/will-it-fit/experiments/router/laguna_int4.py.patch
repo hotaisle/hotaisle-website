@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project. See LICENSE.txt.
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94:
+# MoE router bias mapping (vllm-project/vllm#70261) plus INT4 shape validation.
+--- a/vllm/model_executor/models/laguna.py
++++ b/vllm/model_executor/models/laguna.py
+@@ -4,0 +5 @@
++import re
+@@ -186,7 +187,6 @@
+-        # Auxiliary-loss-free load-balancing bias (arXiv:2408.15664). The
+-        # checkpoint stores one [num_experts] tensor per MoE layer at
+-        # `mlp.experts.e_score_correction_bias`; registering it as a Parameter
+-        # on the MoERunner lets the weight loader pick it up and the router
+-        # add it during top-k selection. The fused top-k bias router requires
+-        # float32 regardless of model dtype.
+-        e_score_correction_bias = torch.nn.Parameter(
++        # Auxiliary-loss-free load-balancing bias (arXiv:2408.15664), added by
++        # the router during top-k selection. Checkpoints store it at
++        # `mlp.experts.e_score_correction_bias`, which `hf_to_vllm_mapper` maps
++        # here. The fused top-k bias router requires float32 regardless of
++        # model dtype.
++        self.gate.e_score_correction_bias = nn.Parameter(
+@@ -216 +216 @@
+-            e_score_correction_bias=e_score_correction_bias,
++            e_score_correction_bias=self.gate.e_score_correction_bias,
+@@ -559,0 +560,3 @@
++        orig_to_new_suffix={
++            ".experts.e_score_correction_bias": ".gate.e_score_correction_bias",
++        },
+@@ -564 +567 @@
+-        }
++        },
+@@ -739,0 +743,106 @@
++    def _with_expert_shapes(self, weights, readback):
++        """Recover omitted CT [N,K] metadata, never a weight or a scale.
++
++        Only for the three pinned TP1 Laguna exports. Their packed K and
++        group counts are exact (no padding). Gate and up have the same
++        *unfused* dimensions and share one shape row in RoutedExperts.
++        """
++        cfg = self.config
++        count = cfg.num_experts
++        hidden, inner = cfg.hidden_size, cfg.moe_intermediate_size
++        if self.model.start_layer or self.model.end_layer != cfg.num_hidden_layers:
++            raise ValueError("Expert shape reconstruction requires all layers")
++        layers = {}
++        coverage = {}
++        biases = set()
++        projections = ("gate_proj", "up_proj", "down_proj")
++        # Each byte records packed=1 and scale=2, or a complete BF16 weight=3.
++        for i, layer in enumerate(self.model.layers):
++            mlp = layer.mlp
++            if not isinstance(mlp, LagunaMoE):
++                continue
++            if mlp.tp_size != 1 or mlp.ep_size != 1 or mlp.n_redundant_experts:
++                raise ValueError("Expert shape reconstruction requires TP1/EP1")
++            experts = mlp.experts.routed_experts
++            packed = hasattr(experts, "w13_weight_packed")
++            if packed:
++                method = experts.quant_method
++                if not method.symmetric or (method.num_bits, method.group_size) not in (
++                    (4, 32), (4, 128), (8, 128)
++                ):
++                    raise ValueError(f"Unsupported expert quantization in layer {i}")
++                layers[i] = (32 // method.num_bits, method.group_size)
++            else:
++                layers[i] = None
++            coverage[i] = bytearray(3 * count)
++
++        key = re.compile(
++            r"model\.layers\.(\d+)\.mlp\.experts\.(\d+)\."
++            r"(gate_proj|up_proj|down_proj)\.(weight_packed|weight_scale|weight)"
++        )
++        dims = {}
++        for name, tensor in weights:
++            if ".mlp.experts." not in name:
++                yield name, tensor
++                continue
++            if name.endswith(".experts.e_score_correction_bias"):
++                i = int(name.split(".")[2])
++                if (
++                    i not in layers or i in biases or tensor.shape != (count,)
++                    or tensor.dtype != torch.float32
++                ):
++                    raise ValueError(f"Invalid or duplicate router bias: {name}")
++                biases.add(i)
++                yield name, tensor
++                continue
++            match = key.fullmatch(name)
++            if not match:
++                raise ValueError(f"Unexpected expert tensor: {name}")
++            layer_id, expert_id, proj, kind = match.groups()
++            i, e = int(layer_id), int(expert_id)
++            if i not in layers or e >= count or tensor.ndim != 2:
++                raise ValueError(f"Invalid expert tensor: {name}")
++            layout = layers[i]
++            if layout is None and kind == "weight":
++                flag, factor, dtype = 3, 1, torch.bfloat16
++            elif layout is not None and kind == "weight_packed":
++                flag, factor, dtype = 1, layout[0], torch.int32
++            elif layout is not None and kind == "weight_scale":
++                flag, factor, dtype = 2, layout[1], torch.bfloat16
++            else:
++                raise ValueError(f"Wrong projection encoding: {name}")
++            shape = (tensor.shape[0], tensor.shape[1] * factor)
++            expected = (hidden, inner) if proj == "down_proj" else (inner, hidden)
++            if tensor.dtype != dtype or shape != expected:
++                raise ValueError(f"{name}: {tensor.dtype} {shape}, expected {dtype} {expected}")
++            slot = 3 * e + projections.index(proj)
++            if coverage[i][slot] & flag:
++                raise ValueError(f"Duplicate expert tensor: {name}")
++            coverage[i][slot] |= flag
++            if flag == 1:
++                dims[i, proj] = shape
++            yield name, tensor
++
++        if biases != layers.keys():
++            raise ValueError(f"Missing router biases: {layers.keys() - biases}")
++        for i, slots in coverage.items():
++            if slots.count(3) != len(slots):
++                slot = next(j for j, value in enumerate(slots) if value != 3)
++                raise ValueError(
++                    f"Incomplete layer {i} expert {slot // 3} {projections[slot % 3]}"
++                )
++        # Use the normal per-expert loader and its success accounting. A
++        # second write for up_proj would overwrite the same w13 row.
++        for i, layout in layers.items():
++            if layout is None:
++                continue
++            experts = self.model.layers[i].mlp.experts.routed_experts
++            for proj, target in (("gate_proj", "w13"), ("down_proj", "w2")):
++                param = getattr(experts, f"{target}_weight_shape")
++                if param.shape != (count, 2):
++                    raise ValueError(f"Unexpected {target} metadata shape in layer {i}")
++                row = torch.tensor(dims[i, proj], dtype=torch.int64, device=param.device)
++                readback.append((i, target, param, row))
++                for e in range(count):
++                    yield f"model.layers.{i}.mlp.experts.{e}.{proj}.weight_shape", row
++
+@@ -742 +851,25 @@
+-        return loader.load_weights(weights)
++        readback = []
++        loaded = loader.load_weights(self._with_expert_shapes(weights, readback))
++        for i, target, param, row in readback:
++            name = f"model.layers.{i}.mlp.experts.routed_experts.{target}_weight_shape"
++            if name not in loaded or not torch.equal(param, row.expand_as(param)):
++                raise ValueError(f"Missing or incorrect expert metadata: {name}")
++        logger.info(
++            "Validated all routed projections; read back %d CT shape rows",
++            len(readback) * self.config.num_experts,
++        )
++        # Full-checkpoint sweep: reject a missing or disconnected router bias
++        # even when the quantized loader omits its general tracking pass.
++        for i in range(self.model.start_layer, self.model.end_layer):
++            mlp = self.model.layers[i].mlp
++            if isinstance(mlp, LagunaMoE):
++                name = f"model.layers.{i}.mlp.gate.e_score_correction_bias"
++                if name not in loaded:
++                    raise ValueError(f"Checkpoint did not initialize {name}")
++                bias = mlp.gate.e_score_correction_bias
++                if (
++                    mlp.experts.router.e_score_correction_bias is not bias
++                    or mlp.experts.routed_experts.e_score_correction_bias is not bias
++                ):
++                    raise ValueError(f"MoE is not using the loaded {name}")
++        return loaded

@@ -64,6 +64,21 @@ describe('MI300X inference estimates', () => {
 		expect(result.cache).toBe(estimateFit(model, defaults).cache);
 		expect(result.command).toContain('--quantization fp8_per_tensor');
 	});
+	test.each(['vllm', 'sglang'] as const)(
+		'preserves estimates without unsafe %s commands',
+		(engine) => {
+			const settings = { ...defaults, engine };
+			const fit = estimateFit({ ...model, id: 'zai-org/GLM-5.3' }, settings);
+			expect(fit.weights).toBe(estimateFit(model, settings).weights);
+			expect(fit.remaining).toBeGreaterThan(0);
+			expect(fit.command).toBe('');
+			expect(fit.checkCommand).toBe('');
+			expect(fit.terms).toContain('GPU memory fault');
+			expect(
+				estimateFit({ ...model, id: 'zai-org/GLM-5.3-Flash' }, settings).command
+			).toContain('GLM-5.3-Flash');
+		}
+	);
 	test('does not invent a price or command for an impossible fit', () => {
 		const result = estimateFit(model, { ...defaults, context: 131_072, sequences: 128 });
 		expect(result.command).toBe('');

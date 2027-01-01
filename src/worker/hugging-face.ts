@@ -1,9 +1,14 @@
 import glm from '@/data/recipes/glm.json';
 import type { FitModel, HybridCache, LookupModel } from '@/lib/fit-models.ts';
 import { MODEL_REVISION, presetModel, repositoryId } from '@/lib/fit-models.ts';
+import { adapterNotice, openUncensoredModel } from '@/lib/open-uncensored.ts';
+import { isPenance, PENANCE_MODEL } from '@/lib/penance.ts';
 import { extraRecipeLayout } from '@/lib/recipe-cache.ts';
 import { dimension } from '@/lib/recipe-dimension.ts';
+import { pinnedWeights } from '@/lib/recipe-snapshots.ts';
+import { QWEN_GGUF_REPO } from '@/lib/step-gguf.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
+import { pinnedRevision } from '@/worker/recipe-commands.ts';
 
 export type HubFetch = (url: string, options: RequestInit) => Promise<Response>;
 
@@ -55,6 +60,15 @@ export function isRestrictedModel(id: string) {
 }
 
 export function requireAvailableModel(id: string) {
+	const base = openUncensoredModel(id)?.adapterBase;
+	if (base) {
+		throw new ModelLookupError(adapterNotice(base));
+	}
+	if (id.toLowerCase() === QWEN_GGUF_REPO.toLowerCase()) {
+		throw new ModelLookupError(
+			'Choose Q4_K_M, Q6_K or Q8_0 from the model menu. Each is a separate GGUF model. The vision projector (mmproj) and multi-token prediction (mtp) files cannot run on their own.'
+		);
+	}
 	if (isRestrictedModel(id)) {
 		throw new ModelLookupError(
 			'This model requires separate permission for US use and isn’t available in Will It Fit.'
@@ -466,6 +480,16 @@ export async function loadFitModel(
 		throw new ModelLookupError(UNAVAILABLE_MODEL);
 	}
 	requireAvailableModel(requested);
+	const checkpoint = isPenance(requested)
+		? PENANCE_MODEL
+		: openUncensoredModel(requested)?.checkpoint;
+	if (checkpoint) {
+		const weights = pinnedWeights(checkpoint, pinnedRevision(checkpoint));
+		if (!weights) {
+			throw new ModelLookupError(MISSING_WEIGHTS);
+		}
+		return weights;
+	}
 	const preset = presetModel(requested);
 	if (preset) {
 		return preset;

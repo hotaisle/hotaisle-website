@@ -8,6 +8,46 @@ type Dictionary = Readonly<Record<string, string>>;
 
 const HELP_GAP = 8;
 const DESCRIPTIONS: Record<Tool, Dictionary> = {
+	'llama.cpp': {
+		ROCR_VISIBLE_DEVICES:
+			'Exposes only these numbered AMD GPUs to the server. Adjust the indices if your free GPUs are numbered differently.',
+		'--model':
+			'Loads the GGUF model from the read-only mount. For a split model, name the first shard and keep all shards in the same directory.',
+		'--alias':
+			'Sets the model ID for OpenAI-compatible requests, including the verification command.',
+		'--host':
+			'Listens on the container network so Docker can forward the host’s loopback port.',
+		'--port': 'Chooses the HTTP port inside the container. Docker maps it to localhost.',
+		'--cors-origins':
+			'The localhost setting restricts browser requests to the same origin. It does not authenticate API clients.',
+		'--gpu-layers':
+			'Offloads all model layers to the visible GPUs. Check the server log for the actual layer count.',
+		'--fit':
+			'Off disables automatic changes to the launch settings to fit available GPU memory.',
+		'--split-mode': 'Layer mode divides whole layers and their caches across the visible GPUs.',
+		'--ctx-size':
+			'Sets the total token capacity. With a unified cache the slots share this budget.',
+		'--parallel':
+			'Limits the number of active request slots. Additional requests wait for a free slot.',
+		'--kv-unified':
+			'Shares one key and value cache across slots instead of fixing a separate context allowance for each slot.',
+		'--verbosity':
+			'Level 4 logs layer placement and cache allocations so you can verify GPU offload.',
+	},
+	Shell: {
+		'-eu': 'Stops the setup on a failed command or an unset variable so it does not run an incomplete download.',
+		'-p': 'Creates the directory and any missing parents. Existing directories are kept.',
+		'--check': 'Verifies the runner against the expected SHA-256 before executing it.',
+		'--status': 'Reports the check through its exit status. A mismatch stops the script.',
+		'-u': 'Reads your numeric user ID so the downloaded files belong to you.',
+		'-g': 'Reads your primary group ID for the container process.',
+		'-c': 'Prints the group ID of a GPU device so the container can access it without running as root.',
+	},
+	River: {
+		'--prompt': 'Text for River to continue. Keep it within 128 input tokens.',
+		'--tokens':
+			'Limits how many new tokens to generate, up to 128. Each step reads additional weights from disk.',
+	},
 	PyTorch: {
 		'--output':
 			'Choose a new folder name under /opt/worldflow/outputs for the video and intermediate state. Use the same name in the copy command.',
@@ -56,6 +96,15 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 			'Prints the built image ID so the next command runs exactly that image. A failed build stops the launch.',
 	},
 	Docker: {
+		'-i': 'Keeps standard input open so Python receives the download script.',
+		'--user': 'Runs as the specified user and group instead of root.',
+		'--cap-drop': 'ALL removes the container’s extra Linux privileges.',
+		'--read-only': 'Makes the container filesystem read-only except for writable mounts.',
+		'--tmpfs':
+			'Creates temporary, memory-backed space for compilation. The size is a limit, not preallocated GPU memory.',
+		HOME: 'Sets the home directory inside the container so temporary files go to writable storage.',
+		HF_HOME: 'Selects where the Hugging Face client stores its cache.',
+		HF_HUB_OFFLINE: 'Uses local files instead of contacting Hugging Face.',
 		'--rm': 'Removes the container and its writable layer when it stops. The image and named volumes remain.',
 		'--device':
 			'Makes a host device available inside the container. ROCm uses /dev/kfd and /dev/dri for GPU access. /dev/infiniband exposes devices for RDMA transfers between hosts.',
@@ -63,6 +112,8 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 			'Grants a specific Linux capability. IPC_LOCK lets the container lock memory in RAM so transfer buffers cannot be swapped out during RDMA.',
 		'--group-add':
 			'Adds a supplementary group to the container process. The video group can grant access to GPU device files.',
+		'--security-opt':
+			'The no-new-privileges setting prevents processes inside the container from gaining privileges by running another program.',
 		'--ipc':
 			'Host mode lets the GPU workers share the VM’s interprocess communication resources and shared memory instead of using a separate container limit.',
 		'--ulimit':
@@ -72,16 +123,33 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 		'-p': 'Publishes a container port as host address:host port:container port. Binding to 127.0.0.1 keeps the published API local to this machine.',
 		'-v': 'Mounts a volume, directory or file inside the container. Cache volumes persist when it stops. A :ro mount is read-only.',
 		'--network':
-			'Host networking shares the machine’s network stack so nodes can communicate. The container no longer has a separate network namespace.',
+			'Host mode shares the machine’s network stack. None disables external networking inside the container.',
 		'-e': 'Passes the following environment variable into the container. Without it, the engine inside does not receive that setting from this command.',
 		'--entrypoint':
 			'Replaces the image’s default startup program. Docker runs that program inside the image with the arguments that follow the image name.',
 	},
 	Python: {
-		'-c': 'Runs the quoted Python code inside the container. It verifies the installer and starts the server with the arguments that follow only if the required patches were installed.',
+		'-IB': 'Runs isolated from user packages and Python environment settings without writing bytecode caches.',
+		'-IBu': 'Runs isolated without writing bytecode caches and prints progress without buffering.',
+		'-I': 'Isolates setup from Python environment settings, user packages and the working directory.',
+		'-B': 'Skips writing Python bytecode caches during setup.',
+		'-S': 'Skips site initialization so installed packages cannot run startup hooks during setup.',
+		'-c': 'Runs the quoted Python code inside the container. The server starts only after setup and verification succeed.',
 		'-m': 'Runs an installed Python module as a program. Here it starts the SGLang server using the current Python environment.',
 	},
 	curl: {
+		'-fsS': 'Stops on HTTP errors and hides progress while keeping error messages visible.',
+		'-o': 'Saves the downloaded file at the given path.',
+		'--proto': 'Restricts which transfer protocols curl may use. Here only HTTPS is allowed.',
+		'--fail-early':
+			'Stops the download if any shard fails, so an incomplete set does not start the server.',
+		'--location': 'Follows the repository’s redirects to the weight files.',
+		'--parallel': 'Downloads multiple shards at the same time.',
+		'--parallel-max': 'Limits the number of simultaneous shard downloads.',
+		'--create-dirs': 'Creates the output directory for the GGUF weights.',
+		'--output':
+			'Sets the path for the downloaded file. For split models, #1 expands to the shard number from the URL range.',
+		'--json': 'Sends the chat request as JSON and asks the server for a JSON response.',
 		'--fail':
 			'Returns a failure exit code for HTTP errors instead of treating an error page as a successful model check.',
 		'--ipv4':
@@ -124,6 +192,7 @@ const EXTRA_ALIASES: Partial<Record<Tool, Dictionary>> = {
 // escapes and expanded variables intact; a flag inside a value isn't an option.
 const WORD = /(?:'[^']*'|"[^"]*"|\\.|[^\s'"\\])+/gu;
 const PARAMETER = /^'?(?<name>--?[A-Za-z][\w.-]*\+?(?==|$)|[A-Z][A-Z0-9_]*(?==))/u;
+const DEVICE_LOOKUP = /\$\((?:id|stat) (?<flag>-[ugc])\b/gu;
 const RANK = /^--node[-_]rank[ =]\d+\b/u;
 const MODEL =
 	'The Hugging Face repository to load. It selects the model weights and configuration; the revision pins which version is downloaded.';
@@ -344,11 +413,52 @@ function parameterOwner(name: string, tool: Tool, engine: Tool): Tool {
 	if (tool === 'Docker build') {
 		return tool;
 	}
-	// Docker -e and the variable it sets belong to different references.
+	// Prefer the engine's own help where available.
+	if (tool === 'Docker' && !DESCRIPTIONS[engine][name] && DESCRIPTIONS.Docker[name]) {
+		return tool;
+	}
 	if (!name.startsWith('-')) {
 		return engine;
 	}
 	return name === '-m' && engine === 'SGLang' ? 'Python' : tool;
+}
+
+function commandTool(previous: string, word: string, current: Tool): Tool {
+	if (word === 'set' || word === 'mkdir' || word === 'sha256sum') {
+		return 'Shell';
+	}
+	if (word === '/runner.py') {
+		return 'River';
+	}
+	if (word === 'curl') {
+		return 'curl';
+	}
+	if (previous === 'docker' && word === 'run') {
+		return 'Docker';
+	}
+	if (previous === '--entrypoint' && word === 'python3') {
+		return 'Python';
+	}
+	return current;
+}
+
+// Quoted arguments are normally opaque. These numeric ID lookups execute on the host.
+function deviceParameters(
+	word: string,
+	index: number,
+	hints: HTMLElement,
+	parts: (string | HTMLButtonElement)[],
+	command: string,
+	previousOffset: number
+) {
+	let offset = previousOffset;
+	for (const match of word.matchAll(DEVICE_LOOKUP)) {
+		const [lookup, flag] = match;
+		const start = index + match.index + lookup.length - flag.length;
+		parts.push(command.slice(offset, start), parameter(hints, 'Shell', flag, flag, false));
+		offset = start + flag.length;
+	}
+	return offset;
 }
 
 export function renderParameters(
@@ -363,15 +473,14 @@ export function renderParameters(
 	let previous = '';
 	hints.replaceChildren();
 	for (const { 0: word, index } of command.matchAll(WORD)) {
-		if (previous === 'docker' && word === 'run') {
-			tool = 'Docker';
-		} else if (previous === '--entrypoint' && word === 'python3') {
-			tool = 'Python';
-		}
+		tool = commandTool(previous, word, tool);
 		const model = engine === 'vLLM' && previous === 'serve';
 		previous = word;
 		const name = model ? word : PARAMETER.exec(word)?.groups?.name;
 		if (!name) {
+			if (tool === 'Docker' && word.startsWith('"$(')) {
+				offset = deviceParameters(word, index, hints, parts, command, offset);
+			}
 			continue;
 		}
 		const start = word.startsWith("'") ? index + 1 : index;
@@ -379,7 +488,7 @@ export function renderParameters(
 		const owner = parameterOwner(name, tool, engine);
 		parts.push(command.slice(offset, start), parameter(hints, owner, name, text, model));
 		offset = start + text.length;
-		if (name === '--entrypoint' || tool === 'Python') {
+		if (name === '--entrypoint' || (tool === 'Python' && (name === '-c' || name === '-m'))) {
 			tool = engine;
 		}
 	}

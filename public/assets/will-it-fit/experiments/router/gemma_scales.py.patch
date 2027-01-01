@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project. See LICENSE.txt.
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94:
+# Separate calibration scales for fused projections.
+--- a/vllm/model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_wNa8o8.py
++++ b/vllm/model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_wNa8o8.py
+@@ -32,0 +33 @@
++    PerTensorScaleParameter,
+@@ -187,0 +189,4 @@
++                # Distinct logical projections can have different calibration.
++                # A single scalar silently keeps only the last Q/K/V shard.
++                shards = len(layer.output_partition_sizes)
++                cls = PerTensorScaleParameter if shards > 1 else BasevLLMParameter
+@@ -190,2 +195,2 @@
+-                    BasevLLMParameter(
+-                        data=torch.empty(1, dtype=torch.float32),
++                    cls(
++                        data=torch.empty(shards, dtype=torch.float32),
+@@ -197,2 +202 @@
+-        # Lift the static activation scales off the layer (applied externally) so
+-        # the kernel only sees weight tensors. Drop uncalibrated (zero) scales.
++        # Both pinned mobile checkpoints have strictly positive calibration.
+@@ -236,2 +240,13 @@
+-        scale = param.data.clone()
+-        return None if float(scale.reshape(-1)[0]) == 0.0 else scale
++        scale = param.detach()
++        if not torch.all(torch.isfinite(scale) & (scale > 0)):
++            raise ValueError(f"Invalid mobile calibration: {name}")
++        if scale.numel() == 1 or torch.equal(scale, scale[:1].expand_as(scale)):
++            return scale[:1]
++        if name == "input_scale":
++            raise ValueError("A fused GEMM cannot share different input scales")
++        # Construct once, in the same output-column order as the stacked GEMM.
++        # fake_quant_static_int8 broadcasts this vector along the last axis.
++        return torch.cat([
++            s.expand(width)
++            for s, width in zip(scale, layer.output_partition_sizes, strict=True)
++        ])

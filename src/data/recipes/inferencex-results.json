@@ -1,0 +1,1957 @@
+{
+	"source": "https://inferencex.semianalysis.com",
+	"results": [
+		{
+			"recipeId": "inferencex-dsr1-tp8",
+			"concurrency": 4,
+			"measuredAt": "2026-11-05",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-r1?reproduce=447208&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 25.632898502345203,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 230.42447042503522,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "medianInteractivity",
+					"value": 54.21096996231552,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"value": 0.5516663724556565,
+					"unit": "s"
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"value": 17.24739660229534,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 447208,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsr1&runId=41761449318&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=447208",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/41761449318/attempts/2",
+				"runCommit": "284c92ed117f50e810bcc7ebbb598c65971ea6c7",
+				"runCreatedAt": "2026-11-05T00:13:59Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-R1-0528",
+				"modelRevision": null,
+				"framework": "sglang",
+				"frameworkVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "c3488c4ef3d8cb3ec1fd13fa31e664b48624628d4d60561b2955463ef4f84e60",
+				"launchVariant": "dsr1-fp8-mi300x-sglang-8k1k_concurrency_0",
+				"scenario": "8k/1k",
+				"concurrencyUnit": "requests",
+				"specMethod": "none",
+				"dataset": "random",
+				"inputLength": 8192,
+				"outputLength": 1024,
+				"randomRangeRatio": 0.8,
+				"useChatTemplate": false,
+				"limitations": "Upstream single-turn benchmark, not a test of this launch. The 8k/1k lengths are nominal; the client used a random range ratio of 0.8. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsr1-tp8",
+			"concurrency": 8,
+			"measuredAt": "2026-11-05",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-r1?reproduce=447212&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 43.08114398922492,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 383.22669388452033,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "medianInteractivity",
+					"value": 45.38018421180616,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"value": 0.5485317385755479,
+					"unit": "s"
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"value": 21.002533544320613,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 447212,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsr1&runId=41761449318&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=447212",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/41761449318/attempts/2",
+				"runCommit": "284c92ed117f50e810bcc7ebbb598c65971ea6c7",
+				"runCreatedAt": "2026-11-05T00:13:59Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-R1-0528",
+				"modelRevision": null,
+				"framework": "sglang",
+				"frameworkVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "c3488c4ef3d8cb3ec1fd13fa31e664b48624628d4d60561b2955463ef4f84e60",
+				"launchVariant": "dsr1-fp8-mi300x-sglang-8k1k_concurrency_1",
+				"scenario": "8k/1k",
+				"concurrencyUnit": "requests",
+				"specMethod": "none",
+				"dataset": "random",
+				"inputLength": 8192,
+				"outputLength": 1024,
+				"randomRangeRatio": 0.8,
+				"useChatTemplate": false,
+				"limitations": "Upstream single-turn benchmark, not a test of this launch. The 8k/1k lengths are nominal; the client used a random range ratio of 0.8. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsr1-tp8",
+			"concurrency": 16,
+			"measuredAt": "2026-11-05",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-r1?reproduce=447204&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 64.25423981735916,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 579.8784317031661,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "medianInteractivity",
+					"value": 33.88877960230596,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"value": 0.5646529514342546,
+					"unit": "s"
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"value": 27.871104722842574,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 447204,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsr1&runId=41761449318&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=447204",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/41761449318/attempts/2",
+				"runCommit": "284c92ed117f50e810bcc7ebbb598c65971ea6c7",
+				"runCreatedAt": "2026-11-05T00:13:59Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-R1-0528",
+				"modelRevision": null,
+				"framework": "sglang",
+				"frameworkVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "c3488c4ef3d8cb3ec1fd13fa31e664b48624628d4d60561b2955463ef4f84e60",
+				"launchVariant": "dsr1-fp8-mi300x-sglang-8k1k_concurrency_2",
+				"scenario": "8k/1k",
+				"concurrencyUnit": "requests",
+				"specMethod": "none",
+				"dataset": "random",
+				"inputLength": 8192,
+				"outputLength": 1024,
+				"randomRangeRatio": 0.8,
+				"useChatTemplate": false,
+				"limitations": "Upstream single-turn benchmark, not a test of this launch. The 8k/1k lengths are nominal; the client used a random range ratio of 0.8. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsr1-tp8",
+			"concurrency": 32,
+			"measuredAt": "2026-11-05",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-r1?reproduce=447206&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 81.71459100273914,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 730.7178912431116,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "medianInteractivity",
+					"value": 21.135952100735473,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"value": 0.6226410246454179,
+					"unit": "s"
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"value": 44.425148990005255,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 447206,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsr1&runId=41761449318&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=447206",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/41761449318/attempts/2",
+				"runCommit": "284c92ed117f50e810bcc7ebbb598c65971ea6c7",
+				"runCreatedAt": "2026-11-05T00:13:59Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-R1-0528",
+				"modelRevision": null,
+				"framework": "sglang",
+				"frameworkVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "c3488c4ef3d8cb3ec1fd13fa31e664b48624628d4d60561b2955463ef4f84e60",
+				"launchVariant": "dsr1-fp8-mi300x-sglang-8k1k_concurrency_3",
+				"scenario": "8k/1k",
+				"concurrencyUnit": "requests",
+				"specMethod": "none",
+				"dataset": "random",
+				"inputLength": 8192,
+				"outputLength": 1024,
+				"randomRangeRatio": 0.8,
+				"useChatTemplate": false,
+				"limitations": "Upstream single-turn benchmark, not a test of this launch. The 8k/1k lengths are nominal; the client used a random range ratio of 0.8. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsr1-tp8",
+			"concurrency": 64,
+			"measuredAt": "2026-11-05",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-r1?reproduce=447210&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 96.45542794345856,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 869.4278120545941,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "medianInteractivity",
+					"value": 12.261805540737322,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "medianTimeToFirstToken",
+					"value": 0.6337727829813957,
+					"unit": "s"
+				},
+				{
+					"name": "medianEndToEndLatency",
+					"value": 76.11226519476622,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 447210,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsr1&runId=41761449318&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=447210",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/41761449318/attempts/2",
+				"runCommit": "284c92ed117f50e810bcc7ebbb598c65971ea6c7",
+				"runCreatedAt": "2026-11-05T00:13:59Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-R1-0528",
+				"modelRevision": null,
+				"framework": "sglang",
+				"frameworkVersion": "0.5.22",
+				"image": "lmsysorg/sglang:v0.5.22-rocm720-mi30x@sha256:58b6bc333f527c88fe5ff1b4bd8d17e82214eabcb3044549117159878967c930",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "c3488c4ef3d8cb3ec1fd13fa31e664b48624628d4d60561b2955463ef4f84e60",
+				"launchVariant": "dsr1-fp8-mi300x-sglang-8k1k_concurrency_4",
+				"scenario": "8k/1k",
+				"concurrencyUnit": "requests",
+				"specMethod": "none",
+				"dataset": "random",
+				"inputLength": 8192,
+				"outputLength": 1024,
+				"randomRangeRatio": 0.8,
+				"useChatTemplate": false,
+				"limitations": "Upstream single-turn benchmark, not a test of this launch. The 8k/1k lengths are nominal; the client used a random range ratio of 0.8. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c1",
+			"concurrency": 1,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450549&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 32.40175,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 4321.22926,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 211.41649048625794,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 1.81493,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 21.32059,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450549,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450549",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "a5a91f66cc27a39db890de9e91a61f696209dfd8981d3083b59a434d8030ba93",
+				"launchVariant": "unnamed_tp4_ep4_c1",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 248,
+				"kvOffloading": "none",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 2,
+				"cudaGraphMaxBatchSize": 2,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c2",
+			"concurrency": 2,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450551&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 38.62942,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 4595.97749,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 179.53321364452424,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 1.12413,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 19.56073,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450551,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450551",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "83688ab8eb084044259b93a303d49e9a5208fd854c3ebdef5fefdb16323e1e6d",
+				"launchVariant": "unnamed_tp4_ep4_c2",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 414,
+				"kvOffloading": "none",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 4,
+				"cudaGraphMaxBatchSize": 4,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c4",
+			"concurrency": 4,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450554&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 49.60704,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 6781.02963,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 162.33766233766235,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 1.11321,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 18.73396,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450554,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450554",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "0e8214bc6c0d3fc148350e7d31d93efca043d1c326de921c826be1278f7ade40",
+				"launchVariant": "unnamed_tp4_ep4_c4",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 559,
+				"kvOffloading": "none",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 8,
+				"cudaGraphMaxBatchSize": 8,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c8",
+			"concurrency": 8,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450555&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 89.43603,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 11721.7674,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 108.69565217391305,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 1.18757,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 17.87642,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450555,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450555",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "b54a4d8aa6818f9196397952898435d994798dd423ab04c55cf28f275d164325",
+				"launchVariant": "unnamed_tp4_ep4_c8",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 1151,
+				"kvOffloading": "none",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 16,
+				"cudaGraphMaxBatchSize": 16,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c12",
+			"concurrency": 12,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450547&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 110.60382,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 13792.18586,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 78.30853563038372,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 1.39135,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 23.79967,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450547,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450547",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "3b02577599f172719b29b907104c0a982ebaf3d74bfd562fab660c7ec7847197",
+				"launchVariant": "unnamed_tp4_ep4_c12",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 1470,
+				"kvOffloading": "none",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 24,
+				"cudaGraphMaxBatchSize": 24,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c16",
+			"concurrency": 16,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450548&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 117.94828,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 15379.03781,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 49.06771344455348,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 2.44812,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 39.01945,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450548,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450548",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "b33643002caf195683c7268750fcb597a9f22ccd194b36fe6438ad0bc7cc4e52",
+				"launchVariant": "unnamed_tp4_ep4_c16",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 1767,
+				"kvOffloading": "none",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 32,
+				"cudaGraphMaxBatchSize": 32,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c24",
+			"concurrency": 24,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450550&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 183.53765,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 25837.97745,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 35.08771929824561,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 2.04902,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 41.82741,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450550,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450550",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "fbc235f04b9be463d7919df5db2a2bd8f3a92c8616112e9a37df1346886ac467",
+				"launchVariant": "unnamed_tp4_ep4_c24_hicache",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 2721,
+				"kvOffloading": "dram",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 48,
+				"cudaGraphMaxBatchSize": 48,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"kvOffloadBackend": "hicache",
+				"kvOffloadDramSize": "503GB",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c32",
+			"concurrency": 32,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450552&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 184.85141,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 26142.1092,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 26.469031233456853,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 2.94742,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 60.54797,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450552,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450552",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "fef333db06ea198fa50c71603996502be79f9289c74969efe3ba6017d55f81b3",
+				"launchVariant": "unnamed_tp4_ep4_c32_hicache",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 2803,
+				"kvOffloading": "dram",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 64,
+				"cudaGraphMaxBatchSize": 64,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"kvOffloadBackend": "hicache",
+				"kvOffloadDramSize": "478GB",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-glm53flash-tp4-c40",
+			"concurrency": 40,
+			"measuredAt": "2026-12-23",
+			"url": "https://inferencex.semianalysis.com/infx/inference/glm-5-3-flash?reproduce=450553&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 178.53081,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 23884.54587,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 20.44153720359771,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 3.59953,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 90.89543,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 450553,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=glm5.3flash&runId=51171562249&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=450553",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/51171562249/attempts/2",
+				"runCommit": "4d38ae24978e6931fd8f4326770e976f51e8d927",
+				"runCreatedAt": "2026-12-23T17:05:30Z",
+				"datePrecision": "day",
+				"model": "zai-org/GLM-5.3-Flash",
+				"modelRevision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+				"framework": "sglang",
+				"frameworkVersion": "1.0.0",
+				"image": "lmsysorg/sglang:v1.0.0-rocm10-mi30x@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+				"precision": "fp8",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 4,
+				"recipeFingerprint": "a86142c4ad4550d5990caa98272c7c7789e69c0090be58b9036d692c1a2de60f",
+				"launchVariant": "unnamed_tp4_ep4_c40_hicache",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 2795,
+				"kvOffloading": "dram",
+				"specAlgorithm": "mtp",
+				"syntheticAcceptanceLength": 3.6,
+				"maxRunningRequests": 80,
+				"cudaGraphMaxBatchSize": 80,
+				"acceptanceMethod": "match-expected",
+				"acceptanceTokenMode": "real-draft-token",
+				"kvOffloadBackend": "hicache",
+				"kvOffloadDramSize": "452GB",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. SGLang simulated MTP acceptance at 3.6 tokens using real draft tokens."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 1,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449696&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 22.26077,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 3644.80223,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 520.8333333333334,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.92636,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 9.95707,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449696,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449696",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c1",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 323,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 2,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449700&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 27.45146,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 3801.53726,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 444.44444444444446,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.59806,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 8.71293,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449700,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449700",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c2",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 537,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 4,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449702&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 32.73255,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 4770.20793,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 361.01083032490976,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.51201,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 8.11048,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449702,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449702",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c4",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 729,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 8,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449703&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 56.14699,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 7893.55759,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 250,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.36854,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 8.53302,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449703,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449703",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c8",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 1406,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 16,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449695&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 88.64601,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 13974.0334,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 132.4503311258278,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.54648,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 9.39748,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449695,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449695",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c16",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 2611,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 20,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449697&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 112.12851,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 17725.01561,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 117.37089201877934,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.53834,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 13.26274,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449697,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449697",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c20",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 3101,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 24,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449698&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 125.92078,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 20505.79647,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 92.85051067780873,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.60783,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 16.27096,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449698,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449698",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c24",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 3634,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 28,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449699&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 140.2338,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 22327.97682,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 75.18796992481204,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.61198,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 18.78987,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449699,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449699",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c28",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 4043,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp8",
+			"concurrency": 32,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449701&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 153.0605,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 25499.81635,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 69.97900629811056,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.58459,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 20.77692,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449701,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449701",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 8,
+				"tp": 8,
+				"ep": 1,
+				"recipeFingerprint": "525e798f588faa97561910dfba947f85f80dda0942c83be0e4e90d83acd1bb33",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp8_c32",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 4282,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": false,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp4",
+			"concurrency": 1,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449690&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 32.92558,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 4440.79626,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 203.66598778004072,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 1.20908,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 21.00816,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449690,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449690",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 1,
+				"recipeFingerprint": "4bc979c283734cfbf239c4710950b5350d92b8668530315d3b1212a82081e929",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp4_c1",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 251,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": true,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp4",
+			"concurrency": 2,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449691&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 39.07543,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 4739.00896,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 182.81535648994515,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.92084,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 19.44616,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449691,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449691",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 1,
+				"recipeFingerprint": "4bc979c283734cfbf239c4710950b5350d92b8668530315d3b1212a82081e929",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp4_c2",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 401,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": true,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp4",
+			"concurrency": 4,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449693&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 51.05706,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 7038.17494,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 170.35775127768312,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.58499,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 17.97867,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449693,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449693",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 1,
+				"recipeFingerprint": "4bc979c283734cfbf239c4710950b5350d92b8668530315d3b1212a82081e929",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp4_c4",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 570,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": true,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp4",
+			"concurrency": 8,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449694&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 89.82041,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 11842.3441,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 117.09601873536299,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.49523,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 16.3921,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449694,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449694",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 1,
+				"recipeFingerprint": "4bc979c283734cfbf239c4710950b5350d92b8668530315d3b1212a82081e929",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp4_c8",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 1154,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": true,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp4",
+			"concurrency": 16,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449689&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 148.96535,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 20991.27454,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 75.7002271006813,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.66061,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 21.56983,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449689,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449689",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 1,
+				"recipeFingerprint": "4bc979c283734cfbf239c4710950b5350d92b8668530315d3b1212a82081e929",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp4_c16",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 2228,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": true,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		},
+		{
+			"recipeId": "inferencex-dsv41flash-tp4",
+			"concurrency": 32,
+			"measuredAt": "2026-12-17",
+			"url": "https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash?reproduce=449692&reproduce_tab=config",
+			"metrics": [
+				{
+					"name": "outputThroughputPerGpu",
+					"value": 242.8457,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "totalThroughputPerGpu",
+					"value": 37964.80312,
+					"unit": "tokens/s/GPU"
+				},
+				{
+					"name": "p90Interactivity",
+					"value": 43.91743522178305,
+					"unit": "tokens/s/user"
+				},
+				{
+					"name": "p90TimeToFirstToken",
+					"value": 0.88562,
+					"unit": "s"
+				},
+				{
+					"name": "p90EndToEndLatency",
+					"value": 36.79797,
+					"unit": "s"
+				}
+			],
+			"evidence": {
+				"publisher": "SemiAnalysis InferenceX",
+				"resultId": 449692,
+				"benchmarkUrl": "https://inferencex.semianalysis.com/api/v1/benchmarks?model=dsv41flash&runId=48166920260&exactRun=true",
+				"reproduceUrl": "https://inferencex.semianalysis.com/api/v1/reproduce?id=449692",
+				"runUrl": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/48166920260/attempts/1",
+				"runCommit": "ec30434c4e9ae85f2d2d2f0ba27074b794e3ac52",
+				"runCreatedAt": "2026-12-17T00:14:01Z",
+				"datePrecision": "day",
+				"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+				"modelRevision": null,
+				"framework": "vllm",
+				"frameworkVersion": "0.35.0rc1.dev499+gf07ca0633.rocm101",
+				"image": "vllm/vllm-openai-rocm:nightly-rocm101-f07ca06331e194be6b7ef56504f38a0f258535ee@sha256:9568bcda8769922d290d1f7430213e2cccf9dcd0f7cabc7c9e72135ca4d0656a",
+				"precision": "fp4",
+				"hardware": "mi300x",
+				"gpus": 4,
+				"tp": 4,
+				"ep": 1,
+				"recipeFingerprint": "4bc979c283734cfbf239c4710950b5350d92b8668530315d3b1212a82081e929",
+				"launchVariant": "dsv41flash-fp4-mi300x-vllm-agentic_tp4_c32",
+				"scenario": "agentic-traces",
+				"concurrencyUnit": "session trees",
+				"specMethod": "mtp",
+				"dataset": "semianalysis_cc_traces_weka_062126",
+				"targetDurationSeconds": 3600,
+				"completedRequests": 3571,
+				"kvOffloading": "none",
+				"specAlgorithm": "dspark",
+				"syntheticAcceptanceLength": 3.51,
+				"engramCpuOffload": true,
+				"rejectionSampleMethod": "synthetic",
+				"limitations": "Upstream AgentX benchmark, not a test of this launch. DSpark used synthetic acceptance at 3.51 tokens instead of block rejection. The launch did not specify a model revision."
+			}
+		}
+	]
+}

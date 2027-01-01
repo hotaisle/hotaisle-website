@@ -1,0 +1,48 @@
+--- a/vllm_omni/diffusion/models/qwen_image/pipeline_qwen_image.py
++++ b/vllm_omni/diffusion/models/qwen_image/pipeline_qwen_image.py
+@@ -654,9 +654,45 @@
+     @property
+     def interrupt(self):
+         return self._interrupt
++
++    def _audit_loaded_precision(self):
++        """Inspect loaded tensors once, before the first prompt, without reading tensor contents."""
++        import os
++
++        variant = os.environ["HA_QWEN_EXPECT"]
++        expected_method, expected_dtypes = {
++            "fp8": ("Fp8PerTensorOnlineLinearMethod", (torch.float8_e4m3fnuz, torch.float8_e4m3fn)),
++            "int8": ("Int8OnlineLinearMethod", (torch.int8,)),
++        }[variant]
++        blocks = self.transformer.transformer_blocks
++        if len(blocks) != 60:
++            raise RuntimeError(f"Expected all 60 Qwen-Image blocks, got {len(blocks)}")
++        counts = {}
++        for i, block in enumerate(blocks):
++            for path in (
++                "attn.to_qkv", "attn.add_kv_proj", "attn.to_add_out", "attn.to_out",
++                "txt_mlp.net.0.proj", "txt_mlp.net.2", "img_mlp.net.0.proj", "img_mlp.net.2",
++            ):
++                layer = block.get_submodule(path)
++                method = type(layer.quant_method).__name__
++                weight = layer.weight
++                skipped = variant == "fp8" and path.startswith("img_mlp.")
++                want_method = "UnquantizedLinearMethod" if skipped else expected_method
++                want_dtypes = (torch.bfloat16,) if skipped else expected_dtypes
++                if not weight.is_cuda or method != want_method or weight.dtype not in want_dtypes:
++                    raise RuntimeError(
++                        f"transformer_blocks.{i}.{path}: {method} {weight.dtype} {weight.device}; "
++                        f"expected {want_method} {want_dtypes} on GPU"
++                    )
++                key = (method, str(weight.dtype))
++                counts[key] = counts.get(key, 0) + 1
++        logger.warning("HA_QWEN_PRECISION variant=%s blocks=%d projections=%s", variant, len(blocks), counts)
++        self._ha_audited = True
+ 
+     def _extract_prompts(self, prompts):
+         """Extract prompt and negative_prompt from OmniPromptType list."""
++        if not getattr(self, "_ha_audited", False):
++            self._audit_loaded_precision()
+         prompt = [p if isinstance(p, str) else (p.get("prompt") or "") for p in prompts] or None
+         if all(isinstance(p, str) or p.get("negative_prompt") is None for p in prompts):
+             negative_prompt = None

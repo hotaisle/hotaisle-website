@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project. See LICENSE.txt.
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94:
+# BF16 ROCm execution, informed by vllm-project/vllm#66216.
+--- a/vllm/models/flint/model.py
++++ b/vllm/models/flint/model.py
+@@ -67 +66,0 @@
+-from .ops.norm import RMSNorm, silu_and_mul
+@@ -71,0 +71,7 @@
++_ROCM = current_platform.is_rocm()
++if _ROCM:
++    # The Flint norm kernels use inline PTX. Use the native vLLM ops on HIP.
++    from vllm.model_executor.layers.activation import SiluAndMul
++    from vllm.model_executor.layers.layernorm import RMSNorm
++else:
++    from .ops.norm import RMSNorm, silu_and_mul
+@@ -72,0 +79 @@
++
+@@ -79 +86 @@
+-    if not current_platform.is_device_capability_family(100):
++    if _ROCM or not current_platform.is_device_capability_family(100):
+@@ -114,0 +122 @@
++        self.act_fn = SiluAndMul() if _ROCM else silu_and_mul
+@@ -135 +143 @@
+-            act = silu_and_mul(gate_up)
++            act = self.act_fn(gate_up)
+@@ -307,0 +316,10 @@
++        if _ROCM:
++            if (
++                quant_config is not None
++                or get_current_vllm_config().model_config.dtype != torch.bfloat16
++                or self.attn.kv_cache_dtype not in ("auto", "bfloat16")
++                or self.attn.kv_sharing_target_layer_name is not None
++            ):
++                raise ValueError("ROCm Flint requires BF16 weights and unshared BF16 KV")
++            self.flint_decode = False
++            return
+@@ -340 +358,5 @@
+-        k_cache, v_cache, layer_slots = self._cache_views()
++        # On ROCm let Attention own the cache layout and write. The no-cache
++        # Triton path still computes Q and updates the normalized K in qkv.
++        k_cache, v_cache, layer_slots = (
++            (None, None, None) if _ROCM else self._cache_views()
++        )
+@@ -358,0 +381,4 @@
++        if _ROCM:
++            _, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
++            output, _ = self.o_proj(self.attn(q, k, v))
++            return output

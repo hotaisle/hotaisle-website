@@ -2,6 +2,7 @@ import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import type { PlaygroundBase, PlaygroundSettings } from '@/lib/sglang-playground.ts';
 import { playgroundBase, playgroundRecipe } from '@/lib/sglang-playground.ts';
 import { element } from '@/scripts/fit-element.ts';
+import { replaceLink } from '@/scripts/fit-url.ts';
 
 const WIDTHS = ['4', '8'] as const;
 const WIDTHS_WITH_TWO = ['2', ...WIDTHS] as const;
@@ -148,20 +149,15 @@ function parallelism(
 	element(doc, 'attention').hidden = !sizes;
 	element(doc, 'experts').hidden = !sizes;
 	const widths = v4 ? WIDE : WIDTHS;
-	const tp = Number(pick('tp', v4 || kind === 'glm' ? widths : [], '8'));
+	const defaultTP = v4 ? String(profile.gpus) : '8';
+	const tp = Number(pick('tp', v4 || kind === 'glm' ? widths : [], defaultTP));
 	const cpWidths =
 		v4 && role !== 'decode' ? WIDTHS_WITH_TWO.filter((value) => Number(value) === tp) : [];
 	const cp = Number(pick('cp', ['auto', ...cpWidths], 'auto')) || 0;
 	element(doc, 'cp-note').hidden = !cpWidths.length;
 	const dpOptions = sizes && !cp ? sizes.dp.filter((value) => Number(value) <= tp) : [];
-	const dp =
-		Number(
-			pick(
-				'dp',
-				['off', ...dpOptions],
-				profile.flags.includes('--attn-dp-size 8') ? '8' : 'off'
-			)
-		) || 0;
+	const defaultDP = profile.flags.includes(`--attn-dp-size ${defaultTP}`) ? defaultTP : 'off';
+	const dp = Number(pick('dp', ['off', ...dpOptions], defaultDP)) || 0;
 	const backend =
 		kind === 'minimax'
 			? pick('moe', ['triton', 'aiter'], 'triton')
@@ -258,9 +254,7 @@ function shareSettings(site: Window, strategy: string | undefined, edits: URLSea
 	for (const [key, value] of edits) {
 		url.searchParams.set(key, value);
 	}
-	if (url.href !== site.location.href) {
-		site.history.replaceState(site.history.state, '', url.href);
-	}
+	replaceLink(site, url);
 }
 
 export function setupSglangPlayground(
@@ -276,7 +270,12 @@ export function setupSglangPlayground(
 	let base: PlaygroundBase | undefined;
 	let share = false;
 	let strategy: string | undefined;
-	function showBase({ strategies, strategy: selected, profile, kind }: PlaygroundBase) {
+	function showBase({ strategies, strategy: selected, profile, kind, original }: PlaygroundBase) {
+		const note = element(doc, 'cookbook-note');
+		note.hidden = !original.launcher;
+		note.textContent = original.launcher
+			? `Editing these settings switches from the tested ${original.gpus}-GPU launcher to the upstream ${profile.gpus}-GPU recipe.`
+			: '';
 		group.hidden = !strategies.length;
 		element(doc, 'strategy-note').hidden = group.hidden;
 		details.hidden = kind === 'advanced';

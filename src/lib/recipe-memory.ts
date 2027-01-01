@@ -8,7 +8,10 @@ import {
 	formatGB,
 	GB,
 } from '@/lib/model-fit.ts';
+import { PENANCE_MODEL } from '@/lib/penance.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
+import { RIVER_MODEL } from '@/lib/serving-recipes.ts';
+import { ggufVariant } from '@/lib/step-gguf.ts';
 
 export type RecipeLayout = CacheLayout &
 	Pick<FitModel, 'heads' | 'kvHeads' | 'headDim' | 'layers' | 'maxContext'>;
@@ -57,18 +60,32 @@ export function memorySummary({ memory }: ServingRecipe, fit?: MemoryEstimate) {
 		: 'Weight size unavailable';
 }
 
-export function weightFiles(recipe?: ServingRecipe) {
-	return recipe?.memory
-		? `https://huggingface.co/${recipe.checkpoint}/tree/${recipe.memory.revision}`
-		: undefined;
+export function checkpointUrl(checkpoint: string) {
+	return `https://huggingface.co/${ggufVariant(checkpoint)?.repository ?? checkpoint}`;
 }
 
-export function memoryExplanation({ memory }: ServingRecipe) {
+export function weightFiles(recipe?: ServingRecipe) {
+	if (!recipe?.memory) {
+		return;
+	}
+	const gguf = ggufVariant(recipe.checkpoint);
+	return gguf && 'file' in gguf
+		? gguf.source
+		: `${checkpointUrl(recipe.checkpoint)}/tree/${recipe.memory.revision}`;
+}
+
+export function memoryExplanation({ checkpoint, memory }: ServingRecipe) {
 	if (!memory) {
 		return 'We couldn’t verify a complete set of weight files for this checkpoint, so we can’t estimate its GPU memory needs.';
 	}
+	if (checkpoint === RIVER_MODEL) {
+		return 'The checkpoint exceeds the 1.54 TB of GPU memory on eight MI300Xs. Allow 5.4 TB of free NVMe space. Dense layers stay on the GPUs. Each token loads only the selected experts (about 50 GB) and Engram rows from memory-mapped files.';
+	}
+	if (checkpoint === PENANCE_MODEL) {
+		return 'This includes the Blackfrost base and Penance adapter weights. It is not a VRAM estimate. Engram uses host RAM, and active requests need additional memory.';
+	}
 	if (!memory.layout) {
-		return 'This is the size of the published weights, not GPU memory use. Additional components may be needed. We can’t yet estimate memory for active requests.';
+		return 'This is the file size, not GPU memory use. The model may need other components, and we can’t yet estimate memory for active requests.';
 	}
 	return 'This estimate assumes text requests and all weights on GPU. The recipe may use different settings or more GPUs for throughput.';
 }

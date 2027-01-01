@@ -4,6 +4,7 @@ import worldflow from '@/data/recipes/worldflow.yaml?raw';
 import { CONTAINER_RUNTIME_SETUP } from '@/lib/container-runtime.ts';
 import { cloudInitScript } from '@/lib/demo-cloud-init.ts';
 import { REMOTE_CODE_START, supportsCloudInit } from '@/lib/fit-cloud-init.ts';
+import { LAUNCH_BLOCKED, recipeBlocked } from '@/lib/fit-launch.ts';
 import { presetModel } from '@/lib/fit-models.ts';
 import { AUTO_TOOLS, TOOL_PARSER, toolParsers } from '@/lib/fit-tools.ts';
 import { plainText } from '@/lib/inline-code.ts';
@@ -11,7 +12,7 @@ import { ENGINES, estimateFit, parseSettings } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { WORLDFLOW_MODEL } from '@/lib/serving-recipes.ts';
 import { fitExample } from '@/worker/fit-examples.ts';
-import { dockerRun, LINE, MODEL_CACHE, pinnedImage } from '@/worker/recipe-commands.ts';
+import { dockerRun, HF_HOME, LINE, MODEL_CACHE, pinnedImage } from '@/worker/recipe-commands.ts';
 
 const START = 'hotaisle-fit';
 const INSTALL_OMP = 'hotaisle-install-omp';
@@ -59,7 +60,7 @@ interface Launch {
 	node?: number;
 	note?: string;
 	port: number | null;
-	sourceBuild?: boolean;
+	servedModelName?: string;
 	spx?: boolean;
 	trustRemoteCode?: boolean;
 }
@@ -110,7 +111,7 @@ function recipeLaunch(params: URLSearchParams): Launch | undefined {
 	}
 	const recipe = fitExample(id);
 	const node = Number(rank);
-	if (!(recipe?.gpus && recipe.commands[node])) {
+	if (!recipe?.gpus || recipe.manualOnly || !recipe.commands[node]) {
 		return;
 	}
 	const { checkpoint, commands, checkCommand, note } = recipe;
@@ -120,18 +121,18 @@ function recipeLaunch(params: URLSearchParams): Launch | undefined {
 		engine: recipe.engine,
 		check: checkCommand,
 		port: recipe.port,
+		servedModelName: recipe.servedModelName,
 		gpus: recipe.gpus / commands.length,
 		note,
 		node: commands.length > 1 ? node : undefined,
-		sourceBuild: !!recipe.sourceSetup,
 		spx: recipe.spx,
 		trustRemoteCode: recipe.trustRemoteCode,
 	};
 }
 
 function runtimeCommand(command: string, gated: boolean) {
-	// Some SSH commands already mount a persistent cache for large checkpoints.
-	const run = command.includes(MODEL_CACHE) ? RUNTIME_RUN : `${RUNTIME_RUN} ${MODEL_CACHE}`;
+	// Respect the SSH command's choice of either a shared cache or a private snapshot.
+	const run = command.includes(HF_HOME) ? RUNTIME_RUN : `${RUNTIME_RUN} ${MODEL_CACHE}`;
 	return command
 		.replace('docker build ', '"$runtime" build ')
 		.replace('docker run --rm', gated ? `${run}${LINE}${TOKEN_MOUNT}` : run);
@@ -158,7 +159,8 @@ function ompCommand(launch: Launch) {
 	return command;
 }
 
-function ompInstaller({ checkpoint, port }: Launch, supportsTools: boolean) {
+function ompInstaller({ checkpoint, port, servedModelName }: Launch, supportsTools: boolean) {
+	const model = servedModelName ?? checkpoint;
 	return `#!/bin/bash
 set -euo pipefail
 # Resolve once so a new release cannot split the checksum and binary across versions.
@@ -194,12 +196,12 @@ providers:
     discovery:
       type: openai-models-list
     modelOverrides:
-      ${checkpoint}:
+      ${model}:
         supportsTools: ${supportsTools}
 MODELS
 cat > config.yml <<'CONFIG'
 modelRoles:
-  default: hotaisle/${checkpoint}
+  default: hotaisle/${model}
 tools:
   approvalMode: always-ask
 CONFIG
@@ -210,13 +212,15 @@ function cloudConfig(launch: Launch, omp: boolean) {
 	if (launch.checkpoint === WORLDFLOW_MODEL) {
 		return worldflow;
 	}
-	const { checkpoint, check, gpus, note, node, sourceBuild, spx, trustRemoteCode } = launch;
+	const { checkpoint, check, gpus, note, node, spx, trustRemoteCode } = launch;
 	const command = omp ? ompCommand(launch) : launch.command;
 	const comments = [`# ${checkpoint} · ${gpus} × MI300X per machine`];
-	const script = ['#!/bin/bash', 'set -euo pipefail', 'export PATH="$PATH:/opt/rocm/bin"'];
-	if (!sourceBuild) {
-		script.push(CONTAINER_RUNTIME_SETUP);
-	}
+	const script = [
+		'#!/bin/bash',
+		'set -euo pipefail',
+		'export PATH="$PATH:/opt/rocm/bin"',
+		CONTAINER_RUNTIME_SETUP,
+	];
 	if (note) {
 		comments.push(`# ${plainText(note)}`);
 	}
@@ -224,7 +228,7 @@ function cloudConfig(launch: Launch, omp: boolean) {
 		script.push(SPX_CHECK);
 	}
 	const gated = presetModel(checkpoint)?.gated;
-	const automatic = !(gated || sourceBuild || node !== undefined || trustRemoteCode);
+	const automatic = !(gated || node !== undefined || trustRemoteCode);
 	if (gated) {
 		comments.push(`# Over SSH, run sudo ${START} and enter a read-only token for this model.`);
 		script.push(GATED_SETUP);
@@ -234,8 +238,6 @@ function cloudConfig(launch: Launch, omp: boolean) {
 			'# Enter the head node’s private IPv4 address and this machine’s interface.'
 		);
 		script.push(CLUSTER_SETUP);
-	} else if (sourceBuild) {
-		comments.push(`# Activate your ROCm SGLang environment over SSH and run ${START}.`);
 	} else if (trustRemoteCode) {
 		comments.push(`# ${plainText(REMOTE_CODE_START)}`);
 	} else {
@@ -244,7 +246,7 @@ function cloudConfig(launch: Launch, omp: boolean) {
 		);
 	}
 	comments.push(`# Check over SSH${node === undefined ? '' : ' on the head node'}: ${check}`);
-	script.push(sourceBuild ? command : runtimeCommand(command, !!gated));
+	script.push(runtimeCommand(command, !!gated));
 	const files = [cloudInitScript(START, script.join('\n'))];
 	const commands: string[] = [];
 	if (automatic) {
@@ -277,6 +279,12 @@ export function handleFitCloudInit(request: Request, params: URLSearchParams): R
 	const expected = (recipe ? 2 : 5) + Number(omp);
 	const parse = recipe ? recipeLaunch : modelLaunch;
 	const launch = params.size === expected ? parse(params) : undefined;
+	if (launch && recipeBlocked(launch)) {
+		return new Response(request.method === 'HEAD' ? null : LAUNCH_BLOCKED, {
+			status: 422,
+			headers: { 'Cache-Control': 'no-store' },
+		});
+	}
 	if (!launch || (omp && (launch.port === null || !supportsCloudInit(launch.gpus)))) {
 		return new Response('Choose a Will it fit? example with a valid launch configuration.', {
 			status: 400,

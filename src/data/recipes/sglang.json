@@ -107,7 +107,8 @@
 				"mi355x": "fp8-tilelang"
 			},
 			"checkpoint": "zai-org/GLM-5.3-Flash",
-			"gpus": 4,
+			"gpus": 2,
+			"note": "To fit on two MI300X GPUs, this command reduces the SGLang cookbook’s context window from 1,048,576 to 32,768 tokens.",
 			"image": "lmsysorg/sglang:v0.5.22-rocm10-mi30x@sha256:5658cd0d8de0c68de10d2e349296f55ceff98053182fa87b2a7e942e5e7f3c2a",
 			"options": {
 				"hw": "mi300x",
@@ -126,14 +127,14 @@
 			],
 			"flags": [
 				"--trust-remote-code",
-				"--tp-size 4",
-				"--ep-size 4",
+				"--tp-size 2",
+				"--ep-size 2",
 				"--quantization fp8",
-				"--context-length 1048576",
+				"--context-length 32768",
 				"--page-size 256",
-				"--mem-fraction-static 0.82",
-				"--chunked-prefill-size 8192",
-				"--max-prefill-tokens 8192",
+				"--mem-fraction-static 0.91",
+				"--chunked-prefill-size 2048",
+				"--max-prefill-tokens 2048",
 				"--prefill-decode-interval 0",
 				"--min-free-slots-delay 1",
 				"--attention-backend dsa",
@@ -201,7 +202,7 @@
 		"DeepSeek/DeepSeek-R1": {
 			"label": "DeepSeek R1 0528 FP8",
 			"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
-			"gpus": 8,
+			"gpus": 4,
 			"options": {
 				"hw": "mi300x",
 				"quantization": "fp8",
@@ -209,13 +210,12 @@
 				"thinking": "disabled",
 				"toolcall": "disabled"
 			},
-			"flags": ["--tp 8"]
+			"flags": ["--tp 4"]
 		},
 		"DeepSeek/DeepSeek-V4": {
 			"rocm72": true,
 			"label": "DeepSeek V4 Flash FP8",
 			"checkpoint": "sgl-project/DeepSeek-V4-Flash-FP8",
-			"gpus": 8,
 			"options": {
 				"hw": "mi300x",
 				"variant": "flash",
@@ -226,14 +226,17 @@
 			},
 			"strategies": {
 				"balanced": {
+					"gpus": 2,
 					"attentionDP": true,
 					"prefill": "--chunked-prefill-size 65536"
 				},
 				"low-latency": {
+					"gpus": 8,
 					"attentionDP": false,
 					"prefill": "--chunked-prefill-size 16384"
 				},
 				"high-throughput": {
+					"gpus": 8,
 					"attentionDP": true,
 					"prefill": "--chunked-prefill-size 65536"
 				}
@@ -241,10 +244,10 @@
 			"env": ["SGLANG_USE_ROCM700A=0", "TORCH_BLAS_PREFER_HIPBLASLT=1"],
 			"attentionDP": {
 				"env": ["SGLANG_DP_USE_GATHERV=1"],
-				"flags": ["--attn-dp-size 8", "--enable-prefill-delayer"]
+				"flags": ["--enable-prefill-delayer"]
 			},
 			"envSuffix": ["SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton"],
-			"flags": ["--trust-remote-code", "--tp 8"],
+			"flags": ["--trust-remote-code"],
 			"attentionFlags": [
 				"--attention-backend dsv4",
 				"--page-size 256",
@@ -324,8 +327,8 @@
 				{
 					"options": { "quantization": "bf16" },
 					"checkpoint": "Qwen/Qwen3-Coder-Next",
-					"gpus": 2,
-					"flags": ["--tp 2"]
+					"gpus": 1,
+					"flags": ["--tp 1"]
 				},
 				{
 					"options": { "quantization": "fp8" },
@@ -362,8 +365,8 @@
 						"quantization": "fp8"
 					},
 					"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8",
-					"gpus": 8,
-					"flags": ["--tp 8", "--ep 2"],
+					"gpus": 4,
+					"flags": ["--tp 4", "--ep 2"],
 					"trustRemoteCode": true
 				},
 				{
@@ -404,8 +407,12 @@
 						"quantization": "bf16"
 					},
 					"checkpoint": "Qwen/Qwen2.5-VL-72B-Instruct",
-					"gpus": 8,
-					"flags": ["--tp 8", "--context-length 128000"]
+					"gpus": 1,
+					"flags": [
+						"--tp 1",
+						"--context-length 128000",
+						"--mem-fraction-static 0.90"
+					]
 				},
 				{
 					"options": {
@@ -413,8 +420,8 @@
 						"quantization": "bf16"
 					},
 					"checkpoint": "Qwen/Qwen2.5-VL-32B-Instruct",
-					"gpus": 2,
-					"flags": ["--tp 2"]
+					"gpus": 1,
+					"flags": ["--tp 1"]
 				},
 				{
 					"options": {
@@ -439,8 +446,6 @@
 		},
 		"LiquidAI/LFM3": {
 			"label": "LFM3 1.7B",
-			"sourceSetup": "Install SGLang from source with ROCm and LFM3 support. Over SSH, activate that environment and run `hotaisle-fit`.",
-			"note": "SGLang marks this MI300X configuration as unverified. Install SGLang from source with LFM3 support before starting.",
 			"options": {
 				"hw": "mi300x",
 				"variant": "1.7b",
@@ -448,7 +453,7 @@
 				"strategy": "balanced",
 				"nodes": "single"
 			},
-			"env": ["SGLANG_USE_AITER=1"],
+			"env": ["SGLANG_USE_AITER=1", "SGLANG_USE_AITER_UNIFIED_ATTN=1"],
 			"variants": [
 				{
 					"options": {

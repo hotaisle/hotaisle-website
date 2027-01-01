@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project. See LICENSE.txt.
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94:
+# MoE router bias mapping and load checks, adapted from vllm-project/vllm#70261.
+--- a/vllm/model_executor/models/laguna.py
++++ b/vllm/model_executor/models/laguna.py
+@@ -186,7 +186,6 @@
+-        # Auxiliary-loss-free load-balancing bias (arXiv:2408.15664). The
+-        # checkpoint stores one [num_experts] tensor per MoE layer at
+-        # `mlp.experts.e_score_correction_bias`; registering it as a Parameter
+-        # on the MoERunner lets the weight loader pick it up and the router
+-        # add it during top-k selection. The fused top-k bias router requires
+-        # float32 regardless of model dtype.
+-        e_score_correction_bias = torch.nn.Parameter(
++        # Auxiliary-loss-free load-balancing bias (arXiv:2408.15664), added by
++        # the router during top-k selection. Checkpoints store it at
++        # `mlp.experts.e_score_correction_bias`, which `hf_to_vllm_mapper` maps
++        # here. The fused top-k bias router requires float32 regardless of
++        # model dtype.
++        self.gate.e_score_correction_bias = nn.Parameter(
+@@ -216 +215 @@
+-            e_score_correction_bias=e_score_correction_bias,
++            e_score_correction_bias=self.gate.e_score_correction_bias,
+@@ -559,0 +559,3 @@
++        orig_to_new_suffix={
++            ".experts.e_score_correction_bias": ".gate.e_score_correction_bias",
++        },
+@@ -564 +566 @@
+-        }
++        },
+@@ -742 +744,16 @@
+-        return loader.load_weights(weights)
++        loaded = loader.load_weights(weights)
++        # Full-checkpoint sweep: reject a missing or disconnected router bias
++        # even when the quantized loader omits its general tracking pass.
++        for i in range(self.model.start_layer, self.model.end_layer):
++            mlp = self.model.layers[i].mlp
++            if isinstance(mlp, LagunaMoE):
++                name = f"model.layers.{i}.mlp.gate.e_score_correction_bias"
++                if name not in loaded:
++                    raise ValueError(f"Checkpoint did not initialize {name}")
++                bias = mlp.gate.e_score_correction_bias
++                if (
++                    mlp.experts.router.e_score_correction_bias is not bias
++                    or mlp.experts.routed_experts.e_score_correction_bias is not bias
++                ):
++                    raise ValueError(f"MoE is not using the loaded {name}")
++        return loaded
