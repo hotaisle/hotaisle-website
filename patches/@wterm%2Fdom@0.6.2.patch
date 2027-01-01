@@ -8,11 +8,11 @@ diff --git a/dist/renderer.js b/dist/renderer.js
 +const KITTY_PLACEHOLDER = 0x10eeee;
  const DEFAULT_FG_CSS = "var(--term-app-fg, var(--term-fg))";
  const DEFAULT_BG_CSS = "var(--term-app-bg, var(--term-bg))";
- const FLAG_BOLD = 0x01;
-@@ -16,18 +17,24 @@ const FLAG_REVERSE = 0x20;
- const FLAG_INVISIBLE = 0x40;
- const FLAG_STRIKETHROUGH = 0x80;
- const DEFAULT_SCROLLBACK_OVERSCAN_ROWS = 10;
+ // The part of a block element its glyph leaves empty on the default
+@@ -23,18 +24,24 @@ const DEFAULT_SCROLLBACK_OVERSCAN_ROWS = 10;
+ // alone is sized for smooth scrolling, so a native thumb drag or a fast wheel
+ // step outruns it before the window can be remounted.
+ const MAX_SCROLLBACK_LEAD_ROWS = 32;
 -function rgbToCSS(packed) {
 +const LINK_PATTERN = /(?:(?:https?|ssh):\/\/[^\s<>"']*[^\s<>"'(),.;!?]|\bssh\s+(?:-p\s+\d+\s+)?[a-z0-9._-]+@[a-z0-9.-]+(?::\d+)?)/giu;
 +const SSH_COMMAND_PATTERN = /^ssh\s+(?:-p\s+(\d+)\s+)?(\S+)$/u;
@@ -38,7 +38,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
  }
  /** Packed RGB for xterm palette indices 16-255. */
  function paletteRgb(index) {
-@@ -55,15 +62,13 @@ function cellColorPixel(index, rgb) {
+@@ -64,15 +71,13 @@ function cellColorPixel(index, rgb) {
              0
          : ((rgb << 8) | 0xff) >>> 0;
  }
@@ -59,7 +59,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
  }
  function cellBackgroundPixel(cell) {
      return cell.flags & FLAG_REVERSE
-@@ -73,8 +78,8 @@ function cellBackgroundPixel(cell) {
+@@ -82,8 +87,8 @@ function cellBackgroundPixel(cell) {
  function buildCellStyle({ fg, bg, flags, fgRgb, bgRgb, underlineStyle, underlineRgb }, includeBackground = true) {
      const reverse = flags & FLAG_REVERSE;
      const fgCSS = reverse
@@ -70,7 +70,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
      const bgCSS = includeBackground
          ? reverse
              ? (cellFgCSS(fg, fgRgb) ?? DEFAULT_FG_CSS)
-@@ -88,7 +93,7 @@ function buildCellStyle({ fg, bg, flags, fgRgb, bgRgb, underlineStyle, underline
+@@ -97,7 +102,7 @@ function buildCellStyle({ fg, bg, flags, fgRgb, bgRgb, underlineStyle, underline
      if (flags & FLAG_BOLD)
          style += "font-weight:bold;";
      if (flags & FLAG_DIM)
@@ -79,7 +79,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
      if (flags & FLAG_ITALIC)
          style += "font-style:italic;";
      const decorations = [];
-@@ -141,11 +146,30 @@ function escapeHTML(text) {
+@@ -150,11 +155,30 @@ function escapeHTML(text) {
          .replace(/>/g, "&gt;")
          .replace(/"/g, "&quot;");
  }
@@ -112,7 +112,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
      const flat = !style.includes("text-decoration:underline line-through;");
      if (!flat) {
          style = style.replace("text-decoration:underline line-through;", "text-decoration:underline;");
-@@ -156,8 +180,8 @@ function cellSpanPart(className, style, text) {
+@@ -165,8 +189,8 @@ function cellSpanPart(className, style, text) {
      const opening = `<span${classAttr}${styleAttr}>`;
      return {
          html: `${opening}${content}</span>`,
@@ -123,7 +123,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
      };
  }
  function safeLinkHref(uri) {
-@@ -165,7 +189,7 @@ function safeLinkHref(uri) {
+@@ -174,7 +198,7 @@ function safeLinkHref(uri) {
          return undefined;
      try {
          const url = new URL(uri);
@@ -132,7 +132,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
              ? url.href
              : undefined;
      }
-@@ -179,8 +203,9 @@ function linkIdentity(cell) {
+@@ -188,8 +212,9 @@ function linkIdentity(cell) {
      return cell.linkKey ?? `fallback\0${cell.linkId ?? ""}\0${cell.linkUri}`;
  }
  function resolveColors(fg, bg, flags, fgRgb, bgRgb) {
@@ -144,7 +144,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
      return flags & FLAG_REVERSE
          ? { fg: background, bg: foreground }
          : { fg: foreground, bg: background };
-@@ -626,7 +651,7 @@ export class Renderer {
+@@ -674,7 +699,7 @@ export class Renderer {
          const flushRun = (endCol) => {
              if (!runText)
                  return;
@@ -153,7 +153,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
              if (cursorCol >= runStart && cursorCol < endCol) {
                  const offset = cursorCol - runStart;
                  const before = runCells.slice(0, offset).join("");
-@@ -651,7 +676,7 @@ export class Renderer {
+@@ -699,7 +724,7 @@ export class Renderer {
              runCells = [];
          };
          const appendStyledSpan = (className, style, text, linkKey, linkUri) => {
@@ -162,7 +162,7 @@ diff --git a/dist/renderer.js b/dist/renderer.js
          };
          const flushCanvasRun = () => {
              if (!canvasCols)
-@@ -661,7 +686,12 @@ export class Renderer {
+@@ -709,7 +734,12 @@ export class Renderer {
              canvasCols = 0;
          };
          for (let col = 0; col < this.cols; col++) {
@@ -177,7 +177,6 @@ diff --git a/dist/renderer.js b/dist/renderer.js
              const cp = inBounds ? cell.char : 0;
              const width = inBounds ? (cell.width ?? 1) : 1;
 diff --git a/dist/wterm.js b/dist/wterm.js
-index 581372e9dc3fe2213fac13e8de8d4dd975fad059..29e3889b692b2285e4f928d88c8d500fb75b09c5 100644
 --- a/dist/wterm.js
 +++ b/dist/wterm.js
 @@ -14,6 +14,7 @@ import { registerWebMCPTerminal, } from "./webmcp.js";
@@ -188,7 +187,7 @@ index 581372e9dc3fe2213fac13e8de8d4dd975fad059..29e3889b692b2285e4f928d88c8d500f
  function findQueryPrefix(data, from) {
      if (typeof data === "string")
          return data.indexOf("\x1b[1", from);
-@@ -272,13 +273,8 @@ export class WTerm {
+@@ -274,13 +275,8 @@ export class WTerm {
              if (event.defaultPrevented || this._historySelection.active)
                  return;
              const target = event.target;
