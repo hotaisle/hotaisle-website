@@ -4807,6 +4807,17 @@ describe('Nemotron Ultra API identity', () => {
 		}
 	});
 
+	test.each([
+		[checkpoint, served],
+		['inclusionAI/Ring-1T-FP8', 'Ring-1T-FP8'],
+	])('accepts either query order for the reviewed %s alias only', (model, alias) => {
+		const url = `${VLLM_ORIGIN}/${model}?variant=default&hardware=mi300x`;
+		expect(launch([name, alias], url, model).servedModelName).toBe(alias);
+		expect(() => launch([name, alias], `${url}&strategy=latency`, model)).toThrow(
+			'original vLLM guide'
+		);
+	});
+
 	test('rejects missing, ambiguous and unreviewed server names', () => {
 		for (const options of [
 			[],

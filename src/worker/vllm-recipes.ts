@@ -251,8 +251,10 @@ export function buildRecipe(
 		// vLLM accepts multiple names. Keep one reviewed ID, never an arbitrary alias.
 		const index = head.indexOf(SERVED_MODEL);
 		const next = head[index + 2];
+		const page = new URL(source);
+		page.searchParams.sort();
 		requireRecipe(
-			source === `${VLLM_ORIGIN}/${head[2]}?hardware=mi300x&variant=default` &&
+			page.href === `${VLLM_ORIGIN}/${head[2]}?hardware=mi300x&variant=default` &&
 				data.deploy_type === 'single_node' &&
 				image &&
 				!router &&
