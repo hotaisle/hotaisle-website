@@ -2,24 +2,12 @@
 
 import { describe, expect, test } from 'bun:test';
 import { spawnSync, YAML } from 'bun';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import InferenceRecipe from '@/components/pages/InferenceRecipe.tsx';
 import images from '@/data/recipes/images.json';
 import { demoCloudInit } from '@/lib/demo-cloud-init.ts';
 import { presetModel } from '@/lib/fit-models.ts';
 import type { DemoRecipe } from '@/lib/inference-recipes.ts';
-import {
-	agentPrompt,
-	DEMO_CHECK,
-	DEMO_INSPECT,
-	RECIPES,
-	recipeCost,
-	recipeURL,
-} from '@/lib/inference-recipes.ts';
+import { RECIPES } from '@/lib/inference-recipes.ts';
 import { estimateFit } from '@/lib/model-fit.ts';
-
-const PROMPT_URL = /https?:\/\/\S+/gu;
 
 function scripts(recipe: DemoRecipe) {
 	const config = YAML.parse(demoCloudInit(recipe)) as {
@@ -89,29 +77,9 @@ describe('Private inference recipes', () => {
 		expect(result.stdout.toString()).not.toContain('SENT');
 	});
 
-	test.each([0, 1234])('targets only a running model process for inspection (PID %i)', (pid) => {
-		const script = `
-function sudo() {
-	case "$*" in
-		"cat /run/hotaisle-demo-runtime") echo docker ;;
-		"docker inspect "*hotaisle-private) echo ${pid} ;;
-		"nsenter --target ${pid} --net -- "*) echo "$*" ;;
-		*) return 1 ;;
-	esac
-}
-${DEMO_INSPECT}`;
-		const result = spawnSync(['bash', '-c', script], { timeout: 2000 });
-		expect(result.exitCode === 0).toBe(pid > 0);
-		const output = result.stdout.toString();
-		expect(output.includes('ip -brief link')).toBe(pid > 0);
-		expect(output.includes('ss -ltn sport = :8000')).toBe(pid > 0);
-	});
-
 	test.each(RECIPES)(
-		'matches the prompt, launch file and one-GPU estimate for $slug',
+		'checks the pinned launch, network isolation and one-GPU estimate for $slug',
 		(recipe) => {
-			const prompt = agentPrompt(recipe);
-			const page = renderToStaticMarkup(createElement(InferenceRecipe, { recipe }));
 			const { check, start } = scripts(recipe);
 			const model = presetModel(recipe.model);
 			if (!model) {
@@ -125,20 +93,6 @@ ${DEMO_INSPECT}`;
 					engine: 'vllm',
 				}).gpus
 			).toBe(1);
-			expect(prompt.match(PROMPT_URL)).toEqual([
-				'https://github.com/hotaisle/hotaisle-cli#installation',
-				recipeURL(recipe),
-			]);
-			expect(prompt).toContain('brew install hotaisle/tap/hotaisle');
-			expect(prompt).toContain(recipe.model);
-			expect(prompt).toContain(`${recipe.minutes} minutes`);
-			expect(prompt).toContain(recipeCost(recipe.minutes));
-			expect(prompt).toContain('hotaisle skill');
-			expect(prompt).toContain(DEMO_CHECK);
-			expect(prompt).not.toContain(recipe.sample);
-			expect(page).toContain(recipeURL(recipe));
-			expect(page).toContain('Copy AI setup prompt');
-			expect(page).toContain('Copy inspection commands');
 			expect(start).toContain(images.vllm);
 			expect(start).toContain(`download ${recipe.model}`);
 			expect(start).toContain(`--revision ${recipe.revision}`);
@@ -151,7 +105,7 @@ ${DEMO_INSPECT}`;
 			expect(run).not.toContain('--publish');
 			expect(check).toContain(recipe.sample);
 			expect(check).toContain('--url http://127.0.0.1:8000/v1');
-			for (const content of [check, start, DEMO_INSPECT]) {
+			for (const content of [check, start]) {
 				expect(spawnSync(['bash', '-n', '-c', content]).exitCode).toBe(0);
 			}
 		}

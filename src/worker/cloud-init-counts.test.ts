@@ -3,7 +3,7 @@ import { SHA256 } from 'bun';
 import { cloudInitCatalog } from '@/lib/cloud-init-catalog.ts';
 import { FIT_ORIGIN, modelCloudInitPath, recipeCloudInitPath } from '@/lib/fit-cloud-init.ts';
 import { presetModel } from '@/lib/fit-models.ts';
-import { RECIPES, recipeURL } from '@/lib/inference-recipes.ts';
+import { RECIPES } from '@/lib/inference-recipes.ts';
 import { DEFAULT_FIT_SETTINGS } from '@/lib/model-fit.ts';
 import worker from '@/worker/index.ts';
 
@@ -13,14 +13,17 @@ if (!model) {
 }
 const preset =
 	FIT_ORIGIN + modelCloudInitPath(model, { ...DEFAULT_FIT_SETTINGS, engine: 'sglang' });
-const demo = recipeURL(RECIPES[0]);
+const demo = `${FIT_ORIGIN}/private-inference/${RECIPES[0].slug}.yaml`;
 const cluster = FIT_ORIGIN + recipeCloudInitPath('Qwen/Qwen3.8', 1);
 
 function collect(status = 200) {
 	const tasks: Promise<unknown>[] = [];
 	const events: unknown[] = [];
 	const env = {
-		ASSETS: { fetch: () => Promise.resolve(new Response('#cloud-config', { status })) },
+		ASSETS: {
+			fetch: (_request: Request) =>
+				Promise.resolve(new Response('#cloud-config', { status })),
+		},
 		ATTRIBUTION_QUEUE: {
 			send: (event: unknown) => {
 				events.push(event);
@@ -93,6 +96,31 @@ test('counts each successful YAML GET, including provisioning clients, without t
 	]);
 	expect(new Set(events.map((event) => (event as { delivery: string }).delivery)).size).toBe(5);
 	expect(JSON.stringify(events)).not.toContain('source=private');
+});
+
+test.each([
+	['GET', '/private-inference', ''],
+	['GET', '/private-inference', '/'],
+	['GET', '/recipes', ''],
+	['GET', '/recipes', '/'],
+	['HEAD', '/recipes', ''],
+	['HEAD', '/recipes', '/'],
+])('serves %s %s boot URLs directly and counts only downloads %#', async (method, base, suffix) => {
+	const { tasks, events, load, env } = collect();
+	const query = `?sha256=${'a'.repeat(64)}&source=one%20two`;
+	env.ASSETS.fetch = (request) => {
+		expect(request.method).toBe(method);
+		expect(request.url).toBe(`${demo}${query}`);
+		return Promise.resolve(new Response(method === 'GET' ? '#cloud-config' : null));
+	};
+	const url = `${FIT_ORIGIN}${base}/${RECIPES[0].slug}.yaml${suffix}${query}`;
+	const response = await load(url, { method });
+	expect(response.status).toBe(200);
+	expect(response.headers.has('Location')).toBe(false);
+	expect(await response.text()).toBe(method === 'GET' ? '#cloud-config' : '');
+	await Promise.all(tasks);
+	const event = { file: 'private', recipe: `demo-${RECIPES[0].slug}` };
+	expect(events).toMatchObject(method === 'GET' ? [event] : []);
 });
 
 test('skips HEAD, prefetch, unknown templates, invalid parameters and non-production hosts', async () => {

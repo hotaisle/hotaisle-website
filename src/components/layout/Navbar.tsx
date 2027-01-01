@@ -20,6 +20,7 @@ import { ConsoleLink } from '@/components/ConsoleLink.tsx';
 import { SearchControl } from '@/components/layout/SearchControl.tsx';
 import { ThemeToggle } from '@/components/ThemeToggle.tsx';
 import { HEADER_CONTACT_LINK, HEADER_CTA_LINK, PRIMARY_NAV_LINKS } from '@/lib/navigation.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 
 type NavMatchMode = 'exact' | 'section';
 
@@ -50,7 +51,7 @@ const ALL_NAV_ITEMS = [
 	{ href: '/cluster', icon: Server, label: 'Cluster Design' },
 	{ href: '/partners', icon: Handshake, label: 'Partners' },
 	{ href: '/investors', icon: Landmark, label: 'Investors' },
-	{ href: '/will-it-fit', icon: Calculator, label: 'Will It Fit?' },
+	{ ...RECIPES_SITE, icon: Calculator },
 	{ href: '/mi300x', icon: Cpu, label: 'MI300X' },
 	{ href: '/mi355x', icon: Zap, label: 'MI355X' },
 	{ href: '/blog', icon: BookOpen, label: 'Blog' },

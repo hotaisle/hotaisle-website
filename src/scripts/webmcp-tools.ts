@@ -1,7 +1,7 @@
 import { INQUIRY_FIELDS } from '@/lib/agent-inquiry.ts';
 import { AGENT_TOOLS, callAgentTool } from '@/lib/agent-tools.ts';
-import { PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { isInvestorIntent } from '@/lib/inquiry.ts';
+import { PRIVATE_INFERENCE, RECIPES_SITE } from '@/lib/recipes.ts';
 import { webInquiryTool } from '@/scripts/webmcp-inquiry.ts';
 import { isRecord } from '@/worker/form-request.ts';
 
@@ -20,9 +20,10 @@ const PAGES = {
 	networking: '/networking',
 	partnerships: '/partners',
 	pricing: '/pricing',
+	privateInference: PRIVATE_INFERENCE.href,
 	quickStart: '/quick-start',
-	recipes: PRIVATE_INFERENCE.href,
-	willItFit: '/will-it-fit',
+	recipes: RECIPES_SITE.href,
+	willItFit: RECIPES_SITE.href,
 };
 const API_REFERENCE = 'https://admin.hotaisle.app/api/docs/';
 const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false };
@@ -40,16 +41,6 @@ export interface WebMcpTool {
 
 function isPage(key: unknown): key is keyof typeof PAGES {
 	return typeof key === 'string' && Object.hasOwn(PAGES, key);
-}
-
-function inquiryPage(topic: string) {
-	if (isInvestorIntent(topic)) {
-		return PAGES.investors;
-	}
-	if (topic === 'recipes') {
-		return PAGES.recipes;
-	}
-	return topic === 'will_it_fit' ? PAGES.willItFit : PAGES.contact;
 }
 
 export function webMcpTools(doc: Document): WebMcpTool[] {
@@ -110,7 +101,7 @@ export function webMcpTools(doc: Document): WebMcpTool[] {
 					form.scrollIntoView({ block: 'center' });
 					return Promise.resolve({ content: 'Use hotaisle_fill_inquiry on this page.' });
 				}
-				return navigate(inquiryPage(topic));
+				return navigate(isInvestorIntent(topic) ? PAGES.investors : PAGES.contact);
 			},
 		},
 	];

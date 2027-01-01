@@ -1,5 +1,3 @@
-import type { FitAction, FitPlacement } from '@/lib/fit-analytics.ts';
-import { FIT_GPU_COUNTS } from '@/lib/fit-analytics.ts';
 import { investorCampaign } from '@/lib/investor-campaign.ts';
 import { rentalCampaign, VISIT_PATTERN } from '@/lib/rental-campaign.ts';
 import { SITE_ORIGINS } from '@/lib/site-counts.ts';
@@ -7,11 +5,7 @@ import { SITE_ORIGINS } from '@/lib/site-counts.ts';
 const ENDPOINT = '/api/attribution';
 const CONSOLE = 'https://console.hotaisle.app';
 const HANDOFF_WAIT_MS = 900;
-const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"], #fit-rent-link)`;
-export const RENTAL_OPTIONS = FIT_GPU_COUNTS.map((count) => ({
-	count,
-	href: `${CONSOLE}/?gpus=${count}`,
-}));
+const CONSOLE_LINKS = `a[target="_blank"]:is([href="${CONSOLE}"], [href="${CONSOLE}/"])`;
 const VISIT_KEY = 'hotaisle:rental-visit';
 const INVESTOR_KEY = 'hotaisle:investor-campaign';
 
@@ -160,51 +154,6 @@ async function startRentalVisit(site: Window & typeof globalThis, params: URLSea
 	}
 }
 
-// An untagged calculator visit is independent of campaign acquisition. Generate its
-// random reference synchronously so even a first click through Quick Start can carry
-// it across navigation. This reference conveys no permissions or billing information.
-export async function recordFitAction(
-	site: Window & typeof globalThis,
-	placement: FitPlacement,
-	action: FitAction,
-	first = false
-) {
-	try {
-		if (!(SITE_ORIGINS.includes(site.location.origin) && canMeasure(site))) {
-			return;
-		}
-		const pending = preparing.get(site);
-		const visit = pending ? await pending : rentalVisit(site);
-		if (pending && (!visit || visit !== rentalVisit(site))) {
-			return;
-		}
-		let reference = visit;
-		if (!reference) {
-			if (
-				site.localStorage.getItem(VISIT_KEY) ||
-				new URLSearchParams(site.location.search).has('utm_source')
-			) {
-				return;
-			}
-			reference = site.crypto.randomUUID().replaceAll('-', '');
-			site.localStorage.setItem(VISIT_KEY, reference);
-			site.dispatchEvent(new site.Event('hotaisle:attribution-ready'));
-		}
-		await post(
-			site,
-			new URLSearchParams({
-				kind: 'model_fit',
-				visit: reference,
-				placement,
-				action,
-				...(first ? { start: '1' } : {}),
-			})
-		);
-	} catch {
-		// Storage, queue and network availability must never block the calculator.
-	}
-}
-
 function consoleLink(doc: Document, destination: string, visit?: string) {
 	const link = doc.createElement('a');
 	link.rel = 'noopener noreferrer';
@@ -262,12 +211,8 @@ function attachRentalHandoff(doc: Document, site: Window) {
 	let sentVisit: string | null = null;
 	async function click(this: HTMLAnchorElement, event: MouseEvent) {
 		const destination = this.href;
-		const allowed =
-			this.id === 'fit-rent-link'
-				? RENTAL_OPTIONS.some(({ href }) => href === destination)
-				: destination === `${CONSOLE}/`;
 		if (
-			!allowed ||
+			destination !== `${CONSOLE}/` ||
 			this.closest('[hidden], [inert]') ||
 			event.defaultPrevented ||
 			!event.cancelable ||
@@ -315,11 +260,7 @@ export async function prepareRentalLinks(doc: Document) {
 	}
 	try {
 		const params = new URLSearchParams(site.location.search);
-		if (
-			rentalVisit(site) ||
-			params.has('utm_source') ||
-			doc.querySelector('[data-fit-calculator]')
-		) {
+		if (rentalVisit(site) || params.has('utm_source')) {
 			attachRentalHandoff(doc, site);
 		}
 		if (params.has('utm_source')) {

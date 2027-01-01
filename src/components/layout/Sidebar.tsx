@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
 import { ThemeToggle } from '@/components/ThemeToggle.tsx';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 
 const NAV_ITEMS = [
 	{ href: '/quick-start', icon: Zap, label: 'Quick Start' },
@@ -25,7 +26,7 @@ const NAV_ITEMS = [
 	{ href: '/networking', icon: Network, label: 'Networking' },
 	{ href: '/cluster', icon: Server, label: 'Cluster Design' },
 	{ href: '/partners', icon: Handshake, label: 'Partners' },
-	{ href: '/will-it-fit', icon: Calculator, label: 'Will It Fit?' },
+	{ ...RECIPES_SITE, icon: Calculator },
 	{ href: '/mi300x', icon: Cpu, label: 'MI300X' },
 	{ href: '/mi355x', icon: Zap, label: 'MI355X' },
 	{ href: '/blog', icon: BookOpen, label: 'Blog' },

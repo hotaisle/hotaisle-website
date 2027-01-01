@@ -9,12 +9,7 @@ import {
 } from '@/lib/fit-cloud-init.ts';
 import { LAUNCH_BLOCKED, launchBlocked, recipeBlocked } from '@/lib/fit-launch.ts';
 import { presetModel } from '@/lib/fit-models.ts';
-import {
-	DEMO_VERIFICATION_SCOPE,
-	RECIPES,
-	recipePath,
-	recipeURL,
-} from '@/lib/inference-recipes.ts';
+import { DEMO_VERIFICATION_SCOPE, RECIPES, recipeURL } from '@/lib/inference-recipes.ts';
 import { inlineCode } from '@/lib/inline-code.ts';
 import {
 	contextOptions,
@@ -24,6 +19,7 @@ import {
 	parseSettings,
 } from '@/lib/model-fit.ts';
 import { PENANCE_BASE, PENANCE_MODEL } from '@/lib/penance.ts';
+import { recipesDemo, recipesSelection } from '@/lib/recipes.ts';
 import {
 	launchWarning,
 	measuredMemory,
@@ -78,8 +74,7 @@ function agentChoice(choice: RecipeChoice) {
 	};
 }
 
-const calculatorUrl = (selection: string) =>
-	`${FIT_ORIGIN}/will-it-fit?model=${fitSelectionId(selection)}`;
+const calculatorUrl = (selection: string) => recipesSelection(fitSelectionId(selection));
 
 function recipeInfo({ recipe, selection }: RecipeChoice) {
 	return {
@@ -130,7 +125,7 @@ const CATALOG = MODEL_PAGES.map(({ slug, checkpoint, recipes: choices, url }) =>
 		byEngine,
 		demo,
 		preset,
-		info: { slug, checkpoint, url: `${FIT_ORIGIN}${url}` },
+		info: { slug, checkpoint, url },
 		recipeEngines,
 		recipes: recipes.map(recipeInfo),
 		searchText: searchText.toLowerCase(),
@@ -287,7 +282,7 @@ export function getRecipe(
 			gpus: 1,
 			task: demo.task,
 			minutes: demo.minutes,
-			url: `${FIT_ORIGIN}${recipePath(demo)}`,
+			url: recipesDemo(demo.slug),
 			cloudInitUrl: recipeURL(demo),
 			automaticStart: true,
 			setup: 'Review the YAML before use. After downloading the weights, the VM starts vLLM in a network-isolated container. Verify isolation over SSH.',

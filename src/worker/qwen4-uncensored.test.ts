@@ -32,7 +32,9 @@ describe('OpenUncensored Qwen4 BF16 guide', () => {
 	test('matches the BF16 guide to the one-GPU text-chat run, not a GGUF variant or base model', () => {
 		const { recipes, url } = guide();
 		const [{ recipe, selection }] = recipes;
-		expect(url).toBe('/will-it-fit/openuncensored-qwen4-35b-a3b-uncensored');
+		expect(url).toBe(
+			'https://recipes.hotaisle.app/models/openuncensored-qwen4-35b-a3b-uncensored'
+		);
 		expect(selection).toBe(SOURCE);
 		expect(fitSelectionId(selection)).toBe('vllm-openuncensored-qwen4-35b-a3b-uncensored');
 		expect(recipe).toMatchObject({

@@ -1,7 +1,7 @@
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 
 export const LAUNCH_BLOCKED =
-	'The stock command can cause a GPU memory fault on MI300X. Use the tested experimental launcher in Will it fit instead.';
+	'The stock command can cause a GPU memory fault on MI300X. Use the tested experimental launcher in Recipes instead.';
 
 // The patched TP8 sweep is not a test of the public recipes. Match actual
 // checkpoints, not family names, tags, URL slugs or a shared image digest.

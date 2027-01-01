@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { estimateModel, getRecipe, searchModels } from '@/lib/agent-catalog.ts';
 import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { CLOUD_INIT_PATH, FIT_ORIGIN } from '@/lib/fit-cloud-init.ts';
-import { RECIPES, recipeURL } from '@/lib/inference-recipes.ts';
+import { RECIPES } from '@/lib/inference-recipes.ts';
 import {
 	DEEPSEEK_MODEL,
 	DEEPSEEK_TEMPLATE,
@@ -137,13 +137,13 @@ describe('Agent model catalog', () => {
 		}
 		expect(checkpoints).toEqual(MODEL_PAGES.map((page) => page.checkpoint));
 		expect(searchModels('GLM 5.2 fp8', 0).models[0]).toMatchObject({
-			url: 'https://hotaisle.xyz/will-it-fit/glm-5-2-fp8',
+			url: 'https://recipes.hotaisle.app/models/glm-5-2-fp8',
 			recipeEngines: expect.arrayContaining(['sglang', 'vllm']),
 		});
 	});
 
 	test('keeps the DeepSeek cookbook default and offers AITER as a separate recipe', () => {
-		const calculatorUrl = `${FIT_ORIGIN}/will-it-fit?model=sglang-deepseek-r1-0528`;
+		const calculatorUrl = 'https://recipes.hotaisle.app/?model=sglang-deepseek-r1-0528';
 		const standard = { engine: 'sglang', tested: true, testedVersion: '1.0.1', calculatorUrl };
 		const optimized = {
 			engine: 'sglang',
@@ -157,7 +157,8 @@ describe('Agent model catalog', () => {
 			engine: 'vllm',
 			tested: true,
 			testedVersion: '0.36.0+rocm101',
-			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-deepseek-ai-deepseek-r1-r1_0528`,
+			calculatorUrl:
+				'https://recipes.hotaisle.app/?model=vllm-deepseek-ai-deepseek-r1-r1_0528',
 		};
 		const { models } = searchModels('DeepSeek AITER', 0);
 		expect(models).toMatchObject([
@@ -184,7 +185,7 @@ describe('Agent model catalog', () => {
 				},
 				{
 					variant: 'InferenceX TP8',
-					calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=inferencex-dsr1-tp8`,
+					calculatorUrl: 'https://recipes.hotaisle.app/?model=inferencex-dsr1-tp8',
 				},
 			],
 		});
@@ -210,7 +211,7 @@ describe('Agent model catalog', () => {
 	test('links the Qwen3 BF16 recipe to its own automatic boot configuration', async () => {
 		const result = getRecipe(QWEN3_MODEL, 'vllm');
 		expect(result).toMatchObject({
-			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-qwen3-30b-a3b`,
+			calculatorUrl: 'https://recipes.hotaisle.app/?model=vllm-qwen3-30b-a3b',
 			sourceUrl: QWEN3_TEMPLATE,
 			tested: true,
 			gpus: 1,
@@ -330,7 +331,7 @@ describe('Agent model catalog', () => {
 				task,
 				manualOnly: true,
 				tested: true,
-				calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=${id}`,
+				calculatorUrl: `https://recipes.hotaisle.app/?model=${id}`,
 			};
 			const { models } = searchModels(`${checkpoint} ${task}`, 0);
 			expect(models.find((model) => model.checkpoint === checkpoint)).toMatchObject({
@@ -353,12 +354,13 @@ describe('Agent model catalog', () => {
 		const model = 'Qwen3.6-35B-A3B-FP8';
 		expect(getRecipe(slug, 'vllm')).toMatchObject({
 			checkpoint: `Qwen/${model}`,
-			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-${slug}`,
+			calculatorUrl: `https://recipes.hotaisle.app/?model=vllm-${slug}`,
 		});
 		const alternate = getRecipe(`redhatai-${slug}`, 'vllm');
 		expect(alternate).toMatchObject({
 			checkpoint: `RedHatAI/${model}`,
-			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-qwen-qwen3.6-35b-a3b-redhat_fp8_plain`,
+			calculatorUrl:
+				'https://recipes.hotaisle.app/?model=vllm-qwen-qwen3.6-35b-a3b-redhat_fp8_plain',
 		});
 		expect(getRecipe(`RedHatAI/${model}`, 'vllm')).toEqual(alternate);
 	});
@@ -383,7 +385,7 @@ describe('Agent model catalog', () => {
 
 	test.each(['vllm', 'sglang'] as const)('links to the selected %s recipe for GLM', (engine) => {
 		expect(getRecipe('glm-5-2-fp8', engine).calculatorUrl).toBe(
-			`${FIT_ORIGIN}/will-it-fit?model=${engine}-glm-5-2-fp8`
+			`https://recipes.hotaisle.app/?model=${engine}-glm-5-2-fp8`
 		);
 	});
 
@@ -410,7 +412,8 @@ describe('Agent model catalog', () => {
 		const result = getRecipe(demo.model, 'demo');
 		expect(result).not.toHaveProperty('tested');
 		expect(result).toMatchObject({
-			cloudInitUrl: recipeURL(demo),
+			url: `https://recipes.hotaisle.app/private-inference/${demo.slug}`,
+			cloudInitUrl: `https://recipes.hotaisle.app/private-inference/${demo.slug}.yaml`,
 			minutes: demo.minutes,
 			gpus: 1,
 		});

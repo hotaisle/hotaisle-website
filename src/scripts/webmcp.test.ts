@@ -5,7 +5,7 @@ import { initializeWebMcpScript } from '@/scripts/webmcp.ts';
 import type { WebMcpTool } from '@/scripts/webmcp-tools.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
-const DEMO_URL = /^https:\/\/hotaisle\.xyz\/private-inference\/[\w-]+\.yaml$/u;
+const DEMOS = 'https://recipes.hotaisle.app/private-inference';
 
 function findTool(tools: WebMcpTool[], name: string) {
 	const tool = tools.find((item) => item.name === name);
@@ -17,7 +17,7 @@ function findTool(tools: WebMcpTool[], name: string) {
 
 describe('WebMCP', () => {
 	test('document tools can plan a private demo without navigating or accepting credentials', async () => {
-		const window = new Window({ url: `${ORIGIN}/private-inference` });
+		const window = new Window({ url: `${ORIGIN}/docs/api` });
 		try {
 			const tools: WebMcpTool[] = [];
 			let ready: Promise<void> | undefined;
@@ -41,12 +41,16 @@ describe('WebMCP', () => {
 			});
 			const demo = findTool(tools, 'hotaisle_get_recipe');
 			const result = await demo.execute({ model, engine: 'demo' });
-			expect(result).toMatchObject({ gpus: 1, checkpoint: model });
-			expect(result.cloudInitUrl).toMatch(DEMO_URL);
+			expect(result).toMatchObject({
+				gpus: 1,
+				checkpoint: model,
+				url: `${DEMOS}/qwen3`,
+				cloudInitUrl: `${DEMOS}/qwen3.yaml`,
+			});
 			const rejected = await search.execute({ token: 'private-token' });
 			expect(rejected.error).toBeString();
 			expect(JSON.stringify(rejected)).not.toContain('private-token');
-			expect(doc.location.href).toBe(`${ORIGIN}/private-inference`);
+			expect(doc.location.href).toBe(`${ORIGIN}/docs/api`);
 		} finally {
 			await window.happyDOM.close();
 		}
@@ -75,6 +79,8 @@ describe('WebMCP', () => {
 		for (const result of results) {
 			expect(result.error).toBeString();
 		}
+		await navigate.execute({ page: 'privateInference' });
+		await navigate.execute({ page: 'recipes' });
 		await navigate.execute({ page: 'willItFit' });
 		const contact = findTool(tools, 'hotaisle_contact_team');
 		await contact.execute({});
@@ -85,11 +91,13 @@ describe('WebMCP', () => {
 			(await contact.execute({ topic: 'partnerships', email: 'ada@example.org' })).error
 		).toBeString();
 		expect(destinations).toEqual([
-			`${ORIGIN}/will-it-fit`,
+			DEMOS,
+			'https://recipes.hotaisle.app/',
+			'https://recipes.hotaisle.app/',
 			`${ORIGIN}/contact`,
 			`${ORIGIN}/investors`,
-			`${ORIGIN}/private-inference`,
-			`${ORIGIN}/will-it-fit`,
+			`${ORIGIN}/contact`,
+			`${ORIGIN}/contact`,
 		]);
 	});
 });

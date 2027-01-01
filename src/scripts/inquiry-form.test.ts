@@ -3,7 +3,6 @@ import { describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { InferenceFeedback } from '@/components/InferenceFeedback.tsx';
 import ContactPage from '@/components/pages/ContactPage.tsx';
 import InvestorsPage from '@/components/pages/InvestorsPage.tsx';
 import QuickStartPage from '@/components/pages/QuickStartPage.tsx';
@@ -18,8 +17,6 @@ const INQUIRY_PAGES = {
 	'/contact': ContactPage,
 	'/investors': InvestorsPage,
 	'/quick-start': QuickStartPage,
-	'/will-it-fit': () => createElement(InferenceFeedback, { placement: 'will_it_fit' }),
-	'/private-inference': () => createElement(InferenceFeedback, { placement: 'recipes' }),
 } as const;
 const ORIGIN = 'https://hotaisle.xyz';
 const DEV_ORIGIN = 'https://localhost:4174';
@@ -275,22 +272,21 @@ describe('WebMCP inquiry drafts', () => {
 		['/contact', 'partnerships', 'Partnerships'],
 		['/quick-start', 'support', 'Customer support'],
 		['/investors', 'investment', 'Interest in investing'],
-		['/private-inference', 'recipes', 'Private inference demo feedback'],
-		['/will-it-fit', 'will_it_fit', 'Will it fit? Feedback'],
+		['/contact', 'recipes', 'Private inference demo feedback'],
+		['/contact', 'will_it_fit', 'Recipes feedback'],
 	] as const) {
-		test(`fills ${page} without sending and submits only the user’s edits`, async () => {
+		test(`fills ${topic} on ${page} and submits only the user’s edits`, async () => {
 			const f = createFixture('', page);
 			try {
 				f.form.reset();
 				const message = 'What about <b>this</b>?';
-				const feedback = page === '/private-inference' || page === '/will-it-fit';
 				const organization = 'Example Co';
 				const result = await fillTool(f.doc).execute({
 					topic,
 					name: 'Sam',
 					email: EMAIL,
 					message,
-					...(feedback ? {} : { organization }),
+					organization,
 				});
 				expect(result).toMatchObject({ filled: true, sent: false });
 				expect(f.requests()).toBe(0);
@@ -311,9 +307,7 @@ describe('WebMCP inquiry drafts', () => {
 				expect(f.mail[0].text).toContain('Sam');
 				expect(f.mail[0].text).toContain(edited);
 				expect(f.mail[0].text).not.toContain(message);
-				if (!feedback) {
-					expect(f.mail[0].text).toContain(organization);
-				}
+				expect(f.mail[0].text).toContain(organization);
 			} finally {
 				await f.close();
 			}
@@ -363,6 +357,7 @@ describe('Contact form', () => {
 		['compute', 'Compute and deployment'],
 		['support', 'Customer support'],
 		['partnerships', 'Partnerships'],
+		['recipes', 'Private inference demo feedback'],
 		['other', 'Other'],
 	])('sends one %s message and counts only a contact lead', async (topic, subject) => {
 		const f = createFixture('', '/contact');
@@ -416,8 +411,6 @@ describe('Contact form', () => {
 	test.each([
 		['/contact', 'contact'],
 		['/quick-start', 'quick_start'],
-		['/will-it-fit', 'will_it_fit'],
-		['/private-inference', 'recipes'],
 	] as const)('tracks two clicks and one lead on %s after retry', async (path, placement) => {
 		const f = createFixture('', path);
 		try {
@@ -445,11 +438,6 @@ describe('Contact form', () => {
 			expect(f.mail).toHaveLength(1);
 			expect(f.mail[0].to).toBe('hello@hotaisle.ai');
 			expect(f.mail[0].replyTo).toBe(EMAIL);
-			if (path === '/will-it-fit') {
-				expect(f.mail[0].subject).toContain('Will it fit?');
-			} else if (path === '/private-inference') {
-				expect(f.mail[0].subject).toContain('Private inference demo');
-			}
 			expect(f.mail[0].text).toContain('Private text');
 			expect(events()).toEqual([click, click, ['event', 'contact_inquiry_submit', params]]);
 		} finally {

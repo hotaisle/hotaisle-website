@@ -11,7 +11,6 @@ import {
 	SOCIAL_IMAGE_HEIGHT,
 	SOCIAL_IMAGE_WIDTH,
 } from '@/lib/social-images.ts';
-import { DIAGRAM_STYLES, SOCIAL_DIAGRAMS } from './social_diagrams.ts';
 
 const PROJECT_ROOT = path.join(import.meta.dirname, '..');
 const PUBLIC_DIRECTORY = path.join(PROJECT_ROOT, 'public');
@@ -50,7 +49,6 @@ export async function renderSocialImages(
 	});
 	for (const route of routes) {
 		const card = SOCIAL_CARDS[route];
-		const diagram = card.diagram ? SOCIAL_DIAGRAMS[card.diagram]() : '';
 		// biome-ignore lint/performance/noAwaitInLoops: Cards share one browser page and must render sequentially.
 		await page.setContent(`<!doctype html>
 					<html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(card.lines.join(' '))}</title>
@@ -72,13 +70,11 @@ export async function renderSocialImages(
 							align-items: baseline; font: 400 20px/1.5 'JetBrains Mono', monospace; }
 						.address { color: var(--hot-orange-contrast); }
 						.category { color: var(--muted-foreground); font-size: 16px; }
-						${diagram ? DIAGRAM_STYLES : ''}
-					</style></head><body><main class="${diagram ? 'illustrated' : ''}">
+					</style></head><body><main>
 						<header><img alt="Hot Aisle" src="data:image/svg+xml;base64,${logo.toString('base64')}" width="234" height="72"></header>
 						<h1>${card.lines.map((line) => `<span>${escapeHtml(line)}</span>`).join('')}</h1>
 						<p>${escapeHtml(card.description)}</p>
-						${diagram}
-						<footer><span class="address">hotaisle.xyz${diagram ? escapeHtml(route) : ''}</span><span class="category">AMD GPU COMPUTE</span></footer>
+						<footer><span class="address">hotaisle.xyz</span><span class="category">AMD GPU COMPUTE</span></footer>
 					</main></body></html>`);
 		await page.evaluate(async () => {
 			await Promise.all([
@@ -90,7 +86,7 @@ export async function renderSocialImages(
 		});
 		const fits = await page.evaluate(() => {
 			const footer = document.querySelector('footer');
-			const content = document.querySelector('figure') ?? document.querySelector('p');
+			const content = document.querySelector('p');
 			return (
 				Array.from(document.querySelectorAll('h1 span')).every(
 					(line) => line.getBoundingClientRect().right <= 1136

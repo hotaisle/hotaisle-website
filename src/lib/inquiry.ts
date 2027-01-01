@@ -3,16 +3,7 @@ export const INQUIRY_PATHS = {
 	contact: '/api/contact-inquiry',
 	investor: '/api/investor-inquiry',
 } as const;
-export const FEEDBACK_SUBJECTS = {
-	will_it_fit: 'Will it fit? Feedback',
-	recipes: 'Private inference demo feedback',
-} as const;
-export type FeedbackPlacement = keyof typeof FEEDBACK_SUBJECTS;
-export type ContactPlacement = 'contact' | 'quick_start' | FeedbackPlacement;
-
-export function isFeedbackPlacement(value: unknown): value is FeedbackPlacement {
-	return typeof value === 'string' && Object.hasOwn(FEEDBACK_SUBJECTS, value);
-}
+export type ContactPlacement = 'contact' | 'quick_start';
 
 export const INQUIRY_LIMITS = { name: 100, email: 254, organization: 150, message: 1200 } as const;
 
@@ -20,6 +11,8 @@ export const CONTACT_TOPICS = [
 	{ value: 'compute', label: 'Compute and deployment' },
 	{ value: 'support', label: 'Customer support' },
 	{ value: 'partnerships', label: 'Partnerships' },
+	{ value: 'will_it_fit', label: 'Recipes feedback' },
+	{ value: 'recipes', label: 'Private inference demo feedback' },
 	{ value: 'other', label: 'Other' },
 ] as const;
 
@@ -44,7 +37,6 @@ export type InvestorIntent = (typeof INVESTOR_INTENTS)[number]['value'];
 
 export const INQUIRY_SUBJECTS: Readonly<Record<string, string>> = Object.fromEntries([
 	...CONTACT_TOPICS.map(({ value, label }) => [value, label] as const),
-	...Object.entries(FEEDBACK_SUBJECTS),
 	...INVESTOR_INTENTS.map(({ value, subject }) => [value, subject] as const),
 ]);
 

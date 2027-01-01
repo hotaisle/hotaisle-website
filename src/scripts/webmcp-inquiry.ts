@@ -48,7 +48,7 @@ export function webInquiryTool(form: HTMLFormElement): WebMcpTool {
 		topic: { ...topic, enum: topics },
 		name,
 		email,
-		...(form.querySelector('#inquiry-organization') ? { organization } : {}),
+		organization,
 		message,
 	};
 
@@ -70,7 +70,7 @@ export function webInquiryTool(form: HTMLFormElement): WebMcpTool {
 		if ('error' in updates) {
 			return updates;
 		}
-		if (choice.type === 'radio' && !choice.checked) {
+		if (!choice.checked) {
 			if (fields.querySelector('textarea')?.value) {
 				return {
 					error: 'The form already has a message for another topic. Leave it for the user to edit.',

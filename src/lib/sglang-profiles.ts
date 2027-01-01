@@ -1,7 +1,6 @@
 import images from '@/data/recipes/images.json';
 import cookbook from '@/data/recipes/sglang.json';
 import { ENGINES } from '@/lib/model-fit.ts';
-import type { ServingCommand } from '@/lib/sglang-disaggregation.ts';
 import type { ContainerOptions } from '@/worker/recipe-commands.ts';
 import {
 	dockerPrefix,
@@ -328,15 +327,11 @@ export function sglangVersion(profile: SglangProfile) {
 	return RELEASE_TAG.exec(image)?.groups?.version;
 }
 
-export function launchSglang(profile: SglangProfile, rank?: number, serving?: ServingCommand) {
+export function launchSglang(profile: SglangProfile, rank?: number) {
 	const { checkpoint, container, env = [], flags } = profile;
-	const role = serving?.role;
-	const port = role?.port ?? profile.port ?? ENGINES.sglang.port;
-	const publishPort = rank === undefined && !role;
+	const port = profile.port ?? ENGINES.sglang.port;
+	const publishPort = rank === undefined;
 	const options = env.map((item) => `-e ${item}`);
-	if (serving) {
-		options.push(...serving.docker);
-	}
 	const docker = dockerPrefix(
 		pinnedImage(sglangImage(profile)),
 		publishPort ? port : null,
@@ -353,7 +348,7 @@ export function launchSglang(profile: SglangProfile, rank?: number, serving?: Se
 		);
 	}
 	parts.push(`--model-path ${checkpoint}`, `--revision ${pinnedRevision(checkpoint)}`, ...flags);
-	const host = role?.host ?? (publishPort ? '0.0.0.0' : '127.0.0.1');
+	const host = publishPort ? '0.0.0.0' : '127.0.0.1';
 	parts.push(`--host ${host} --port ${port}`);
 	return parts.join(LINE);
 }

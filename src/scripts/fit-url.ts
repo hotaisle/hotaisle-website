@@ -1,16 +1,3 @@
-export function sharedOption(params: URLSearchParams, key: string) {
-	const values = params.getAll(key);
-	return values.length === 1 ? values[0] : undefined;
-}
-
-export function setOption(params: URLSearchParams, key: string, value: string | number | false) {
-	if (value) {
-		params.set(key, String(value));
-	} else if (params.has(key)) {
-		params.delete(key);
-	}
-}
-
 export function replaceLink(site: Window, url: URL) {
 	if (url.href !== site.location.href) {
 		site.history.replaceState(site.history.state, '', url.href);

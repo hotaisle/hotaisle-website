@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import type { ModelChoice } from '@/lib/fit-directory.ts';
-import { groupDirectory, MODEL_CHOICES, MODEL_DIRECTORY } from '@/lib/fit-directory.ts';
+import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import type { HistoryEvent } from '@/lib/fit-history.ts';
 import { reviewedLaunches } from './experimental_recipes.ts';
 import { mi300xPasses, projectHistories } from './recipe_history_public.ts';
@@ -82,12 +82,6 @@ function withResults(choice: ModelChoice): ModelChoice {
 
 export const calculatorChoices = choices.map(withResults);
 const published = new Map(choices.map((choice) => [choice.id, choice]));
-export const calculatorDirectory = groupDirectory(
-	MODEL_DIRECTORY.entries.map((entry) => ({
-		...entry,
-		choices: entry.choices.map((choice) => published.get(choice.id) ?? choice),
-	}))
-);
 
 // Count selections, not launches, benchmarks or streaming samples. Older runs can
 // predate the command that is now the default for a selection.

@@ -80,7 +80,7 @@ describe('reviewed recipe publication', () => {
 			const guide = {
 				engine: 'sglang',
 				variant: 'Experimental',
-				calculatorUrl: `https://hotaisle.xyz/will-it-fit?model=${id}`,
+				calculatorUrl: `https://recipes.hotaisle.app/?model=${id}`,
 				manualOnly: true,
 				tested: true,
 				testedVersion: recipe.testedVersion,

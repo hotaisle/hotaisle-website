@@ -1,5 +1,4 @@
 ---
-import ModelFitClient from "@/components/ModelFitClient.astro";
 import Page, { generateMetadata } from "@/components/pages/HomePage.tsx";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -7,6 +6,18 @@ const metadata = generateMetadata();
 ---
 
 <BaseLayout metadata={metadata}>
-	<ModelFitClient />
 	<Page />
 </BaseLayout>
+
+<script>
+	import { homepageRecipesUrl } from '@/lib/recipes.ts';
+
+	function redirectCalculator() {
+		const destination = homepageRecipesUrl(window.location);
+		if (destination) {
+			window.location.replace(destination);
+		}
+	}
+	redirectCalculator();
+	window.addEventListener('hashchange', redirectCalculator);
+</script>

@@ -2,14 +2,12 @@
 
 ## Delivery
 
-The Contact Us form posts JSON to `POST /api/contact-inquiry`. Contact Us and Quick Start let visitors choose a topic. The calculator and private inference demos use fixed feedback subjects instead.
+The Contact Us form posts JSON to `POST /api/contact-inquiry`. Contact Us and Quick Start let visitors choose a topic, including **Recipes feedback** (`will_it_fit` for MCP) and **Private inference demo feedback** (`recipes`) for the [private inference demos](https://recipes.hotaisle.app/private-inference).
 
-| Page                                     | Website CTA placement | Subject                         |
-| ---------------------------------------- | --------------------- | ------------------------------- |
-| `/contact`                               | `contact`             | Selected topic                  |
-| `/quick-start`                           | `quick_start`         | Selected topic                  |
-| `/will-it-fit`                           | `will_it_fit`         | Will it fit? Feedback           |
-| `/private-inference` and its model pages | `recipes`             | Private inference demo feedback |
+| Page           | Website CTA placement | Subject        |
+| -------------- | --------------------- | -------------- |
+| `/contact`     | `contact`             | Selected topic |
+| `/quick-start` | `quick_start`         | Selected topic |
 
 `/investors` uses a separate form and `POST /api/investor-inquiry`. Only investor inquiries include campaign and audience details.
 

@@ -6,6 +6,7 @@ import {
 	MI300X_BARE_METAL_TERMS,
 	MI300X_VM_PRICE,
 } from '@/lib/pricing.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 
 const VM_STORAGE = 'Dedicated 15.36 TB NVMe drive per GPU';
 
@@ -68,11 +69,11 @@ export default function PricingPage() {
 					</h1>
 					<AppLink
 						className={`${SECONDARY_LINK} justify-center gap-3 px-5 py-3 text-lg`}
-						href="/will-it-fit"
+						href={RECIPES_SITE.href}
 					>
 						<Calculator aria-hidden="true" className="size-5 shrink-0" />
 						<span className="text-balance">
-							Estimate GPU memory and cost for your model
+							Estimate GPU memory and cost in Recipes
 						</span>
 					</AppLink>
 					<div className="grid w-full max-w-3xl grid-cols-1 gap-4 text-left md:grid-cols-2">

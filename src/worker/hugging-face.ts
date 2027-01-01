@@ -71,7 +71,7 @@ export function requireAvailableModel(id: string) {
 	}
 	if (isRestrictedModel(id)) {
 		throw new ModelLookupError(
-			'This model requires separate permission for US use and isn’t available in Will It Fit.'
+			'This model requires separate permission for US use and isn’t available in Recipes.'
 		);
 	}
 }

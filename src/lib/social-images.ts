@@ -1,14 +1,5 @@
-import { PRIVATE_INFERENCE, RECIPES, recipePath } from '@/lib/inference-recipes.ts';
-
-const DIAGRAM_DESCRIPTIONS = {
-	memory: 'The memory bar compares model weights, KV cache, reserved memory and free space on an MI300X.',
-	isolation:
-		'SSH connects your terminal to an MI300X VM. Inside the VM, vLLM processes prompts in a container with no external network.',
-};
-
 interface SocialCard {
 	description: string;
-	diagram?: keyof typeof DIAGRAM_DESCRIPTIONS;
 	lines: readonly string[];
 	slug: string;
 }
@@ -98,41 +89,12 @@ export const SOCIAL_CARDS: Readonly<Record<string, SocialCard>> = {
 		lines: ['From sign-up', 'to running compute.'],
 		description: 'Your first GPU workload with the Hot Aisle console or SSH.',
 	},
-	'/will-it-fit': {
-		slug: 'will-it-fit',
-		lines: ['Will it fit on an MI300X?'],
-		description: 'Estimate memory, GPU count and hourly cost for your model.',
-		diagram: 'memory',
-	},
-	[PRIVATE_INFERENCE.href]: {
-		slug: 'private-inference',
-		lines: [PRIVATE_INFERENCE.label],
-		description: 'Run Qwen or DeepSeek on your own AMD MI300X virtual machine.',
-		diagram: 'isolation',
-	},
-	...Object.fromEntries(
-		RECIPES.map((recipe) => [
-			recipePath(recipe),
-			{
-				slug: `private-inference-${recipe.slug}`,
-				lines: [recipe.name],
-				description: `${recipe.task} in a ${recipe.minutes}-minute private inference demo.`,
-				diagram: 'isolation',
-			} satisfies SocialCard,
-		])
-	),
 };
 
 export function getSocialImage(path: string) {
-	const card =
-		SOCIAL_CARDS[path.startsWith('/will-it-fit/') ? '/will-it-fit' : path] ??
-		DEFAULT_SOCIAL_CARD;
+	const card = SOCIAL_CARDS[path] ?? DEFAULT_SOCIAL_CARD;
 	return {
-		alt: [
-			`Hot Aisle — ${card.lines.join(' ')}`,
-			card.description,
-			...(card.diagram ? [DIAGRAM_DESCRIPTIONS[card.diagram]] : []),
-		].join(' '),
+		alt: `Hot Aisle — ${card.lines.join(' ')} ${card.description}`,
 		height: SOCIAL_IMAGE_HEIGHT,
 		type: 'image/png',
 		url: `/assets/og/hotaisle-${card.slug}-${SOCIAL_IMAGE_VERSION}.png`,

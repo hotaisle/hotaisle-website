@@ -1,5 +1,6 @@
 import { RECIPES, recipePage } from '@/lib/inference-recipes.ts';
 import { MI300X_VM_PRICE } from '@/lib/pricing.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 
 export interface SearchResult {
 	alias?: string;
@@ -18,10 +19,11 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		category: 'Page',
 		description:
 			'Estimate MI300X GPU memory, KV cache and hourly cost for Hugging Face models. Get launch commands from vLLM Recipes and the SGLang Cookbook.',
-		searchText: 'cloud-init',
-		title: 'Will it fit? GPU memory calculator',
+		alias: 'Will it fit? will-it-fit',
+		searchText: 'cloud-init benchmarks',
+		title: 'Recipes: GPU memory calculator and model guides',
 		type: 'Tool',
-		url: '/will-it-fit',
+		url: RECIPES_SITE.href,
 	},
 	{
 		category: 'Page',
@@ -30,7 +32,7 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		searchText: 'FineWeb10B GPT-2 ROCm NanoGPT speedrun',
 		title: 'Train modded-NanoGPT with tinygrad',
 		type: 'Guide',
-		url: '/tinygrad',
+		url: `${RECIPES_SITE.href}tinygrad`,
 	},
 	{
 		category: 'Page',

@@ -136,7 +136,8 @@ describe('MCP Streamable HTTP', () => {
 					manualOnly: true,
 					automaticStart: false,
 					cloudInitUrl: null,
-					calculatorUrl: `${SITE}/will-it-fit?model=llama-cpp-step-3-5-flash-int8`,
+					calculatorUrl:
+						'https://recipes.hotaisle.app/?model=llama-cpp-step-3-5-flash-int8',
 				},
 			},
 		});
@@ -243,7 +244,7 @@ describe('MCP inquiries', () => {
 		{ topic: 'support', subject: 'Customer support', investor: false },
 		{ topic: 'compute', subject: 'Compute and deployment', investor: false },
 		{ topic: 'other', subject: 'Other', investor: false },
-		{ topic: 'will_it_fit', subject: 'Will it fit? Feedback', investor: false },
+		{ topic: 'will_it_fit', subject: 'Recipes feedback', investor: false },
 		{ topic: 'recipes', subject: 'Private inference demo feedback', investor: false },
 	])(
 		'routes approved $topic inquiries without returning private details',
