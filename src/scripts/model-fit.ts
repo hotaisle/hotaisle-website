@@ -643,8 +643,15 @@ function setupModelPicker(
 		? JSON.parse(search.dataset.recipes)
 		: [];
 	let current = restoreModel(site, choices, search.dataset.initial);
-	const display = setupModelSearch(search, choices, (choice) => choose(choice));
-	const selectGuide = initializeModelDirectory(doc);
+	const display = setupModelSearch(
+		search,
+		choices,
+		(choice) => choose(choice),
+		(choice) => analytics.search(catalogRecipe(choice))
+	);
+	const selectGuide = initializeModelDirectory(doc, (id) =>
+		analytics.search(catalogRecipe(choices.find((choice) => choice.id === id)))
+	);
 	const showConfigurations = setupConfigurations(doc, choices, (choice) => choose(choice));
 	const showHistory = setupRecipeHistory(doc, site);
 	let chart: AbortController | undefined;
@@ -762,7 +769,8 @@ function setupModelPicker(
 		}
 		const local = localRecipe();
 		if ((isRecipe || current.lookup) && !local) {
-			form.requestSubmit();
+			// Restoring a shared URL needs the recipe, but isn't a user selection.
+			void runLookup(userSelected);
 			return;
 		}
 		const source = local ? 'recipe' : 'preset';
@@ -811,7 +819,10 @@ function setupModelPicker(
 			status.append(' ', link);
 		}
 	};
-	const startLookup = (recipe?: RecipeLink) => {
+	const startLookup = (userSelected: boolean, recipe?: RecipeLink) => {
+		if (!userSelected) {
+			return;
+		}
 		const source = recipe ? 'recipe' : 'hugging_face';
 		analytics.lookup(source, 'started');
 		return source;
@@ -830,25 +841,19 @@ function setupModelPicker(
 		const failedId =
 			current.checkpoint || (BLOCKED_LAUNCHES.has(message) ? checkpoint : undefined);
 		select(undefined, undefined, failedId);
-		analytics.lookup(source, message === RATE_LIMIT ? 'rate_limited' : 'error');
+		analytics.recipe(catalogRecipe(current), true);
+		if (source) {
+			analytics.lookup(source, message === RATE_LIMIT ? 'rate_limited' : 'error');
+		}
 		showError(message, recipe);
 	};
-	const lookupChoice = (id: string, recipe?: RecipeLink) => {
-		if (current.value) {
-			return current;
-		}
-		const choice = pastedChoice(choices, id, recipe);
-		if (choice) {
-			displayChoice(choice);
-			saveModel(site, choice);
-		}
-		return choice;
-	};
 	const acceptLookup = (result: Selection, source: ReturnType<typeof startLookup>) => {
-		analytics.lookup(source, 'success');
+		if (source) {
+			analytics.lookup(source, 'success');
+		}
 		select('commands' in result ? configure(result, !!current.value) : result, source);
 		if ('commands' in result) {
-			analytics.recipe(catalogRecipe(choice));
+			analytics.recipe(catalogRecipe(current));
 		}
 	};
 	const lookupChoice = (id: string, userSelected: boolean, recipe?: RecipeLink) => {
@@ -856,8 +861,12 @@ function setupModelPicker(
 			return current;
 		}
 		const choice = pastedChoice(choices, id, recipe);
-		if (userSelected) {
-			analytics.search(catalogRecipe(choice));
+		if (choice) {
+			displayChoice(choice);
+			saveModel(site, choice);
+			if (userSelected) {
+				analytics.search(catalogRecipe(choice));
+			}
 		}
 		return choice;
 	};
@@ -883,8 +892,8 @@ function setupModelPicker(
 		resetLookup();
 		const request = new AbortController();
 		setPending(request);
-		const source = startLookup(recipe);
-		const choice = lookupChoice(id, recipe);
+		const source = startLookup(userSelected, recipe);
+		const choice = lookupChoice(id, userSelected, recipe);
 		if (choice?.blocked) {
 			choose(choice, false);
 			return;
@@ -905,6 +914,10 @@ function setupModelPicker(
 			return;
 		}
 		acceptLookup(result, source);
+	};
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		void runLookup(true);
 	});
 	choose(current, false);
 }
@@ -1152,6 +1165,7 @@ function renderRecipe(doc: Document, recipe: ServingRecipe, sharedNode?: string)
 	note.hidden = !recipe.note;
 	element(doc, 'rate').textContent = rate;
 	const disaggregated = isDisaggregated(recipe);
+	renderRental(doc, rate && !cluster && !disaggregated ? gpus : null, 'recipe');
 	element(doc, 'terms').textContent = disaggregated
 		? `Per worker · Two machines required · ${terms}`
 		: terms;
@@ -1407,6 +1421,7 @@ export function initializeModelFit(doc: Document) {
 			return;
 		}
 		if (!selected) {
+			renderRental(doc, null);
 			element(doc, 'actions').hidden = true;
 			element(doc, 'launch').hidden = true;
 			renderCommand(doc, 'command', '');
