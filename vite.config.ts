@@ -28,6 +28,8 @@ export default defineConfig(async ({ command }) => {
 			: undefined;
 
 	return {
+		// Astro and the Worker optimize different dependency graphs concurrently.
+		cacheDir: resolve(PROJECT_ROOT, 'node_modules/.vite-worker'),
 		define: {
 			__dirname: JSON.stringify('/'),
 			__filename: JSON.stringify('/worker.js'),
