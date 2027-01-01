@@ -12,6 +12,95 @@ interface ScoredSearchResult {
 
 const SEARCH_RESULT_CATEGORIES = new Set(['Page', 'Blog', 'Policy', 'Recipe']);
 const SEARCH_UNAVAILABLE_MESSAGE = 'Search is temporarily unavailable.';
+const DEFAULT_RESULT_LIMIT = 8;
+const MIN_QUERY_LENGTH = 2;
+const TITLE_EXACT_SCORE = 80;
+const TITLE_TERM_SCORE = 20;
+const DESCRIPTION_EXACT_SCORE = 30;
+const DESCRIPTION_TERM_SCORE = 8;
+const SEARCH_TEXT_EXACT_SCORE = 18;
+const SEARCH_TEXT_TERM_SCORE = 4;
+const TYPE_TERM_SCORE = 6;
+
+function normalizeSearchText(value: string) {
+	return value.trim().toLowerCase().replace(/\s+/gu, ' ');
+}
+
+function scoreSearchResult(
+	result: SearchResult,
+	normalizedQuery: string,
+	queryTerms: string[],
+	modelQuery: string
+) {
+	const canonical = normalizeSearchText(result.searchText ?? '');
+	const weightedFields = [
+		{
+			exactScore: TITLE_EXACT_SCORE,
+			termScore: TITLE_TERM_SCORE,
+			value: normalizeSearchText(result.title),
+		},
+		{
+			exactScore: DESCRIPTION_EXACT_SCORE,
+			termScore: DESCRIPTION_TERM_SCORE,
+			value: normalizeSearchText(result.description),
+		},
+		{
+			exactScore: SEARCH_TEXT_EXACT_SCORE,
+			termScore: SEARCH_TEXT_TERM_SCORE,
+			value: result.alias ? `${canonical} ${normalizeSearchText(result.alias)}` : canonical,
+		},
+		{
+			exactScore: 0,
+			termScore: TYPE_TERM_SCORE,
+			value: normalizeSearchText(`${result.type} ${result.category}`),
+		},
+	] as const;
+	// Repository aliases must not dilute the exact checkpoint match.
+	const exactModel =
+		result.type === 'Model' &&
+		(canonical === modelQuery || canonical.endsWith(`/${modelQuery}`));
+	let score = exactModel ? TITLE_EXACT_SCORE : 0;
+
+	for (const { exactScore, termScore, value } of weightedFields) {
+		score += value.includes(normalizedQuery) ? exactScore : 0;
+		for (const term of queryTerms) {
+			score += value.includes(term) ? termScore : 0;
+		}
+	}
+
+	return score;
+}
+
+export function findSearchResults(
+	results: SearchResult[],
+	query: string,
+	limit = DEFAULT_RESULT_LIMIT
+) {
+	const normalizedQuery = normalizeSearchText(query);
+	if (normalizedQuery.length < MIN_QUERY_LENGTH) {
+		return [];
+	}
+
+	const queryTerms = normalizedQuery.split(' ').filter(Boolean);
+	const modelQuery = normalizedQuery.replaceAll('-', ' ');
+	const scoredResults: ScoredSearchResult[] = [];
+	for (const result of results) {
+		const score = scoreSearchResult(result, normalizedQuery, queryTerms, modelQuery);
+		if (score > 0) {
+			scoredResults.push({ result, score });
+		}
+	}
+
+	return scoredResults
+		.sort(
+			(left, right) =>
+				right.score - left.score ||
+				Number(!!left.result.blocked) - Number(!!right.result.blocked) ||
+				left.result.title.localeCompare(right.result.title)
+		)
+		.slice(0, limit)
+		.map(({ result }) => result);
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
@@ -21,9 +110,11 @@ const isSearchResult = (value: unknown): value is SearchResult => {
 		return false;
 	}
 
-	const { category, description, recipeId, searchText, title, type, url } = value;
+	const { alias, blocked, category, description, recipeId, searchText, title, type, url } = value;
 
 	return (
+		(alias === undefined || typeof alias === 'string') &&
+		(blocked === undefined || blocked === true) &&
 		typeof category === 'string' &&
 		SEARCH_RESULT_CATEGORIES.has(category) &&
 		typeof description === 'string' &&
@@ -43,16 +134,7 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 	const INPUT_SELECTOR = '[data-site-search-input]';
 	const RESULTS_SELECTOR = '[data-site-search-results]';
 	const EMPTY_SELECTOR = '[data-site-search-empty]';
-	const DEFAULT_RESULT_LIMIT = 8;
 	const FEATURED_RESULT_LIMIT = 6;
-	const MIN_QUERY_LENGTH = 2;
-	const TITLE_EXACT_SCORE = 80;
-	const TITLE_TERM_SCORE = 20;
-	const DESCRIPTION_EXACT_SCORE = 30;
-	const DESCRIPTION_TERM_SCORE = 8;
-	const SEARCH_TEXT_EXACT_SCORE = 18;
-	const SEARCH_TEXT_TERM_SCORE = 4;
-	const TYPE_TERM_SCORE = 6;
 	const INDEX_FILE_SUFFIX = '/index.html';
 	let searchData: SearchResult[] = [];
 	let searchDataRequest: Promise<SearchResult[]> | null = null;
@@ -77,8 +159,6 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 		return await searchDataRequest;
 	};
 
-	const normalizeSearchText = (value: string) => value.trim().toLowerCase().replace(/\s+/gu, ' ');
-
 	const toCanonicalDocumentHref = (href: string) => {
 		if (
 			href.startsWith('#') ||
@@ -102,79 +182,6 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 		const canonicalPathname = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 
 		return `${canonicalPathname}${search}${hash}`;
-	};
-
-	const scoreSearchResult = (
-		result: SearchResult,
-		normalizedQuery: string,
-		queryTerms: string[],
-		modelQuery: string
-	) => {
-		const searchText = normalizeSearchText(result.searchText ?? '');
-		const weightedFields = [
-			{
-				exactScore: TITLE_EXACT_SCORE,
-				termScore: TITLE_TERM_SCORE,
-				value: normalizeSearchText(result.title),
-			},
-			{
-				exactScore: DESCRIPTION_EXACT_SCORE,
-				termScore: DESCRIPTION_TERM_SCORE,
-				value: normalizeSearchText(result.description),
-			},
-			{
-				exactScore: SEARCH_TEXT_EXACT_SCORE,
-				termScore: SEARCH_TEXT_TERM_SCORE,
-				value: searchText,
-			},
-			{
-				exactScore: 0,
-				termScore: TYPE_TERM_SCORE,
-				value: normalizeSearchText(`${result.type} ${result.category}`),
-			},
-		] as const;
-		// An exact checkpoint must outrank forks and GGUFs that share its prefix.
-		const exactModel =
-			result.type === 'Model' &&
-			(searchText === modelQuery || searchText.endsWith(`/${modelQuery}`));
-		let score = exactModel ? TITLE_EXACT_SCORE : 0;
-
-		for (const { exactScore, termScore, value } of weightedFields) {
-			score += value.includes(normalizedQuery) ? exactScore : 0;
-			for (const term of queryTerms) {
-				score += value.includes(term) ? termScore : 0;
-			}
-		}
-
-		return score;
-	};
-
-	const findSearchResults = (query: string, limit = DEFAULT_RESULT_LIMIT) => {
-		const normalizedQuery = normalizeSearchText(query);
-		if (normalizedQuery.length < MIN_QUERY_LENGTH) {
-			return [];
-		}
-
-		const queryTerms = normalizedQuery.split(' ').filter(Boolean);
-		const modelQuery = normalizedQuery.replaceAll('-', ' ');
-		const scoredResults: ScoredSearchResult[] = [];
-
-		for (const result of searchData) {
-			const score = scoreSearchResult(result, normalizedQuery, queryTerms, modelQuery);
-			if (score <= 0) {
-				continue;
-			}
-
-			scoredResults.push({ result, score });
-		}
-
-		return scoredResults
-			.sort(
-				(left, right) =>
-					right.score - left.score || left.result.title.localeCompare(right.result.title)
-			)
-			.slice(0, limit)
-			.map(({ result }) => result);
 	};
 
 	const renderResults = (
@@ -261,7 +268,9 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 
 		const getVisibleResults = () => {
 			const query = input.value.trim();
-			return query ? findSearchResults(query) : searchData.slice(0, FEATURED_RESULT_LIMIT);
+			return query
+				? findSearchResults(searchData, query)
+				: searchData.slice(0, FEATURED_RESULT_LIMIT);
 		};
 
 		const syncResults = () => {

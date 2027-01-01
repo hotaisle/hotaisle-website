@@ -41,10 +41,14 @@
 	},
 	"sglang-glm-5-1-fp8": {
 		"adapter": "safe",
+		"detail": "SGLang · Experimental",
+		"testedAt": "2026-12-30T03:07:03Z",
 		"sha256": "bb7ddb209ddcab33e5cdb8fb842d82781c88b12e83d85478f5dfedf5360d7384"
 	},
 	"sglang-glm-5-3": {
 		"adapter": "safe",
+		"detail": "SGLang · Experimental",
+		"testedAt": "2026-12-30T03:52:11Z",
 		"sha256": "97054d83212a5887d1c1c770f0f85f02ac0944993746eba7d78503610f6a9fe4"
 	},
 	"sglang-ling-3-1-flash": {
@@ -55,6 +59,8 @@
 			"trustRemoteCode": false,
 			"note": "Text only, 4 MI300X GPUs (TP4/EP4 instead of TP8/EP8), 32K context and 32 requests. Requires patch on the host. Applies two verified SGLang 1.0.1 fixes for gated MLA and clamped FP8 experts using Triton with standard dispatch. AITER attention; no remote code."
 		},
+		"detail": "SGLang · Experimental",
+		"testedAt": "2026-12-30T13:10:18Z",
 		"sha256": "2db980c41907d13b6698e671682617aecb7aa36062bce69ddd369b84aebcc6e5"
 	},
 	"sglang-minimax-m3-mxfp8": {
@@ -65,286 +71,428 @@
 			"trustRemoteCode": true,
 			"note": "Uses 4 MI300X GPUs (TP4 instead of TP8), Triton attention and MoE, 32K context, up to 64 requests and no server warmup. Remote-code trust is enabled for four reviewed, checksum-verified checkpoint Python files. Mounts the verified decord2 3.4.0 CPU decoder read-only; external media URLs are disabled."
 		},
+		"detail": "SGLang · Experimental",
+		"testedAt": "2026-12-30T13:20:09Z",
 		"sha256": "a25e71bd3cf72e5dbe84fbed6dfc508b76295f43d56d92602fe5eed776e12ffe"
 	},
 	"vllm-baidu-ernie-4.5-vl-28b-a3b-pt-424b": {
 		"adapter": "model",
+		"detail": "vLLM · 424B · Experimental",
+		"testedAt": "2026-12-30T04:03:38Z",
 		"sha256": "5273a9d06ede7a13ce2c6b5ea6c04cfb25689ac06c9848408b1b1448b35bc2c8"
 	},
 	"vllm-baidu-ernie-4.5-vl-28b-a3b-pt-424b_fp8": {
 		"adapter": "model",
+		"detail": "vLLM · 424B FP8 · Experimental",
+		"testedAt": "2026-12-30T14:06:08Z",
 		"sha256": "851e32aef0dc224bdd955655269be400ae26a1618df00a367bcf055ed975da5a"
 	},
 	"vllm-baidu-ernie-4.5-vl-28b-a3b-pt-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T19:19:45Z",
 		"sha256": "086dff0321b1589427e630aca57c422c5ab6363e4abf89c72c4af78a5669c826"
 	},
 	"vllm-bosonai-higgs-audio-v3-tts-4b-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T19:41:49Z",
 		"sha256": "8aa28d0ed91c1d3be9c6709e55120355fe5539ef8e68581255ce0a3f7d01dca7"
 	},
 	"vllm-fishaudio-drama-3-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T19:22:20Z",
 		"sha256": "861b6306f6e728fe9c31bc1dfdb8f959d65eb772192625056879cfd96dc33797"
 	},
 	"vllm-fishaudio-s2-pro-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T21:25:45Z",
 		"sha256": "165415cdaf4e36eb01e1b410f47a552c00b23801b10e2dca51167ee89f879373"
 	},
 	"vllm-google-gemma-4-e2b-it-mobile": {
 		"adapter": "router",
+		"detail": "vLLM · MOBILE · Experimental",
+		"testedAt": "2026-12-30T19:28:48Z",
 		"sha256": "448d04586a4b557ec214216b268d32cbb30df7b3350b572156404133efb16b52"
 	},
 	"vllm-google-gemma-4-e4b-it-mobile": {
 		"adapter": "router",
+		"detail": "vLLM · MOBILE · Experimental",
+		"testedAt": "2026-12-30T19:32:06Z",
 		"sha256": "6f88369856bc08ad59a205d03b6ae9ced6893d46f40a23e29f935962d8a2a4b8"
 	},
 	"vllm-ifm-pan2-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:43:39Z",
 		"sha256": "c8c8e5c24f740a55567275bca1f242371038aeea10360e50fed1271e73f30295"
 	},
 	"vllm-inclusionai-ling-3.0-flash-vl-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T18:33:22Z",
 		"sha256": "84144b500102bea708307cb8a334dad47f8ee65d543456b1f1b0dc31ccdd6593"
 	},
 	"vllm-inclusionai-ling-3.0-flash-vl-fp8": {
 		"adapter": "model",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T19:59:41Z",
 		"sha256": "3714a9d6eb440ca38315e89c305bc938612933a9263c9272059e26ca975e94f5"
 	},
 	"vllm-inclusionai-ling-3.0-flash-vl-int4": {
 		"adapter": "model",
+		"detail": "vLLM · INT4 · Experimental",
+		"testedAt": "2026-12-30T19:59:45Z",
 		"sha256": "031abf265d9b1f22385058bc9e4e2469483ff733ea2550051d1a1f02b6562d06"
 	},
 	"vllm-inclusionai-ling-3.2-air-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T20:03:53Z",
 		"sha256": "cfca3f99ce9ca19e7724070d53c9b20588558cad3713d552f775030d1db09695"
 	},
 	"vllm-inclusionai-ming-omni-tts-0.5b-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:03:47Z",
 		"sha256": "1947f23bc634fbc83f1f4d8ef7fd00c6e807acac5d6bcfa4cc8d40c0269dcfcd"
 	},
 	"vllm-indexteam-indextts-2.5-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T19:41:28Z",
 		"sha256": "8d505942807b7c015df730ad8da43a8534f40e0edf1c3a0ce9f50e5dd7d9581a"
 	},
 	"vllm-internlm-intern-s2-preview-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T19:38:55Z",
 		"sha256": "3bf3c2b748517bac670c063acf243ab3a1b4b7c58018c6f9e1a544532d1ef372"
 	},
 	"vllm-internlm-intern-s2-preview-fp8": {
 		"adapter": "model",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T19:39:25Z",
 		"sha256": "b484e8bb93d3740faebb82e1da8a3d8d783d7552bcded70aacf2a81b61028699"
 	},
 	"vllm-meituan-longcat-longcat-image-edit-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:00:54Z",
 		"sha256": "72cd67aab5d3f99af806c2976761a9292df0fea9ab5c608a94bc892073a6ba76"
 	},
 	"vllm-meta-llama-llama-3.1-8b-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-31T22:42:00Z",
 		"sha256": "120941880cd0bd3030491e028487d68abb0812b3e1a25ae879d25a2e46e5aff0"
 	},
 	"vllm-meta-llama-llama-3.1-8b-instruct-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-31T22:42:10Z",
 		"sha256": "5cfcf59c09109813d3edafa8e2cddc1fa3cbb4b1889bc0c6d3f5d386794448e1"
 	},
 	"vllm-meta-llama-llama-4-scout-17b-16e-instruct-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-31T22:44:32Z",
 		"sha256": "632d293a862ada1a5c3b97c013e3b3bd92d9918422286cc95dadb895b6980162"
 	},
 	"vllm-minimaxai-minimax-h3-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T16:32:18Z",
 		"sha256": "b037ed9036cf28fb9fdcde1cfc2ef5fdc70cc7ab2d2aa8c5064b5204c2031934"
 	},
 	"vllm-minimaxai-minimax-h3-image-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T16:34:52Z",
 		"sha256": "c700c302912299bfebb3f716a6cf93de432b4ae3b31f576d50589366d090ab14"
 	},
 	"vllm-minimaxai-minimax-h3-image-dlo": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · DLO · Experimental",
+		"testedAt": "2026-12-30T20:09:15Z",
 		"sha256": "9e331b04680ef55466de02dab6118f4f757885ca1e9844604cd54e30b298ceac"
 	},
 	"vllm-mistralai-voxtral-4b-tts-2603-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T21:28:05Z",
 		"sha256": "d754a8dc3c76fe74f6b612d594f95473fa5a3d9659458c460658461d229e0f9f"
 	},
 	"vllm-nvidia-nvidia-nemotron-nano-9b-v2-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T20:31:50Z",
 		"sha256": "412b2cb3c75049c25d2b81a9d13f4ba565adf504d4a819fd507e0ecb9b70533b"
 	},
 	"vllm-nvidia-nvidia-nemotron-nano-9b-v2-fp8": {
 		"adapter": "model",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T20:35:11Z",
 		"sha256": "d8b4444cc70b2f85a8156a2d5a17ce419475a9a89d95cde476b7b3a226772a54"
 	},
 	"vllm-nvidia-nvidia-nemotron-nano-9b-v2-japanese": {
 		"adapter": "model",
+		"detail": "vLLM · JAPANESE · Experimental",
+		"testedAt": "2026-12-30T20:37:15Z",
 		"sha256": "943adf90a0e3469e0fb235d6fc31c2f05bf61794126d8fa399f46b7b0f0b08c4"
 	},
 	"vllm-nvidia-nvidia-nemotron-nano-9b-v2-redhat_fp8": {
 		"adapter": "model",
+		"detail": "vLLM · REDHAT FP8 · Experimental",
+		"testedAt": "2026-12-30T20:36:00Z",
 		"sha256": "816b827c67e664c34545d8bcc55ceb5637fad2b9e1a4ed321164f0ea68a11a35"
 	},
 	"vllm-openbmb-voxcpm2-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T21:30:43Z",
 		"sha256": "b7ef6ce61525e4175142554d514a796a7f829af8c22dd95b44d4c7fbd8f40978"
 	},
 	"vllm-openmoss-team-moss-soundeffect-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:15:25Z",
 		"sha256": "57b3256bcdf331c817a3c0a758e4501370609f7a0a2838e3c29ea564cf7bcdaa"
 	},
 	"vllm-openmoss-team-moss-tts-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:17:53Z",
 		"sha256": "bfce06759a0d0f92ece8905a8df09aec80d4f77fc53d2cb4252bbb4af5a93ae8"
 	},
 	"vllm-openmoss-team-moss-tts-realtime-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:19:05Z",
 		"sha256": "4d16761449dd7567e37c600e2a5c4efbce2be5c53a1211f6d93c12092e1b795e"
 	},
 	"vllm-openmoss-team-moss-ttsd-v1.0-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:20:14Z",
 		"sha256": "e1248f1ca75763c827ab99dd8fe90d5a55c77412926f9bfc9b4b695ab77b64ca"
 	},
 	"vllm-openmoss-team-moss-voicegenerator-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:19:53Z",
 		"sha256": "7a29fbc53c9e54fb60922b3afb4df4024994e472297eb44d6ddba65f6c8cad1c"
 	},
 	"vllm-poolside-laguna-m.1-default": {
 		"adapter": "router",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T16:06:05Z",
 		"sha256": "2bd015d89fd44c243ca007e9e7e7f5f4c0b9308950b55f311874ef5b38a556ee"
 	},
 	"vllm-poolside-laguna-m.1-fp8": {
 		"adapter": "router",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T18:24:15Z",
 		"sha256": "d841fd9bfa7e0080cedd410f7eca1d7792e1dd877ba0d31b10055c4b0f93c6b4"
 	},
 	"vllm-poolside-laguna-s-2.1-default": {
 		"adapter": "router",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T18:27:43Z",
 		"sha256": "961f9bb656c08f0adce7834b59ef16283e0b793f408784788d7d8bef14cb6203"
 	},
 	"vllm-poolside-laguna-s-2.1-fp8": {
 		"adapter": "router",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T19:48:00Z",
 		"sha256": "f3d72463b4e47d16ba6d47e386860a6d987b4035617ef6be53d2fa7f79a00c2e"
 	},
 	"vllm-poolside-laguna-s-2.1-int4": {
 		"adapter": "router",
+		"detail": "vLLM · INT4 · Experimental",
+		"testedAt": "2026-12-30T19:48:41Z",
 		"sha256": "a34417723a503c8562bb9187c29617755d95573fa52c0fd7bdd53c6f954e1fff"
 	},
 	"vllm-poolside-laguna-xs-2.1-default": {
 		"adapter": "router",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T19:47:49Z",
 		"sha256": "4526fbe1e3e9f45977905158cd6ccc28d3309ed1584e80387999bac7fc882068"
 	},
 	"vllm-poolside-laguna-xs-2.1-fp8": {
 		"adapter": "router",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T19:48:45Z",
 		"sha256": "039b9619278c4832efd2b88084de588971508adc119d037c7233c1d1769b8661"
 	},
 	"vllm-poolside-laguna-xs-2.1-int4": {
 		"adapter": "router",
+		"detail": "vLLM · INT4 · Experimental",
+		"testedAt": "2026-12-30T19:49:36Z",
 		"sha256": "a6777d7b9bd1c0959ac5e0939d52842b3593d4ebeadbb06186008475faf8ae8b"
 	},
 	"vllm-poolside-laguna-xs.2-default": {
 		"adapter": "router",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T19:50:57Z",
 		"sha256": "678f92623ea3b60002a521cd5c9aaf8706125b2aa3650677c6e9feb437e89715"
 	},
 	"vllm-poolside-laguna-xs.2-fp8": {
 		"adapter": "router",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T19:51:41Z",
 		"sha256": "d8e8907e4f68e07f53641dd4ae77139f8e94f507ec07bf2e09ce8d8ad23109e3"
 	},
 	"vllm-poolside-laguna-xs.2-int4": {
 		"adapter": "router",
+		"detail": "vLLM · INT4 · Experimental",
+		"testedAt": "2026-12-30T19:52:23Z",
 		"sha256": "0b662a8502c565f615603df33f76d0e00587123d94b458e8581b260ddb7bc614"
 	},
 	"vllm-poolside-laguna-xs.2-redhat_fp8": {
 		"adapter": "router",
+		"detail": "vLLM · REDHAT FP8 · Experimental",
+		"testedAt": "2026-12-30T19:52:04Z",
 		"sha256": "fe2722800cc0524c235072c36cd533323acb2cb2c4b738eadbd0f2da8045295d"
 	},
 	"vllm-qwen-qwen-image-2.1-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:50:02Z",
 		"sha256": "3737cd27f26e9d06dccbd2da9216a2282c8389214d4956828aa82804c805c4f7"
 	},
 	"vllm-qwen-qwen-image-2.1-fp8": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · FP8 · Experimental",
+		"testedAt": "2026-12-30T20:50:09Z",
 		"sha256": "d237972cca1ec201e69f2ba0df8b570f1216dc8039ddb4d45c80b17173416c4e"
 	},
 	"vllm-qwen-qwen-image-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T20:45:41Z",
 		"sha256": "97b98cac889690f467575bb05cc39d8a6528af6a2511cd2d1464bd6a2c3dade3"
 	},
 	"vllm-qwen-qwen-image-fp8": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · FP8 · Experimental",
+		"testedAt": "2026-12-30T20:46:16Z",
 		"sha256": "5f6cb147a5c05837a1735b7237902d35f787d2cf0cef93389c53a252ea1a4699"
 	},
 	"vllm-qwen-qwen-image-int8": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · INT8 · Experimental",
+		"testedAt": "2026-12-30T20:46:58Z",
 		"sha256": "770c2437d27c4e8591f547596789f2d8c175c810c654eb44758047b8e26f4a30"
 	},
 	"vllm-qwen-qwen3-tts-12hz-1.7b-customvoice-base-0.6b": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · BASE-0.6B · Experimental",
+		"testedAt": "2026-12-30T21:07:15Z",
 		"sha256": "b7ac6bd6b38bed6092e66d2b40ccbd99d0246e5f9fed6b98b30c52ffbeb93d00"
 	},
 	"vllm-qwen-qwen3-tts-12hz-1.7b-customvoice-base-1.7b": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · BASE-1.7B · Experimental",
+		"testedAt": "2026-12-30T21:08:13Z",
 		"sha256": "085258d4dbc683c3dec66bd8e366f29111cbffc742a7c922d19ce7e4ab612645"
 	},
 	"vllm-qwen-qwen3-tts-12hz-1.7b-customvoice-customvoice-0.6b": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · CUSTOMVOICE-0.6B · Experimental",
+		"testedAt": "2026-12-30T21:07:29Z",
 		"sha256": "d3599085dddec753cd4914448e5085aee6408a7fbfe63552641d2b6e35f3e34e"
 	},
 	"vllm-qwen-qwen3-tts-12hz-1.7b-customvoice-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T21:08:24Z",
 		"sha256": "efc23aa65684bacd2e6a36cf592d814bffc87ccda3cf641fb6138b4fa0a97f5e"
 	},
 	"vllm-qwen-qwen3-tts-12hz-1.7b-customvoice-voicedesign-1.7b": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · VOICEDESIGN-1.7B · Experimental",
+		"testedAt": "2026-12-30T21:09:03Z",
 		"sha256": "abfdd42bf9f4382f2726cf26711b7303c8fb59920e238627780c41b0a1be1d76"
 	},
 	"vllm-recursivesi-flint-default": {
 		"adapter": "router",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T19:23:01Z",
 		"sha256": "d9e9b1631b16dddfb3e58d4b9015b5eb8563c4cdcae123d7f310ddcdb244791c"
 	},
 	"vllm-tencent-hunyuan-a13b-instruct-default": {
 		"adapter": "model",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T19:37:10Z",
 		"sha256": "3aa0bc804c25ca903680e4fc37c2f082b358f3d51df7f2b82b81987ca9f4569b"
 	},
 	"vllm-tencent-hunyuan-a13b-instruct-fp8": {
 		"adapter": "model",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T19:38:01Z",
 		"sha256": "290e8a9f39dcd33a7bb0c98a6ee24b9719bc147a9675a7e242bef14e24e0071c"
 	},
 	"vllm-tencent-wevisone-vl-4b-modelscope": {
 		"adapter": "model",
+		"detail": "vLLM · MODELSCOPE · Experimental",
+		"testedAt": "2026-12-30T21:28:12Z",
 		"sha256": "5ccaea7ef7fe15b9667d0b18cfbc77e73663f270d91e668f59fed2f0e7bcbdcc"
 	},
 	"vllm-thinkingmachines-inkling-fp8": {
 		"adapter": "model",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T12:49:18Z",
 		"sha256": "ee348917855c9f84fb22edb4306463529f14adfc384e589904fe2579e69a2a8e"
 	},
 	"vllm-thinkingmachines-inkling-redhat_fp8": {
 		"adapter": "model",
+		"detail": "vLLM · REDHAT FP8 · Experimental",
+		"testedAt": "2026-12-30T12:32:11Z",
 		"sha256": "51fea1930a609c1a841988b2be7cf15925b776f98581ca5f61c87469b8dfc553"
 	},
 	"vllm-thinkingmachines-inkling-small-fp8": {
 		"adapter": "model",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T18:18:52Z",
 		"sha256": "efb3c89c8a1a1f13ebef6619afcbf4be6b121b8eb75071140cd4d3f1f5181443"
 	},
 	"vllm-wan-ai-wan2.2-t2v-a14b-diffusers-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T21:27:17Z",
 		"sha256": "c3f507fe4e5b1edf2203490b823cc89639ef58a8ebe58ca7f04b2d6c787579b4"
 	},
 	"vllm-zai-org-glm-5-fp8": {
 		"adapter": "safe",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T04:19:36Z",
 		"sha256": "3c7dfaead499d9cc8f492e2eae845f51c7943e9bb1da50aa1ba5eb757870827f"
 	},
 	"vllm-zai-org-glm-5.1-fp8": {
 		"adapter": "safe",
+		"detail": "vLLM · FP8 · Experimental",
+		"testedAt": "2026-12-30T04:34:20Z",
 		"sha256": "53f5bfeb4644cd8fabc1a14077ad08624ab38c93580847cadffae2c50bb98785"
 	},
 	"vllm-zai-org-glm-5.3-default": {
 		"adapter": "safe",
+		"detail": "vLLM · Experimental",
+		"testedAt": "2026-12-30T06:00:41Z",
 		"sha256": "ae3cdd1ad8795e2041053e4ad0b829cf9d3feaaefbae7f09b788706ffd24edb1"
 	},
 	"vllm-zai-org-glm-image-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T18:11:58Z",
 		"sha256": "40117244bab06bfc22bf31ab8c42231a1229787e5c8351421dde7ad6e11b4682"
 	},
 	"vllm-zai-org-glm-tts-default": {
 		"adapter": "omni",
+		"detail": "vLLM Omni · Experimental",
+		"testedAt": "2026-12-30T19:34:10Z",
 		"sha256": "9490d921a7568f4ed98b797be56896b681547b8a00921fcf1a2d4ef385aa92c5"
 	}
 }

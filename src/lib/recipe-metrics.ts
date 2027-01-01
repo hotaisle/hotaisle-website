@@ -1,4 +1,4 @@
-import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
+import { experiments, MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 
 // Resolve from the deployed catalog, never from a search string or custom model.
@@ -8,8 +8,10 @@ const engines = new Map(
 	)
 );
 export const recipeMetrics = new Map(
-	MODEL_CHOICES.filter(({ value }) => URL.canParse(value)).map(
-		({ id, label, detail, checkpoint, value, testedAt }) => [
+	MODEL_CHOICES.filter(({ value }) => URL.canParse(value)).map((choice) => {
+		const { id, label, checkpoint, value } = choice;
+		const { detail, testedAt } = experiments.get(id) ?? choice;
+		return [
 			id,
 			{
 				recipe: id,
@@ -18,6 +20,6 @@ export const recipeMetrics = new Map(
 				label: `${label} · ${detail}`,
 				testedAt: testedAt ? Date.parse(testedAt) : null,
 			},
-		]
-	)
+		] as const;
+	})
 );

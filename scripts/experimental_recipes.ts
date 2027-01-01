@@ -131,6 +131,27 @@ function latestPasses(history: HistoryIndex) {
 	return latest;
 }
 
+function validateLaunch(
+	pin: { id: string; adapter: string; testedAt?: string },
+	choice: ModelChoice,
+	config: RecipeRevision,
+	run: RecipeRun
+) {
+	const historical = pin.adapter === 'historical';
+	// The Worker only gets the public selection metadata, not the history archive.
+	if (pin.testedAt !== (historical ? undefined : run.testedAt)) {
+		throw new Error(`Refresh launcher metadata for ${pin.id} in launchers.json`);
+	}
+	if (
+		config.kind !== (historical ? 'historical' : 'experiment') ||
+		(historical &&
+			(choice.testedVersion !== config.engine.version ||
+				run.workloadId !== 'random-512-in-128-out-v1'))
+	) {
+		throw new Error(`Reviewed launch no longer matches ${pin.id}`);
+	}
+}
+
 // A passing run alone never authorizes a launch. The digest pins the entire
 // reviewed revision, including its argv, setup, environment, image and patches.
 export function reviewedLaunches(history: HistoryIndex, choices: readonly ModelChoice[]) {
@@ -154,16 +175,8 @@ export function reviewedLaunches(history: HistoryIndex, choices: readonly ModelC
 		) {
 			throw new Error(`No matching MI300X test for ${pin.id}`);
 		}
-		const historical = pin.adapter === 'historical';
-		if (
-			config.kind !== (historical ? 'historical' : 'experiment') ||
-			(historical &&
-				(choice.testedVersion !== config.engine.version ||
-					run.workloadId !== 'random-512-in-128-out-v1'))
-		) {
-			throw new Error(`Reviewed launch no longer matches ${pin.id}`);
-		}
-		const launches = historical ? historicalRecipes : experimentalRecipes;
+		validateLaunch(pin, choice, config, run);
+		const launches = pin.adapter === 'historical' ? historicalRecipes : experimentalRecipes;
 		launches.set(pin.id, publish(choice, config, run, pin.adapter));
 		reviewed.delete(config.recipeId);
 	}

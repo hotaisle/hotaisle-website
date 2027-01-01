@@ -68,26 +68,31 @@ function links(root: Element) {
 }
 
 describe('MI300X model directory', () => {
-	test('counts only the opened search result after filtering to a specific engine', async () => {
+	test('counts the default or filtered recipe opened from a search result heading', async () => {
 		const window = new Window({ url: 'https://hotaisle.xyz/will-it-fit' });
 		try {
 			const doc = window.document as unknown as Document;
-			doc.body.innerHTML = directory;
+			const guides = MODEL_DIRECTORY.entries.filter(
+				({ checkpoint }) => checkpoint === 'deepseek-ai/DeepSeek-R1-0528'
+			);
+			doc.body.innerHTML = renderToStaticMarkup(
+				createElement(ModelDirectory, groupDirectory(guides))
+			);
 			const ids: string[] = [];
 			initializeModelDirectory(doc, (id) => ids.push(id));
 			const [input] = doc.querySelectorAll<HTMLInputElement>('search input');
-			const [link] = doc.querySelectorAll<HTMLAnchorElement>('details a');
+			const [heading] = doc.querySelectorAll<HTMLElement>('details [data-guide] h4');
 			doc.addEventListener('click', (event) => event.preventDefault());
-			link.click();
+			heading.click();
 			expect(ids).toEqual([]);
-			input.value = 'sglang';
+			input.value = 'DeepSeek R1';
 			input.dispatchEvent(new window.Event('input') as unknown as Event);
-			const target = new URL(link.href).searchParams.get('model');
-			if (!target) {
-				throw new Error('Search did not point to the requested configuration');
-			}
-			link.click();
-			expect(ids).toEqual([target]);
+			heading.click();
+			expect(ids).toEqual(['sglang-deepseek-r1-0528']);
+			input.value = 'AITER';
+			input.dispatchEvent(new window.Event('input') as unknown as Event);
+			heading.click();
+			expect(ids).toEqual(['sglang-deepseek-r1-0528', 'sglang-deepseek-r1-0528-aiter']);
 		} finally {
 			await window.happyDOM.close();
 		}
@@ -174,7 +179,7 @@ describe('MI300X model directory', () => {
 			expect(standard.textContent).toContain('Tested: 1.0.1');
 			expect(optimized.textContent).toContain('SGLang AITER');
 			expect(optimized.textContent).toContain('Tested: 17c0bb6bf (patched)');
-			expect(replay.textContent).not.toContain('Tested');
+			expect(replay.textContent).toContain('Tested: 0.5.22');
 			expect(promoted.textContent).toContain('vLLM');
 			expect(promoted.getAttribute('data-model-choice')).toBe(
 				'vllm-deepseek-ai-deepseek-r1-r1_0528'

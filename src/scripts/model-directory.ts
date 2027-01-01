@@ -211,10 +211,10 @@ export function initializeModelDirectory(doc: Document, searched?: (id: string) 
 			return;
 		}
 		const id =
-			(event.target as Element).closest<HTMLElement>('[data-model-choice]')?.dataset
-				.modelChoice ??
+			link.dataset.modelChoice ??
 			new URL(link.href).searchParams.get('model') ??
-			link.querySelector<HTMLElement>('[data-model-choice]')?.dataset.modelChoice;
+			link.parentElement?.querySelector<HTMLElement>('[data-model-choice]')?.dataset
+				.modelChoice;
 		if (id) {
 			searched(id);
 		}

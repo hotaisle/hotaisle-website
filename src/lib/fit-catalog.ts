@@ -158,11 +158,13 @@ export const MODEL_PAGES = Array.from(collectModels(), modelPage).sort((a, b) =>
 );
 export type ModelPage = (typeof MODEL_PAGES)[number];
 
-const experiments = new Set(
-	Object.entries(launchers)
-		.filter(([, pin]) => pin.adapter !== 'historical')
-		.map(([id]) => id)
-);
+// Only published experimental selections override the stock recipe's metadata.
+export const experiments = new Map<string, { detail: string; testedAt: string }>();
+for (const [id, pin] of Object.entries(launchers)) {
+	if ('testedAt' in pin) {
+		experiments.set(id, pin);
+	}
+}
 
 function experimentalDescription(checkpoint: string) {
 	return `Run ${checkpoint} on MI300X with a tested experimental launcher. Review the extra setup, test results and hourly cost.`;
@@ -212,17 +214,21 @@ export function fitSelectionId(selection: string) {
 }
 
 export const MODEL_SEARCH_PAGES: SearchResult[] = MODEL_PAGES.map(
-	({ checkpoint, name, title, description, url }) => ({
-		category: 'Recipe',
-		description,
-		searchText:
+	({ checkpoint, name, title, description, url }) => {
+		const alias =
 			checkpoint === PENANCE_MODEL
-				? `${checkpoint.replaceAll('-', ' ')} LoRA ${PENANCE_BASE}`
-				: `${name.replaceAll('-', ' ')} ${ggufVariant(checkpoint)?.repository ?? ''}`.trimEnd(),
-		title,
-		type: 'Model',
-		url,
-	})
+				? `LoRA ${PENANCE_BASE}`
+				: ggufVariant(checkpoint)?.repository;
+		return {
+			alias,
+			category: 'Recipe',
+			description,
+			searchText: (alias ? checkpoint : name).replaceAll('-', ' '),
+			title,
+			type: 'Model',
+			url,
+		};
+	}
 );
 
 for (const { checkpoint, detail, blockedReason, url } of MODEL_LOOKUPS) {
@@ -240,16 +246,20 @@ for (const { checkpoint, detail, blockedReason, url } of MODEL_LOOKUPS) {
 
 for (const { checkpoint, label, model } of LIVE_VLLM_RECIPES) {
 	const title = modelLabel(checkpoint, label);
-	const blocked = ggufVariant(checkpoint)
-		? GGUF_UNAVAILABLE
-		: launchBlocked(checkpoint, 'vLLM') && LAUNCH_BLOCKED;
+	const experimental = experiments.has(model);
+	const blocked =
+		!experimental &&
+		(ggufVariant(checkpoint)
+			? GGUF_UNAVAILABLE
+			: launchBlocked(checkpoint, 'vLLM') && LAUNCH_BLOCKED);
 	let description = `Load the vLLM recipe for ${checkpoint} on MI300X.`;
-	if (experiments.has(model)) {
+	if (experimental) {
 		description = experimentalDescription(checkpoint);
 	} else if (blocked) {
 		description = `${checkpoint}: ${blocked}`;
 	}
 	MODEL_SEARCH_PAGES.push({
+		blocked: blocked ? true : undefined,
 		category: 'Recipe',
 		description,
 		searchText: title.replaceAll('-', ' '),

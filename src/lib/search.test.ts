@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { MODEL_PAGES, MODEL_SEARCH_PAGES } from '@/lib/fit-catalog.ts';
 import type { SearchResult } from '@/lib/search.ts';
-import { findSearchResults, STATIC_SEARCH_PAGES } from '@/lib/search.ts';
+import { STATIC_SEARCH_PAGES } from '@/lib/search.ts';
+import { findSearchResults } from '@/scripts/search.ts';
 
 const SEARCH_RESULTS: SearchResult[] = [
 	{
@@ -46,6 +47,9 @@ describe('findSearchResults', () => {
 
 	it.each([
 		['openai/gpt-oss-120b', '/will-it-fit/gpt-oss-120b'],
+		['Step-3.5-Flash-INT4', '/will-it-fit/step-3-5-flash-int4'],
+		['Step-3.5-Flash-INT8', '/will-it-fit/step-3-5-flash-int8'],
+		['stepfun-ai/Step-3.5-Flash-INT4', '/will-it-fit/step-3-5-flash-int4'],
 		['stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S', '/will-it-fit/step-3-5-flash-int4'],
 		['stepfun-ai/Step-3.5-Flash-GGUF-Q8_0', '/will-it-fit/step-3-5-flash-int8'],
 		['Qwen4 35B A3B', '/will-it-fit/qwen4-35b-a3b'],
