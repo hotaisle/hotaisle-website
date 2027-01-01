@@ -27,7 +27,7 @@ import {
 	measurementDate,
 	POWER_HEADER,
 } from '@/lib/fit-history.ts';
-import { trendGroups } from '@/lib/fit-trends.ts';
+import { groupBy, trendGroups, workloadKey } from '@/lib/fit-trends.ts';
 import { showComparison } from '@/scripts/fit-comparison.ts';
 import { element } from '@/scripts/fit-element.ts';
 import { appendRevision } from '@/scripts/fit-revision.ts';
@@ -623,7 +623,7 @@ function showConfigurations(
 					configurations.every(([, settings]) => settings.includes(value))
 				)
 			: [];
-	const runs = Map.groupBy(history.events, (event) => event.configuration);
+	const runs = groupBy(history.events, (event) => event.configuration);
 	for (const [number, settings] of configurations) {
 		const group = runs.get(Number(number));
 		const current = group?.find(({ status }) => status === 'current');
@@ -718,8 +718,8 @@ function showTrends(
 ) {
 	target.replaceChildren();
 	const visible = groups.filter((group) => group.some((event) => remaining.has(event)));
-	const workloads = Map.groupBy(visible, ([event]) =>
-		JSON.stringify([event.checkpoint, event.workload])
+	const workloads = groupBy(visible, ([event]) =>
+		JSON.stringify([event.checkpoint, workloadKey(event)])
 	);
 	for (const matches of workloads.values()) {
 		if (
@@ -797,9 +797,11 @@ function showFailures(target: HTMLElement, page: HistoryEvent[], remaining: Set<
 	const sameReason =
 		remaining.size > 1 &&
 		!!first.detail &&
-		remaining
-			.values()
-			.every((event) => event.detail === first.detail && event.workload === first.workload);
+		page.every(
+			(event) =>
+				!remaining.has(event) ||
+				(event.detail === first.detail && workloadKey(event) === workloadKey(first))
+		);
 	if (sameReason) {
 		if (first.workload) {
 			note.append(`${first.workload}: `);
@@ -951,6 +953,7 @@ function setupTimeline(doc: Document, site: Window) {
 			pageCharts.abort();
 			trends.replaceChildren();
 			performance.hidden = true;
+			failed.replaceChildren();
 			rows.replaceChildren();
 			notes.hidden = true;
 			method.textContent = '';

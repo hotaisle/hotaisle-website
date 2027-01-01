@@ -2,6 +2,7 @@ import { z } from 'astro/zod';
 import type { FitHistory, HistoryEvent, StreamingPoint } from '@/lib/fit-history.ts';
 import { historyDate, requestContext } from '@/lib/fit-history.ts';
 import { formatThroughput } from '@/lib/serving-recipes.ts';
+import { sampleMedian } from './recipe_comparisons.ts';
 import { measuredEnergy } from './recipe_history_energy.ts';
 import { selectMeasurements } from './recipe_history_measurements.ts';
 import { attachSample } from './recipe_history_samples.ts';
@@ -36,7 +37,8 @@ const AITER_TESTS = new Map([
 	['9687', 'unified attention'],
 	['10225', 'GEMM tuning'],
 ]);
-const PRECISION = /^(?:(?:BF|FP|INT|MXFP)\d{1,2}|FP8 \+ BF16 LoRA|Q\d(?:_K_[SML]|_[01]))$/iu;
+const PRECISION =
+	/^(?:(?:BF|FP|INT|MXFP)\d{1,2}|FP8 \+ BF16 LoRA|NVFP4 \/ MXFP8|Q6_K|Q\d(?:_K_[SML]|_[01]))$/iu;
 const ACCELERATOR = /^MI\d{3}X$/u;
 const TRITON_MOUNT_FAILURE = 'Triton temporary mount was not executable';
 const TRITON_CAPACITY_FAILURE = 'Temporary storage exhausted during kernel compilation';
@@ -469,7 +471,7 @@ function addMeasurements(event: HistoryEvent, run: RecipeRun) {
 			continue;
 		}
 		const { name, unit, value, concurrency } = point;
-		const formatted = formatThroughput(value);
+		const formatted = formatThroughput(sampleMedian(point) ?? value);
 		if (name === 'outputThroughput' && concurrency !== undefined) {
 			event.throughput ??= [];
 			event.throughput.push([concurrency, formatted]);
@@ -1062,12 +1064,18 @@ function launchEvent(
 	history: HistoryIndex,
 	config: RecipeRevision,
 	run: RecipeRun,
-	workload: RecipeWorkload
+	workload: RecipeWorkload,
+	workloadIds: Map<string, string>
 ) {
 	if (attachSample(launches, history, run, workload)) {
 		return;
 	}
 	const event = runEvent(config, run, workload);
+	if (run.status === 'passed') {
+		const id = workloadIds.get(workload.id) ?? fingerprint(workload.id).slice(0, 16);
+		workloadIds.set(workload.id, id);
+		event.workloadId = id;
+	}
 	if (!run.supplemental && event.validation) {
 		launches.set(run.id, event);
 	}
@@ -1097,6 +1105,7 @@ function addRuns(
 ) {
 	const tested = new Set<string>();
 	const measurements = selectMeasurements(history, eligible);
+	const workloadIds = new Map<string, string>();
 	const current = new Map<string, Promotion>();
 	const attempts = new Map<string, RecipeRun>();
 	const recovered = new Set<string>();
@@ -1113,7 +1122,7 @@ function addRuns(
 		}
 		const { config, workload, entry } = context;
 		tested.add(config.id);
-		const event = launchEvent(launches, history, config, run, workload);
+		const event = launchEvent(launches, history, config, run, workload, workloadIds);
 		if (!event) {
 			continue;
 		}
@@ -1172,6 +1181,7 @@ function catalogEvent(
 		throughput: result?.throughput,
 		streaming: result?.streaming,
 		workload: result?.workload,
+		workloadId: result?.workloadId,
 		context: result?.context,
 		metrics: result?.metrics,
 		validation: result?.validation,

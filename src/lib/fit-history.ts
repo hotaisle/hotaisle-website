@@ -128,6 +128,8 @@ export interface HistoryEvent {
 	throughput?: [concurrency: number, tokensPerSecond: string][];
 	validation?: ValidationResult;
 	workload?: string;
+	// Opaque identity: distinct test inputs can share the same public workload label.
+	workloadId?: string;
 }
 
 export type RevisionSource = Pick<HistoryEvent, 'checkpoint' | 'revision' | 'modelScope'>;

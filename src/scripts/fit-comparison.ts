@@ -30,19 +30,29 @@ function launchSettings(event: HistoryEvent) {
 
 // Put shared launch settings above the plot; only show differences beside each run.
 function comparisonContext(groups: HistoryEvent[][], remaining: Set<HistoryEvent>) {
-	const runs = new Map<HistoryEvent, (string | undefined)[]>();
-	const events = groups.flat().filter((event) => remaining.delete(event));
-	events.sort((a, b) => Date.parse(historyDate(b)) - Date.parse(historyDate(a)));
-	for (const event of events) {
-		runs.set(event, launchSettings(event));
+	const runs: { event: HistoryEvent; parts: (string | undefined)[] }[] = [];
+	for (const group of groups) {
+		for (const event of group) {
+			if (remaining.delete(event)) {
+				runs.push({ event, parts: launchSettings(event) });
+			}
+		}
 	}
-	const [first] = runs.values();
-	const shared = first.map(
-		(part, i) => part && runs.values().every((parts) => parts[i] === part)
-	);
+	runs.sort((a, b) => Date.parse(historyDate(b.event)) - Date.parse(historyDate(a.event)));
+	const first = runs[0].parts;
+	const shared = first.map((part, i) => part && runs.every(({ parts }) => parts[i] === part));
 	const common = first.filter((_, i) => shared[i]).join(' · ');
 	const lines = [common, groups[0][0].workload ?? ''].filter(Boolean);
 	return { runs, shared, lines };
+}
+
+function hasSharedBatch(batches: Batches) {
+	for (const samples of batches.values()) {
+		if (samples.length > 1) {
+			return true;
+		}
+	}
+	return false;
 }
 
 function batchControls(doc: Document, name: string, batches: Batches, restored?: HistoryEvent) {
@@ -217,21 +227,22 @@ export function showComparison(
 	createRun: CreateRun
 ) {
 	const batches = comparisonBatches(groups, remaining);
-	if (!batches.values().some((samples) => samples.length > 1)) {
+	if (!hasSharedBatch(batches)) {
 		return false;
 	}
 	const doc = target.ownerDocument;
 	const name = `fit-plot-${target.childElementCount}-batch`;
 	const { runs, shared, lines } = comparisonContext(groups, remaining);
 	const rows = new Map<HistoryEvent, ReturnType<typeof comparisonRow>>();
-	for (const [event, parts] of runs) {
+	let restored: HistoryEvent | undefined;
+	for (const { event, parts } of runs) {
 		const settings = parts.filter((part, index) => part && !shared[index]).join(' · ');
 		const row = comparisonRow(doc, createRun(event, settings));
 		rows.set(event, row);
+		if (!restored && row.item.querySelector('details[open]')) {
+			restored = event;
+		}
 	}
-	const restored = rows
-		.keys()
-		.find((event) => rows.get(event)?.item.querySelector('details[open]'));
 	const { field, selected } = batchControls(doc, name, batches, restored);
 	const panel = comparisonPanel(doc, field, lines);
 	const { article, earlier, list } = panel;

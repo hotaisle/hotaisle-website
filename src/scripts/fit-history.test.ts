@@ -548,6 +548,45 @@ describe('Recipe history view', () => {
 			expect(original.querySelector('time')?.getAttribute('datetime')).toBe(earlier.at);
 			expect(original.textContent).toContain('-50%');
 			expect(panel.querySelector('article li details, article li table')).toBeNull();
+
+			show(blocked);
+			expect(note?.textContent).toBe('');
+			await reply(1, new Response(null, { status: 503 }));
+			expect(panel.textContent).not.toContain('2 × MI300X');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('compares only runs sharing a workload identity and a batch size', async () => {
+		const { panel, show, toggle, reply, site } = fixture();
+		try {
+			show(recipe);
+			await toggle();
+			const data = history(recipe);
+			const run: HistoryEvent = {
+				...data.events[0],
+				build: '1.0',
+				gpu: '1 × MI300X',
+				bareMetal: true,
+				workload: 'Completion',
+				workloadId: 'a91c',
+				throughput: [[1, '101.10']],
+			};
+			const other = { ...run, workloadId: 'c508' };
+			data.events = [
+				{ ...run, configuration: 1 },
+				{ ...run, configuration: 2, throughput: [[1, '200.00']] },
+				{ ...other, configuration: 3 },
+				{ ...other, configuration: 4, throughput: [[4, '301.00']] },
+			];
+			await reply(0, data);
+			const plot = panel.querySelector('.fit-comparison');
+			expect(plot?.querySelectorAll('li')).toHaveLength(2);
+			expect(plot?.textContent).toContain('Config 1');
+			expect(plot?.textContent).toContain('Config 2');
+			expect(panel.querySelectorAll('#fit-history-rows table')).toHaveLength(2);
+			expect(panel.querySelector('#fit-history-rows')?.textContent).toContain('301.00');
 		} finally {
 			await site.happyDOM.close();
 		}

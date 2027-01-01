@@ -1,5 +1,6 @@
 import { fitSelectionId, MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { PENANCE_MODEL } from '@/lib/penance.ts';
+import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { publishedRecipeTest } from '@/worker/recipe-tests.ts';
 import type { HistoryIndex, RecipeRevision, RecipeRun } from './recipe_history_store.ts';
 import { fingerprint } from './recipe_history_store.ts';
@@ -7,11 +8,30 @@ import { fingerprint } from './recipe_history_store.ts';
 interface Measurements {
 	current?: RecipeRun;
 	latest?: RecipeRun;
+	promotedTo?: string;
 	published?: RecipeRun;
 }
 
 // A promoted sweep may still point at an experiment, not the later catalog snapshot.
-// Use the exact publication ID from pendingSnapshot, never the engine version alone.
+// Use the exact publication ID from pendingSnapshot and the reviewed launch commands.
+function publication(history: HistoryIndex, id: string, recipe: ServingRecipe) {
+	const test = publishedRecipeTest(recipe);
+	const current = history.current.get(id);
+	const commands = current?.launch?.commands;
+	if (
+		!(test && current) ||
+		commands?.length !== recipe.commands.length ||
+		commands.some((command, index) => command !== recipe.commands[index]) ||
+		(test.command !== undefined && (commands.length !== 1 || test.command !== commands[0]))
+	) {
+		return;
+	}
+	const published = history.runs.get(`sweep:${fingerprint(test)}`);
+	if (published) {
+		return { published, promotedTo: test.command ? current.id : undefined };
+	}
+}
+
 function publishedRuns(history: HistoryIndex, eligible: ReadonlySet<string>) {
 	const results = new Map<string, Measurements>();
 	for (const { recipes } of MODEL_PAGES) {
@@ -23,10 +43,9 @@ function publishedRuns(history: HistoryIndex, eligible: ReadonlySet<string>) {
 			if (!eligible.has(id)) {
 				continue;
 			}
-			const test = publishedRecipeTest(recipe);
-			const published = test && history.runs.get(`sweep:${fingerprint(test)}`);
-			if (published) {
-				results.set(id, { published });
+			const receipt = publication(history, id, recipe);
+			if (receipt) {
+				results.set(id, receipt);
 			}
 		}
 	}
@@ -75,6 +94,30 @@ function matchesConfiguration(current: RecipeRevision, config: RecipeRevision, r
 	);
 }
 
+// Older sweep receipts have no rendered command. The append-only index preserves
+// publication order: bind the receipt once, to the first compatible catalog snapshot.
+// Later snapshots (even with the same build and weights) need their own measurement.
+function bindPromotions(history: HistoryIndex, results: Map<string, Measurements>) {
+	for (const catalog of history.revisions.values()) {
+		if (catalog.kind !== 'catalog') {
+			continue;
+		}
+		const record = results.get(catalog.recipeId);
+		if (!record?.published || record.promotedTo) {
+			continue;
+		}
+		const config = history.revisions.get(record.published.revisionId);
+		if (
+			config &&
+			config.kind !== 'catalog' &&
+			config.recipeId === catalog.recipeId &&
+			matchesConfiguration(catalog, config, record.published)
+		) {
+			record.promotedTo = catalog.id;
+		}
+	}
+}
+
 function newer(run: RecipeRun, previous?: RecipeRun) {
 	return !previous || Date.parse(run.testedAt) > Date.parse(previous.testedAt);
 }
@@ -92,6 +135,7 @@ function includeRun(
 	const exact =
 		config.id === current.id ||
 		(config.id === published?.revisionId &&
+			record.promotedTo === current.id &&
 			config.kind !== 'catalog' &&
 			(config.engine.patches === current.engine.patches ||
 				fingerprint(config.engine.patches ?? []) ===
@@ -111,6 +155,7 @@ function includeRun(
 
 export function selectMeasurements(history: HistoryIndex, eligible: ReadonlySet<string>) {
 	const results = publishedRuns(history, eligible);
+	bindPromotions(history, results);
 	for (const run of history.runs.values()) {
 		if (run.status !== 'passed' || run.supplemental) {
 			continue;

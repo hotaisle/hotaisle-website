@@ -153,6 +153,15 @@ function environment({ system, comparison }: RecipeRun) {
 	}
 }
 
+export function sampleMedian({ statistic, samples }: RecipeRun['metrics'][number]) {
+	if (statistic !== 'median' || !samples?.length || samples.some((value) => value <= 0)) {
+		return;
+	}
+	const sorted = samples.toSorted((a, b) => a - b);
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 // Do not use a published/rounded summary or pick the best of multiple attempts.
 function measuredMedian(
 	run: RecipeRun,
@@ -164,18 +173,10 @@ function measuredMedian(
 		(entry) => entry.concurrency === concurrency && entry.name === metric.name
 	);
 	const [point] = matches;
-	if (
-		matches.length !== 1 ||
-		point.unit !== metric.unit ||
-		point.statistic !== 'median' ||
-		point.samples?.length !== count ||
-		point.samples.some((value) => value <= 0)
-	) {
+	if (matches.length !== 1 || point.unit !== metric.unit || point.samples?.length !== count) {
 		return;
 	}
-	const sorted = point.samples.toSorted((a, b) => a - b);
-	const mid = Math.floor(count / 2);
-	return count % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+	return sampleMedian(point);
 }
 
 function rankPoint(

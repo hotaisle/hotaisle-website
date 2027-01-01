@@ -121,6 +121,25 @@ function addComparisons(output: Map<string, FitHistory>, history: HistoryIndex) 
 	}
 }
 
+// Use tested hardware, not the published recipe's target or its formatted label.
+export function mi300xPasses(history: HistoryIndex) {
+	const counts = new Map<string, number>();
+	for (const run of history.runs.values()) {
+		if (
+			run.status !== 'passed' ||
+			run.supplemental ||
+			run.system.accelerator?.model !== 'MI300X'
+		) {
+			continue;
+		}
+		const id = history.revisions.get(run.revisionId)?.recipeId;
+		if (id) {
+			counts.set(id, (counts.get(id) ?? 0) + 1);
+		}
+	}
+	return counts;
+}
+
 export function projectHistories(
 	batches: readonly RecipeBatch[],
 	choices: readonly Choice[],

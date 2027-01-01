@@ -3,7 +3,7 @@ import type { ModelChoice } from '@/lib/fit-directory.ts';
 import { groupDirectory, MODEL_CHOICES, MODEL_DIRECTORY } from '@/lib/fit-directory.ts';
 import type { HistoryEvent } from '@/lib/fit-history.ts';
 import { reviewedLaunches } from './experimental_recipes.ts';
-import { projectHistories } from './recipe_history_public.ts';
+import { mi300xPasses, projectHistories } from './recipe_history_public.ts';
 import { indexHistory, readBatches } from './recipe_history_store.ts';
 
 // This module runs at build time. The Worker and browser never load the archive.
@@ -91,18 +91,7 @@ export const calculatorDirectory = groupDirectory(
 
 // Count selections, not launches, benchmarks or streaming samples. Older runs can
 // predate the command that is now the default for a selection.
-function passes(events: HistoryEvent[]) {
-	let count = 0;
-	for (const event of events) {
-		if (
-			!event.supplemental &&
-			(event.status === 'passed' || (event.status === 'current' && event.measuredAt))
-		) {
-			count += 1;
-		}
-	}
-	return count;
-}
+const passes = mi300xPasses(history);
 
 function withoutPass(events: HistoryEvent[]) {
 	// Events are newest first. Publishing a command isn't another attempt.
@@ -129,7 +118,7 @@ export const coverage = {
 	untested: 0,
 };
 for (const { selection, events } of histories) {
-	const count = passes(events);
+	const count = passes.get(`wif:${selection}`) ?? 0;
 	const choice = published.get(selection);
 	if (count === 0) {
 		coverage[withoutPass(events)] += 1;

@@ -50,6 +50,15 @@ describe('trendGroups', () => {
 		]);
 	});
 
+	test('uses workload identity even when labels coincide or change', () => {
+		const first = { ...original, workloadId: 'a91c' };
+		const other = { ...current, workloadId: 'c508' };
+		expect(trendGroups([first, other])).toEqual([]);
+
+		const renamed = { ...current, workloadId: first.workloadId, workload: 'Completion' };
+		expect(trendGroups([first, renamed])).toEqual([[first, renamed]]);
+	});
+
 	test('keeps configuration order when a higher number has the latest retest', () => {
 		const earlier = { ...original, configuration: 2, build: '1.0 (patched)' };
 		const later = { ...original, configuration: 3, build: '1.0 (patched)' };

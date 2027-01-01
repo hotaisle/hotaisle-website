@@ -1,7 +1,27 @@
 import type { HistoryEvent } from '@/lib/fit-history.ts';
 
+// History runs at calculator startup, including in browsers without Map.groupBy.
+export function groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K) {
+	const groups = new Map<K, T[]>();
+	for (const item of items) {
+		const key = keyOf(item);
+		const group = groups.get(key);
+		if (group) {
+			group.push(item);
+		} else {
+			groups.set(key, [item]);
+		}
+	}
+	return groups;
+}
+
+export function workloadKey(event: HistoryEvent) {
+	return event.workloadId ?? event.workload;
+}
+
 function seriesKey(event: HistoryEvent) {
-	const { status, throughput, gpu, workload, build, bareMetal, configuration } = event;
+	const { status, throughput, gpu, build, bareMetal, configuration } = event;
+	const workload = workloadKey(event);
 	if (
 		event.supplemental ||
 		!(status === 'current' || status === 'previous' || status === 'passed') ||
@@ -54,7 +74,7 @@ export function trendGroups(
 			Number(b.event.status === 'current') - Number(a.event.status === 'current')
 	);
 	const groups: HistoryEvent[][] = [];
-	for (const runs of Map.groupBy(measures, (point) => point.series).values()) {
+	for (const runs of groupBy(measures, (point) => point.series).values()) {
 		const group: HistoryEvent[] = [];
 		for (const [i, { event, time }] of runs.entries()) {
 			if (!i || time !== runs[i - 1].time) {

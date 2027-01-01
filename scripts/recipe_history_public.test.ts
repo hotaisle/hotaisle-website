@@ -3,14 +3,14 @@ import { resolve } from 'node:path';
 import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
 import { trendGroups } from '@/lib/fit-trends.ts';
 import { measuredEnergy } from './recipe_history_energy.ts';
-import { projectHistories } from './recipe_history_public.ts';
+import { mi300xPasses, projectHistories } from './recipe_history_public.ts';
 import type {
 	RecipeBatch,
 	RecipeComparison,
 	RecipeRevision,
 	RecipeRun,
 } from './recipe_history_store.ts';
-import { readBatches } from './recipe_history_store.ts';
+import { indexHistory, readBatches } from './recipe_history_store.ts';
 
 const PRIVATE_LAUNCH_DETAILS = /internal-|@sha256:|docker run/u;
 const PRIVATE_PATCH_DETAILS = /indexer_k_store\.py|indexOverlay|sha256:|\/usr\/local/u;
@@ -79,6 +79,48 @@ describe('published recipe histories', () => {
 		expect(run?.detail).not.toMatch(PRIVATE_LAUNCH_DETAILS);
 		expect(run?.throughput).toBeDefined();
 	});
+
+	test.each(['command', 'settings'])(
+		'does not transfer a promoted sweep or retest after changing only the launch %s',
+		(change) => {
+			const id = 'vllm-ifm-jais-3-0.9b-default';
+			const choice = MODEL_CHOICES.find((item) => item.id === id);
+			const recordedAt = '2026-12-31T00:00:00.000Z';
+			const original = archive.filter((batch) => batch.recordedAt < recordedAt);
+			const catalog = indexHistory(original).current.get(`wif:${id}`);
+			const command = catalog?.launch?.commands?.[0];
+			if (!(choice && catalog?.launch && command)) {
+				throw new Error('Missing Jais catalog launch');
+			}
+			const launch = { ...catalog.launch };
+			if (change === 'command') {
+				launch.commands = [
+					command.replace('--max-model-len 131072', '--max-model-len 8192'),
+				];
+			} else {
+				launch.settings = { ...launch.settings, spx: true };
+			}
+			const update: RecipeBatch = {
+				schemaVersion: 1,
+				recordedAt,
+				revisions: [{ ...catalog, id: 'new-launch', launch }],
+				retired: [],
+				workloads: [],
+				runs: [],
+			};
+			const [{ events }] = projectHistories([...original, update], [choice]);
+			const current = events.find(({ status }) => status === 'current');
+			expect(current?.at).toBe(recordedAt);
+			expect(current?.measuredAt).toBeUndefined();
+			expect(current?.throughput).toBeUndefined();
+			expect(current?.validation).toBeUndefined();
+			const passed = events.filter((event) => event.status === 'passed' && event.throughput);
+			expect(passed.map(({ at }) => at)).toEqual([
+				'2026-12-30T19:39:52Z',
+				'2026-12-27T19:43:46Z',
+			]);
+		}
+	);
 
 	test('distinguishes the DeepSeek indexer control from the patched run without leaking launch data', () => {
 		const history = published.get('vllm-deepseek-ai-deepseek-v4.1-flash-fp8');
@@ -395,6 +437,9 @@ describe('current recipe attribution', () => {
 
 	test.each([
 		['FP8 + BF16 LoRA', 'FP8 + BF16 LoRA'],
+		['Q6_K', 'Q6_K'],
+		['NVFP4 / MXFP8', 'NVFP4 / MXFP8'],
+		['NVFP4 / MXFP8 internal-note', undefined],
 		['FP8 + BF16 LoRA internal-note', undefined],
 	] as const)('filters paired precision in public history: %s', (precision, expected) => {
 		const config = { ...LEFT, model: { ...MODEL, precision } };
@@ -436,6 +481,32 @@ describe('current recipe attribution', () => {
 			[runs[0].testedAt, runs[2].testedAt],
 		]);
 		expect(JSON.stringify(history)).not.toMatch(PRIVATE_LAUNCH_DETAILS);
+	});
+
+	test('keeps distinct workload identities private even when the public labels match', () => {
+		const other = { ...BATCH.workloads[0], id: 'internal-alternate-inputs' };
+		const runs = [A, B, { ...latest, workloadId: other.id }];
+		const [{ events }] = projectHistories(
+			[{ ...BATCH, workloads: [...BATCH.workloads, other], runs }],
+			[CHOICE]
+		);
+		const current = events.find(({ status }) => status === 'current');
+		const [first, second] = events.filter(({ status }) => status === 'passed');
+		expect(first.workload).toBe(current?.workload);
+		expect(first.workloadId).toBeDefined();
+		expect(first.workloadId).toBe(second.workloadId);
+		expect(current?.workloadId).toBeDefined();
+		expect(current?.workloadId).not.toBe(first.workloadId);
+		expect(JSON.stringify(events)).not.toMatch(INTERNAL);
+	});
+
+	test('counts MI300X passes only, including when other hardware ran the same recipe', () => {
+		const other = { ...latest, system: { accelerator: { ...GPU, model: 'MI355X' } } };
+		const count = (runs: RecipeRun[]) =>
+			mi300xPasses(indexHistory([{ ...BATCH, runs }])).get(LEFT.recipeId) ?? 0;
+		expect(count([other])).toBe(0);
+		expect(count([other, A, { ...B, supplemental: true }])).toBe(1);
+		expect(count([other, A, B])).toBe(2);
 	});
 
 	test('keeps independent measurements with equal rates', () => {
@@ -860,6 +931,8 @@ describe('controlled public summaries', () => {
 		const lines = history.comparisons.join(' ');
 		expect(lines).toContain('Batch of 1 request: SGLang 2.0 (patched) (experiment) led');
 		expect(lines).toContain('110.00 tokens/s');
+		const experiment = history.events.find(({ kind }) => kind === 'experiment');
+		expect(experiment?.throughput).toContainEqual([1, '110.00']);
 		expect(lines).toContain('Batch of 16 requests: tie');
 		expect(history.comparisons).toContainEqual(
 			expect.objectContaining({
