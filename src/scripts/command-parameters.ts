@@ -35,6 +35,8 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 			'Level 4 logs layer placement and cache allocations so you can verify GPU offload.',
 	},
 	Shell: {
+		HF_CACHE:
+			'Sets the parent directory for this launcher’s temporary weights and setup files. Defaults to the current directory.',
 		'-eu': 'Stops the setup on a failed command or an unset variable so it does not run an incomplete download.',
 		'-euo': 'Stops on a failed command or an unset variable. With pipefail, a failure anywhere in a pipeline counts.',
 		'-f': 'Removes the temporary launcher on exit without prompting. A missing file is ignored.',
@@ -441,7 +443,7 @@ function parameterOwner(name: string, tool: Tool, engine: Tool): Tool {
 		return tool;
 	}
 	if (!name.startsWith('-')) {
-		return engine;
+		return DESCRIPTIONS.Shell[name] ? 'Shell' : engine;
 	}
 	return name === '-m' && engine === 'SGLang' ? 'Python' : tool;
 }

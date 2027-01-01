@@ -179,6 +179,7 @@ const ENVIRONMENT: Dictionary = {
 	HEAD_IP:
 		'https://docs.vllm.ai/en/stable/serving/parallelism_scaling/#multi-node-deployment:~:text=HEAD_NODE_IP',
 	HOME: `${DOCKER_GUIDE}#environment-variables`,
+	HF_CACHE: 'https://www.gnu.org/software/bash/manual/html_node/Environment.html',
 	HF_HOME: `${HF}#hfhome`,
 	HF_HUB_OFFLINE: `${HF}#hfhuboffline`,
 	HF_TOKEN: `${HF}#hftoken`,

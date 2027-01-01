@@ -2584,7 +2584,7 @@ describe('Will it fit? analytics', () => {
 	test('refuses blocked recipes without starting a remote lookup', async () => {
 		const { site, change, submit, calls, events, field, settled } = page();
 		try {
-			change('repo', `${VLLM_ORIGIN}/stepfun-ai/Step-3.5-Flash-INT4?hardware=mi300x`);
+			change('repo', `${VLLM_ORIGIN}/stepfun-ai/Step-3.5-Flash?hardware=mi300x&variant=int4`);
 			submit();
 			await settled();
 			expect(field('result').hidden).toBeTrue();
