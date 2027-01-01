@@ -36,8 +36,14 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 	},
 	Shell: {
 		'-eu': 'Stops the setup on a failed command or an unset variable so it does not run an incomplete download.',
+		'-euo': 'Stops on a failed command or an unset variable. With pipefail, a failure anywhere in a pipeline counts.',
+		'-f': 'Removes the temporary launcher on exit without prompting. A missing file is ignored.',
+		'-rf': 'Removes the temporary directory and its contents on exit without prompting.',
+		'-d': 'Creates a new directory instead of a temporary file and prints its path.',
+		'-s': 'Checks that the generated sample exists and is not empty before saving it.',
+		'-er': 'Prints the image data without JSON quotes and fails if the filter returns no usable value.',
 		'-p': 'Creates the directory and any missing parents. Existing directories are kept.',
-		'--check': 'Verifies the runner against the expected SHA-256 before executing it.',
+		'--check': 'Verifies the downloaded file against its expected SHA-256 before using it.',
 		'--status': 'Reports the check through its exit status. A mismatch stops the script.',
 		'-u': 'Reads your numeric user ID so the downloaded files belong to you.',
 		'-g': 'Reads your primary group ID for the container process.',
@@ -137,9 +143,24 @@ const DESCRIPTIONS: Record<Tool, Dictionary> = {
 		'-c': 'Runs the quoted Python code inside the container. The server starts only after setup and verification succeed.',
 		'-m': 'Runs an installed Python module as a program. Here it starts the SGLang server using the current Python environment.',
 	},
+	base64: {
+		'-d': 'Decodes the Base64 text from the server into the original image bytes.',
+	},
+	tr: {
+		'-d': 'Deletes line breaks so the encoded audio fits in a JSON string.',
+	},
 	curl: {
 		'-fsS': 'Stops on HTTP errors and hides progress while keeping error messages visible.',
-		'-o': 'Saves the downloaded file at the given path.',
+		'-o': 'Saves the response at the given path.',
+		'-q': 'Skips the default curl configuration file. Keep this as the first option.',
+		'-H': 'Sets a request header. Here Content-Type tells the server to read the body as JSON.',
+		'--silent': 'Hides the progress meter and messages without suppressing the response body.',
+		'--show-error': 'Shows an error message if the transfer fails, even with --silent.',
+		'--data-binary':
+			'Posts the request body unchanged. A leading @ reads the body from the named file.',
+		'--form': 'Sends a multipart field. Here @ uploads the source image from a local file.',
+		'--form-string':
+			'Sends a multipart field as literal text, so a leading @ does not upload a file.',
 		'--proto': 'Restricts which transfer protocols curl may use. Here only HTTPS is allowed.',
 		'--fail-early':
 			'Stops the download if any shard fails, so an incomplete set does not start the server.',
@@ -191,7 +212,9 @@ const EXTRA_ALIASES: Partial<Record<Tool, Dictionary>> = {
 // Only tokenize words emitted by our launch builders. Keep quoted JSON, shell
 // escapes and expanded variables intact; a flag inside a value isn't an option.
 const WORD = /(?:'[^']*'|"[^"]*"|\\.|[^\s'"\\])+/gu;
-const PARAMETER = /^'?(?<name>--?[A-Za-z][\w.-]*\+?(?==|$)|[A-Z][A-Z0-9_]*(?==))/u;
+const PARAMETER = /^'?(?<name>--?[A-Za-z][\w.-]*\+?(?=[=)]|$)|[A-Z][A-Z0-9_]*(?==))/u;
+// Unlike quoted request data, the cleanup command passed to trap runs on exit.
+const CLEANUP_OPTION = /^'rm (?<name>-[a-z]+)\b/u;
 const DEVICE_LOOKUP = /\$\((?:id|stat) (?<flag>-[ugc])\b/gu;
 const RANK = /^--node[-_]rank[ =]\d+\b/u;
 const MODEL =
@@ -423,7 +446,16 @@ function parameterOwner(name: string, tool: Tool, engine: Tool): Tool {
 	return name === '-m' && engine === 'SGLang' ? 'Python' : tool;
 }
 
-function commandTool(previous: string, word: string, current: Tool): Tool {
+function commandTool(previous: string, word: string, current: Tool, engine: Tool): Tool {
+	// Omni checks use -d for three different operations.
+	if (engine === 'curl') {
+		if (word === 'tr' || word === 'base64') {
+			return word;
+		}
+		if (word === 'jq' || word === 'test' || word.endsWith('=$(mktemp')) {
+			return 'Shell';
+		}
+	}
 	if (word === 'set' || word === 'mkdir' || word === 'sha256sum') {
 		return 'Shell';
 	}
@@ -473,17 +505,18 @@ export function renderParameters(
 	let previous = '';
 	hints.replaceChildren();
 	for (const { 0: word, index } of command.matchAll(WORD)) {
-		tool = commandTool(previous, word, tool);
+		tool = commandTool(previous, word, tool, engine);
 		const model = engine === 'vLLM' && previous === 'serve';
+		const option = tool === 'Shell' && previous === 'trap' ? CLEANUP_OPTION : PARAMETER;
 		previous = word;
-		const name = model ? word : PARAMETER.exec(word)?.groups?.name;
+		const name = model ? word : option.exec(word)?.groups?.name;
 		if (!name) {
 			if (tool === 'Docker' && word.startsWith('"$(')) {
 				offset = deviceParameters(word, index, hints, parts, command, offset);
 			}
 			continue;
 		}
-		const start = word.startsWith("'") ? index + 1 : index;
+		const start = index + word.indexOf(name);
 		const text = parameterText(command, start, name);
 		const owner = parameterOwner(name, tool, engine);
 		parts.push(command.slice(offset, start), parameter(hints, owner, name, text, model));

@@ -985,6 +985,27 @@ describe('Will it fit? parameter help placement', () => {
 });
 
 describe('InferenceX benchmarks', () => {
+	test.each([
+		['16', '16'],
+		['17', '4'],
+		['16&replay=32', '4'],
+	])('restores only a published concurrency from replay=%s', async (input, expected) => {
+		const { site, field, settled } = page(
+			undefined,
+			true,
+			`?model=inferencex-dsr1-tp8&replay=${input}`
+		);
+		try {
+			await settled();
+			expect(field('client-copy').dataset.copyCommandText).toContain(`CONC=${expected}\n`);
+			expect(new URLSearchParams(site.location.search).get('replay')).toBe(
+				expected === '4' ? null : expected
+			);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('changes the reference and copy command together without changing the serving command', async () => {
 		const { site, field, change, settled } = page(
 			undefined,
@@ -999,10 +1020,12 @@ describe('InferenceX benchmarks', () => {
 			expect(field('client-copy').dataset.copyCommandText).toContain('CONC=4\n');
 			change('replay-point', '16', 'change');
 			expect(field('client-copy').dataset.copyCommandText).toContain('CONC=16\n');
+			expect(new URLSearchParams(site.location.search).get('replay')).toBe('16');
 			expect(field('replay-source').getAttribute('href')).not.toBe(source);
 			expect(field('serve').textContent).toBe(server);
 			expect(field('replay-rate').textContent).toContain('output tokens/s per GPU');
 			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(new URLSearchParams(site.location.search).has('replay')).toBe(false);
 			expect(field('recipe').hidden).toBe(true);
 		} finally {
 			await site.happyDOM.close();
@@ -1082,8 +1105,17 @@ describe('Will it fit? command parameters', () => {
 		},
 		{
 			engine: 'curl',
-			command: 'curl --connect-timeout 5 localhost:8000/v1/models',
-			links: { '--connect-timeout': 'https://curl.se/docs/manpage.html#--connect-timeout' },
+			command:
+				`curl -q --silent --show-error --connect-timeout 5 -H 'Content-Type: application/json' ` +
+				`--data-binary "@$work/body" http://127.0.0.1:8000/v1/audio/speech`,
+			links: {
+				'-q': 'https://curl.se/docs/manpage.html#--disable',
+				'--silent': 'https://curl.se/docs/manpage.html#--silent',
+				'--show-error': 'https://curl.se/docs/manpage.html#--show-error',
+				'--connect-timeout': 'https://curl.se/docs/manpage.html#--connect-timeout',
+				'-H': 'https://curl.se/docs/manpage.html#--header',
+				'--data-binary': 'https://curl.se/docs/manpage.html#--data-binary',
+			},
 		},
 	] as const) {
 		test(`links each part of a ${engine} command to its own reference`, async () => {
@@ -1164,6 +1196,31 @@ describe('Will it fit? command parameters', () => {
 			}
 		});
 	}
+
+	test('links each -d in a sample pipeline to the utility that runs it', async () => {
+		const { site, field, doc } = page();
+		try {
+			const code = field('command');
+			const hints = doc.createElement('div');
+			hints.id = 'sample-references';
+			doc.body.append(hints);
+			const command = `work=$(mktemp -d)\nbase64 < input.wav | tr -d '\\r\\n' | base64 -d > "$work/sample"`;
+			renderParameters(code, hints, command, 'curl');
+			expect(code.textContent).toBe(command);
+			expect(
+				Array.from(
+					code.querySelectorAll('button'),
+					(button) => helpTarget(button)?.querySelector('a')?.pathname
+				)
+			).toEqual([
+				'/software/coreutils/manual/html_node/mktemp-invocation.html',
+				'/software/coreutils/manual/html_node/tr-invocation.html',
+				'/software/coreutils/manual/html_node/base64-invocation.html',
+			]);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
 
 	test('explains SGLang aliases and memory limits without adding help to the copied command', async () => {
 		const { site, field, doc, change } = page();
@@ -2084,11 +2141,10 @@ describe('Will it fit? model links', () => {
 					);
 					expect(field('serve').textContent).toContain('sha256sum --check');
 					expect(field('model').dataset.recipes).not.toContain(target.recipe.commands[0]);
-				} else {
-					await waitForReference(site);
-					expectParameterHelp(field('serve'));
-					expectParameterHelp(field('verify'));
 				}
+				await waitForReference(site);
+				expectParameterHelp(field('serve'));
+				expectParameterHelp(field('verify'));
 				if (recipe.manualOnly) {
 					expect(recipe.example).toBeUndefined();
 					expect(field('tools').hidden).toBe(true);
@@ -2361,6 +2417,40 @@ describe('Will it fit? model links', () => {
 		}
 	});
 
+	test('never saves unvalidated cookbook parameters, even while the request is pending', async () => {
+		const { change, submit, site, field, settled } = page();
+		try {
+			change('repo', `${SGLANG_ROOT}Meta/Llama3.3-70B?token=private`);
+			submit();
+			expect(site.location.href).not.toContain('private');
+			await settled();
+			expect(field('result').hidden).toBeTrue();
+			expect(site.location.href).not.toContain('private');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('keeps a pasted MiniMax cookbook distinct from the experimental guide on reload', async () => {
+		const recipe = `${SGLANG_ROOT}MiniMax/MiniMax-M3`;
+		const guide = MODEL_PAGES.find(({ recipes }) =>
+			recipes.some(({ selection }) => selection === recipe)
+		);
+		if (!guide) {
+			throw new Error('Missing MiniMax guide');
+		}
+		const query = new URLSearchParams({ model: 'custom', recipe });
+		const { site, field, settled } = page(undefined, true, `?${query}`, guide);
+		try {
+			await settled();
+			expect(field('serve').textContent).toContain('--quantization mxfp8');
+			expect(field('title').textContent).toContain('8 × MI300X');
+			expect(field('launcher').hidden).toBeTrue();
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('reopens a pasted cookbook variant without activating its default installer', async () => {
 		const original = page(undefined, true, '?source=guide#models');
 		const recipe = `${SGLANG_ROOT}Meta/Llama3.3-70B`;
@@ -2473,6 +2563,38 @@ describe('Will it fit? model links', () => {
 });
 
 describe('Will it fit? analytics', () => {
+	test('attributes a tested launcher copy to its recipe', async () => {
+		const recipe = 'vllm-gpt-oss-20b';
+		const { site, field, settled, demand } = page(undefined, true, `?model=${recipe}`);
+		try {
+			await settled();
+			field('tested-serve-copy').dispatchEvent(
+				new site.Event('hotaisle:command-copied') as unknown as Event
+			);
+			expect(demand).toContainEqual({
+				placement: 'standalone',
+				recipe,
+				action: 'launch_copy',
+			});
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('refuses blocked recipes without starting a remote lookup', async () => {
+		const { site, change, submit, calls, events, field, settled } = page();
+		try {
+			change('repo', `${VLLM_ORIGIN}/stepfun-ai/Step-3.5-Flash-INT4?hardware=mi300x`);
+			submit();
+			await settled();
+			expect(field('result').hidden).toBeTrue();
+			expect(calls).toEqual([]);
+			expect(events.some(({ name }) => name === 'model_fit_lookup')).toBeFalse();
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test.each([true, false])(
 		'records anonymous demand per recipe and ignores repeat actions and estimates, standalone=%s',
 		async (standalone) => {
@@ -3270,6 +3392,20 @@ describe('Will it fit? cloud-init', () => {
 			expect(field('tools').hidden).toBe(false);
 			expect(field('benchmark').hidden).toBe(false);
 			expect(field('serve-copy').dataset.copyCommandText).not.toContain('soundfile');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('shares cloud-init after a restored bare-metal estimate changes to a VM', async () => {
+		const { site, field, change } = page(undefined, true, '?context=32768&sequences=64');
+		try {
+			expect(field('cloud-init').hidden).toBeTrue();
+			change('sequences', '1');
+			expect(field('cloud-init').hidden).toBeFalse();
+			field('cloud-init').querySelector('summary')?.click();
+			await site.happyDOM.waitUntilComplete();
+			expect(new URLSearchParams(site.location.search).has('open', 'cloud-init')).toBeTrue();
 		} finally {
 			await site.happyDOM.close();
 		}

@@ -514,6 +514,7 @@ function saveModel(site: Window, choice?: ModelChoice, fromDirectory = false) {
 		'closed',
 		'historyPage',
 		'historyFilter',
+		'replay',
 	]) {
 		params.delete(key);
 	}
@@ -680,10 +681,14 @@ function setupModelPicker(
 		// Apply the shared state after the model's automatic expansions, not during them.
 		disclosures = new AbortController();
 		for (const section of sections) {
-			if (section.hidden || section.firstElementChild?.hasAttribute('hidden')) {
+			const key = section.id.slice(4);
+			// Sizing can switch a bare-metal estimate to a VM without reselecting the model.
+			if (
+				key !== 'cloud-init' &&
+				(section.hidden || section.firstElementChild?.hasAttribute('hidden'))
+			) {
 				continue;
 			}
-			const key = section.id.slice(4);
 			const automatic =
 				key === 'sizing' ||
 				key === 'playground' ||
@@ -754,7 +759,11 @@ function setupModelPicker(
 		repo.setAttribute('aria-invalid', 'false');
 		repo.removeAttribute('aria-describedby');
 	};
-	const localRecipe = () => recipes.find(({ selection }) => selection === current.value);
+	// A pasted cookbook URL can share its source with a different, reviewed launcher.
+	const localRecipe = () =>
+		current.id === CUSTOM_MODEL.id
+			? undefined
+			: recipes.find(({ selection }) => selection === current.value);
 	const choose = (choice?: ModelChoice, userSelected = true, fromDirectory = false) => {
 		resetLookup();
 		const isRecipe = displayChoice(choice);
@@ -861,7 +870,7 @@ function setupModelPicker(
 			return current;
 		}
 		const choice = pastedChoice(choices, id, recipe);
-		if (choice) {
+		if (choice && choice.id !== CUSTOM_MODEL.id) {
 			displayChoice(choice);
 			saveModel(site, choice);
 			if (userSelected) {
@@ -889,15 +898,18 @@ function setupModelPicker(
 			choose(current, false);
 			return;
 		}
+		await requestLookup(id, userSelected, recipe);
+	};
+	const requestLookup = async (id: string, userSelected: boolean, recipe?: RecipeLink) => {
 		resetLookup();
-		const request = new AbortController();
-		setPending(request);
-		const source = startLookup(userSelected, recipe);
 		const choice = lookupChoice(id, userSelected, recipe);
 		if (choice?.blocked) {
 			choose(choice, false);
 			return;
 		}
+		const request = new AbortController();
+		setPending(request);
+		const source = startLookup(userSelected, recipe);
 		const checkpoint = choice?.checkpoint || id;
 		element(doc, 'loading-name').textContent = checkpointLabel(checkpoint);
 		// A pinned boot file is keyed by recipe ID, not by variant.
@@ -912,6 +924,11 @@ function setupModelPicker(
 		if (typeof result === 'string') {
 			rejectLookup(result, checkpoint, source, recipe);
 			return;
+		}
+		// Never put arbitrary cookbook parameters into browser history before validation.
+		if (choice?.id === CUSTOM_MODEL.id && !current.value) {
+			displayChoice(choice);
+			saveModel(site, choice);
 		}
 		acceptLookup(result, source);
 	};
@@ -1126,6 +1143,11 @@ function renderReplay(doc: Document, { replay }: Pick<ServingRecipe, 'replay'>) 
 		})
 	);
 	point.disabled = replay.points.length === 1;
+	const requested = sharedOption(new URLSearchParams(doc.location.search), 'replay');
+	const selected = replay.points.findIndex(
+		({ concurrency }) => String(concurrency) === requested
+	);
+	point.selectedIndex = Math.max(0, selected);
 	const showPoint = () => {
 		const index = point.selectedIndex;
 		const { url, date, outputPerGpu } = replay.points[index];
@@ -1340,6 +1362,7 @@ export function initializeModelFit(doc: Document) {
 	const omp = element<HTMLInputElement>(doc, 'cloud-omp');
 	const tested = element<HTMLInputElement>(doc, 'tested-first');
 	const node = element<HTMLSelectElement>(doc, 'node');
+	const replayPoint = element<HTMLSelectElement>(doc, 'replay-point');
 	const settingsPanel = element(doc, 'settings');
 	const workload = element(doc, 'workload');
 	const recipePanel = element<HTMLDetailsElement>(doc, 'recipe');
@@ -1397,11 +1420,17 @@ export function initializeModelFit(doc: Document) {
 			'node',
 			!recipePanel.hidden && node.selectedIndex > 0 && node.selectedIndex
 		);
+		setOption(
+			query,
+			'replay',
+			!!recipe?.replay && replayPoint.selectedIndex > 0 && replayPoint.value
+		);
 		setOption(query, 'omp', cloud && omp.checked && 1);
 		replaceLink(site, url);
 	};
 	omp.addEventListener('change', saveSettings);
 	node.addEventListener('change', saveSettings);
+	replayPoint.addEventListener('change', saveSettings);
 	const recordResult = (selectedEngine = false) => {
 		if (latest) {
 			analytics.result(latest.fit, latest.engine, selectedEngine);

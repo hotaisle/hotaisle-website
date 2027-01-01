@@ -1,5 +1,6 @@
 @media (scripting: none) {
-	[data-model-directory] search {
+	[data-model-directory] search,
+	[data-model-directory] [data-model-choice][href*="?model="] {
 		display: none;
 	}
 }

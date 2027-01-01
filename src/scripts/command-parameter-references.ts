@@ -13,6 +13,8 @@ export type Tool =
 	| 'Python'
 	| 'Shell'
 	| 'River'
+	| 'base64'
+	| 'tr'
 	| 'curl';
 type Dictionary = Readonly<Record<string, string>>;
 
@@ -28,8 +30,15 @@ const DOCKER_RUN = 'https://docs.docker.com/reference/cli/docker/container/run/'
 const DOCKER_GUIDE = 'https://docs.docker.com/engine/containers/run/';
 const COREUTILS = 'https://www.gnu.org/software/coreutils/manual/html_node';
 const CHECKSUMS = `${COREUTILS}/cksum-common-options.html`;
+const BASH = 'https://www.gnu.org/software/bash/manual/html_node';
 const SHELL: Dictionary = {
-	'-eu': 'https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html',
+	'-eu': `${BASH}/The-Set-Builtin.html`,
+	'-euo': `${BASH}/The-Set-Builtin.html`,
+	'-f': `${COREUTILS}/rm-invocation.html`,
+	'-rf': `${COREUTILS}/rm-invocation.html`,
+	'-d': `${COREUTILS}/mktemp-invocation.html`,
+	'-s': `${BASH}/Bash-Conditional-Expressions.html`,
+	'-er': 'https://jqlang.org/manual/#invoking-jq',
 	'-p': `${COREUTILS}/mkdir-invocation.html`,
 	'-c': `${COREUTILS}/stat-invocation.html`,
 	'-u': `${COREUTILS}/id-invocation.html`,
@@ -37,7 +46,12 @@ const SHELL: Dictionary = {
 	'--check': CHECKSUMS,
 	'--status': CHECKSUMS,
 };
-const CURL_FLAGS: Dictionary = { '-o': '--output', '-fsS': '--fail' };
+const CURL_FLAGS: Dictionary = {
+	'-o': '--output',
+	'-fsS': '--fail',
+	'-q': '--disable',
+	'-H': '--header',
+};
 const PYTHON_FLAGS: Dictionary = { '-IB': '-I', '-IBu': '-I' };
 const DOCKER: Dictionary = {
 	'--rm': `${DOCKER_RUN}#rm`,
@@ -259,6 +273,8 @@ const OPTIONS: Record<Tool, (flag: string) => string> = {
 	'SGLang Router': (flag) => SGLANG_ROUTER[flag],
 	'vLLM Router': (flag) => ROUTER[flag],
 	Shell: (flag) => SHELL[flag],
+	base64: () => `${COREUTILS}/base64-invocation.html`,
+	tr: () => `${COREUTILS}/tr-invocation.html`,
 	River: () => '/assets/will-it-fit/experiments/model/river.py',
 	Python: (flag) =>
 		`https://docs.python.org/3/using/cmdline.html#cmdoption${PYTHON_FLAGS[flag] ?? flag}`,

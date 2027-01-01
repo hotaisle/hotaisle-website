@@ -18,7 +18,7 @@ html[data-fit-restore="model"] #will-it-fit h1:has(#fit-heading),
 html[data-fit-restore]
 	[data-fit-calculator]:not([data-ready])
 	:is(#fit-model-search, #fit-configuration, #fit-import),
-html[data-fit-restore] :is(#fit-options, #fit-result),
+html[data-fit-restore] :is(#fit-options, #fit-result, [data-fit-license]),
 #fit-options[inert],
 #fit-output[inert] > :not(#fit-loading) {
 	visibility: hidden;

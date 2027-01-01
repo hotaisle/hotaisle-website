@@ -326,7 +326,7 @@ function launchNote(base: PlaygroundBase, launch: SglangProfile, settings?: Play
 		);
 	}
 	if (base.kind === 'flash' && settings && settings.concurrency >= 24) {
-		notes.push('HiCache needs about 118–131 GiB of host RAM per GPU at this concurrency.');
+		notes.push('Allow extra host RAM for the HiCache copy of the KV cache.');
 	}
 	if (base.kind === 'coder' && settings?.mamba === 'v2') {
 		notes.push('Mamba V2 needs the FLA kernel backend and extra GPU memory for cached states.');
