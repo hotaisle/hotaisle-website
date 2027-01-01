@@ -1,0 +1,169 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T08:54:15.593Z",
+	"workloads": [],
+	"revisions": [],
+	"retired": [],
+	"runs": [
+		{
+			"id": "sweep:1e08d03633ab5475f9a97234cbb80119c0ded5a292a9be2af9fef1155720c81b",
+			"revisionId": "observed:sweep:9a953082e625317bf34364cd8d2f781183836983d0b99d4d6d1f388f37822ef0",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-31T08:45:20Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "failed",
+			"reason": "The test client timed out waiting eight seconds for SGLang scheduler information after the model list responded. Chat and throughput were not tested.",
+			"metrics": [],
+			"evidence": {
+				"retestOf": "sweep:9a953082e625317bf34364cd8d2f781183836983d0b99d4d6d1f388f37822ef0",
+				"startedAt": "2026-12-31T08:42:47Z",
+				"finishedAt": "2026-12-31T08:45:20Z",
+				"runnerSha256": "76c45d7c47e306bb3893fdfd5ebf4ca1486cf89abd518790a3cf851156fa2486",
+				"planSha256": "fb3a1bb18c1643497e76e08536ccc35019e0899db339954057c2c4e6e811c59a",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"imageId": "sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"isolatedNetwork": true,
+				"collectionSha256": "c15ebaf276f057cbc104db0c63112ccd08ab0ee0ea6412b314129c23dbd4d38a",
+				"filesSha256": {
+					"launch.json": "76a2f797b133f65274f9cdc7f48c648dd5d08d31dfe0c954eafc93847cd7818a",
+					"meta.json": "101360ab915dfdadb7108ce1899cb5a7a37c6d42510c2c9fe3e1388b2ddb11de",
+					"state.json": "16d1fe4d7a739e760d0a7bdc4c231c021509fb22487b769d1d23b2a14bb8904c"
+				},
+				"failure": {
+					"stage": "loading",
+					"exception": "TimeoutError",
+					"diagnosticSha256": "56abfc23146e3be6d688388a7a0a4fb4fe225ae45f71e5d5e02f62b746f9254a",
+					"engineLogSha256": "ade68bf39d9d4d7610c94cec6ccd330c03b17d184688e4d65ae70ae5085c36f1"
+				}
+			}
+		},
+		{
+			"id": "sweep:d070185220213660362abd520fb85a4ba86b314f7d7bdbc560604308dbb45fa6",
+			"revisionId": "observed:sweep:8133cf8858387a53cb0508b25ed7a3eb655ac279b4f653bf6020d6deb7b7a2b6",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-31T08:45:20Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "failed",
+			"reason": "The test client timed out waiting eight seconds for SGLang scheduler information after the model list responded. Chat and throughput were not tested.",
+			"metrics": [],
+			"evidence": {
+				"retestOf": "sweep:8133cf8858387a53cb0508b25ed7a3eb655ac279b4f653bf6020d6deb7b7a2b6",
+				"startedAt": "2026-12-31T08:42:47Z",
+				"finishedAt": "2026-12-31T08:45:20Z",
+				"runnerSha256": "76c45d7c47e306bb3893fdfd5ebf4ca1486cf89abd518790a3cf851156fa2486",
+				"planSha256": "fb3a1bb18c1643497e76e08536ccc35019e0899db339954057c2c4e6e811c59a",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"imageId": "sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"isolatedNetwork": true,
+				"collectionSha256": "2e8db8036c1a626962b6df9f1c7bb980bf492533fe67dc6b37f90df20ebd3501",
+				"filesSha256": {
+					"launch.json": "09e9d8fefa7129fc93173f6233bf6a71a058c8e36501ae3e216e544fde288056",
+					"meta.json": "5edbb9d82f0183ff308eac2aeccd2ccdd83befe70404da951e782655a01dc7e1",
+					"state.json": "5fa30db9bfa114297795551ae4c7d38c1c1657ac2364f752390380adbc1c0c7f"
+				},
+				"failure": {
+					"stage": "loading",
+					"exception": "TimeoutError",
+					"diagnosticSha256": "56abfc23146e3be6d688388a7a0a4fb4fe225ae45f71e5d5e02f62b746f9254a",
+					"engineLogSha256": "cc197d24ac5acaa6b57a93b62d6fee75c71c7a9b238872c5013adcf25a74a9d2"
+				}
+			}
+		},
+		{
+			"id": "sweep:fca6f2b02ffa3a7abc3733a780065aa6c55023efd5e02f577e6d21a05920382b",
+			"revisionId": "observed:sweep:3c0b2867f1fd3da3d148c2a7aff9b85ba55baae44ed8f2930e5e4de8f50fa0e8",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-31T08:45:30Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "failed",
+			"reason": "The test client timed out waiting eight seconds for SGLang scheduler information after the model list responded. Chat and throughput were not tested.",
+			"metrics": [],
+			"evidence": {
+				"retestOf": "sweep:3c0b2867f1fd3da3d148c2a7aff9b85ba55baae44ed8f2930e5e4de8f50fa0e8",
+				"startedAt": "2026-12-31T08:42:47Z",
+				"finishedAt": "2026-12-31T08:45:30Z",
+				"runnerSha256": "76c45d7c47e306bb3893fdfd5ebf4ca1486cf89abd518790a3cf851156fa2486",
+				"planSha256": "fb3a1bb18c1643497e76e08536ccc35019e0899db339954057c2c4e6e811c59a",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"imageId": "sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"isolatedNetwork": true,
+				"collectionSha256": "ec5ed61be811eedf85eb8618d4be207b43140bf4fd7d5738dd8c46e9c3c8d298",
+				"filesSha256": {
+					"launch.json": "ff6eba60e0b64e623597849275c910efc9f5ce85db7d885b9d989a7605c7f5a1",
+					"meta.json": "b9670cf140b304c10c442a4cfe0836ff618b510a229e988e392dee7ee91c4d28",
+					"state.json": "91970fd0e6cf251569ef5a74d3efe9716f1329da49d3dfd199e6b12795545076"
+				},
+				"failure": {
+					"stage": "loading",
+					"exception": "TimeoutError",
+					"diagnosticSha256": "56abfc23146e3be6d688388a7a0a4fb4fe225ae45f71e5d5e02f62b746f9254a",
+					"engineLogSha256": "0e2791f92e5a9c04e4e72a9fdbe04962021d6357ad221194ef552d0f18cd9ff3"
+				}
+			}
+		},
+		{
+			"id": "sweep:97d20a412ca553469aa59b15e3e330781d5d40d56a365d4462a2dd37f836f6e9",
+			"revisionId": "observed:sweep:c55797722e7aae9c27973b517b69df23a85b0647fb6133be3648505c874e41d1",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-31T08:46:24Z",
+			"timeSource": "attempt-finish",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 1
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "failed",
+			"reason": "The test client timed out waiting eight seconds for SGLang scheduler information after the model list responded. Chat and throughput were not tested.",
+			"metrics": [],
+			"evidence": {
+				"retestOf": "sweep:c55797722e7aae9c27973b517b69df23a85b0647fb6133be3648505c874e41d1",
+				"startedAt": "2026-12-31T08:42:47Z",
+				"finishedAt": "2026-12-31T08:46:24Z",
+				"runnerSha256": "76c45d7c47e306bb3893fdfd5ebf4ca1486cf89abd518790a3cf851156fa2486",
+				"planSha256": "fb3a1bb18c1643497e76e08536ccc35019e0899db339954057c2c4e6e811c59a",
+				"image": "lmsysorg/sglang-rocm:v0.5.22-rocm720-mi30x-20261028@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"imageId": "sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911",
+				"isolatedNetwork": true,
+				"collectionSha256": "6fa45859b8300120a279fc4fac9148beab17501ad8c838b84dff474e8258e36a",
+				"filesSha256": {
+					"launch.json": "254797a92be064d3ec16bcdf481865887430d9692a11156a4c946942eca5faf3",
+					"meta.json": "e1c1b295eb0543d72f87c65c00a92582d5f765271702351e274825d232944c75",
+					"state.json": "706d811bf85ec8bf316d9867500ead74c0b3657dd75cc42cd753ca5e84d63de1"
+				},
+				"failure": {
+					"stage": "loading",
+					"exception": "TimeoutError",
+					"diagnosticSha256": "56abfc23146e3be6d688388a7a0a4fb4fe225ae45f71e5d5e02f62b746f9254a",
+					"engineLogSha256": "92c46ea5c1be899e8fcebdaa77ca442fa26612c46673d9bb58230459e73da097"
+				}
+			}
+		}
+	]
+}

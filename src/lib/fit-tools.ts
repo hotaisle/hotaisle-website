@@ -1,4 +1,5 @@
 import { supportsCloudInit } from '@/lib/fit-cloud-init.ts';
+import { recipeBlocked } from '@/lib/fit-launch.ts';
 import type { FitEstimate } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { HY41_MODEL, QWEN3_MODEL } from '@/lib/serving-recipes.ts';
@@ -43,6 +44,9 @@ export function presetTools(checkpoint: string, fit: FitEstimate): ToolCalling |
 }
 
 export function recipeTools(recipe: ServingRecipe): ToolCalling | undefined {
+	if (recipe.manualOnly || recipeBlocked(recipe)) {
+		return;
+	}
 	const { checkpoint, commands, engine, example, gpus } = recipe;
 	const [head] = commands;
 	const parser = head.includes(TOOL_PARSER);

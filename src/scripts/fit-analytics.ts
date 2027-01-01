@@ -5,7 +5,12 @@ import { canMeasure, RENTAL_OPTIONS, recordFitAction } from '@/scripts/rental-at
 import { trackSiteEvent } from '@/scripts/site-analytics.ts';
 import { observeOnce, recordCounts, recordRecipe } from '@/scripts/site-counts.ts';
 
-const copies = ['#fit-command-copy', '#fit-serve-copy', '#fit-router-copy'];
+const copies = [
+	'#fit-command-copy',
+	'#fit-serve-copy',
+	'#fit-tested-serve-copy',
+	'#fit-router-copy',
+];
 type Lookup = Extract<FitEvent, { name: 'model_fit_lookup' }>;
 
 function lookupAction(type: Lookup['lookup_type'], status: Lookup['lookup_status']) {

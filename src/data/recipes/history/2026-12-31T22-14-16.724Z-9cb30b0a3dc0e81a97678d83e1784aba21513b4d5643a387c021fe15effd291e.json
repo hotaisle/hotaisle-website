@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T22:14:16.724Z",
+	"workloads": [
+		{
+			"id": "river-bf16-paged-v1",
+			"task": "completion",
+			"parameters": {
+				"promptTokens": 1,
+				"includesBos": true,
+				"maxTokens": 1,
+				"projection": "BF16",
+				"strategy": "greedy",
+				"cache": true,
+				"weights": "range requests for routed experts and Engram; full dense tensors",
+				"check": "finite logits on both steps and a decoded next token"
+			}
+		}
+	],
+	"revisions": [
+		{
+			"id": "wif:pytorch-river-1-base@2026-12-31T22:14:16.724Z",
+			"recipeId": "wif:pytorch-river-1-base",
+			"kind": "catalog",
+			"source": "https://huggingface.co/riverai-org/River-1-Base",
+			"model": {
+				"checkpoint": "riverai-org/River-1-Base",
+				"revision": "ddbd2d063c14c2d8f905eba3088f02e3214776cc",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "PyTorch",
+				"version": "2.14.0+rocm10.1.0",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"(\nset -eu\numask 077\ndir=\"${RIVER_DIR:-$PWD/river-1-base}\"\nmkdir -p -- \"$dir/weights\"\ncurl -fsS --proto '=https' -o \"$dir/runner.py\" https://hotaisle.xyz/assets/will-it-fit/experiments/model/river.py\nprintf '%s  %s\\n' 9a197b83cc0a10a3d2bc84404817b36a40924226c22eb35a310e550504cf2256 \"$dir/runner.py\" | sha256sum --check --status\ndocker run --rm -i --user \"$(id -u):$(id -g)\" --cap-drop ALL \\\n  --security-opt=no-new-privileges -e HOME=/tmp -e HF_HOME=/weights/.cache/hf \\\n  -v \"$dir/weights:/weights\" --entrypoint python3 vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 -IB - <<'PY'\nfrom huggingface_hub import snapshot_download\nsnapshot_download('riverai-org/River-1-Base', revision='ddbd2d063c14c2d8f905eba3088f02e3214776cc', local_dir='/weights')\nPY\n)"
+				],
+				"settings": {
+					"port": null,
+					"spx": true,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				},
+				"setup": "(\nset -eu\ndir=\"${RIVER_DIR:-$PWD/river-1-base}\"\nprintf '%s  %s\\n' 9a197b83cc0a10a3d2bc84404817b36a40924226c22eb35a310e550504cf2256 \"$dir/runner.py\" | sha256sum --check --status\ndocker run --rm --network none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g \\\n  --user \"$(id -u):$(id -g)\" --group-add \"$(stat -c %g /dev/kfd)\" \\\n  --group-add \"$(stat -c %g /dev/dri/renderD128)\" --device=/dev/kfd --device=/dev/dri \\\n  --cap-drop ALL --security-opt=no-new-privileges -e HOME=/tmp -e HF_HUB_OFFLINE=1 \\\n  -v \"$dir/weights:/weights:ro\" -v \"$dir/runner.py:/runner.py:ro\" \\\n  --entrypoint python3 vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 -IBu /runner.py \\\n  --prompt 'The capital of France is' --tokens 4\n)"
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "river:44826aab143e9dc4dacb9ce8ea111ed013c9bcedea461a43e9809648d957dca1",
+			"revisionId": "wif:pytorch-river-1-base@2026-12-31T22:02:26.308Z",
+			"workloadId": "river-bf16-paged-v1",
+			"testedAt": "2026-12-31T22:11:14.403Z",
+			"timeSource": "completion-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "failed",
+			"reason": "Triton temporary mount was not executable",
+			"metrics": [],
+			"evidence": {
+				"phase": "inference",
+				"logSha256": "44826aab143e9dc4dacb9ce8ea111ed013c9bcedea461a43e9809648d957dca1",
+				"offline": true,
+				"fullSnapshot": false
+			}
+		}
+	]
+}

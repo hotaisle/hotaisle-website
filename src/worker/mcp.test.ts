@@ -121,6 +121,27 @@ describe('MCP Streamable HTTP', () => {
 		]);
 	});
 
+	test('returns the manual llama.cpp guide without a provisioning action', async () => {
+		const reply = await send(
+			rpc('tools/call', {
+				name: 'hotaisle_get_recipe',
+				arguments: { model: 'stepfun-ai/Step-3.5-Flash-GGUF-Q8_0', engine: 'llama.cpp' },
+			})
+		);
+		expect(await reply.json()).toMatchObject({
+			result: {
+				structuredContent: {
+					gpus: 2,
+					tested: true,
+					manualOnly: true,
+					automaticStart: false,
+					cloudInitUrl: null,
+					calculatorUrl: `${SITE}/will-it-fit?model=llama-cpp-step-3-5-flash-int8`,
+				},
+			},
+		});
+	});
+
 	test('decodes a mirrored tool name and accepts omitted empty arguments', async () => {
 		const reply = await send(rpc('tools/call', { name: SEARCH, _meta: META }), {
 			...CALL,

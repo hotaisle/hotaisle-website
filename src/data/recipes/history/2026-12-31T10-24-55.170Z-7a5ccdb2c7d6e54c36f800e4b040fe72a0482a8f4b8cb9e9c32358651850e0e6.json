@@ -1,0 +1,390 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T10:24:55.170Z",
+	"workloads": [],
+	"revisions": [],
+	"retired": [],
+	"runs": [
+		{
+			"id": "sweep:bfef86223ee145705d1b6e01d39058e65f8f717026a83866d1d7957a45b1ed48",
+			"revisionId": "observed:sweep:da851ef106ce49415b9017a6383f0fad53e2fcdde04adcd3bca4ab597110c6ce",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-31T10:23:37Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 68.07,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						68.05805497137789, 68.07027502869295, 68.45558685383017
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 519.1,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						519.1019395315265, 518.4084332464485, 521.2782963842542
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1193.61,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						1193.6127555664914, 1182.322274928481,
+						1263.7982121706668
+					]
+				}
+			],
+			"evidence": {
+				"retestOf": "sweep:da851ef106ce49415b9017a6383f0fad53e2fcdde04adcd3bca4ab597110c6ce",
+				"startedAt": "2026-12-31T10:17:11Z",
+				"finishedAt": "2026-12-31T10:24:36Z",
+				"runnerSha256": "f65501b168c2f5ea067d8eb76bfba2798f7f6ce73db069900b25537c30dbdebb",
+				"collectionSha256": "e476e42cd72bdc0928a2fefa2ab49b190fca67f41512971d6fb68741510912dc",
+				"filesSha256": {
+					"benchmark/latency.json": "5c5102a7f61ea261640c9b12a80bdfb3654597aa991051b659c69aeac5f1ebbe",
+					"benchmark/latency.jsonl": "3abf25a0b86ae2dab9c0d4a6f69ac60421aec4c6cbb246af6ffea4bba98dcde2",
+					"benchmark/measure.json": "a4190b7ecb952bde03c9eb43f732cacac525bdda0829833a68b7929aeabeda63",
+					"benchmark/rates.jsonl": "c86069c678107c4f62a96d96332de26cc6957ef935e4be525166b6c8899f43fa",
+					"energy.jsonl": "58e780c852f9cdec39e0dcb42a0dc695f9930d22b9c077464a5ec40cb4fb8733",
+					"launch.json": "1d48e68707facf98d2d0f1b530df5f7085e16b94729fff6f743800aab80089a8",
+					"meta.json": "e9e3a75e2223fa105f7d918eff80a305e4520d6787804f7766f2d4c8fa3d0166",
+					"state.json": "203faa502dda7f8be14ac2805464d56bfd6934806bb5a458778c0ae3406ed5a3"
+				},
+				"testedVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+				"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+				"isolatedNetwork": true,
+				"planSha256": "fb3a1bb18c1643497e76e08536ccc35019e0899db339954057c2c4e6e811c59a",
+				"imageId": "sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+				"readySeconds": 332.91,
+				"validation": {
+					"kind": "chat",
+					"testedAt": "2026-12-31T10:22:45Z",
+					"usage": [
+						{
+							"promptTokens": 35,
+							"completionTokens": 15
+						}
+					],
+					"correct": true
+				},
+				"benchmarkClientSha256": "4bfc46751223376ea64f70d422a396df181e92f252bffd976d0622cf2038a5b1",
+				"throughput": {
+					"seed": 47,
+					"tokenIdRange": [1000, 29999],
+					"ignoreEos": true,
+					"concurrencies": [1, 16, 64],
+					"client": "4bfc46751223376ea64f70d422a396df181e92f252bffd976d0622cf2038a5b1",
+					"testedAt": "2026-12-31T10:23:37Z",
+					"inputSha256": "d6387cf1545563d897d9f7facf70ed157b7bf3b779aa3af7f0af345053f4ad49"
+				},
+				"streaming": {
+					"testedAt": "2026-12-31T10:24:28Z",
+					"workload": "streaming-512-in-128-out-v1",
+					"model": "inclusionAI/Ling-3.3-flash",
+					"engine": "vllm",
+					"inputTokens": 512,
+					"outputTokens": 128,
+					"warmupBatches": 1,
+					"measuredBatches": 3,
+					"percentiles": "nearest-rank",
+					"schedulerPollMs": 100,
+					"seed": 48,
+					"inputSha256": "f422a5f3323dde3cab68703aa65ddbae134fde5f599e1d0c2209c60e04c4a9ce",
+					"points": [
+						{
+							"concurrency": 1,
+							"ttftMs": {
+								"count": 3,
+								"p50": 292.784916,
+								"p95": 293.966007,
+								"p99": 293.966007
+							},
+							"firstTextMs": null,
+							"endToEndMs": {
+								"count": 3,
+								"p50": 1869.31002,
+								"p95": 1869.724494,
+								"p99": 1869.724494
+							},
+							"tpotMs": {
+								"count": 3,
+								"p50": 12.408717196850393,
+								"p95": 12.413004141732282,
+								"p99": 12.413004141732282
+							},
+							"interTokenMs": {
+								"count": 381,
+								"p50": 12.357772999999952,
+								"p95": 17.804243000000042,
+								"p99": 17.886081000000104
+							},
+							"interChunkMs": {
+								"count": 381,
+								"p50": 12.357772999999952,
+								"p95": 17.804243000000042,
+								"p99": 17.886081000000104
+							},
+							"tokenResolvedRequests": 3,
+							"scheduler": {
+								"status": "unavailable",
+								"scrapes": 0,
+								"schedulerSlots": 64,
+								"running": null,
+								"peakRunning": null,
+								"queued": null,
+								"peakQueued": null,
+								"activeSharePct": null,
+								"batchSlotUtilizationPct": null
+							}
+						},
+						{
+							"concurrency": 16,
+							"ttftMs": {
+								"count": 48,
+								"p50": 1096.586768,
+								"p95": 1117.938304,
+								"p99": 1118.365356
+							},
+							"firstTextMs": null,
+							"endToEndMs": {
+								"count": 48,
+								"p50": 3954.166258,
+								"p95": 3987.854629,
+								"p99": 3989.246655
+							},
+							"tpotMs": {
+								"count": 48,
+								"p50": 22.590418330708665,
+								"p95": 26.33089433858268,
+								"p99": 28.478564118110235
+							},
+							"interTokenMs": {
+								"count": 6096,
+								"p50": 22.480352999999923,
+								"p95": 28.163718000000245,
+								"p99": 29.032676000000265
+							},
+							"interChunkMs": {
+								"count": 6096,
+								"p50": 22.480352999999923,
+								"p95": 28.163718000000245,
+								"p99": 29.032676000000265
+							},
+							"tokenResolvedRequests": 48,
+							"scheduler": {
+								"status": "unavailable",
+								"scrapes": 0,
+								"schedulerSlots": 64,
+								"running": null,
+								"peakRunning": null,
+								"queued": null,
+								"peakQueued": null,
+								"activeSharePct": null,
+								"batchSlotUtilizationPct": null
+							}
+						},
+						{
+							"concurrency": 64,
+							"ttftMs": {
+								"count": 192,
+								"p50": 1401.346675,
+								"p95": 2404.382073,
+								"p99": 2659.750815
+							},
+							"firstTextMs": null,
+							"endToEndMs": {
+								"count": 192,
+								"p50": 6689.42892,
+								"p95": 7161.766121,
+								"p99": 7172.481845
+							},
+							"tpotMs": {
+								"count": 192,
+								"p50": 37.53079207874016,
+								"p95": 45.3111352519685,
+								"p99": 49.49005796850393
+							},
+							"interTokenMs": {
+								"count": 24384,
+								"p50": 31.99103100000002,
+								"p95": 39.31847099999959,
+								"p99": 283.8733689999999
+							},
+							"interChunkMs": {
+								"count": 24384,
+								"p50": 31.99103100000002,
+								"p95": 39.31847099999959,
+								"p99": 283.8733689999999
+							},
+							"tokenResolvedRequests": 192,
+							"scheduler": {
+								"status": "unavailable",
+								"scrapes": 0,
+								"schedulerSlots": 64,
+								"running": null,
+								"peakRunning": null,
+								"queued": null,
+								"peakQueued": null,
+								"activeSharePct": null,
+								"batchSlotUtilizationPct": null
+							}
+						}
+					]
+				},
+				"gpuEnergy": {
+					"method": "amd-smi-counter-v1",
+					"testedAt": "2026-12-31T10:23:37Z",
+					"ratesSha256": "c86069c678107c4f62a96d96332de26cc6957ef935e4be525166b6c8899f43fa",
+					"observerSha256": "51679b9dc02fac0bef27333b99fecf29dd971bc31bd7149cdd3e09c311668112",
+					"traceSha256": "58e780c852f9cdec39e0dcb42a0dc695f9930d22b9c077464a5ec40cb4fb8733",
+					"metaSha256": "e9e3a75e2223fa105f7d918eff80a305e4520d6787804f7766f2d4c8fa3d0166",
+					"gpuCount": 8,
+					"points": [
+						{
+							"concurrency": 1,
+							"bursts": [
+								{
+									"burst": 1,
+									"seconds": 1.880747254,
+									"outputTokens": 128,
+									"joules": [
+										828.327917, 784.293381, 806.664183,
+										815.234866, 821.523692, 781.197644,
+										829.564695, 776.876872
+									],
+									"maxOffsetNs": 5285946,
+									"maxGapNs": 21003033
+								},
+								{
+									"burst": 2,
+									"seconds": 1.88040962,
+									"outputTokens": 128,
+									"joules": [
+										827.40692, 783.909809, 806.265746,
+										813.760835, 818.605953, 780.30407,
+										825.641181, 775.648982
+									],
+									"maxOffsetNs": 2491666,
+									"maxGapNs": 21002868
+								},
+								{
+									"burst": 3,
+									"seconds": 1.869825472,
+									"outputTokens": 128,
+									"joules": [
+										822.551268, 778.040394, 801.738743,
+										808.539003, 817.023721, 777.819646,
+										821.060074, 771.82108
+									],
+									"maxOffsetNs": 6774725,
+									"maxGapNs": 21010508
+								}
+							]
+						},
+						{
+							"concurrency": 16,
+							"bursts": [
+								{
+									"burst": 1,
+									"seconds": 3.945275184,
+									"outputTokens": 2048,
+									"joules": [
+										2540.484219, 2464.660847, 2528.961831,
+										2521.628807, 2556.941157, 2476.60052,
+										2539.534248, 2454.065712
+									],
+									"maxOffsetNs": 9481007,
+									"maxGapNs": 21043577
+								},
+								{
+									"burst": 2,
+									"seconds": 3.950553017,
+									"outputTokens": 2048,
+									"joules": [
+										2541.625098, 2463.109899, 2540.553217,
+										2543.084423, 2562.139245, 2489.897078,
+										2548.85587, 2461.048367
+									],
+									"maxOffsetNs": 20295870,
+									"maxGapNs": 20896336
+								},
+								{
+									"burst": 3,
+									"seconds": 3.928803509,
+									"outputTokens": 2048,
+									"joules": [
+										2539.857629, 2461.483099, 2523.211162,
+										2536.193727, 2557.621418, 2485.843244,
+										2545.442892, 2458.753225
+									],
+									"maxOffsetNs": 12141837,
+									"maxGapNs": 20987304
+								}
+							]
+						},
+						{
+							"concurrency": 64,
+							"bursts": [
+								{
+									"burst": 1,
+									"seconds": 6.863197433,
+									"outputTokens": 8192,
+									"joules": [
+										4857.45702, 4762.503786, 4852.798493,
+										4845.136168, 4876.313119, 4785.02602,
+										4845.244556, 4734.114409
+									],
+									"maxOffsetNs": 28887848,
+									"maxGapNs": 20901041
+								},
+								{
+									"burst": 2,
+									"seconds": 6.928736922,
+									"outputTokens": 8192,
+									"joules": [
+										4897.121197, 4813.107633, 4893.716709,
+										4887.903929, 4919.29206, 4846.668164,
+										4892.929827, 4791.458837
+									],
+									"maxOffsetNs": 26201310,
+									"maxGapNs": 21004824
+								},
+								{
+									"burst": 3,
+									"seconds": 6.482047467,
+									"outputTokens": 8192,
+									"joules": [
+										4450.733191, 4368.208658, 4459.00306,
+										4442.773739, 4490.827062, 4402.208926,
+										4453.713551, 4353.200498
+									],
+									"maxOffsetNs": 19488199,
+									"maxGapNs": 21110667
+								}
+							]
+						}
+					]
+				}
+			}
+		}
+	]
+}

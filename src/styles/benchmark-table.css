@@ -1,0 +1,89 @@
+.benchmark-table {
+	min-inline-size: 0;
+	container-type: inline-size;
+	overflow-x: auto;
+}
+
+.benchmark-table:focus-visible {
+	outline: 2px solid var(--hot-orange-contrast);
+	outline-offset: 2px;
+}
+
+.benchmark-table table {
+	inline-size: 100%;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+	color: var(--card-foreground);
+	overflow-wrap: normal;
+	border-spacing: 0;
+	border-collapse: separate;
+}
+
+.benchmark-table :is(th, td) {
+	padding: 0.625rem clamp(0.375rem, 2cqi, 0.875rem);
+	text-align: end;
+}
+
+.benchmark-table thead th {
+	font-weight: 600;
+	vertical-align: bottom;
+	text-wrap: balance;
+	background: var(--muted);
+}
+
+.benchmark-table tbody :is(th, td) {
+	vertical-align: baseline;
+	white-space: nowrap;
+	background: var(--card);
+	border-block-start: 1px solid var(--border);
+}
+
+.benchmark-table tbody th {
+	font-weight: 500;
+}
+
+.benchmark-table th:first-child {
+	position: sticky;
+	inset-inline-start: 0;
+	text-align: start;
+}
+
+/* On narrow screens, put the three percentiles below the metric and sample count. */
+@container (inline-size < 30rem) {
+	.benchmark-streaming thead {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.benchmark-streaming tbody tr {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		border-block-start: 1px solid var(--border);
+	}
+
+	.benchmark-streaming tbody :is(th, td) {
+		padding: 0.375rem min(0.375rem, 1.25cqi);
+		border: 0;
+	}
+
+	.benchmark-streaming tbody th {
+		grid-column: span 2;
+	}
+
+	.benchmark-streaming tbody :is(th, td:nth-child(2)) {
+		background: var(--muted);
+	}
+
+	.benchmark-streaming td::before {
+		color: var(--muted-foreground);
+		content: attr(data-label) " " / "";
+	}
+
+	.benchmark-streaming td:nth-child(n + 3)::before {
+		display: block;
+	}
+}

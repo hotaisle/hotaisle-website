@@ -2,7 +2,7 @@
 import { ModelDirectory } from "@/components/ModelDirectory.tsx";
 import WillItFit from "@/components/pages/WillItFit.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { MODEL_DIRECTORY } from "@/lib/fit-directory.ts";
+import { calculatorDirectory, coverage } from "../../scripts/recipe_history_site.ts";
 import { createPageMetadata } from "@/lib/metadata.ts";
 
 const metadata = createPageMetadata({
@@ -16,6 +16,6 @@ const metadata = createPageMetadata({
 <BaseLayout metadata={metadata}>
 	<link slot="head" rel="expect" href="#fit-model-search" blocking="render" />
 	<WillItFit>
-		<ModelDirectory {...MODEL_DIRECTORY} />
+		<ModelDirectory {...calculatorDirectory} coverage={coverage} />
 	</WillItFit>
 </BaseLayout>

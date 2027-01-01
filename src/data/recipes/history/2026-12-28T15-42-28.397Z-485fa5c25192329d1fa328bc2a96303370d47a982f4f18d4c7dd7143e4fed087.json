@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T15:42:28.397Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:vllm-inclusionai-ling-2.6-1t-default@2026-12-28T15:42:28.397Z",
+			"recipeId": "wif:vllm-inclusionai-ling-2.6-1t-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/inclusionAI/Ling-2.6-1T?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "inclusionAI/Ling-2.6-1T",
+				"revision": "653026b0ba07b69ff81e03ef2e44eddd8b493cf5",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve inclusionAI/Ling-2.6-1T \\\n  --revision 653026b0ba07b69ff81e03ef2e44eddd8b493cf5 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 8 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-inclusionai-ring-2.6-1t-default@2026-12-28T15:42:28.397Z",
+			"recipeId": "wif:vllm-inclusionai-ring-2.6-1t-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/inclusionAI/Ring-2.6-1T?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "inclusionAI/Ring-2.6-1T",
+				"revision": "2314abdf9e380b7fa7b4b79369ceb5f69cc46b32",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve inclusionAI/Ring-2.6-1T \\\n  --revision 2314abdf9e380b7fa7b4b79369ceb5f69cc46b32 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 8 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

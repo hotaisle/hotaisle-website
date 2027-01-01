@@ -85,10 +85,10 @@ const NEXT_STEP_RESOURCES = [
 	},
 	{
 		description:
-			'Follow the TinyGrad project setup instructions for an alternative lightweight stack.',
-		href: 'https://github.com/tinygrad/tinygrad/#installation',
-		label: 'View TinyGrad repository',
-		title: 'TinyGrad setup',
+			'Compare training time and cost on 1, 2, 4 and 8 MI300X GPUs, then train modded-NanoGPT from scratch.',
+		href: '/tinygrad',
+		label: 'Run the training benchmark',
+		title: 'tinygrad training',
 	},
 ] as const;
 

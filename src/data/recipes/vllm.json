@@ -24,7 +24,7 @@
 		"minimax-m2": {
 			"env": {
 				"VLLM_ROCM_USE_AITER": "1",
-				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "0",
 				"VLLM_USE_RUST_FRONTEND": "1"
 			},
 			"args": [
@@ -32,30 +32,71 @@
 				"--tensor-parallel-size",
 				"2",
 				"--attention-backend",
-				"ROCM_AITER_FA",
+				"ROCM_AITER_UNIFIED_ATTN",
 				"--tool-call-parser",
 				"minimax_m2",
 				"--enable-auto-tool-choice",
 				"--reasoning-parser",
-				"minimax_m2"
+				"minimax_m2",
+				"--block-size",
+				"32"
+			]
+		},
+		"openuncensored-deepseek-v4.1-flash": {
+			"env": {
+				"VLLM_NO_USAGE_STATS": "1",
+				"OMP_NUM_THREADS": "4",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"AITER_TRITON_LOG_LEVEL": "ERROR",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"deepseek_v41",
+				"--tensor-parallel-size",
+				"4",
+				"--moe-backend",
+				"aiter",
+				"--engram-config",
+				"{\"cpu_offload\":true}",
+				"--tool-call-parser",
+				"deepseek_v41",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v41",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"64",
+				"--enforce-eager"
 			]
 		}
 	},
 	"recipes": {
 		"deepseek-ai/DeepSeek-OCR": {
-			"env": { "VLLM_ROCM_USE_AITER": "1" },
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
 			"args": [
 				"--trust-remote-code",
 				"--mm-processor-cache-gb",
 				"0",
 				"--tensor-parallel-size",
 				"1"
-			]
+			],
+			"launchVersion": "0.36.0+rocm101",
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat."
 		},
 		"deepseek-ai/DeepSeek-V4.1-Flash": {
 			"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
 			"image": "docker.io/vllm/vllm-openai-rocm@sha256:c520c1c71a0d83daebde2d9c17ba0c1b666526a8d041d13ea0fe03cc13a595bd",
-			"launchVersion": "0.34.1rc1.dev254+gde7cf7f8c",
+			"launchVersion": "0.34.1rc1.dev254+gde7cf7f8c.rocm100",
 			"env": {
 				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
 				"VLLM_ROCM_USE_AITER": "1",
@@ -229,22 +270,28 @@
 			]
 		},
 		"zai-org/GLM-4.7": {
-			"env": { "VLLM_USE_RUST_FRONTEND": "1" },
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
 			"args": [
 				"--trust-remote-code",
 				"--tensor-parallel-size",
-				"8",
+				"4",
 				"--tool-call-parser",
 				"glm47",
 				"--enable-auto-tool-choice",
 				"--reasoning-parser",
-				"glm47"
-			]
+				"glm47",
+				"--max-model-len",
+				"auto"
+			],
+			"launchVersion": "0.36.0+rocm101"
 		},
 		"zai-org/GLM-5.2": {
 			"checkpoint": "zai-org/GLM-5.2-FP8",
 			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
-			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5",
+			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5.rocm101",
 			"env": {
 				"VLLM_ROCM_USE_AITER": "1",
 				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
@@ -263,7 +310,9 @@
 				"glm47",
 				"--enable-auto-tool-choice",
 				"--reasoning-parser",
-				"glm47"
+				"glm47",
+				"--enable-prefix-caching",
+				"--enable-prompt-tokens-details"
 			]
 		},
 		"openai/gpt-oss-20b": {
@@ -274,11 +323,11 @@
 		},
 		"thinkingmachines/Inkling-2-Small-MXFP8": {
 			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
-			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5",
+			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5.rocm101",
 			"env": {},
 			"args": [
 				"--tensor-parallel-size",
-				"8",
+				"4",
 				"--max-num-seqs",
 				"256",
 				"--max-model-len",
@@ -286,7 +335,11 @@
 				"--reasoning-parser",
 				"inkling",
 				"--speculative-config",
-				"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+				"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}",
+				"--max-num-batched-tokens",
+				"4096",
+				"--allowed-media-domains",
+				"offline.invalid"
 			]
 		},
 		"JetBrains/Mellum2-12B-A2.5B-Instruct": {
@@ -300,12 +353,21 @@
 				"--enable-auto-tool-choice",
 				"--tool-call-parser",
 				"hermes"
-			]
+			],
+			"launchVersion": "0.36.0+rocm101"
 		},
-		"MiniMaxAI/MiniMax-M2.5": { "profile": "minimax-m2" },
-		"MiniMaxAI/MiniMax-M2.7": { "profile": "minimax-m2" },
+		"MiniMaxAI/MiniMax-M2.5": {
+			"profile": "minimax-m2",
+			"launchVersion": "0.36.0+rocm101"
+		},
+		"MiniMaxAI/MiniMax-M2.7": {
+			"profile": "minimax-m2",
+			"launchVersion": "0.36.0+rocm101"
+		},
 		"mistralai/Ministral-3-8B-Reasoning-2512": {
-			"env": { "VLLM_ROCM_USE_AITER": "1" },
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
 			"args": [
 				"--tokenizer_mode",
 				"mistral",
@@ -321,7 +383,8 @@
 				"mistral",
 				"--reasoning-parser",
 				"mistral"
-			]
+			],
+			"launchVersion": "0.36.0+rocm101"
 		},
 		"mistralai/Ministral-3-14B-Instruct-2512": {
 			"env": { "VLLM_ROCM_USE_AITER": "1" },
@@ -348,6 +411,7 @@
 			"args": ["--dtype", "bfloat16"]
 		},
 		"Qwen/Qwen3-Coder-480B-A35B-Instruct": {
+			"launchVersion": "0.36.0+rocm101",
 			"env": { "VLLM_ROCM_USE_AITER": "1" },
 			"args": [
 				"--tensor-parallel-size",
@@ -363,7 +427,11 @@
 		},
 		"Qwen/Qwen3Guard-Gen-8B": {
 			"env": {},
-			"args": ["--tensor-parallel-size", "1"]
+			"args": ["--tensor-parallel-size", "1"],
+			"launchVersion": "0.36.0+rocm101",
+			"chatTested": false,
+			"task": "Safety classification",
+			"note": "We tested safety classification via /v1/chat/completions, not general chat."
 		},
 		"Qwen/Qwen3.6-27B": {
 			"env": {
@@ -470,6 +538,6173 @@
 				"1",
 				"--limit-mm-per-prompt.video",
 				"0"
+			]
+		},
+		"deepseek-ai/DeepSeek-R1": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-r1-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"deepseek_v3",
+				"--chat-template",
+				"examples/tool_chat_template_deepseekr1.jinja",
+				"--reasoning-parser",
+				"deepseek_r1"
+			]
+		},
+		"deepseek-ai/DeepSeek-R1-0528-r1_0528": {
+			"upstream": "deepseek-ai/DeepSeek-R1",
+			"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+			"variant": "r1_0528",
+			"selectionId": "vllm-deepseek-ai-deepseek-r1-r1_0528",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"deepseek_v3",
+				"--chat-template",
+				"examples/tool_chat_template_deepseekr1.jinja",
+				"--reasoning-parser",
+				"deepseek_r1"
+			]
+		},
+		"deepseek-ai/DeepSeek-V3": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-v3-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"deepseek_v3",
+				"--chat-template",
+				"examples/tool_chat_template_deepseekv3.jinja",
+				"--reasoning-parser",
+				"deepseek_v3"
+			]
+		},
+		"deepseek-ai/DeepSeek-V3-0324": {
+			"upstream": "deepseek-ai/DeepSeek-V3",
+			"variant": "v3_0324",
+			"selectionId": "vllm-deepseek-ai-deepseek-v3-v3_0324",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"deepseek_v3",
+				"--chat-template",
+				"examples/tool_chat_template_deepseekv3.jinja",
+				"--reasoning-parser",
+				"deepseek_v3"
+			]
+		},
+		"deepseek-ai/DeepSeek-V3.1": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-v3.1-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"SAFETENSORS_FAST_GPU": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"deepseek_v31",
+				"--chat-template",
+				"examples/tool_chat_template_deepseekv31.jinja",
+				"--reasoning-parser",
+				"deepseek_v3"
+			]
+		},
+		"deepseek-ai/DeepSeek-V3.2": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-v3.2-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--disable-flashinfer-autotune",
+				"--tensor-parallel-size",
+				"4",
+				"--tokenizer-mode",
+				"deepseek_v32",
+				"--tool-call-parser",
+				"deepseek_v32",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v3"
+			]
+		},
+		"deepseek-ai/DeepSeek-V4-Flash": {
+			"variant": "fp8",
+			"selectionId": "vllm-deepseek-ai-deepseek-v4-flash-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"256",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"1",
+				"--distributed-executor-backend",
+				"mp",
+				"--max-num-seqs",
+				"512",
+				"--max-num-batched-tokens",
+				"8192",
+				"--compilation-config",
+				"{\"mode\": 3, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}",
+				"--tokenizer-mode",
+				"deepseek_v4",
+				"--tool-call-parser",
+				"deepseek_v4",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v4",
+				"--reasoning-config",
+				"{\"reasoning_parser\":\"deepseek_v4\",\"reasoning_start_str\":\"\",\"reasoning_end_str\":\"\"}"
+			]
+		},
+		"deepseek-ai/DeepSeek-V4-Flash-0731": {
+			"upstream": "deepseek-ai/DeepSeek-V4-Flash",
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-v4-flash-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"256",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"1",
+				"--distributed-executor-backend",
+				"mp",
+				"--max-num-seqs",
+				"512",
+				"--max-num-batched-tokens",
+				"8192",
+				"--compilation-config",
+				"{\"mode\": 3, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}",
+				"--tokenizer-mode",
+				"deepseek_v4",
+				"--tool-call-parser",
+				"deepseek_v4",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v4",
+				"--reasoning-config",
+				"{\"reasoning_parser\":\"deepseek_v4\",\"reasoning_start_str\":\"\",\"reasoning_end_str\":\"\"}",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+			]
+		},
+		"deepseek-ai/DeepSeek-V4-Flash-DSpark": {
+			"upstream": "deepseek-ai/DeepSeek-V4-Flash",
+			"variant": "dspark",
+			"selectionId": "vllm-deepseek-ai-deepseek-v4-flash-dspark",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"256",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"1",
+				"--distributed-executor-backend",
+				"mp",
+				"--max-num-seqs",
+				"512",
+				"--max-num-batched-tokens",
+				"8192",
+				"--compilation-config",
+				"{\"mode\": 3, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}",
+				"--tokenizer-mode",
+				"deepseek_v4",
+				"--tool-call-parser",
+				"deepseek_v4",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v4",
+				"--reasoning-config",
+				"{\"reasoning_parser\":\"deepseek_v4\",\"reasoning_start_str\":\"\",\"reasoning_end_str\":\"\"}",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+			]
+		},
+		"deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-v4-flash-vision-exp-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "1",
+				"VLLM_USE_V2_MODEL_RUNNER": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"256",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"1",
+				"--max-model-len",
+				"16384",
+				"--tool-call-parser",
+				"deepseek_v4",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v4",
+				"--reasoning-config",
+				"{\"reasoning_parser\":\"deepseek_v4\",\"reasoning_start_str\":\"\",\"reasoning_end_str\":\"\"}",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"model\":\"deepseek-ai/DeepSeek-V4-Flash-Vision-Exp\",\"num_speculative_tokens\":3,\"draft_sample_method\":\"probabilistic\",\"enable_adaptive_verification\":false}"
+			]
+		},
+		"deepseek-ai/DeepSeek-V4.1-Flash-fp8": {
+			"upstream": "deepseek-ai/DeepSeek-V4.1-Flash",
+			"checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash",
+			"variant": "fp8",
+			"selectionId": "vllm-deepseek-ai-deepseek-v4.1-flash-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.34.1rc1.dev254+gde7cf7f8c.rocm100",
+			"image": "vllm/vllm-openai-rocm@sha256:c520c1c71a0d83daebde2d9c17ba0c1b666526a8d041d13ea0fe03cc13a595bd",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"AITER_TRITON_LOG_LEVEL": "ERROR",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"deepseek_v41",
+				"--tensor-parallel-size",
+				"4",
+				"--gpu-memory-utilization",
+				"0.9",
+				"--moe-backend",
+				"aiter",
+				"--engram-config",
+				"{\"cpu_offload\":true}",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"}",
+				"--tool-call-parser",
+				"deepseek_v41",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v41",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"baidu/ERNIE-4.5-21B-A3B-PT": {
+			"variant": "default",
+			"selectionId": "vllm-baidu-ernie-4.5-21b-a3b-pt-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"baidu/ERNIE-4.5-300B-A47B-PT": {
+			"upstream": "baidu/ERNIE-4.5-21B-A3B-PT",
+			"variant": "300b",
+			"selectionId": "vllm-baidu-ernie-4.5-21b-a3b-pt-300b",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": ["--quantization", "fp8", "--tensor-parallel-size", "4"]
+		},
+		"google/gemma-4-12B-it": {
+			"upstream": "Google/gemma-4-12B-it",
+			"variant": "default",
+			"selectionId": "vllm-google-gemma-4-12b-it-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"RedHatAI/gemma-4-12B-it-FP8-Dynamic": {
+			"upstream": "Google/gemma-4-12B-it",
+			"variant": "fp8",
+			"selectionId": "vllm-google-gemma-4-12b-it-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-12B-it-qat-w4a16-ct": {
+			"upstream": "Google/gemma-4-12B-it",
+			"variant": "w4a16",
+			"selectionId": "vllm-google-gemma-4-12b-it-w4a16",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-26B-A4B-it": {
+			"upstream": "Google/gemma-4-26B-A4B-it",
+			"variant": "default",
+			"selectionId": "vllm-google-gemma-4-26b-a4b-it-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-31B-it": {
+			"upstream": "Google/gemma-4-31B-it",
+			"variant": "default",
+			"selectionId": "vllm-google-gemma-4-31b-it-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"RedHatAI/gemma-4-31B-it-FP8-block": {
+			"upstream": "Google/gemma-4-31B-it",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-google-gemma-4-31b-it-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"RedHatAI/gemma-4-31B-it-FP8-dynamic": {
+			"upstream": "Google/gemma-4-31B-it",
+			"variant": "fp8",
+			"selectionId": "vllm-google-gemma-4-31b-it-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-31B-it-qat-w4a16-ct": {
+			"upstream": "Google/gemma-4-31B-it",
+			"variant": "w4a16",
+			"selectionId": "vllm-google-gemma-4-31b-it-w4a16",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-E2B-it": {
+			"upstream": "Google/gemma-4-E2B-it",
+			"variant": "default",
+			"selectionId": "vllm-google-gemma-4-e2b-it-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-E2B-it-qat-w4a16-ct": {
+			"upstream": "Google/gemma-4-E2B-it",
+			"variant": "w4a16",
+			"selectionId": "vllm-google-gemma-4-e2b-it-w4a16",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-E4B-it": {
+			"upstream": "Google/gemma-4-E4B-it",
+			"variant": "default",
+			"selectionId": "vllm-google-gemma-4-e4b-it-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"google/gemma-4-E4B-it-qat-w4a16-ct": {
+			"upstream": "Google/gemma-4-E4B-it",
+			"variant": "w4a16",
+			"selectionId": "vllm-google-gemma-4-e4b-it-w4a16",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"gemma4",
+				"--chat-template",
+				"examples/tool_chat_template_gemma4.jinja",
+				"--reasoning-parser",
+				"gemma4"
+			]
+		},
+		"zai-org/GLM-4.5-FP8": {
+			"upstream": "zai-org/GLM-4.5",
+			"variant": "fp8",
+			"selectionId": "vllm-zai-org-glm-4.5-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"zai-org/GLM-4.5V": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-4.5v-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--mm-processor-cache-type",
+				"shm",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"zai-org/GLM-4.5V-FP8": {
+			"upstream": "zai-org/GLM-4.5V",
+			"variant": "fp8",
+			"selectionId": "vllm-zai-org-glm-4.5v-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--mm-processor-cache-type",
+				"shm",
+				"--tensor-parallel-size",
+				"1",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"zai-org/GLM-4.6-FP8": {
+			"upstream": "zai-org/GLM-4.6",
+			"variant": "fp8",
+			"selectionId": "vllm-zai-org-glm-4.6-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"RedHatAI/GLM-4.6-FP8-dynamic": {
+			"upstream": "zai-org/GLM-4.6",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-zai-org-glm-4.6-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"zai-org/GLM-4.6V": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-4.6v-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--mm-processor-cache-type",
+				"shm",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"zai-org/GLM-4.6V-FP8": {
+			"upstream": "zai-org/GLM-4.6V",
+			"variant": "fp8",
+			"selectionId": "vllm-zai-org-glm-4.6v-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--mm-processor-cache-type",
+				"shm",
+				"--tensor-parallel-size",
+				"1",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"zai-org/GLM-4.7-FP8": {
+			"upstream": "zai-org/GLM-4.7",
+			"variant": "fp8",
+			"selectionId": "vllm-zai-org-glm-4.7-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"zai-org/GLM-5.3-Flash": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-5.3-flash-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"glm5_next",
+				"--tensor-parallel-size",
+				"4",
+				"--max-num-seqs",
+				"512",
+				"--attention-backend",
+				"ROCM_AITER_MLA_SPARSE",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47"
+			]
+		},
+		"zai-org/GLM-5.3-Flash-BF16": {
+			"upstream": "zai-org/GLM-5.3-Flash",
+			"variant": "bf16",
+			"selectionId": "vllm-zai-org-glm-5.3-flash-bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"glm5_next",
+				"--tensor-parallel-size",
+				"4",
+				"--max-num-seqs",
+				"64",
+				"--attention-backend",
+				"ROCM_AITER_MLA_SPARSE",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47",
+				"--max-model-len",
+				"16384",
+				"--max-num-batched-tokens",
+				"4096",
+				"--enforce-eager",
+				"--mm-processor-kwargs",
+				"{\"videos_kwargs\":{\"max_pixels\":3211264}}",
+				"--allowed-media-domains",
+				"offline.invalid",
+				"--moe-backend",
+				"triton"
+			],
+			"note": "We tested text on four MI300X GPUs with a 16,384-token context. We did not test image or video input."
+		},
+		"zai-org/Glyph": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glyph-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--limit-mm-per-prompt.video",
+				"0",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"glm45"
+			]
+		},
+		"ibm-granite/granite-3.1-1b-a400m-instruct-default_generic": {
+			"upstream": "ibm-granite/granite-3.1-1b-a400m-instruct",
+			"checkpoint": "ibm-granite/granite-3.1-1b-a400m-instruct",
+			"variant": "default_generic",
+			"selectionId": "vllm-ibm-granite-granite-3.1-1b-a400m-instruct-default_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--max-model-len", "4096", "--tensor-parallel-size", "1"],
+			"displayVariant": "Default"
+		},
+		"ibm-granite/granite-3.1-1b-a400m-instruct-mps_bf16_generic": {
+			"upstream": "ibm-granite/granite-3.1-1b-a400m-instruct",
+			"checkpoint": "ibm-granite/granite-3.1-1b-a400m-instruct",
+			"variant": "mps_bf16_generic",
+			"selectionId": "vllm-ibm-granite-granite-3.1-1b-a400m-instruct-mps_bf16_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--max-model-len",
+				"4096",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1"
+			],
+			"displayVariant": "MPS BF16"
+		},
+		"tencent/Hy3-FP8": {
+			"upstream": "tencent/Hy3",
+			"variant": "fp8",
+			"selectionId": "vllm-tencent-hy3-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_USE_AITER_RMSNORM": "1",
+				"VLLM_ROCM_USE_AITER_LINEAR": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"2",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tool-call-parser",
+				"hy_v3",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"hy_v3"
+			]
+		},
+		"tencent/Hy3-preview": {
+			"variant": "default",
+			"selectionId": "vllm-tencent-hy3-preview-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_USE_AITER_RMSNORM": "1",
+				"VLLM_ROCM_USE_AITER_LINEAR": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"hy_v3",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"hy_v3"
+			]
+		},
+		"lightseekorg/Inkling-MXFP4": {
+			"upstream": "thinkingmachines/Inkling",
+			"variant": "mxfp4",
+			"selectionId": "vllm-thinkingmachines-inkling-mxfp4",
+			"precision": "MXFP4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_V2_MODEL_RUNNER": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"INKLING_GFX950_GLUON": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tokenizer-mode",
+				"inkling",
+				"--moe-backend",
+				"auto",
+				"--block-size",
+				"128",
+				"--enforce-eager",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"inkling",
+				"--reasoning-parser",
+				"inkling"
+			]
+		},
+		"thinkingmachines/Inkling-Small": {
+			"variant": "bf16",
+			"selectionId": "vllm-thinkingmachines-inkling-small-bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_V2_MODEL_RUNNER": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tokenizer-mode",
+				"inkling",
+				"--moe-backend",
+				"auto",
+				"--block-size",
+				"128",
+				"--enforce-eager",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"inkling",
+				"--reasoning-parser",
+				"inkling"
+			]
+		},
+		"EmbeddedLLM/Inkling-Small-MXFP4": {
+			"upstream": "thinkingmachines/Inkling-Small",
+			"variant": "mxfp4",
+			"selectionId": "vllm-thinkingmachines-inkling-small-mxfp4",
+			"precision": "MXFP4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_V2_MODEL_RUNNER": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"INKLING_GFX950_GLUON": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tokenizer-mode",
+				"inkling",
+				"--moe-backend",
+				"auto",
+				"--block-size",
+				"128",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"inkling",
+				"--reasoning-parser",
+				"inkling",
+				"--max-model-len",
+				"4096",
+				"--max-num-seqs",
+				"64",
+				"--max-num-batched-tokens",
+				"4096",
+				"--compilation-config",
+				"{\"max_cudagraph_capture_size\":64}"
+			]
+		},
+		"internlm/Intern-S1": {
+			"variant": "default",
+			"selectionId": "vllm-internlm-intern-s1-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"internlm",
+				"--reasoning-parser",
+				"deepseek_r1",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"internlm/Intern-S1-FP8": {
+			"upstream": "internlm/Intern-S1",
+			"variant": "fp8",
+			"selectionId": "vllm-internlm-intern-s1-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"internlm",
+				"--reasoning-parser",
+				"deepseek_r1",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"internlm/Intern-S2-397B-FP8": {
+			"upstream": "internlm/Intern-S2-397B",
+			"variant": "fp8",
+			"selectionId": "vllm-internlm-intern-s2-397b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_DEEP_GEMM_WARMUP": "skip",
+				"VLLM_USE_DEEP_GEMM": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"OpenGVLab/InternVL3_5-8B": {
+			"variant": "default",
+			"selectionId": "vllm-opengvlab-internvl3_5-8b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "1"]
+		},
+		"IFM/Jais-3-0.9B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-jais-3-0.9b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--max-model-len",
+				"131072",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/Jais-3-3.7B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-jais-3-3.7b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/Jais-3-7B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-jais-3-7b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/Jais-3-32B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-jais-3-32b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon",
+				"--max-model-len",
+				"458752"
+			]
+		},
+		"IFM/Jais-3-MoVA-36B-A4B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-jais-3-mova-36b-a4b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/K2-Horizon-0.9B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-k2-horizon-0.9b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--max-model-len",
+				"131072",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/K2-Horizon-3.7B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-k2-horizon-3.7b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/K2-Horizon-7B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-k2-horizon-7b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/K2-Horizon-32B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-k2-horizon-32b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon",
+				"--max-model-len",
+				"458752"
+			]
+		},
+		"IFM/K2-Horizon-MoVA-36B-A4B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-k2-horizon-mova-36b-a4b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"moonshotai/Kimi-K2-Thinking": {
+			"variant": "default",
+			"selectionId": "vllm-moonshotai-kimi-k2-thinking-default",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"kimi_k2",
+				"--reasoning-parser",
+				"kimi_k2"
+			]
+		},
+		"moonshotai/Kimi-K2.5": {
+			"variant": "default",
+			"selectionId": "vllm-moonshotai-kimi-k2.5-default",
+			"precision": "INT4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"kimi_k2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"kimi_k2",
+				"--speculative-config",
+				"{\"model\":\"lightseekorg/kimi-k2.5-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3,\"revision\":\"9c0c42dfe8460a1d90ff9825de910fb51b0d293c\"}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"moonshotai/Kimi-K2.6": {
+			"variant": "default",
+			"selectionId": "vllm-moonshotai-kimi-k2.6-default",
+			"precision": "INT4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"kimi_k2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"kimi_k2",
+				"--speculative-config",
+				"{\"model\":\"lightseekorg/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3,\"revision\":\"d49b3f0329cc0dfc4d09c66e6c51266e1674ef02\"}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"moonshotai/Kimi-K2.7-Code": {
+			"variant": "default",
+			"selectionId": "vllm-moonshotai-kimi-k2.7-code-default",
+			"precision": "INT4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"kimi_k2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"kimi_k2",
+				"--speculative-config",
+				"{\"model\":\"lightseekorg/kimi-k2.7-coder-eagle3.1-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3,\"revision\":\"20afca3aa32d44c32c0226fb5e4915dfa905af28\"}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"moonshotai/Kimi-Linear-48B-A3B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-moonshotai-kimi-linear-48b-a3b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--no-enable-prefix-caching"
+			]
+		},
+		"LiquidAI/LFM2.5-1.2B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-1.2b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"lfm2"
+			]
+		},
+		"LiquidAI/LFM2.5-1.2B-JP": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-1.2b-jp-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"LiquidAI/LFM2.5-1.2B-JP-202606": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-1.2b-jp-202606-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"lfm2"
+			]
+		},
+		"LiquidAI/LFM2.5-1.2B-Thinking": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-1.2b-thinking-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"qwen3",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"lfm2"
+			]
+		},
+		"LiquidAI/LFM2.5-8B-A1B": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-8b-a1b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"qwen3",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"lfm2"
+			]
+		},
+		"LiquidAI/LFM2.5-230M": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-230m-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"lfm2"
+			]
+		},
+		"LiquidAI/LFM2.5-350M": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-350m-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"lfm2"
+			]
+		},
+		"LiquidAI/LFM2.5-VL-1.6B": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-vl-1.6b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"LiquidAI/LFM2.5-VL-450M": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-vl-450m-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"inclusionAI/Ling-2.6-flash": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ling-2.6-flash-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "2"]
+		},
+		"inclusionAI/Ling-3.0-flash": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ling-3.0-flash-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-chunked-prefill",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\"}",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.0-flash-fp4": {
+			"upstream": "inclusionAI/Ling-3.0-flash",
+			"variant": "fp4",
+			"selectionId": "vllm-inclusionai-ling-3.0-flash-fp4",
+			"precision": "FP4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-chunked-prefill",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\"}",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.0-flash-fp8": {
+			"upstream": "inclusionAI/Ling-3.0-flash",
+			"variant": "fp8",
+			"selectionId": "vllm-inclusionai-ling-3.0-flash-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-chunked-prefill",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\"}",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.0-flash-int4": {
+			"upstream": "inclusionAI/Ling-3.0-flash",
+			"variant": "int4",
+			"selectionId": "vllm-inclusionai-ling-3.0-flash-int4",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-chunked-prefill",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\"}",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.0-tiny": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ling-3.0-tiny-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.0-tiny-fp8": {
+			"upstream": "inclusionAI/Ling-3.0-tiny",
+			"variant": "fp8",
+			"selectionId": "vllm-inclusionai-ling-3.0-tiny-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.0-tiny-int4": {
+			"upstream": "inclusionAI/Ling-3.0-tiny",
+			"variant": "int4",
+			"selectionId": "vllm-inclusionai-ling-3.0-tiny-int4",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--dtype",
+				"bfloat16",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"inclusionAI/Ling-3.1-flash": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ling-3.1-flash-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-chunked-prefill",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\"}",
+				"--enable-prefix-caching",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		"amd/Llama-3.3-70B-Instruct-FP8-KV": {
+			"upstream": "meta-llama/Llama-3.3-70B-Instruct",
+			"variant": "amd_fp8",
+			"selectionId": "vllm-meta-llama-llama-3.3-70b-instruct-amd_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"SAFETENSORS_FAST_GPU": "1",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"16",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"JetBrains/Mellum2-12B-A2.5B-Thinking": {
+			"variant": "default",
+			"selectionId": "vllm-jetbrains-mellum2-12b-a2.5b-thinking-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--max-model-len",
+				"131072",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"qwen3",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"RedHatAI/Mellum2-12B-A2.5B-Thinking-FP8-Dynamic": {
+			"upstream": "JetBrains/Mellum2-12B-A2.5B-Thinking",
+			"variant": "fp8",
+			"selectionId": "vllm-jetbrains-mellum2-12b-a2.5b-thinking-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--max-model-len",
+				"131072",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"qwen3",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2-Flash": {
+			"variant": "default",
+			"selectionId": "vllm-xiaomimimo-mimo-v2-flash-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--generation-config",
+				"vllm",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"mimo",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2.5": {
+			"variant": "default",
+			"selectionId": "vllm-xiaomimimo-mimo-v2.5-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--generation-config",
+				"vllm",
+				"--max-model-len",
+				"auto",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"mimo",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"mimo"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2.6-Flash-MOPD": {
+			"upstream": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+			"variant": "default",
+			"selectionId": "vllm-xiaomimimo-mimo-v2.6-flash-rl-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"auto",
+				"--generation-config",
+				"vllm",
+				"--moe-backend",
+				"aiter_triton_mxfp4_bf16",
+				"--tensor-parallel-size",
+				"1",
+				"--kv-cache-dtype",
+				"fp8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--block-size",
+				"16",
+				"--tool-call-parser",
+				"mimo",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"mimo",
+				"--max-num-seqs",
+				"64",
+				"--max-num-batched-tokens",
+				"256",
+				"--enforce-eager"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2.6-Flash-RL": {
+			"variant": "rl",
+			"selectionId": "vllm-xiaomimimo-mimo-v2.6-flash-rl-rl",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"auto",
+				"--generation-config",
+				"vllm",
+				"--moe-backend",
+				"aiter_triton_mxfp4_bf16",
+				"--tensor-parallel-size",
+				"1",
+				"--kv-cache-dtype",
+				"fp8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--block-size",
+				"16",
+				"--tool-call-parser",
+				"mimo",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"mimo",
+				"--max-num-seqs",
+				"64",
+				"--max-num-batched-tokens",
+				"256",
+				"--enforce-eager"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2.6-Pro-MOPD": {
+			"upstream": "XiaomiMiMo/MiMo-V2.6-Pro-RL",
+			"variant": "default",
+			"selectionId": "vllm-xiaomimimo-mimo-v2.6-pro-rl-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"auto",
+				"--generation-config",
+				"vllm",
+				"--tensor-parallel-size",
+				"4",
+				"--kv-cache-dtype",
+				"fp8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--block-size",
+				"16",
+				"--tool-call-parser",
+				"mimo",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"mimo"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2.6-Pro-RL": {
+			"variant": "rl",
+			"selectionId": "vllm-xiaomimimo-mimo-v2.6-pro-rl-rl",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"auto",
+				"--generation-config",
+				"vllm",
+				"--tensor-parallel-size",
+				"4",
+				"--kv-cache-dtype",
+				"fp8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--block-size",
+				"16",
+				"--tool-call-parser",
+				"mimo",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"mimo"
+			]
+		},
+		"openbmb/MiniCPM-V-4.6": {
+			"variant": "default",
+			"selectionId": "vllm-openbmb-minicpm-v-4.6-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder"
+			]
+		},
+		"openbmb/MiniCPM5-1B": {
+			"variant": "default",
+			"selectionId": "vllm-openbmb-minicpm5-1b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"openbmb/MiniCPM5-2B": {
+			"variant": "default",
+			"selectionId": "vllm-openbmb-minicpm5-2b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"minicpm5"
+			]
+		},
+		"openbmb/MiniCPM5-15B-A2.5B": {
+			"variant": "default",
+			"selectionId": "vllm-openbmb-minicpm5-15b-a2.5b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--dtype",
+				"bfloat16",
+				"--max-model-len",
+				"32768",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"openbmb/MiniCPM5-15B-A2.5B-GPTQ": {
+			"upstream": "openbmb/MiniCPM5-15B-A2.5B",
+			"variant": "int4",
+			"selectionId": "vllm-openbmb-minicpm5-15b-a2.5b-int4",
+			"precision": "INT4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--dtype",
+				"bfloat16",
+				"--max-model-len",
+				"32768",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"MiniMaxAI/MiniMax-M2": {
+			"variant": "default",
+			"selectionId": "vllm-minimaxai-minimax-m2-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--tool-call-parser",
+				"minimax_m2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"minimax_m2",
+				"--block-size",
+				"32"
+			]
+		},
+		"MiniMaxAI/MiniMax-M2.1": {
+			"variant": "default",
+			"selectionId": "vllm-minimaxai-minimax-m2.1-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--tool-call-parser",
+				"minimax_m2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"minimax_m2",
+				"--block-size",
+				"32"
+			]
+		},
+		"mistralai/Ministral-3-3B-Instruct-2512": {
+			"upstream": "mistralai/Ministral-3-14B-Instruct-2512",
+			"variant": "3b",
+			"selectionId": "vllm-mistralai-ministral-3-14b-instruct-2512-3b",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral"
+			]
+		},
+		"mistralai/Ministral-3-3B-Reasoning-2512": {
+			"upstream": "mistralai/Ministral-3-8B-Reasoning-2512",
+			"variant": "3b",
+			"selectionId": "vllm-mistralai-ministral-3-8b-reasoning-2512-3b",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--reasoning-parser",
+				"mistral"
+			]
+		},
+		"mistralai/Ministral-3-8B-Instruct-2512": {
+			"upstream": "mistralai/Ministral-3-14B-Instruct-2512",
+			"variant": "8b",
+			"selectionId": "vllm-mistralai-ministral-3-14b-instruct-2512-8b",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral"
+			]
+		},
+		"mistralai/Ministral-3-14B-Instruct-2512-FP8": {
+			"upstream": "mistralai/Ministral-3-14B-Instruct-2512",
+			"variant": "fp8",
+			"selectionId": "vllm-mistralai-ministral-3-14b-instruct-2512-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral"
+			]
+		},
+		"RedHatAI/Ministral-3-14B-Instruct-2512-FP8-dynamic": {
+			"upstream": "mistralai/Ministral-3-14B-Instruct-2512",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-mistralai-ministral-3-14b-instruct-2512-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral"
+			]
+		},
+		"mistralai/Ministral-3-14B-Reasoning-2512": {
+			"upstream": "mistralai/Ministral-3-8B-Reasoning-2512",
+			"variant": "14b",
+			"selectionId": "vllm-mistralai-ministral-3-8b-reasoning-2512-14b",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--reasoning-parser",
+				"mistral"
+			]
+		},
+		"mistralai/Mistral-Large-3-675B-Instruct-2512-FP8": {
+			"upstream": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+			"variant": "fp8",
+			"selectionId": "vllm-mistralai-mistral-large-3-675b-instruct-2512-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"4",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"mistralai/Mistral-Medium-3.5-128B": {
+			"variant": "default",
+			"selectionId": "vllm-mistralai-mistral-medium-3.5-128b-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--tensor-parallel-size",
+				"1",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--reasoning-parser",
+				"mistral",
+				"--max-model-len",
+				"131072"
+			]
+		},
+		"mistralai/Mistral-Small-4-119B-2603": {
+			"variant": "default",
+			"selectionId": "vllm-mistralai-mistral-small-4-119b-2603-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--max-model-len",
+				"262144",
+				"--tensor-parallel-size",
+				"1",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--reasoning-parser",
+				"mistral",
+				"--attention-backend",
+				"TRITON_MLA"
+			]
+		},
+		"meta-models/Muse-Glimmer-30B": {
+			"variant": "default",
+			"selectionId": "vllm-meta-models-muse-glimmer-30b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--generation-config",
+				"auto",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"muse_glimmer",
+				"--reasoning-parser",
+				"muse_glimmer"
+			]
+		},
+		"RedHatAI/Muse-Glimmer-30B-FP8-block": {
+			"upstream": "meta-models/Muse-Glimmer-30B",
+			"variant": "fp8_block",
+			"selectionId": "vllm-meta-models-muse-glimmer-30b-fp8_block",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--generation-config",
+				"auto",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"muse_glimmer",
+				"--reasoning-parser",
+				"muse_glimmer"
+			]
+		},
+		"nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16": {
+			"variant": "default",
+			"selectionId": "vllm-nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-bf16-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"131072",
+				"--media-io-kwargs",
+				"{\"video\": {\"num_frames\": 512, \"fps\": 1}}",
+				"--video-pruning-rate",
+				"0.5",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8": {
+			"upstream": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+			"variant": "fp8",
+			"selectionId": "vllm-nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-bf16-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"131072",
+				"--media-io-kwargs",
+				"{\"video\": {\"num_frames\": 512, \"fps\": 1}}",
+				"--video-pruning-rate",
+				"0.5",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16": {
+			"variant": "default",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-nano-4b-bf16-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--async-scheduling",
+				"--kv-cache-dtype",
+				"auto",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8": {
+			"upstream": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+			"variant": "fp8",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-nano-4b-bf16-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--async-scheduling",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16": {
+			"variant": "default",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-nano-30b-a3b-bf16-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--async-scheduling",
+				"--kv-cache-dtype",
+				"auto",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8": {
+			"upstream": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+			"variant": "fp8",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-nano-30b-a3b-bf16-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--async-scheduling",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16": {
+			"variant": "default",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-super-120b-a12b-bf16-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8": {
+			"upstream": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+			"variant": "fp8",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-super-120b-a12b-bf16-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": {
+			"variant": "bf16",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3.5-lightning-30b-a3b-bf16-bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_FASTOKENS": "0"
+			},
+			"args": [
+				"--enable-prefix-caching",
+				"--max-num-batched-tokens",
+				"16384",
+				"--tensor-parallel-size",
+				"1",
+				"--reasoning-parser",
+				"nemotron_v3",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder"
+			]
+		},
+		"RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8": {
+			"upstream": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+			"variant": "fp8",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--prefix-match-unit",
+				"64",
+				"--block-size",
+				"64",
+				"--compilation-config",
+				"{\"max_cudagraph_capture_size\":192}",
+				"--enable-expert-parallel",
+				"--max-num-seqs",
+				"128",
+				"--max-model-len",
+				"114688",
+				"--max-num-batched-tokens",
+				"16384",
+				"--enable-prefix-caching",
+				"--async-scheduling",
+				"--chat-template-content-format",
+				"string",
+				"--enable-mamba-shared-prefix-checkpoint",
+				"--tensor-parallel-size",
+				"1",
+				"--speculative-config.method",
+				"mtp",
+				"--speculative-config.num_speculative_tokens",
+				"3",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3",
+				"--load-format",
+				"safetensors",
+				"--hf-overrides",
+				"{\"quantization_config\":{\"config_groups\":{\"FP8_DYNAMIC\":{\"format\":\"float-quantized\",\"input_activations\":{\"actorder\":null,\"block_structure\":null,\"dynamic\":true,\"group_size\":null,\"num_bits\":8,\"observer\":null,\"observer_kwargs\":{},\"scale_dtype\":null,\"strategy\":\"token\",\"symmetric\":true,\"type\":\"float\",\"zp_dtype\":null},\"output_activations\":null,\"targets\":[\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.experts\\\\.\\\\d+\\\\.(gate_proj|up_proj|down_proj)$\",\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.(q_proj|k_proj|v_proj|o_proj)$\",\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.shared_experts\\\\.(gate_proj|up_proj|down_proj)$\"],\"weights\":{\"actorder\":null,\"block_structure\":null,\"dynamic\":false,\"group_size\":null,\"num_bits\":8,\"observer\":null,\"observer_kwargs\":{},\"scale_dtype\":null,\"strategy\":\"channel\",\"symmetric\":true,\"type\":\"float\",\"zp_dtype\":null}},\"group_0\":{\"format\":\"float-quantized\",\"input_activations\":{\"actorder\":null,\"block_structure\":null,\"dynamic\":true,\"group_size\":null,\"num_bits\":8,\"observer\":null,\"observer_kwargs\":{},\"scale_dtype\":null,\"strategy\":\"token\",\"symmetric\":true,\"type\":\"float\",\"zp_dtype\":null},\"output_activations\":null,\"targets\":[\"re:^(?!.*(?:^|\\\\.)mtp\\\\.).+$\"],\"weights\":{\"actorder\":null,\"block_structure\":null,\"dynamic\":false,\"group_size\":null,\"num_bits\":8,\"observer\":null,\"observer_kwargs\":{},\"scale_dtype\":null,\"strategy\":\"channel\",\"symmetric\":true,\"type\":\"float\",\"zp_dtype\":null}}},\"format\":\"float-quantized\",\"global_compression_ratio\":null,\"ignore\":[\"re:.*conv1d.*\",\"re:.*backbone\\\\.embeddings$\",\"re:.*_latent_proj$\",\"re:.*mixer\\\\.gate$\",\"re:.*(?:^|\\\\.)(?:backbone|model)\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.shared_experts(?:\\\\.|$).*\",\"re:.*backbone\\\\.norm_f$\",\"re:.*lm_head$\",\"re:.*\\\\.norm[12]$\",\"re:^vision_model\\\\..*\",\"re:^mlp1\\\\..*\",\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.gate$\",\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.eh_proj$\",\"language_model.model.embed_tokens\"],\"kv_cache_scheme\":null,\"quant_method\":\"compressed-tensors\",\"quantization_status\":\"compressed\",\"transform_config\":{},\"version\":\"0.19.1.dev21+g41103c0b\"},\"text_config\":{\"quantization_config\":{\"ignore\":[\"re:.*conv1d.*\",\"re:.*backbone\\\\.embeddings$\",\"re:.*_latent_proj$\",\"re:.*mixer\\\\.gate$\",\"re:.*(?:^|\\\\.)(?:backbone|model)\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.shared_experts(?:\\\\.|$).*\",\"re:.*backbone\\\\.norm_f$\",\"re:.*lm_head$\",\"re:.*\\\\.norm[12]$\",\"re:^vision_model\\\\..*\",\"re:^mlp1\\\\..*\",\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.mixer\\\\.gate$\",\"re:.*(?:^|\\\\.)mtp\\\\.layers\\\\.\\\\d+\\\\.eh_proj$\",\"language_model.model.embed_tokens\"]}}}",
+				"--allowed-media-domains",
+				"offline.invalid"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16": {
+			"variant": "default",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-nano-12b-v2-vl-bf16-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_VIDEO_LOADER_BACKEND": "opencv"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--video-pruning-rate",
+				"0.75"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-FP8": {
+			"upstream": "nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
+			"variant": "fp8",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-nano-12b-v2-vl-bf16-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_VIDEO_LOADER_BACKEND": "opencv"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--video-pruning-rate",
+				"0.75"
+			]
+		},
+		"microsoft/Phi-4-mini-instruct": {
+			"variant": "default",
+			"selectionId": "vllm-microsoft-phi-4-mini-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"RedHatAI/Phi-4-mini-instruct-FP8-dynamic": {
+			"upstream": "microsoft/Phi-4-mini-instruct",
+			"variant": "fp8",
+			"selectionId": "vllm-microsoft-phi-4-mini-instruct-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--kv-cache-dtype", "fp8", "--tensor-parallel-size", "1"]
+		},
+		"microsoft/Phi-4-mini-reasoning": {
+			"upstream": "microsoft/Phi-4-mini-instruct",
+			"variant": "mini_reasoning",
+			"selectionId": "vllm-microsoft-phi-4-mini-instruct-mini_reasoning",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"microsoft/Phi-4-multimodal-instruct": {
+			"upstream": "microsoft/Phi-4-mini-instruct",
+			"variant": "multimodal",
+			"selectionId": "vllm-microsoft-phi-4-mini-instruct-multimodal",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "1"]
+		},
+		"microsoft/Phi-4-reasoning": {
+			"upstream": "microsoft/Phi-4-mini-instruct",
+			"variant": "reasoning",
+			"selectionId": "vllm-microsoft-phi-4-mini-instruct-reasoning",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen2.5-72B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen2.5-72b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"Qwen/Qwen2.5-VL-72B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen2.5-vl-72b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--limit-mm-per-prompt",
+				"{\"image\":2,\"video\":0}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen2.5-VL-72B-Instruct-AWQ": {
+			"upstream": "Qwen/Qwen2.5-VL-72B-Instruct",
+			"variant": "awq",
+			"selectionId": "vllm-qwen-qwen2.5-vl-72b-instruct-awq",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--quantization",
+				"awq",
+				"--tensor-parallel-size",
+				"1",
+				"--limit-mm-per-prompt",
+				"{\"image\":2,\"video\":0}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen2.5-VL-72B-Instruct-FP8-dynamic": {
+			"upstream": "Qwen/Qwen2.5-VL-72B-Instruct",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen2.5-vl-72b-instruct-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--limit-mm-per-prompt",
+				"{\"image\":2,\"video\":0}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3-0.6B": {
+			"variant": "default_generic",
+			"selectionId": "vllm-qwen-qwen3-0.6b-default_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3-14B-FP8": {
+			"upstream": "Qwen/Qwen3-14B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3-14b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"Qwen/Qwen3-30B-A3B-Thinking-2507": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3-30b-a3b-thinking-2507-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"amd/Qwen3-30B-A3B-Thinking-2507-PTPC-FP8": {
+			"upstream": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+			"variant": "amd_ptpc_fp8",
+			"selectionId": "vllm-qwen-qwen3-30b-a3b-thinking-2507-amd_ptpc_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1"
+			},
+			"args": [
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"16",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3-32B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3-32b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3-32B-AWQ": {
+			"upstream": "Qwen/Qwen3-32B",
+			"variant": "awq",
+			"selectionId": "vllm-qwen-qwen3-32b-awq",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--quantization",
+				"awq",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3-32B-FP8": {
+			"upstream": "Qwen/Qwen3-32B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3-32b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"RedHatAI/Qwen3-32B-FP8-block": {
+			"upstream": "Qwen/Qwen3-32B",
+			"variant": "redhat_fp8_block",
+			"selectionId": "vllm-qwen-qwen3-32b-redhat_fp8_block",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"RedHatAI/Qwen3-32B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3-32B",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3-32b-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3-235B-A22B-FP8": {
+			"upstream": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3-235b-a22b-instruct-2507-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"Qwen/Qwen3-235B-A22B-Instruct-2507": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3-235b-a22b-instruct-2507-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"Qwen/Qwen3-Coder-30B-A3B-Instruct": {
+			"variant": "bf16_generic",
+			"selectionId": "vllm-qwen-qwen3-coder-30b-a3b-instruct-bf16_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--max-model-len",
+				"37364",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder"
+			]
+		},
+		"Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+			"upstream": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3-coder-480b-a35b-instruct-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"4",
+				"--attention-backend",
+				"rocm_aiter_fa",
+				"--moe-backend",
+				"aiter",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder"
+			]
+		},
+		"Qwen/Qwen3-Next-80B-A3B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3-next-80b-a3b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"Qwen/Qwen3-Next-80B-A3B-Instruct-FP8": {
+			"upstream": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3-next-80b-a3b-instruct-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-block": {
+			"upstream": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+			"variant": "redhat_fp8_block",
+			"selectionId": "vllm-qwen-qwen3-next-80b-a3b-instruct-redhat_fp8_block",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3-next-80b-a3b-instruct-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"Qwen/Qwen3-Omni-30B-A3B-Thinking": {
+			"variant": "default_generic",
+			"selectionId": "vllm-qwen-qwen3-omni-30b-a3b-thinking-default_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3-VL-235B-A22B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3-vl-235b-a22b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.28.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:e0a3b2bd3fe7ec563916c3a5d949898d133458c18d6b2f460c906885cfb32032",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+				"HIP_FORCE_DEV_KERNARG": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"4",
+				"--async-scheduling",
+				"--enable-chunked-prefill",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3-VL-235B-A22B-Instruct-FP8": {
+			"upstream": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3-vl-235b-a22b-instruct-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.28.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:e0a3b2bd3fe7ec563916c3a5d949898d133458c18d6b2f460c906885cfb32032",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+				"HIP_FORCE_DEV_KERNARG": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"2",
+				"--async-scheduling",
+				"--enable-chunked-prefill",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen3-VL-235B-A22B-Instruct-FP8-block": {
+			"upstream": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+			"variant": "redhat_fp8_block",
+			"selectionId": "vllm-qwen-qwen3-vl-235b-a22b-instruct-redhat_fp8_block",
+			"precision": "FP8",
+			"launchVersion": "0.28.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:e0a3b2bd3fe7ec563916c3a5d949898d133458c18d6b2f460c906885cfb32032",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+				"HIP_FORCE_DEV_KERNARG": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"2",
+				"--async-scheduling",
+				"--enable-chunked-prefill",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen3-VL-235B-A22B-Instruct-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3-vl-235b-a22b-instruct-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.28.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:e0a3b2bd3fe7ec563916c3a5d949898d133458c18d6b2f460c906885cfb32032",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+				"HIP_FORCE_DEV_KERNARG": "1",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"2",
+				"--async-scheduling",
+				"--enable-chunked-prefill",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-0.8B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-0.8b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3.5-2B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-2b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3.5-4B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-4b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"RedHatAI/Qwen3.5-4B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3.5-4B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.5-4b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3.5-9B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-9b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"RedHatAI/Qwen3.5-9B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3.5-9B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.5-9b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3"
+			]
+		},
+		"Qwen/Qwen3.5-27B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-27b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-27B-FP8": {
+			"upstream": "Qwen/Qwen3.5-27B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.5-27b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-27B-GPTQ-Int4": {
+			"upstream": "Qwen/Qwen3.5-27B",
+			"variant": "gptq_int4",
+			"selectionId": "vllm-qwen-qwen3.5-27b-gptq_int4",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-35B-A3B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-35b-a3b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-35B-A3B-FP8": {
+			"upstream": "Qwen/Qwen3.5-35B-A3B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.5-35b-a3b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen3.5-35B-A3B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3.5-35B-A3B",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3.5-35b-a3b-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-35B-A3B-GPTQ-Int4": {
+			"upstream": "Qwen/Qwen3.5-35B-A3B",
+			"variant": "gptq_int4",
+			"selectionId": "vllm-qwen-qwen3.5-35b-a3b-gptq_int4",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-122B-A10B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-122b-a10b-default",
+			"precision": "BF16",
+			"launchVersion": "0.31.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-122B-A10B-FP8": {
+			"upstream": "Qwen/Qwen3.5-122B-A10B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.5-122b-a10b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.31.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--kv-cache-dtype",
+				"fp8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--max-num-seqs",
+				"256"
+			]
+		},
+		"RedHatAI/Qwen3.5-122B-A10B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3.5-122B-A10B",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3.5-122b-a10b-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.31.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--max-num-seqs",
+				"256",
+				"--compilation-config",
+				"{\"pass_config\":{\"fuse_norm_quant\":false}}",
+				"--load-format",
+				"safetensors",
+				"--model-loader-extra-config",
+				"{\"enable_weights_track\":true}"
+			]
+		},
+		"Qwen/Qwen3.5-122B-A10B-GPTQ-Int4": {
+			"upstream": "Qwen/Qwen3.5-122B-A10B",
+			"variant": "gptq_int4",
+			"selectionId": "vllm-qwen-qwen3.5-122b-a10b-gptq_int4",
+			"precision": "INT4",
+			"launchVersion": "0.31.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen3.5-397B-A17B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3.5-397B-A17B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.5-397b-a17b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_DEEP_GEMM_WARMUP": "skip",
+				"VLLM_USE_DEEP_GEMM": "0",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"4",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.5-397B-A17B-GPTQ-Int4": {
+			"upstream": "Qwen/Qwen3.5-397B-A17B",
+			"variant": "gptq_int4",
+			"selectionId": "vllm-qwen-qwen3.5-397b-a17b-gptq_int4",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_DEEP_GEMM_WARMUP": "skip",
+				"VLLM_USE_DEEP_GEMM": "0",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.6-27B-FP8": {
+			"upstream": "Qwen/Qwen3.6-27B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.6-27b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.31.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--max-num-seqs",
+				"512",
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.6-35B-A3B-default": {
+			"upstream": "Qwen/Qwen3.6-35B-A3B",
+			"checkpoint": "Qwen/Qwen3.6-35B-A3B",
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.6-35b-a3b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen3.6-35B-A3B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen3.6-35B-A3B",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3.6-35b-a3b-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.8-27B-default": {
+			"upstream": "Qwen/Qwen3.8-27B",
+			"checkpoint": "Qwen/Qwen3.8-27B",
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.8-27b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"Qwen/Qwen3.8-Flash-Next": {
+			"variant": "bf16",
+			"selectionId": "vllm-qwen-qwen3.8-flash-next-bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--max-num-seqs",
+				"256",
+				"--enable-prefix-caching",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--speculative-config",
+				"{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+			]
+		},
+		"Qwen/Qwen3.8-Flash-Next-FP8": {
+			"upstream": "Qwen/Qwen3.8-Flash-Next",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen3.8-flash-next-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--max-num-seqs",
+				"256",
+				"--enable-prefix-caching",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--speculative-config",
+				"{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+			]
+		},
+		"ricursiveAI/Ripple-65B-Preview": {
+			"variant": "bf16",
+			"selectionId": "vllm-ricursiveai-ripple-65b-preview-bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--max-model-len",
+				"655360",
+				"--reasoning-parser",
+				"ripple",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ripple"
+			]
+		},
+		"ByteDance-Seed/Seed-OSS-36B-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-bytedance-seed-seed-oss-36b-instruct-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"seed_oss",
+				"--max-model-len",
+				"458752"
+			]
+		},
+		"stepfun-ai/Step-3.5-Flash": {
+			"variant": "default",
+			"selectionId": "vllm-stepfun-ai-step-3.5-flash-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"step3p5",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"step3p5"
+			]
+		},
+		"stepfun-ai/Step-3.5-Flash-FP8": {
+			"upstream": "stepfun-ai/Step-3.5-Flash",
+			"variant": "fp8",
+			"selectionId": "vllm-stepfun-ai-step-3.5-flash-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"step3p5",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"step3p5"
+			]
+		},
+		"stepfun-ai/Step-3.7-Flash": {
+			"variant": "default",
+			"selectionId": "vllm-stepfun-ai-step-3.7-flash-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"step3p5",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"step3p5"
+			]
+		},
+		"stepfun-ai/Step-3.7-Flash-FP8": {
+			"upstream": "stepfun-ai/Step-3.7-Flash",
+			"variant": "fp8",
+			"selectionId": "vllm-stepfun-ai-step-3.7-flash-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"step3p5",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"step3p5"
+			]
+		},
+		"stepfun-ai/Step-5-Preview": {
+			"variant": "default",
+			"selectionId": "vllm-stepfun-ai-step-5-preview-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--data-parallel-backend",
+				"mp",
+				"--distributed-executor-backend",
+				"mp",
+				"--disable-custom-all-reduce",
+				"--max-num-batched-tokens",
+				"16384",
+				"--max-num-seqs",
+				"64",
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"4",
+				"--moe-backend",
+				"triton",
+				"--kv-cache-dtype",
+				"fp8",
+				"--max-model-len",
+				"262144",
+				"--mm-encoder-attn-backend",
+				"ROCM_AITER_FA",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--mm-processor-cache-type",
+				"shm",
+				"--limit-mm-per-prompt",
+				"{\"image\":1,\"video\":0}",
+				"--safetensors-load-strategy",
+				"prefetch",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"step5",
+				"--reasoning-parser",
+				"step5",
+				"--spec-method",
+				"mtp",
+				"--spec-tokens",
+				"3"
+			]
+		},
+		"RedHatAI/GLM-4.6-FP8": {
+			"upstream": "zai-org/GLM-4.6",
+			"variant": "redhat_fp8_plain",
+			"selectionId": "vllm-zai-org-glm-4.6-redhat_fp8_plain",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"2",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"RedHatAI/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+			"upstream": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3-coder-480b-a35b-instruct-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"4",
+				"--attention-backend",
+				"rocm_aiter_fa",
+				"--moe-backend",
+				"aiter",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder"
+			]
+		},
+		"RedHatAI/Qwen3-Next-80B-A3B-Instruct-FP8": {
+			"upstream": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+			"variant": "redhat_fp8_plain",
+			"selectionId": "vllm-qwen-qwen3-next-80b-a3b-instruct-redhat_fp8_plain",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"hermes"
+			]
+		},
+		"RedHatAI/Qwen3.6-27B-FP8": {
+			"upstream": "Qwen/Qwen3.6-27B",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-qwen-qwen3.6-27b-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.31.0+rocm723",
+			"image": "vllm/vllm-openai-rocm@sha256:749f6f3f944f12af49966ac523c1f8573e4b229594b541954bd5f879b4496b1f",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"RedHatAI/Qwen3.6-35B-A3B-FP8": {
+			"upstream": "Qwen/Qwen3.6-35B-A3B",
+			"variant": "redhat_fp8_plain",
+			"selectionId": "vllm-qwen-qwen3.6-35b-a3b-redhat_fp8_plain",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"vllm-sr/d3": {
+			"variant": "default",
+			"selectionId": "vllm-vllm-sr-d3-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Classification",
+			"note": "We tested classification via /v1/systemone, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"vllm-sr/d3-edge": {
+			"variant": "default",
+			"selectionId": "vllm-vllm-sr-d3-edge-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Classification",
+			"note": "We tested classification via /v1/systemone, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"vllm-sr/d3-flash": {
+			"variant": "default",
+			"selectionId": "vllm-vllm-sr-d3-flash-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Classification",
+			"note": "We tested classification via /v1/systemone, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"vllm-sr/d3-lite": {
+			"variant": "default",
+			"selectionId": "vllm-vllm-sr-d3-lite-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Classification",
+			"note": "We tested classification via /v1/systemone, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"vllm-sr/d3-mini": {
+			"variant": "default",
+			"selectionId": "vllm-vllm-sr-d3-mini-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Classification",
+			"note": "We tested classification via /v1/systemone, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"vllm-sr/d3-nano": {
+			"variant": "default",
+			"selectionId": "vllm-vllm-sr-d3-nano-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Classification",
+			"note": "We tested classification via /v1/systemone, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"deepseek-ai/DeepSeek-OCR-2": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-ocr-2-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"zai-org/GLM-ASR-Nano-2512": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-asr-nano-2512-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Speech to text",
+			"note": "We tested speech to text via /v1/audio/transcriptions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"zai-org/GLM-OCR": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-ocr-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--speculative-config.method",
+				"mtp",
+				"--speculative-config.num_speculative_tokens",
+				"1"
+			]
+		},
+		"tencent/HunyuanOCR": {
+			"variant": "default",
+			"selectionId": "vllm-tencent-hunyuanocr-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"jinaai/jina-embeddings-v5-text-small-classification": {
+			"upstream": "jinaai/jina-embeddings-v5-text-small",
+			"variant": "classification",
+			"selectionId": "vllm-jinaai-jina-embeddings-v5-text-small-classification",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Embeddings",
+			"note": "We tested embeddings via /v1/embeddings, not general chat.",
+			"env": {},
+			"args": ["--runner", "pooling", "--tensor-parallel-size", "1"]
+		},
+		"jinaai/jina-embeddings-v5-text-small-clustering": {
+			"upstream": "jinaai/jina-embeddings-v5-text-small",
+			"variant": "clustering",
+			"selectionId": "vllm-jinaai-jina-embeddings-v5-text-small-clustering",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Embeddings",
+			"note": "We tested embeddings via /v1/embeddings, not general chat.",
+			"env": {},
+			"args": ["--runner", "pooling", "--tensor-parallel-size", "1"]
+		},
+		"jinaai/jina-embeddings-v5-text-small-retrieval": {
+			"upstream": "jinaai/jina-embeddings-v5-text-small",
+			"variant": "default",
+			"selectionId": "vllm-jinaai-jina-embeddings-v5-text-small-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Embeddings",
+			"note": "We tested embeddings via /v1/embeddings, not general chat.",
+			"env": {},
+			"args": ["--runner", "pooling", "--tensor-parallel-size", "1"]
+		},
+		"jinaai/jina-embeddings-v5-text-small-text-matching": {
+			"upstream": "jinaai/jina-embeddings-v5-text-small",
+			"variant": "text_matching",
+			"selectionId": "vllm-jinaai-jina-embeddings-v5-text-small-text_matching",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Embeddings",
+			"note": "We tested embeddings via /v1/embeddings, not general chat.",
+			"env": {},
+			"args": ["--runner", "pooling", "--tensor-parallel-size", "1"]
+		},
+		"jinaai/jina-reranker-m0": {
+			"variant": "default",
+			"selectionId": "vllm-jinaai-jina-reranker-m0-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Reranking",
+			"note": "We tested reranking via /v1/rerank, not general chat.",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": ["--max-num-seqs", "32", "--tensor-parallel-size", "1"]
+		},
+		"LiquidAI/LFM2.5-1.2B-Base": {
+			"variant": "default",
+			"selectionId": "vllm-liquidai-lfm2.5-1.2b-base-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Text completion",
+			"note": "We tested text completion via /v1/completions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"inclusionAI/Ming-3.0-asr-tiny": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ming-3.0-asr-tiny-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Speech to text",
+			"note": "We tested speech to text via /v1/audio/transcriptions, not general chat.",
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"1",
+				"--logits-processors",
+				"vllm.model_executor.models.ming_v3_asr_logits_processor:NoRepeatNGramLogitsProcessor"
+			]
+		},
+		"openbmb/MiniCPM-OCR-1.0": {
+			"variant": "default",
+			"selectionId": "vllm-openbmb-minicpm-ocr-1.0-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--limit-mm-per-prompt",
+				"{\"image\":36,\"video\":0}",
+				"--max-model-len",
+				"40960",
+				"--max-num-batched-tokens",
+				"40960",
+				"--tensor-parallel-size",
+				"1",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"model\":\"openbmb/MiniCPM-OCR-1.0-DSpark\",\"num_speculative_tokens\":15,\"enable_adaptive_verification\":false,\"revision\":\"cb24ab4f593389832024a688216e05bf3803950e\"}"
+			]
+		},
+		"openbmb/MiniCPM-OCR-1.0-AWQ": {
+			"upstream": "openbmb/MiniCPM-OCR-1.0",
+			"variant": "awq",
+			"selectionId": "vllm-openbmb-minicpm-ocr-1.0-awq",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--limit-mm-per-prompt",
+				"{\"image\":36,\"video\":0}",
+				"--max-model-len",
+				"40960",
+				"--max-num-batched-tokens",
+				"40960",
+				"--tensor-parallel-size",
+				"1",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"model\":\"openbmb/MiniCPM-OCR-1.0-DSpark\",\"num_speculative_tokens\":15,\"enable_adaptive_verification\":false,\"revision\":\"cb24ab4f593389832024a688216e05bf3803950e\"}"
+			]
+		},
+		"openbmb/MiniCPM-OCR-1.0-GPTQ": {
+			"upstream": "openbmb/MiniCPM-OCR-1.0",
+			"variant": "gptq",
+			"selectionId": "vllm-openbmb-minicpm-ocr-1.0-gptq",
+			"precision": "INT4",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--limit-mm-per-prompt",
+				"{\"image\":36,\"video\":0}",
+				"--max-model-len",
+				"40960",
+				"--max-num-batched-tokens",
+				"40960",
+				"--tensor-parallel-size",
+				"1",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"model\":\"openbmb/MiniCPM-OCR-1.0-DSpark\",\"num_speculative_tokens\":15,\"enable_adaptive_verification\":false,\"revision\":\"cb24ab4f593389832024a688216e05bf3803950e\"}"
+			]
+		},
+		"OpenMOSS-Team/MOSS-Transcribe-Diarize": {
+			"variant": "default",
+			"selectionId": "vllm-openmoss-team-moss-transcribe-diarize-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Speaker diarization",
+			"note": "We tested speaker diarization via /v1/audio/transcriptions, not general chat.",
+			"env": {},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "1"]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16": {
+			"upstream": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+			"variant": "base_bf16",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-super-120b-a12b-bf16-base_bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Text completion",
+			"note": "We tested text completion via /v1/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"2",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base": {
+			"upstream": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+			"variant": "base",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-nano-9b-v2-base",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Text completion",
+			"note": "We tested text completion via /v1/completions, not general chat.",
+			"env": {},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "1"]
+		},
+		"PaddlePaddle/PaddleOCR-VL": {
+			"variant": "default",
+			"selectionId": "vllm-paddlepaddle-paddleocr-vl-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--max-num-batched-tokens",
+				"16384",
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"PaddlePaddle/PaddleOCR-VL-1.5": {
+			"variant": "default",
+			"selectionId": "vllm-paddlepaddle-paddleocr-vl-1.5-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--max-num-batched-tokens",
+				"16384",
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"PaddlePaddle/PaddleOCR-VL-1.6": {
+			"variant": "default",
+			"selectionId": "vllm-paddlepaddle-paddleocr-vl-1.6-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--max-num-batched-tokens",
+				"16384",
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"Qwen/Qwen2.5-32B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen2.5-32b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Text completion",
+			"note": "We tested text completion via /v1/completions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"RedHatAI/Qwen2.5-32B-FP8-dynamic": {
+			"upstream": "Qwen/Qwen2.5-32B",
+			"variant": "fp8",
+			"selectionId": "vllm-qwen-qwen2.5-32b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Text completion",
+			"note": "We tested text completion via /v1/completions, not general chat.",
+			"env": {},
+			"args": ["--kv-cache-dtype", "fp8", "--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3-ASR-1.7B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3-asr-1.7b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Speech to text",
+			"note": "We tested speech to text via /v1/audio/transcriptions, not general chat.",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3-Embedding-0.6B": {
+			"variant": "default_generic",
+			"selectionId": "vllm-qwen-qwen3-embedding-0.6b-default_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Embeddings",
+			"note": "We tested embeddings via /v1/embeddings, not general chat.",
+			"env": {},
+			"args": ["--runner", "pooling", "--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3-Reranker-0.6B": {
+			"variant": "default_generic",
+			"selectionId": "vllm-qwen-qwen3-reranker-0.6b-default_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Reranking",
+			"note": "We tested reranking via /v1/rerank, not general chat.",
+			"env": {},
+			"args": [
+				"--runner",
+				"pooling",
+				"--hf-overrides",
+				"{\"architectures\":[\"Qwen3ForSequenceClassification\"],\"classifier_from_token\":[\"no\",\"yes\"],\"is_original_qwen3_reranker\":true}",
+				"--dtype",
+				"bfloat16",
+				"--max-model-len",
+				"1024",
+				"--port",
+				"8000",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"Qwen/Qwen3-VL-Embedding-2B": {
+			"variant": "default_generic",
+			"selectionId": "vllm-qwen-qwen3-vl-embedding-2b-default_generic",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Embeddings",
+			"note": "We tested embeddings via /v1/embeddings, not general chat.",
+			"env": {},
+			"args": [
+				"--runner",
+				"pooling",
+				"--max-model-len",
+				"32768",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"Qwen/Qwen3Guard-Gen-0.6B": {
+			"upstream": "Qwen/Qwen3Guard-Gen-8B",
+			"variant": "tiny_0_6b",
+			"selectionId": "vllm-qwen-qwen3guard-gen-8b-tiny_0_6b",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Safety classification",
+			"note": "We tested safety classification via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"Qwen/Qwen3Guard-Gen-4B": {
+			"upstream": "Qwen/Qwen3Guard-Gen-8B",
+			"variant": "small_4b",
+			"selectionId": "vllm-qwen-qwen3guard-gen-8b-small_4b",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Safety classification",
+			"note": "We tested safety classification via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"baidu/Unlimited-OCR": {
+			"variant": "default",
+			"selectionId": "vllm-baidu-unlimited-ocr-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--no-enable-prefix-caching",
+				"--mm-processor-cache-gb",
+				"0",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"Infomaniak-AI/vllm-translategemma-27b-it": {
+			"upstream": "Google/translategemma-27b-it",
+			"variant": "vllm_optimized",
+			"selectionId": "vllm-google-translategemma-27b-it-vllm_optimized",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Translation",
+			"note": "We tested translation via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"mistralai/Voxtral-Mini-4B-Realtime-2602": {
+			"variant": "default",
+			"selectionId": "vllm-mistralai-voxtral-mini-4b-realtime-2602-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "Realtime transcription",
+			"note": "We tested realtime transcription via /v1/realtime, not general chat.",
+			"soundfile": true,
+			"env": {
+				"VLLM_DISABLE_COMPILE_CACHE": "1"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"mistral",
+				"--compilation_config",
+				"{\"cudagraph_mode\": \"PIECEWISE\"}",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		"tencent/WeVisOne-VL-4B": {
+			"variant": "default",
+			"selectionId": "vllm-tencent-wevisone-vl-4b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": false,
+			"task": "OCR",
+			"note": "We tested OCR via /v1/chat/completions, not general chat.",
+			"env": {},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		"reflection/Beam-1.0-501B-A23B": {
+			"variant": "bf16",
+			"selectionId": "vllm-reflection-beam-1.0-501b-a23b-bf16",
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"auto",
+				"--tensor-parallel-size",
+				"8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--moe-backend",
+				"triton",
+				"--reasoning-parser",
+				"beam",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"beam"
+			]
+		},
+		"tencent/Hy4-preview-FP8": {
+			"upstream": "tencent/Hy4-preview",
+			"variant": "fp8",
+			"selectionId": "vllm-tencent-hy4-preview-fp8",
+			"precision": "MXFP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"8",
+				"--max-model-len",
+				"262144",
+				"--max-num-batched-tokens",
+				"8192",
+				"--tool-call-parser",
+				"hy_v4",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"hy_v4"
+			]
+		},
+		"internlm/Intern-S2-397B": {
+			"variant": "default",
+			"selectionId": "vllm-internlm-intern-s2-397b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_DEEP_GEMM_WARMUP": "skip",
+				"VLLM_USE_DEEP_GEMM": "0"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"IFM/Jais-3-375B-A23B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-jais-3-375b-a23b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"NCCL_MIN_NCHANNELS": "112"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"IFM/K2-Horizon-375B-A23B": {
+			"variant": "default",
+			"selectionId": "vllm-ifm-k2-horizon-375b-a23b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"NCCL_MIN_NCHANNELS": "112"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format",
+				"string",
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"8",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--reasoning-parser",
+				"k2_horizon",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"k2_horizon"
+			]
+		},
+		"moonshotai/Kimi-K2-Instruct": {
+			"variant": "default",
+			"selectionId": "vllm-moonshotai-kimi-k2-instruct-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tokenizer-mode",
+				"auto",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"kimi_k2"
+			]
+		},
+		"RedHatAI/Kimi-K2-Thinking-FP8-Block": {
+			"upstream": "moonshotai/Kimi-K2-Thinking",
+			"variant": "fp8",
+			"selectionId": "vllm-moonshotai-kimi-k2-thinking-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"8",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"kimi_k2",
+				"--reasoning-parser",
+				"kimi_k2"
+			]
+		},
+		"RedHatAI/Kimi-K2.6-FP8-BLOCK": {
+			"upstream": "moonshotai/Kimi-K2.6",
+			"variant": "fp8",
+			"selectionId": "vllm-moonshotai-kimi-k2.6-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--tensor-parallel-size",
+				"8",
+				"--tool-call-parser",
+				"kimi_k2",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"kimi_k2",
+				"--speculative-config",
+				"{\"model\":\"lightseekorg/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3,\"revision\":\"d49b3f0329cc0dfc4d09c66e6c51266e1674ef02\"}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"MiniMaxAI/MiniMax-M3": {
+			"variant": "default",
+			"selectionId": "vllm-minimaxai-minimax-m3-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1"
+			},
+			"args": [
+				"--block-size",
+				"128",
+				"--tensor-parallel-size",
+				"8",
+				"--attention-backend",
+				"TRITON_ATTN",
+				"--tool-call-parser",
+				"minimax_m3",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"minimax_m3"
+			]
+		},
+		"Qwen/Qwen3.5-397B-A17B": {
+			"variant": "default",
+			"selectionId": "vllm-qwen-qwen3.5-397b-a17b-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_DEEP_GEMM_WARMUP": "skip",
+				"VLLM_USE_DEEP_GEMM": "0",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"qwen3",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		"arcee-ai/Trinity-Large-Thinking": {
+			"variant": "default",
+			"selectionId": "vllm-arcee-ai-trinity-large-thinking-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"deepseek_r1"
+			]
+		},
+		"RedHatAI/GLM-5.2-FP8": {
+			"upstream": "zai-org/GLM-5.2",
+			"variant": "redhat_fp8",
+			"selectionId": "vllm-zai-org-glm-5.2-redhat_fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8_e4m3",
+				"--tensor-parallel-size",
+				"8",
+				"--linear-backend",
+				"aiter",
+				"--moe-backend",
+				"aiter",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47",
+				"--enable-prefix-caching",
+				"--enable-prompt-tokens-details"
+			]
+		},
+		"XiaomiMiMo/MiMo-V2.5-Pro": {
+			"variant": "default",
+			"selectionId": "vllm-xiaomimimo-mimo-v2.5-pro-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {},
+			"args": [
+				"--trust-remote-code",
+				"--generation-config",
+				"vllm",
+				"--max-model-len",
+				"auto",
+				"--tensor-parallel-size",
+				"8",
+				"--tool-call-parser",
+				"mimo",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"mimo"
+			]
+		},
+		"inclusionAI/Ling-2.6-1T": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ling-2.6-1t-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "8"]
+		},
+		"inclusionAI/Ring-2.6-1T": {
+			"variant": "default",
+			"selectionId": "vllm-inclusionai-ring-2.6-1t-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": ["--trust-remote-code", "--tensor-parallel-size", "8"]
+		},
+		"mindlab-research/Macaron-V1-Coding-Venti-fp8": {
+			"upstream": "mindlab-research/Macaron-V1-Coding-Venti",
+			"checkpoint": "mindlab-research/Macaron-V1-Coding-Venti",
+			"variant": "fp8",
+			"selectionId": "vllm-mindlab-research-macaron-v1-coding-venti-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1"
+			},
+			"args": [
+				"--kv-cache-dtype",
+				"fp8_e4m3",
+				"--tensor-parallel-size",
+				"8",
+				"--moe-backend",
+				"aiter",
+				"--quantization",
+				"fp8_per_channel",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45"
+			]
+		},
+		"mistralai/Mistral-Large-4-1T-A52B": {
+			"variant": "fp8",
+			"selectionId": "vllm-mistralai-mistral-large-4-1t-a52b-fp8",
+			"precision": "FP8",
+			"launchVersion": "0.34.0+rocm100",
+			"image": "vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "6000",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA": "1",
+				"AITER_CUSTOM_AR_MAX_SIZE": "134217728"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"mistral",
+				"--config-format",
+				"mistral",
+				"--load-format",
+				"mistral",
+				"--max-model-len",
+				"262144",
+				"--max-num-batched-tokens",
+				"8192",
+				"--max-num-seqs",
+				"128",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--reasoning-parser",
+				"mistral",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"num_speculative_tokens\":3}"
+			]
+		},
+		"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16": {
+			"variant": "default",
+			"selectionId": "vllm-nvidia-nvidia-nemotron-3-ultra-550b-a55b-bf16-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS": "1"
+			},
+			"args": [
+				"--served-model-name",
+				"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+				"--trust-remote-code",
+				"--kv-cache-dtype",
+				"fp8",
+				"--max-num-seqs",
+				"16",
+				"--max-model-len",
+				"262144",
+				"--max-num-batched-tokens",
+				"32768",
+				"--enable-flashinfer-autotune",
+				"--async-scheduling",
+				"--mamba-backend",
+				"triton",
+				"--mamba-ssm-cache-dtype",
+				"float32",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen3_coder",
+				"--reasoning-parser",
+				"nemotron_v3",
+				"--speculative-config",
+				"{\"method\":\"mtp\",\"num_speculative_tokens\":5}"
+			]
+		},
+		"deepseek-ai/DeepSeek-V3.2-Exp": {
+			"variant": "default",
+			"selectionId": "vllm-deepseek-ai-deepseek-v3.2-exp-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"SAFETENSORS_FAST_GPU": "1",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--block-size",
+				"1",
+				"--kv-cache-dtype",
+				"bfloat16",
+				"--max-num-batched-tokens",
+				"32768",
+				"--tokenizer-mode",
+				"deepseek_v32",
+				"--tool-call-parser",
+				"deepseek_v32",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v3",
+				"--max-model-len",
+				"131072"
+			]
+		},
+		"MiniMaxAI/MiniMax-M3-MXFP8": {
+			"upstream": "MiniMaxAI/MiniMax-M3",
+			"variant": "mxfp8",
+			"selectionId": "vllm-minimaxai-minimax-m3-mxfp8",
+			"precision": "MXFP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "0",
+				"TORCH_BLAS_PREFER_HIPBLASLT": "1",
+				"NCCL_MIN_NCHANNELS": "112",
+				"GPU_MAX_HW_QUEUES": "2",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+				"VLLM_MXFP8_EMULATION_DEQUANT_AT_LOAD": "0"
+			},
+			"args": [
+				"--block-size",
+				"128",
+				"--attention_config.indexer_kv_dtype",
+				"fp8",
+				"--language-model-only",
+				"--async-scheduling",
+				"--max-num-batched-tokens",
+				"16384",
+				"--tensor-parallel-size",
+				"4",
+				"--attention-backend",
+				"TRITON_ATTN",
+				"--tool-call-parser",
+				"minimax_m3",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"minimax_m3"
+			]
+		},
+		"mistralai/Mistral-Large-3-675B-Instruct-2512": {
+			"variant": "default",
+			"selectionId": "vllm-mistralai-mistral-large-3-675b-instruct-2512-default",
+			"precision": "FP8",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"SAFETENSORS_FAST_GPU": "1"
+			},
+			"args": [
+				"--tokenizer_mode",
+				"mistral",
+				"--config_format",
+				"mistral",
+				"--load_format",
+				"mistral",
+				"--tensor-parallel-size",
+				"4",
+				"--no-enable-prefix-caching",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"mistral",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--max-model-len",
+				"212992"
+			]
+		},
+		"zai-org/GLM-4.5": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-4.5-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"zai-org/GLM-4.6": {
+			"variant": "default",
+			"selectionId": "vllm-zai-org-glm-4.6-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"4",
+				"--tool-call-parser",
+				"glm45",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm45",
+				"--max-model-len",
+				"auto"
+			]
+		},
+		"tencent/Hy3": {
+			"variant": "default",
+			"selectionId": "vllm-tencent-hy3-default",
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "0",
+				"VLLM_ROCM_USE_AITER_MHA": "1",
+				"VLLM_ROCM_USE_AITER_RMSNORM": "1",
+				"VLLM_ROCM_USE_AITER_LINEAR": "1",
+				"VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"4",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--tool-call-parser",
+				"hy_v3",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"hy_v3"
+			]
+		},
+		"Amazon-FMR/Ergo": {
+			"variant": "default",
+			"selectionId": "vllm-amazon-fmr-ergo-default",
+			"precision": "MXFP4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"chatTested": true,
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--max-model-len",
+				"262144",
+				"--override-generation-config",
+				"{\"max_new_tokens\": 131072}",
+				"--enable-prefix-caching",
+				"--async-scheduling",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ergo",
+				"--tool-strict-level",
+				"function",
+				"--reasoning-parser",
+				"ergo",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"model\":\"Amazon-FMR/Ergo-dspark\",\"num_speculative_tokens\":8,\"attention_backend\":\"ROCM_AITER_UNIFIED_ATTN\",\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"revision\":\"dd6ea892381880c614a3b6167efb37ebd6dc781f\"}",
+				"--max-num-seqs",
+				"64",
+				"--max-num-batched-tokens",
+				"2048",
+				"--enforce-eager"
+			]
+		},
+		"OpenUncensored/Inkling-2-Mini-Uncensored": {
+			"precision": "NVFP4 / MXFP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"env": { "VLLM_NO_USAGE_STATS": "1", "OMP_NUM_THREADS": "4" },
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"64",
+				"--enforce-eager"
+			]
+		},
+		"OpenUncensored/Inkling-2-Small-Uncensored": {
+			"precision": "MXFP8",
+			"launchVersion": "0.36.0rc1.dev481+g5abeebdb5.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:73cc7a1a3bf2bc3ba36b4ba604173c86055d70ad759e5cc3f89f2823572608e4",
+			"hostIpc": false,
+			"env": { "VLLM_NO_USAGE_STATS": "1", "OMP_NUM_THREADS": "4" },
+			"args": [
+				"--tensor-parallel-size",
+				"4",
+				"--max-num-seqs",
+				"256",
+				"--max-model-len",
+				"131072",
+				"--reasoning-parser",
+				"inkling",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}",
+				"--max-num-batched-tokens",
+				"4096",
+				"--allowed-media-domains",
+				"offline.invalid"
+			]
+		},
+		"OpenUncensored/Ling-3.2-flash-Uncensored": {
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"note": "This text-only launch limits each request to 2,048 tokens, including the prompt and response.",
+			"env": {
+				"VLLM_NO_USAGE_STATS": "1",
+				"OMP_NUM_THREADS": "4",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--dtype",
+				"bfloat16",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3",
+				"--max-model-len",
+				"2048",
+				"--max-num-seqs",
+				"64",
+				"--language-model-only",
+				"--hf-overrides",
+				"{\"text_config\":{\"index_topk\":null}}",
+				"--model-loader-extra-config",
+				"{\"enable_multithread_load\":true,\"num_threads\":6}",
+				"--compilation-config",
+				"{\"mode\":0,\"custom_ops\":[\"all\",\"-rotary_embedding\"],\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[1,2,4,8,16,32,64]}"
+			]
+		},
+		"OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored": {
+			"precision": "BF16",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"hostIpc": false,
+			"env": {
+				"VLLM_NO_USAGE_STATS": "1",
+				"OMP_NUM_THREADS": "4",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--generation-config",
+				"auto",
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--tensor-parallel-size",
+				"1",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"muse_glimmer",
+				"--reasoning-parser",
+				"muse_glimmer"
+			]
+		},
+		"OpenUncensored/Qwen4-35B-A3B-Uncensored": {
+			"precision": "BF16",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"note": "We tested text chat on one MI300X with an 8,192-token context. Allow 41 GB of system RAM for the N-gram table plus room for the server. Each launch downloads 114 GB into the disposable container, in addition to the image. The command checks the file list and all 45 files using SHA-256 before starting vLLM with Hugging Face offline. Review the only two publisher modules it runs, encoding_qwen4.py and tokenization_qwen4.py, at the pinned revision. Don’t add a token or mount a shared cache.",
+			"env": {
+				"VLLM_NO_USAGE_STATS": "1",
+				"OMP_NUM_THREADS": "4",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--enable-prefix-caching",
+				"--tensor-parallel-size",
+				"1",
+				"--max-model-len",
+				"8192",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"qwen4",
+				"--reasoning-parser",
+				"qwen4",
+				"--port",
+				"8000",
+				"--trust-remote-code"
+			]
+		},
+		"OpenUncensored/DeepSeek-V4.1-Flash-1017-Uncensored": {
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"note": "This launch stores Engram embeddings in host RAM and limits each request to 8,192 tokens.",
+			"profile": "openuncensored-deepseek-v4.1-flash"
+		},
+		"OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored": {
+			"precision": "FP8",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"note": "This launch stores Engram embeddings in host RAM and limits each request to 8,192 tokens.",
+			"profile": "openuncensored-deepseek-v4.1-flash"
+		},
+		"soumyarupsarkar/DeepSeek-V4.1-Flash-1214-DERISKED-Penance": {
+			"precision": "FP8 + BF16 LoRA",
+			"launchVersion": "0.36.0+rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1",
+			"note": "Penance is a rank-32 LoRA, not a standalone model. The Hot Aisle launcher verifies both downloads and patches vLLM inside the container to apply the adapter. This configuration limits context to 8,192 tokens and offloads Engram to host RAM. Use the Penance name in requests; the Blackfrost name serves the base alone.",
+			"env": {
+				"VLLM_NO_USAGE_STATS": "1",
+				"OMP_NUM_THREADS": "4",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"AITER_TRITON_LOG_LEVEL": "ERROR",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0",
+				"VLLM_LORA_ENABLE_DUAL_STREAM": "0"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"deepseek_v41",
+				"--tensor-parallel-size",
+				"4",
+				"--moe-backend",
+				"aiter",
+				"--engram-config",
+				"{\"cpu_offload\":true}",
+				"--tool-call-parser",
+				"deepseek_v41",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"deepseek_v41",
+				"--mm-encoder-tp-mode",
+				"data",
+				"--max-model-len",
+				"8192",
+				"--max-num-seqs",
+				"64",
+				"--enforce-eager",
+				"--enable-lora",
+				"--max-lora-rank",
+				"32",
+				"--max-loras",
+				"1",
+				"--lora-split-k-reduction",
+				"kernel",
+				"--no-swa-bounded-replay",
+				"--lora-modules",
+				"DeepSeek-V4.1-Flash-1214-DERISKED-Penance=/tmp/penance/adapter",
+				"--port",
+				"8000"
+			]
+		},
+		"OpenUncensored/Ergo-Uncensored": {
+			"precision": "MXFP4",
+			"launchVersion": "0.36.0rc1.dev901+g145e89dc1.rocm101",
+			"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+			"hostIpc": false,
+			"note": "The server also downloads a pinned revision of Amazon-FMR/Ergo-dspark for speculative decoding.",
+			"env": {
+				"VLLM_NO_USAGE_STATS": "1",
+				"OMP_NUM_THREADS": "4",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "1800"
+			},
+			"args": [
+				"--max-model-len",
+				"262144",
+				"--override-generation-config",
+				"{\"max_new_tokens\": 131072}",
+				"--enable-prefix-caching",
+				"--async-scheduling",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"4",
+				"--attention-backend",
+				"ROCM_AITER_UNIFIED_ATTN",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ergo",
+				"--tool-strict-level",
+				"function",
+				"--reasoning-parser",
+				"ergo",
+				"--speculative-config",
+				"{\"method\":\"dspark\",\"model\":\"Amazon-FMR/Ergo-dspark\",\"num_speculative_tokens\":8,\"attention_backend\":\"ROCM_AITER_UNIFIED_ATTN\",\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"revision\":\"dd6ea892381880c614a3b6167efb37ebd6dc781f\"}",
+				"--max-num-seqs",
+				"64",
+				"--max-num-batched-tokens",
+				"2048",
+				"--enforce-eager"
 			]
 		}
 	}

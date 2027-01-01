@@ -32,7 +32,6 @@ export interface SglangProfile {
 	options: Record<string, string>;
 	port?: number;
 	rocm72?: boolean;
-	sourceSetup?: string;
 	spx?: boolean;
 }
 
@@ -41,7 +40,6 @@ interface Variants {
 	flags: string[];
 	note?: string;
 	options: SglangProfile['options'];
-	sourceSetup?: string;
 	toolcall?: Record<string, string[]>;
 	variants: (Pick<SglangProfile, 'checkpoint' | 'flags' | 'gpus' | 'options'> & {
 		trustRemoteCode?: boolean;
@@ -53,10 +51,12 @@ interface Variants {
 // A selection can choose argument groups, never supply shell text.
 export const TRUST_REMOTE_CODE = '--trust-remote-code';
 const R1 = cookbook.recipes['DeepSeek/DeepSeek-R1'];
+// Only plain TP uses four GPUs. The cookbook's feature combinations and scenarios use eight.
+const R1_FULL_NODE = 8;
 const R1_STRATEGIES = {
-	tp: R1.flags,
-	dp: ['--attn-dp-size 8'],
-	ep: ['--ep 8'],
+	tp: [`--tp ${R1_FULL_NODE}`],
+	dp: [`--attn-dp-size ${R1_FULL_NODE}`],
+	ep: [`--ep ${R1_FULL_NODE}`],
 	mtp: [
 		'--speculative-algorithm EAGLE',
 		'--speculative-num-steps 3',
@@ -104,20 +104,20 @@ export function aiterProfile(strategy: string): SglangProfile | undefined {
 }
 
 function advancedR1Profile(scenario: keyof typeof R1_GRAPH_BATCH): SglangProfile {
-	const { checkpoint, gpus, options, flags } = R1;
+	const { checkpoint, options } = R1;
 	return {
 		checkpoint,
-		gpus,
+		gpus: R1_FULL_NODE,
 		options: {
 			hw: options.hw,
 			quantization: options.quantization,
-			gpuCount: String(gpus),
+			gpuCount: String(R1_FULL_NODE),
 			scenario,
 		},
 		rocm72: true,
 		env: ['SGLANG_USE_AITER=1', 'SGLANG_AITER_MLA_PERSIST=1'],
 		flags: [
-			...flags,
+			...R1_STRATEGIES.tp,
 			'--mem-fraction-static 0.8',
 			'--disable-radix-cache',
 			`--cuda-graph-max-bs-decode ${R1_GRAPH_BATCH[scenario]}`,
@@ -136,6 +136,11 @@ function r1Profile(selection: URLSearchParams): SglangProfile | undefined {
 		return hasKey(R1_GRAPH_BATCH, scenario) ? advancedR1Profile(scenario) : undefined;
 	}
 	const strategy = selection.get('strategy') ?? R1.options.strategy;
+	const thinking = selection.get('thinking') === 'enabled';
+	const toolcall = selection.get('toolcall') === 'enabled';
+	if (strategy === 'tp' && !thinking && !toolcall) {
+		return R1;
+	}
 	const modes = strategy.split(',');
 	if (!modes.includes('tp') || new Set(modes).size !== modes.length) {
 		return;
@@ -148,11 +153,11 @@ function r1Profile(selection: URLSearchParams): SglangProfile | undefined {
 		flags.push(...R1_STRATEGIES[mode]);
 	}
 	const options = { ...R1.options, strategy };
-	if (selection.get('thinking') === 'enabled') {
+	if (thinking) {
 		options.thinking = 'enabled';
 		flags.push('--reasoning-parser deepseek-r1');
 	}
-	if (selection.get('toolcall') === 'enabled') {
+	if (toolcall) {
 		options.toolcall = 'enabled';
 		// The ROCm image clones SGLang under /sgl-workspace.
 		flags.push(
@@ -160,7 +165,7 @@ function r1Profile(selection: URLSearchParams): SglangProfile | undefined {
 			'--chat-template /sgl-workspace/sglang/examples/chat_template/tool_chat_template_deepseekr1.jinja'
 		);
 	}
-	return { checkpoint: R1.checkpoint, gpus: R1.gpus, options, flags };
+	return { checkpoint: R1.checkpoint, gpus: R1_FULL_NODE, options, flags };
 }
 
 // The first matching variant is the menu default. Resolve just the requested
@@ -198,7 +203,6 @@ function variantProfile(recipe: Variants, selection: URLSearchParams): SglangPro
 		options,
 		env: recipe.env,
 		note: recipe.note,
-		sourceSetup: recipe.sourceSetup,
 		flags,
 	};
 }
@@ -281,21 +285,20 @@ function attentionProfile(
 	if (!hasKey(recipe.strategies, strategy)) {
 		return;
 	}
-	const { attentionDP, prefill } = recipe.strategies[strategy];
+	const { gpus, attentionDP, prefill } = recipe.strategies[strategy];
 	const dp = attentionDP ? recipe.attentionDP : undefined;
+	const flags = [...recipe.flags, `--tp ${gpus}`];
+	if (dp) {
+		flags.push(`--attn-dp-size ${gpus}`, ...dp.flags);
+	}
+	flags.push(...recipe.attentionFlags, prefill, ...recipe.suffix);
 	return {
 		checkpoint: recipe.checkpoint,
-		gpus: recipe.gpus,
+		gpus,
 		rocm72: recipe.rocm72,
 		options: { ...recipe.options, strategy },
 		env: [...recipe.env, ...(dp?.env ?? []), ...recipe.envSuffix],
-		flags: [
-			...recipe.flags,
-			...(dp?.flags ?? []),
-			...recipe.attentionFlags,
-			prefill,
-			...recipe.suffix,
-		],
+		flags,
 	};
 }
 
@@ -305,33 +308,43 @@ function sglangImage({ image, rocm72 }: SglangProfile) {
 }
 
 export function sglangVersion(profile: SglangProfile) {
-	if (!profile.sourceSetup) {
-		return profile.launchVersion ?? RELEASE_TAG.exec(sglangImage(profile))?.groups?.version;
+	if (profile.launchVersion) {
+		return profile.launchVersion;
 	}
+	const image = sglangImage(profile);
+	// These ROCm builds report development versions rather than their release tags.
+	if (
+		profile.checkpoint === cookbook.recipes['GLM/GLM-5.2'].checkpoint &&
+		image.endsWith('@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19')
+	) {
+		return '0.5.13.post1.dev20260616+g78b6a4fabf';
+	}
+	if (
+		profile.checkpoint === cookbook.recipes['DeepSeek/DeepSeek-V4'].checkpoint &&
+		image.endsWith('@sha256:baaec7192385b4cc4b4b3fb48a30295116585c1601e8d2ad1f2f0aabda293911')
+	) {
+		return '0.5.22.dev20261028+ge0df901d68';
+	}
+	return RELEASE_TAG.exec(image)?.groups?.version;
 }
 
 export function launchSglang(profile: SglangProfile, rank?: number, serving?: ServingCommand) {
 	const { checkpoint, container, env = [], flags } = profile;
 	const role = serving?.role;
 	const port = role?.port ?? profile.port ?? ENGINES.sglang.port;
-	const publishPort = !profile.sourceSetup && rank === undefined && !role;
-	const parts: string[] = [];
-	if (profile.sourceSetup) {
-		parts.push(...env, 'python3 -m sglang.launch_server');
-	} else {
-		const options = env.map((item) => `-e ${item}`);
-		if (serving) {
-			options.push(...serving.docker);
-		}
-		const docker = dockerPrefix(
-			pinnedImage(sglangImage(profile)),
-			publishPort ? port : null,
-			options,
-			'python3',
-			container
-		);
-		parts.push(`${docker} -m sglang.launch_server`);
+	const publishPort = rank === undefined && !role;
+	const options = env.map((item) => `-e ${item}`);
+	if (serving) {
+		options.push(...serving.docker);
 	}
+	const docker = dockerPrefix(
+		pinnedImage(sglangImage(profile)),
+		publishPort ? port : null,
+		options,
+		'python3',
+		container
+	);
+	const parts = [`${docker} -m sglang.launch_server`];
 	if (rank !== undefined) {
 		parts.push(
 			`--node-rank ${rank}`,

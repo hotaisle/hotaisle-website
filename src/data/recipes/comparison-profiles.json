@@ -1,0 +1,193 @@
+{
+	"nightly": {
+		"image": "vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be",
+		"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+	},
+	"profiles": [
+		{
+			"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-R1?hardware=mi300x&variant=r1_0528",
+			"upstreamImage": "vllm/vllm-openai-rocm:latest",
+			"checkpoint": "deepseek-ai/DeepSeek-R1-0528",
+			"precision": "FP8",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"deepseek_v3",
+				"--chat-template",
+				"examples/tool_chat_template_deepseekr1.jinja",
+				"--reasoning-parser",
+				"deepseek_r1"
+			]
+		},
+		{
+			"source": "https://recipes.vllm.ai/inclusionAI/Ling-3.1-flash?hardware=mi300x&variant=default",
+			"upstreamImage": "vllm/vllm-openai-rocm:latest",
+			"checkpoint": "inclusionAI/Ling-3.1-flash",
+			"precision": "FP8",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--enable-chunked-prefill",
+				"--compilation-config",
+				"{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\"}",
+				"--enable-prefix-caching",
+				"--enable-expert-parallel",
+				"--tensor-parallel-size",
+				"8",
+				"--enable-auto-tool-choice",
+				"--tool-call-parser",
+				"ling3",
+				"--reasoning-parser",
+				"ling3"
+			]
+		},
+		{
+			"source": "https://recipes.vllm.ai/meta-llama/Llama-3.3-70B-Instruct?hardware=mi300x&variant=amd_fp8",
+			"upstreamImage": "vllm/vllm-openai-rocm:nightly",
+			"checkpoint": "amd/Llama-3.3-70B-Instruct-FP8-KV",
+			"precision": "FP8",
+			"env": {
+				"VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT": "1",
+				"SAFETENSORS_FAST_GPU": "1",
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--attention-backend",
+				"ROCM_AITER_FA",
+				"--kv-cache-dtype",
+				"fp8",
+				"--block-size",
+				"16",
+				"--tensor-parallel-size",
+				"1"
+			]
+		},
+		{
+			"source": "https://recipes.vllm.ai/meta-llama/Llama-3.3-70B-Instruct?hardware=mi300x&variant=default",
+			"upstreamImage": "vllm/vllm-openai-rocm:latest",
+			"checkpoint": "meta-llama/Llama-3.3-70B-Instruct",
+			"precision": "BF16",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": ["--tensor-parallel-size", "1"]
+		},
+		{
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3?hardware=mi300x&variant=mxfp8",
+			"upstreamImage": "vllm/vllm-openai-rocm:nightly",
+			"checkpoint": "MiniMaxAI/MiniMax-M3-MXFP8",
+			"precision": "MXFP8",
+			"env": {
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_USE_BREAKABLE_CUDAGRAPH": "0",
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_MHA": "0",
+				"TORCH_BLAS_PREFER_HIPBLASLT": "1",
+				"NCCL_MIN_NCHANNELS": "112",
+				"GPU_MAX_HW_QUEUES": "2",
+				"VLLM_ROCM_USE_AITER_MOE": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1"
+			},
+			"args": [
+				"--block-size",
+				"128",
+				"--attention_config.indexer_kv_dtype",
+				"fp8",
+				"--language-model-only",
+				"--async-scheduling",
+				"--max-num-batched-tokens",
+				"16384",
+				"--tensor-parallel-size",
+				"8",
+				"--attention-backend",
+				"TRITON_ATTN",
+				"--tool-call-parser",
+				"minimax_m3",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"minimax_m3"
+			]
+		},
+		{
+			"source": "https://recipes.vllm.ai/Qwen/Qwen2.5-VL-72B-Instruct?hardware=mi300x&variant=default",
+			"upstreamImage": "vllm/vllm-openai-rocm:latest",
+			"checkpoint": "Qwen/Qwen2.5-VL-72B-Instruct",
+			"precision": "BF16",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1"
+			},
+			"args": [
+				"--tensor-parallel-size",
+				"1",
+				"--limit-mm-per-prompt",
+				"{\"image\":2,\"video\":0}",
+				"--mm-encoder-tp-mode",
+				"data"
+			]
+		},
+		{
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.1?hardware=mi300x&variant=fp8",
+			"upstreamImage": "vllm/vllm-openai-rocm:latest",
+			"checkpoint": "zai-org/GLM-5.1-FP8",
+			"precision": "FP8",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+				"VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--trust-remote-code",
+				"--chat-template-content-format=string",
+				"--tensor-parallel-size",
+				"8",
+				"--linear-backend",
+				"aiter",
+				"--moe-backend",
+				"aiter",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47"
+			]
+		},
+		{
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.3?hardware=mi300x&variant=default",
+			"upstreamImage": "vllm/vllm-openai-rocm:v0.29.0",
+			"checkpoint": "zai-org/GLM-5.3",
+			"precision": "FP8",
+			"env": {
+				"VLLM_ROCM_USE_AITER": "1",
+				"VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+				"VLLM_USE_RUST_FRONTEND": "1"
+			},
+			"args": [
+				"--tokenizer-mode",
+				"glm5_next",
+				"--kv-cache-dtype",
+				"fp8_e4m3",
+				"--tensor-parallel-size",
+				"8",
+				"--linear-backend",
+				"aiter",
+				"--moe-backend",
+				"aiter",
+				"--tool-call-parser",
+				"glm47",
+				"--enable-auto-tool-choice",
+				"--reasoning-parser",
+				"glm47"
+			]
+		}
+	]
+}

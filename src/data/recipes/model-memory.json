@@ -1556,6 +1556,74 @@
 		"revision": "702ec467e43d4eb8c1ab48acc1de2f4c6455305c",
 		"weightBytes": 4228278872
 	},
+	"OpenUncensored/DeepSeek-V4.1-Flash-1017-Uncensored": {
+		"revision": "75fe8eb3bc393d19ee97b01e3c5762b61d2617ae",
+		"weightBytes": 510296708240
+	},
+	"OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored": {
+		"revision": "2d1d634fd464e987ab41fbe4ce073468192d064b",
+		"weightBytes": 510296712944
+	},
+	"OpenUncensored/Ergo-Uncensored": {
+		"revision": "973074caa17ce970cc78d5881e13b7ab9cb1d90d",
+		"weightBytes": 626061868552
+	},
+	"OpenUncensored/GLM-5.4-Uncensored": {
+		"revision": "d4c15d1cde0f98ae7cd3713fd13fb57e156b9a30",
+		"weightBytes": 780238652828
+	},
+	"OpenUncensored/Inkling-2-Mini-Uncensored": {
+		"revision": "8ffa938590c1e3f9c9a395d111a0f24742624293",
+		"weightBytes": 19526019168
+	},
+	"OpenUncensored/Inkling-2-Small-Uncensored": {
+		"revision": "88a0173f32de078697b4cc66c8fff546aadad8a5",
+		"weightBytes": 619380084424
+	},
+	"OpenUncensored/Ling-3.2-flash-Uncensored": {
+		"revision": "0c7859c611350c498e488a53232aa16ed2ed7d22",
+		"weightBytes": 574683617983
+	},
+	"OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored": {
+		"revision": "efcdce88c6f18667ce7e03fc3b03a910c06586ef",
+		"weightBytes": 59553432752
+	},
+	"OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored": {
+		"revision": "28870e67e910b65a31057fac5b6d11a291d1cdb6",
+		"weightBytes": 63290582542,
+		"layout": {
+			"heads": 16,
+			"kvHeads": 1,
+			"headDim": 256,
+			"layers": 72,
+			"maxContext": 1048576,
+			"hybrid": {
+				"bytesPerTokenPerGpu": 5280,
+				"stateBytesPerRequest": 28409856,
+				"stateHeads": 24
+			}
+		}
+	},
+	"OpenUncensored/Qwen4-35B-A3B-Uncensored": {
+		"revision": "4bca3b992a93299a11376a709667af8681d673f7",
+		"weightBytes": 113646722552
+	},
+	"OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M": {
+		"revision": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+		"weightBytes": 36007915296
+	},
+	"OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF-Q6_K": {
+		"revision": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+		"weightBytes": 51009596992
+	},
+	"OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF-Q8_0": {
+		"revision": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+		"weightBytes": 59402710592
+	},
+	"OpenUncensored/Realtime1-Mini-Thinker-Uncensored": {
+		"revision": "444356875b8261a845aed813533c179a0ffe3f34",
+		"weightBytes": 72339113016
+	},
 	"PaddlePaddle/PaddleOCR-VL": {
 		"revision": "967022274027de13da6925a6ea615ac60c298aa8",
 		"weightBytes": 1917255968
@@ -2978,9 +3046,17 @@
 		"revision": "d58dbcf43344e27494a40cec6727e180450f4a6b",
 		"weightBytes": 129565620627
 	},
+	"riverai-org/River-1-Base": {
+		"revision": "ddbd2d063c14c2d8f905eba3088f02e3214776cc",
+		"weightBytes": 5323222275772
+	},
 	"sgl-project/DeepSeek-V4-Flash-FP8": {
 		"revision": "ae01d80c06cdfe30581edfd0e1c5449dc7ed7f17",
 		"weightBytes": 294044212853
+	},
+	"soumyarupsarkar/DeepSeek-V4.1-Flash-1214-DERISKED-Penance": {
+		"revision": "0b5b32567a62bcf755906af3f7cfb772323ecfef",
+		"weightBytes": 510391765080
 	},
 	"stabilityai/stable-audio-open-1.0": {
 		"revision": "f21265c1e2710b3bd2386596943f0007f55f802e",

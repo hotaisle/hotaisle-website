@@ -91,12 +91,6 @@ function rememberFamilies(grouped: HTMLElement, browsing: () => boolean) {
 	};
 }
 
-function guideURL(guide: string, choice: HTMLElement) {
-	return choice.previousElementSibling?.hasAttribute('data-model-choice')
-		? `${guide}?model=${choice.dataset.modelChoice}`
-		: guide;
-}
-
 function guideRow(item: HTMLLIElement, family?: string) {
 	const link = item.querySelector('a');
 	if (!link) {
@@ -105,11 +99,13 @@ function guideRow(item: HTMLLIElement, family?: string) {
 	const model = `${family} ${item.dataset.checkpoint} ${link.firstElementChild?.textContent}`;
 	// Match every term against one configuration, never two siblings on the same guide.
 	const choices = Array.from(
-		link.querySelectorAll<HTMLElement>('[data-model-choice]'),
+		item.querySelectorAll<HTMLElement>('[data-model-choice]'),
 		(choice) => ({
 			tested: !!choice.querySelector('.fit-tested'),
-			text: modelSearchText(`${model} ${choice.textContent}`),
-			url: link.dataset.guide && guideURL(link.dataset.guide, choice),
+			text: modelSearchText(
+				`${model} ${choice.dataset.repository ?? ''} ${choice.textContent}`
+			),
+			url: choice.getAttribute('href'),
 		})
 	);
 	return (terms: readonly string[], sorted?: SortedGuides) => {
@@ -215,10 +211,10 @@ export function initializeModelDirectory(doc: Document, searched?: (id: string) 
 			return;
 		}
 		const id =
-			(event.target as Element).closest<HTMLElement>('[data-model-choice]')?.dataset
-				.modelChoice ??
+			link.dataset.modelChoice ??
 			new URL(link.href).searchParams.get('model') ??
-			link.querySelector<HTMLElement>('[data-model-choice]')?.dataset.modelChoice;
+			link.parentElement?.querySelector<HTMLElement>('[data-model-choice]')?.dataset
+				.modelChoice;
 		if (id) {
 			searched(id);
 		}
@@ -234,9 +230,9 @@ export function initializeModelDirectory(doc: Document, searched?: (id: string) 
 		let family: HTMLDetailsElement | null = null;
 		for (const choice of selected ?? []) {
 			family ??= choice.closest('details');
-			const link = choice.closest('a');
-			if (link?.dataset.guide) {
-				link.href = guideURL(link.dataset.guide, choice);
+			const href = choice.getAttribute('href');
+			if (href) {
+				choice.parentElement?.querySelector('a')?.setAttribute('href', href);
 			}
 		}
 		reveal?.(family);
@@ -285,7 +281,7 @@ export function initializeModelDirectory(doc: Document, searched?: (id: string) 
 	return (id: string) => {
 		for (const choice of selected ?? []) {
 			choice.removeAttribute('aria-current');
-			const link = choice.closest('a');
+			const link = choice.parentElement?.querySelector('a');
 			if (link?.dataset.guide && (browsing || recent?.contains(link))) {
 				link.href = link.dataset.guide;
 			}

@@ -1,0 +1,33 @@
+{
+	"required": [
+		"Frontend selection: frontend=rust mode=forced",
+		"Launching Rust frontend:",
+		"model_type=\"glm_moe_dsa\" renderer=\"glm5_next\"",
+		"using tool parser parser_name=\"glm47\"",
+		"using reasoning parser parser_name=\"glm47\"",
+		"Resolved architecture: GlmMoeDsaForCausalLM",
+		"Initializing a V1 LLM engine (v0.36.0)",
+		"model='/models/hub/models--zai-org--GLM-5.3/snapshots/ba32f8c19c8738e2c57c71798c601d477a7bf844'",
+		"tokenizer_mode=glm5_next",
+		"revision=ba32f8c19c8738e2c57c71798c601d477a7bf844",
+		"trust_remote_code=False",
+		"dtype=torch.bfloat16,",
+		"tensor_parallel_size=8,",
+		"pipeline_parallel_size=1,",
+		"data_parallel_size=1,",
+		"quantization=fp8,",
+		"enable_prefix_caching=True",
+		"moe_backend='aiter'",
+		"linear_backend='aiter'",
+		"AiterFp8BlockLinearKernel",
+		"AiterFp8BlockExperts [w=float8_e4m3fnuz, a=float8_e4m3fnuz]",
+		"Loading weights took ",
+		"Model loading took ",
+		"[fused_moe] using 1stage xbf16 (kernelName1='_ZN5aiter60fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_16x128_flat_pf3E', kernelName2=nan) for ('gfx942', 304, 8, 6144, 256, 257, 9, <ActivationType.Silu: 0>, 'torch.bfloat16', 'torch.float8_e4m3fnuz', 'torch.float8_e4m3fnuz', 'QuantType.per_1x128', True, False)",
+		"[fused_moe] using 1stage xbf16 (kernelName1='_ZN5aiter60fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_16x128_flat_pf3E', kernelName2=nan) for ('gfx942', 304, 16, 6144, 256, 257, 9, <ActivationType.Silu: 0>, 'torch.bfloat16', 'torch.float8_e4m3fnuz', 'torch.float8_e4m3fnuz', 'QuantType.per_1x128', True, False)",
+		"[fused_moe] using 1stage xbf16 (kernelName1='_ZN5aiter51fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_16x256E', kernelName2=nan) for ('gfx942', 304, 32, 6144, 256, 257, 9, <ActivationType.Silu: 0>, 'torch.bfloat16', 'torch.float8_e4m3fnuz', 'torch.float8_e4m3fnuz', 'QuantType.per_1x128', True, False)"
+	],
+	"forbid": "emsort|dummy weights|weights .*not (?:initialized|loaded from checkpoint)|[Ff]alling back to .*?(?:moe|triton|torch|python frontend)|\\[fused_moe\\].*?(?:default heuristics|1stage .*default|2stage default)|(?:[Ee]rror|ERROR)(?: |:)|GPU fault|unhandled exception|unexpected keys|missing keys|\\b(?:not|never) loaded\\b",
+	"kv": "kv_cache_dtype=fp8_e4m3,",
+	"shards": "Loading safetensors checkpoint shards:\\s*100% Completed \\|\\s*141/141\\b"
+}

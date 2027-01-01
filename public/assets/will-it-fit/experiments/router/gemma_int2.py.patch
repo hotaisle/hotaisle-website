@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project. See LICENSE.txt.
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94:
+# ROCm gfx942 channel-wise INT2 support.
+--- a/vllm/model_executor/kernels/linear/mixed_precision/triton_w4a16.py
++++ b/vllm/model_executor/kernels/linear/mixed_precision/triton_w4a16.py
+@@ -34,0 +35 @@
++    scalar_types.uint2b2,  # symmetric channelwise INT2 on gfx942
+@@ -143 +144 @@
+-        if BITS == 4:
++        if BITS <= 4:
+@@ -144,0 +146,2 @@
++        if BITS == 2:
++            b = tl.interleave(b, b)
+@@ -261 +264 @@
+-        bits:       Weight bit width, 4 or 8.
++        bits:       Weight bit width, 2 (symmetric channelwise), 4 or 8.
+@@ -271 +274,3 @@
+-    assert bits in (4, 8), f"Unsupported weight bits: {bits}"
++    assert bits in (2, 4, 8), f"Unsupported weight bits: {bits}"
++    if bits == 2 and (qzeros is not None or zp_bias != 2 or group_size != a.shape[1]):
++        raise ValueError("INT2 requires symmetric uint2b2 and one scale per channel")
+@@ -441,0 +447,8 @@
++
++        if c.weight_type == scalar_types.uint2b2:
++            if not current_platform.is_rocm():
++                return False, "INT2 requires ROCm gfx942"
++            from vllm.platforms.rocm import on_gfx942
++
++            if not on_gfx942() or c.zero_points or c.group_size != -1:
++                return False, "INT2 requires gfx942 and symmetric channelwise weights"

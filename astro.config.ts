@@ -13,6 +13,8 @@ const LOCAL_TLS_CERT_PATH = path.resolve(import.meta.dirname, './.dev-localhost-
 const LOCAL_TLS_KEY_PATH = path.resolve(import.meta.dirname, './.dev-localhost-key.pem');
 const DEV_SERVER_PORT = 4174;
 const DEV_WORKER_PORT = 4175;
+const HISTORY_DIR = path.resolve(import.meta.dirname, 'src/data/recipes/history');
+const RECIPE_SITE = path.resolve(import.meta.dirname, 'scripts/recipe_history_site.ts');
 const LEGACY_PAGE =
 	/^\/(?:(?<benchmarks>benchmarks-and-analysis)|recipes(?<model>\/[^/?]+)?)\/?(?<query>\?.*)?$/u;
 const hasLocalTlsCertificate = existsSync(LOCAL_TLS_CERT_PATH) && existsSync(LOCAL_TLS_KEY_PATH);
@@ -72,6 +74,19 @@ export default defineConfig({
 		plugins: [
 			wtermSourceMaps(),
 			tailwindcss(),
+			{
+				apply: 'serve',
+				name: 'recipe-history-reload',
+				hotUpdate({ file, modules }) {
+					// readBatches reads the archive from disk, outside Vite’s import graph.
+					if (file.endsWith('.json') && path.dirname(file) === HISTORY_DIR) {
+						const site = this.environment.moduleGraph.getModulesByFile(RECIPE_SITE);
+						if (site?.size) {
+							return [...modules, ...site];
+						}
+					}
+				},
+			},
 			{
 				configureServer: (server) => () => {
 					// Handle old bookmarks before Astro rejects trailing slashes.

@@ -30,6 +30,99 @@ async function bootYaml(value: unknown) {
 }
 
 describe('Agent model catalog', () => {
+	test('requires a complete file selection for a shared OpenUncensored GGUF repository', () => {
+		const repo = 'OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF';
+		expect(getRecipe(repo, 'llama.cpp')).toHaveProperty('error');
+		const { models } = searchModels(`${repo} Q8_0`, 0);
+		expect(models).toMatchObject([
+			{ checkpoint: `${repo}-Q8_0`, recipeEngines: ['llama.cpp'] },
+		]);
+		expect(getRecipe(`${repo}-Q8_0`, 'llama.cpp')).toMatchObject({
+			servedModelName: repo,
+			gpus: 1,
+			manualOnly: true,
+			cloudInitUrl: null,
+			automaticStart: false,
+		});
+	});
+
+	test.each([
+		['int4', 'Q4_K_S', 1],
+		['int8', 'Q8_0', 2],
+	] as const)('offers only the measured manual engine for Step %s', (variant, quant, gpus) => {
+		const slug = `step-3-5-flash-${variant}`;
+		const repository = `stepfun-ai/Step-3.5-Flash-GGUF-${quant}`;
+		for (const query of [`Step GGUF ${quant}`, repository]) {
+			expect(searchModels(query, 0).models).toMatchObject([
+				{ slug, recipeEngines: ['llama.cpp'] },
+			]);
+		}
+		for (const model of [slug, repository]) {
+			expect(getRecipe(model, 'llama.cpp')).toMatchObject({
+				gpus,
+				servedModelName: repository,
+				tested: true,
+				manualOnly: true,
+				cloudInitUrl: null,
+				automaticStart: false,
+				setup: null,
+			});
+		}
+		expect(getRecipe(slug, 'vllm')).toHaveProperty('error');
+	});
+
+	test('distinguishes the four-GPU MiniMax fit from the faster eight-GPU launch', () => {
+		expect(getRecipe('MiniMaxAI/MiniMax-M3-MXFP8', 'vllm')).toMatchObject({
+			gpus: 4,
+			warnings: expect.arrayContaining([
+				expect.stringContaining('remove VLLM_MXFP8_EMULATION_DEQUANT_AT_LOAD=0'),
+			]),
+		});
+	});
+
+	test.each([
+		['XiaomiMiMo/MiMo-V2.6-Flash-MOPD', '6,496-token'],
+		['XiaomiMiMo/MiMo-V2.6-Flash-RL', '3,232-token'],
+	])('shows the context vLLM selected for the one-GPU %s variant', (model, context) => {
+		expect(getRecipe(model, 'vllm')).toMatchObject({
+			gpus: 1,
+			warnings: expect.arrayContaining([expect.stringContaining(context)]),
+		});
+	});
+
+	test('distinguishes the Ultra API model from the checkpoint to download', () => {
+		const checkpoint = 'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16';
+		const servedModelName = 'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B';
+		expect(getRecipe(checkpoint, 'vllm')).toMatchObject({
+			checkpoint,
+			servedModelName,
+			tested: true,
+			gpus: 8,
+			automaticStart: false,
+			cloudInitUrl: null,
+			warnings: expect.arrayContaining([
+				expect.stringContaining(`${servedModelName} as the model ID`),
+			]),
+		});
+	});
+
+	test.each([
+		['zai-org/GLM-5-FP8', 'vllm'],
+		['zai-org/GLM-5.1-FP8', 'vllm'],
+		['glm-5-1-fp8', 'sglang'],
+		['zai-org/GLM-5.3', 'vllm'],
+		['glm-5-3', 'sglang'],
+	] as const)('does not offer setup or a tested badge for %s on %s', (model, engine) => {
+		expect(getRecipe(model, engine)).toEqual({
+			error: expect.stringContaining('GPU memory fault'),
+		});
+	});
+
+	test('keeps a blocked model searchable without advertising a launch engine', () => {
+		const page = searchModels('glm 5.3', 0).models.find((model) => model.slug === 'glm-5-3');
+		expect(page?.recipeEngines).toEqual([]);
+	});
+
 	test('paginates through every checkpoint once without losing engine variants', () => {
 		const checkpoints: string[] = [];
 		let offset: number | null = 0;
@@ -51,7 +144,7 @@ describe('Agent model catalog', () => {
 
 	test('keeps the DeepSeek cookbook default and offers AITER as a separate recipe', () => {
 		const calculatorUrl = `${FIT_ORIGIN}/will-it-fit?model=sglang-deepseek-r1-0528`;
-		const standard = { engine: 'sglang', tested: false, calculatorUrl };
+		const standard = { engine: 'sglang', tested: true, testedVersion: '1.0.1', calculatorUrl };
 		const optimized = {
 			engine: 'sglang',
 			variant: 'AITER',
@@ -60,14 +153,25 @@ describe('Agent model catalog', () => {
 			launchVersion: '17c0bb6bf (patched)',
 			calculatorUrl: `${calculatorUrl}-aiter`,
 		};
+		const vllm = {
+			engine: 'vllm',
+			tested: true,
+			testedVersion: '0.36.0+rocm101',
+			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-deepseek-ai-deepseek-r1-r1_0528`,
+		};
 		const { models } = searchModels('DeepSeek AITER', 0);
 		expect(models).toMatchObject([
-			{ checkpoint: DEEPSEEK_MODEL, recipes: [standard, optimized] },
+			{
+				checkpoint: DEEPSEEK_MODEL,
+				recipes: [standard, optimized, { variant: 'InferenceX TP8', tested: true }, vllm],
+			},
 		]);
-		expect(models[0].recipeEngines).toEqual(['sglang']);
+		expect(models[0].recipeEngines).toEqual(['sglang', 'vllm']);
+		expect(getRecipe(DEEPSEEK_MODEL, 'vllm')).toMatchObject({ ...vllm, gpus: 4 });
 		const result = getRecipe(DEEPSEEK_MODEL, 'sglang');
 		expect(result).toMatchObject({
 			...standard,
+			gpus: 4,
 			sourceUrl: expect.stringContaining('/cookbook/autoregressive/DeepSeek/DeepSeek-R1#'),
 			alternatives: [
 				{
@@ -77,6 +181,10 @@ describe('Agent model catalog', () => {
 					trustRemoteCode: true,
 					warnings: expect.arrayContaining([expect.stringContaining('publisher code')]),
 					setup: expect.stringContaining('SSH'),
+				},
+				{
+					variant: 'InferenceX TP8',
+					calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=inferencex-dsr1-tp8`,
 				},
 			],
 		});
@@ -119,21 +227,16 @@ describe('Agent model catalog', () => {
 			const { models } = searchModels(`tested ${checkpoint}`, 0);
 			const result = getRecipe(checkpoint, 'vllm');
 			expect(result.tested).toBe(true);
-			expect(models).toMatchObject([
-				{
-					checkpoint,
-					recipes: [
-						{ engine: 'vllm', tested: true, calculatorUrl: result.calculatorUrl },
-					],
-				},
-			]);
+			expect(models.find((model) => model.checkpoint === checkpoint)).toMatchObject({
+				recipes: [{ engine: 'vllm', tested: true, calculatorUrl: result.calculatorUrl }],
+			});
 		}
 	);
 
 	test('distinguishes a demo and estimate from a similarly named FP8 checkpoint', () => {
 		const { models } = searchModels('qwen3 coder 30b', 0);
 		expect(models).toMatchObject([
-			{ checkpoint: CODER, canEstimate: true, recipeEngines: ['sglang', 'demo'] },
+			{ checkpoint: CODER, canEstimate: true, recipeEngines: ['sglang', 'vllm', 'demo'] },
 			{ checkpoint: `${CODER}-FP8`, canEstimate: false, recipeEngines: ['sglang'] },
 		]);
 		expect(estimateModel(`${CODER}-FP8`, {})).toEqual({ error: expect.any(String) });
@@ -209,6 +312,55 @@ describe('Agent model catalog', () => {
 			expect(result.setup).toContain('SSH');
 			expect(result.warnings).not.toEqual([]);
 		}
+	});
+
+	test.each([
+		['deepseek-ai/DeepSeek-OCR', 'OCR', 'vllm-deepseek-ocr'],
+		['deepseek-ai/DeepSeek-OCR-2', 'OCR', 'vllm-deepseek-ai-deepseek-ocr-2-default'],
+		['Qwen/Qwen3Guard-Gen-8B', 'Safety classification', 'vllm-qwen3guard-gen-8b'],
+		[
+			'Qwen/Qwen3-Embedding-0.6B',
+			'Embeddings',
+			'vllm-qwen-qwen3-embedding-0.6b-default_generic',
+		],
+	] as const)(
+		'finds the manual %s guide without offering agent setup',
+		(checkpoint, task, id) => {
+			const info = {
+				task,
+				manualOnly: true,
+				tested: true,
+				calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=${id}`,
+			};
+			const { models } = searchModels(`${checkpoint} ${task}`, 0);
+			expect(models.find((model) => model.checkpoint === checkpoint)).toMatchObject({
+				recipes: [info],
+			});
+			expect(getRecipe(checkpoint, 'vllm')).toMatchObject({
+				...info,
+				cloudInitUrl: null,
+				automaticStart: false,
+				setup: null,
+			});
+			const page = MODEL_PAGES.find((model) => model.checkpoint === checkpoint);
+			expect(page?.recipes[0].recipe.commands[0]).toContain(checkpoint);
+			expect(page?.recipes[0].recipe.example).toBeUndefined();
+		}
+	);
+
+	test('keeps publisher-specific profiles reachable by slug and checkpoint', () => {
+		const slug = 'qwen3-6-35b-a3b-fp8';
+		const model = 'Qwen3.6-35B-A3B-FP8';
+		expect(getRecipe(slug, 'vllm')).toMatchObject({
+			checkpoint: `Qwen/${model}`,
+			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-${slug}`,
+		});
+		const alternate = getRecipe(`redhatai-${slug}`, 'vllm');
+		expect(alternate).toMatchObject({
+			checkpoint: `RedHatAI/${model}`,
+			calculatorUrl: `${FIT_ORIGIN}/will-it-fit?model=vllm-qwen-qwen3.6-35b-a3b-redhat_fp8_plain`,
+		});
+		expect(getRecipe(`RedHatAI/${model}`, 'vllm')).toEqual(alternate);
 	});
 
 	test('offers the offline renderer, not a chat estimate or server, for WorldFlow', async () => {

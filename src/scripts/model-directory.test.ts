@@ -62,32 +62,37 @@ const entries: ModelDirectoryEntry[] = [
 const directory = renderToStaticMarkup(createElement(ModelDirectory, groupDirectory(entries)));
 
 function links(root: Element) {
-	return Array.from(root.querySelectorAll('li:not([hidden]) a'), (link) =>
+	return Array.from(root.querySelectorAll('li:not([hidden]) > a:first-child'), (link) =>
 		link.getAttribute('href')
 	);
 }
 
 describe('MI300X model directory', () => {
-	test('counts only the opened search result after filtering to a specific engine', async () => {
+	test('counts the default or filtered recipe opened from a search result heading', async () => {
 		const window = new Window({ url: 'https://hotaisle.xyz/will-it-fit' });
 		try {
 			const doc = window.document as unknown as Document;
-			doc.body.innerHTML = directory;
+			const guides = MODEL_DIRECTORY.entries.filter(
+				({ checkpoint }) => checkpoint === 'deepseek-ai/DeepSeek-R1-0528'
+			);
+			doc.body.innerHTML = renderToStaticMarkup(
+				createElement(ModelDirectory, groupDirectory(guides))
+			);
 			const ids: string[] = [];
 			initializeModelDirectory(doc, (id) => ids.push(id));
 			const [input] = doc.querySelectorAll<HTMLInputElement>('search input');
-			const [link] = doc.querySelectorAll<HTMLAnchorElement>('details a');
+			const [heading] = doc.querySelectorAll<HTMLElement>('details [data-guide] h4');
 			doc.addEventListener('click', (event) => event.preventDefault());
-			link.click();
+			heading.click();
 			expect(ids).toEqual([]);
-			input.value = 'sglang';
+			input.value = 'DeepSeek R1';
 			input.dispatchEvent(new window.Event('input') as unknown as Event);
-			const target = new URL(link.href).searchParams.get('model');
-			if (!target) {
-				throw new Error('Search did not point to the requested configuration');
-			}
-			link.click();
-			expect(ids).toEqual([target]);
+			heading.click();
+			expect(ids).toEqual(['sglang-deepseek-r1-0528']);
+			input.value = 'AITER';
+			input.dispatchEvent(new window.Event('input') as unknown as Event);
+			heading.click();
+			expect(ids).toEqual(['sglang-deepseek-r1-0528', 'sglang-deepseek-r1-0528-aiter']);
 		} finally {
 			await window.happyDOM.close();
 		}
@@ -98,16 +103,16 @@ describe('MI300X model directory', () => {
 			const doc = window.document as unknown as Document;
 			const catalog = createElement(ModelDirectory, MODEL_DIRECTORY);
 			doc.body.innerHTML = renderToStaticMarkup(catalog);
-			const urls = Array.from(doc.querySelectorAll('details a'), (link) =>
+			const urls = Array.from(doc.querySelectorAll('details li > a:first-child'), (link) =>
 				link.getAttribute('href')
 			);
 			expect(urls.sort()).toEqual(MODEL_SEARCH_PAGES.map(({ url }) => url).sort());
-			const liveIds = new Set(
-				MODEL_CHOICES.filter((choice) => choice.live).map(({ id }) => id)
+			const lookupIds = new Set(
+				MODEL_CHOICES.filter((choice) => choice.live || choice.lookup).map(({ id }) => id)
 			);
 			for (const url of urls) {
 				if (url?.includes('?model=')) {
-					expect(liveIds.has(url.split('?model=')[1])).toBe(true);
+					expect(lookupIds.has(url.split('?model=')[1])).toBe(true);
 				}
 			}
 			const recent = doc.querySelectorAll('[data-recent-models] li');
@@ -162,16 +167,58 @@ describe('MI300X model directory', () => {
 			expect(cookbook.textContent).toContain('Tool calling enabled');
 			const [live] = choices('arcee-ai/Trinity-Large-Thinking');
 			expect(live.textContent).toContain('Tool calling enabled');
-			const [standard, optimized] = doc.querySelectorAll(
-				'details a[href="/will-it-fit/deepseek-r1-0528"] [data-model-choice]'
-			);
+			const [standard, optimized, replay, promoted] = choices('deepseek-ai/DeepSeek-R1-0528');
+			const deepSeekURL = '/will-it-fit/deepseek-r1-0528';
+			expect(standard.getAttribute('href')).toBe(deepSeekURL);
+			for (const variant of [optimized, replay, promoted]) {
+				expect(variant.getAttribute('href')).toBe(
+					`${deepSeekURL}?model=${variant.getAttribute('data-model-choice')}`
+				);
+			}
 			expect(standard.textContent).toContain('SGLang');
-			expect(standard.textContent).not.toContain('Tested');
+			expect(standard.textContent).toContain('Tested: 1.0.1');
 			expect(optimized.textContent).toContain('SGLang AITER');
 			expect(optimized.textContent).toContain('Tested: 17c0bb6bf (patched)');
+			expect(replay.textContent).toContain('Tested: 0.5.22');
+			expect(promoted.textContent).toContain('vLLM');
+			expect(promoted.getAttribute('data-model-choice')).toBe(
+				'vllm-deepseek-ai-deepseek-r1-r1_0528'
+			);
+			const coder = 'Qwen/Qwen3-Coder-480B-A35B-Instruct';
+			expect(choices(coder)[0].textContent).toContain('vLLM');
+			expect(choices(`${coder}-FP8`)[0].textContent).toContain('SGLang');
 		} finally {
 			await window.happyDOM.close();
 		}
+	});
+
+	test('distinguishes publisher collisions without renaming unrelated quantizations', () => {
+		const label = (checkpoint: string) =>
+			MODEL_CHOICES.find((choice) => choice.checkpoint === checkpoint)?.label;
+		expect(label('zai-org/GLM-4.6-FP8')).toBe('GLM-4.6-FP8');
+		expect(label('RedHatAI/GLM-4.6-FP8')).toBe('RedHatAI/GLM-4.6-FP8');
+		expect(label('RedHatAI/GLM-4.6-FP8-dynamic')).toBe('GLM-4.6-FP8-dynamic');
+		expect(label('RedHatAI/GLM-5.2-FP8')).toStartWith('RedHatAI/GLM-5.2-FP8');
+		expect(label('tencent-community/WeVisOne-VL-4B')).toStartWith('tencent-community/');
+	});
+
+	test('keeps separate links and BF16 labels for the two Granite configurations', () => {
+		const model = 'granite-3.1-1b-a400m-instruct';
+		const choices = MODEL_CHOICES.filter(
+			({ checkpoint }) => checkpoint === `ibm-granite/${model}`
+		);
+		expect(choices).toMatchObject([
+			{
+				id: `vllm-ibm-granite-${model}-default_generic`,
+				label: `${model} · Default`,
+				detail: 'vLLM Default · BF16',
+			},
+			{
+				id: `vllm-ibm-granite-${model}-mps_bf16_generic`,
+				label: `${model} · MPS BF16`,
+				detail: 'vLLM MPS BF16',
+			},
+		]);
 	});
 
 	test('renders minor releases and specializations together, sorting sizes numerically within a generation', async () => {
@@ -353,6 +400,67 @@ describe('MI300X model directory', () => {
 			expect([...links(third), ...links(fourth)]).toEqual(originalLinks);
 			for (const [index, link] of doc.querySelectorAll('details a').entries()) {
 				expect(link).toBe(originals[index]);
+			}
+		} finally {
+			await window.happyDOM.close();
+		}
+	});
+
+	test('distinguishes quantizations within a shared GGUF repo from the model and adapter', async () => {
+		const window = new Window();
+		try {
+			const doc = window.document as unknown as Document;
+			const model = 'OpenUncensored/Qwen4-35B-A3B-Uncensored';
+			const variants = MODEL_DIRECTORY.entries.filter(({ checkpoint }) =>
+				checkpoint.startsWith(model)
+			);
+			doc.body.innerHTML = renderToStaticMarkup(
+				createElement(ModelDirectory, groupDirectory(variants))
+			);
+			initializeModelDirectory(doc);
+			const [input] = doc.querySelectorAll('input');
+			const search = (query: string) => {
+				input.value = query;
+				input.dispatchEvent(new window.Event('input') as unknown as Event);
+				const visible = doc.querySelectorAll<HTMLElement>(
+					'details:not([hidden]) [data-checkpoint]:not([hidden])'
+				);
+				return Array.from(visible, (item) => item.dataset.checkpoint).sort();
+			};
+			const repo = `${model}-GGUF`;
+			expect(search(repo)).toEqual([`${repo}-Q4_K_M`, `${repo}-Q6_K`, `${repo}-Q8_0`]);
+			expect(search(`${repo} Q6_K`)).toEqual([`${repo}-Q6_K`]);
+			expect(search(`${repo} Q6_K llama.cpp`)).toEqual([`${repo}-Q6_K`]);
+			expect(search(`${repo} vLLM`)).toEqual([]);
+			expect(search(`${model} vLLM BF16`)).toEqual([model]);
+			expect(search(`${model}-LoRA tested`)).toEqual([]);
+		} finally {
+			await window.happyDOM.close();
+		}
+	});
+
+	test('matches each canonical GGUF repository only to its runnable guide', async () => {
+		const window = new Window();
+		try {
+			const doc = window.document as unknown as Document;
+			const step = MODEL_DIRECTORY.entries.filter(({ checkpoint }) =>
+				checkpoint.startsWith('stepfun-ai/Step-3.5-Flash-INT')
+			);
+			doc.body.innerHTML = renderToStaticMarkup(
+				createElement(ModelDirectory, groupDirectory(step))
+			);
+			initializeModelDirectory(doc);
+			const [input] = doc.querySelectorAll('input');
+			for (const [query, expected] of [
+				['stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S', ['/will-it-fit/step-3-5-flash-int4']],
+				['stepfun-ai/Step-3.5-Flash-GGUF-Q8_0', ['/will-it-fit/step-3-5-flash-int8']],
+				['Step Q4_K_S vLLM', []],
+				['Step Q8_0 INT4', []],
+			] as const) {
+				input.value = query;
+				input.dispatchEvent(new window.Event('input') as unknown as Event);
+				const groups = doc.querySelectorAll('details:not([hidden])');
+				expect(Array.from(groups).flatMap(links)).toEqual([...expected]);
 			}
 		} finally {
 			await window.happyDOM.close();

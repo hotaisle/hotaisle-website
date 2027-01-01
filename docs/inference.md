@@ -10,7 +10,7 @@ A [Durable Object](../src/worker/model-fit-limiter.ts) limits each IP to 20 look
 
 Choose vLLM or SGLang to copy launch commands for supported models. vLLM reserves 10% plus 8 GB per GPU. SGLang uses 85% for weights and KV cache. Both bind to localhost.
 
-The [GLM-5.2 FP8](https://huggingface.co/zai-org/GLM-5.2-FP8) and [FP8 PTPC](https://huggingface.co/ginsongsong/GLM-5.2-FP8-PTPC) recipes use SGLang only, on eight GPUs in SPX mode. Check the partition with `rocm-smi --showcomputepartition` before starting.
+The estimator generates SGLang commands for [GLM-5.2 FP8](https://huggingface.co/zai-org/GLM-5.2-FP8) and [FP8 PTPC](https://huggingface.co/ginsongsong/GLM-5.2-FP8-PTPC) on eight GPUs in SPX mode. Check the partition with `rocm-smi --showcomputepartition` before starting. The [GLM-5.2 FP8 guide](https://hotaisle.xyz/will-it-fit/glm-5-2-fp8) also has tested vLLM and SGLang recipes.
 
 ### Checkpoint handling
 
@@ -24,19 +24,40 @@ For pre-quantized, GLM MoE DSA or native Mistral checkpoints, the calculator use
 - Gemma, Laguna and Mellum estimates cap sliding layers at their window size and keep the full context for global layers. Shared layers reuse existing keys and values. Engines can allocate additional pages or reserve larger pools. Include `"supportsWindow": true` for windowed recipes and model lookups, alongside `"supportsCheckpoints": true` for models.
 - DeepSeek V3 and compatible decoders keep a compressed BF16 cache on each GPU. Include `"supportsMla": true` alongside `"supportsCheckpoints": true` for these lookups.
 
+## InferenceX benchmarks
+
+Search for **InferenceX** in [Will It Fit](https://hotaisle.xyz/will-it-fit). These are unofficial, single-host adaptations of [SemiAnalysis InferenceX](https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/configs/amd-master.yaml) under [Apache 2.0](https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/LICENSE). The server uses Docker instead of Slurm, pins the model and image, and listens on localhost. Neither the launch nor cloud-init runs a benchmark.
+
+After the server is ready, expand **Run the InferenceX benchmark**. DeepSeek R1 uses random prompts with SGLang. GLM-5.3-Flash (SGLang) and DeepSeek V4.1 Flash (vLLM) use [AgentX coding traces](https://github.com/SemiAnalysisAI/InferenceX/blob/3aaeaa10d71ebf308435013ee8a91caf0d02ff65/inferencex-e2e/docs/agentx-standalone.md). Each GLM concurrency has a different server configuration. A session tree can issue several requests. Start a fresh server for each measurement.
+
+SemiAnalysis reports output tokens per second **per GPU**, not total server throughput. Its AgentX results used synthetic draft acceptance with parsers disabled. Normal Will It Fit servers verify draft tokens and retain their parsers. Neither those results nor an available launch counts as a Hot Aisle test.
+
 ## Serving recipes
 
 Search the [MI300X model guides](https://hotaisle.xyz/will-it-fit#models) by name, publisher or engine. Recent models appear first, based on when their Hugging Face repositories were created. Browse by family below them, or choose **Tested first** to put hardware-tested configurations at the top without hiding other models. The same option is available above the calculator’s model search.
 
 Use **Search models** to pick a memory estimate or a recipe, or [paste a model page URL](https://hotaisle.xyz/will-it-fit?model=custom). Choose MI300X on the source page when available. Check the checkpoint, GPU count and rental minimum before launching.
 
-The GPU count and price at the top describe the recipe. **Estimated fit** shows the smallest MI300X configuration that can hold the published weights, request cache and engine reserve for your text workload. Changing context or concurrency updates the estimate, not the launch commands, benchmarks or cloud-init. The estimate assumes all weights stay on the GPUs. Offloading can reduce GPU memory use; higher throughput may require more GPUs.
+The GPU count and price at the top describe the recipe. Open **Estimate memory for your workload** to see the smallest MI300X configuration that can hold the published weights, request cache and engine reserve for your text workload. Changing context or concurrency updates the estimate, not the launch commands, benchmarks or cloud-init. The estimate assumes all weights stay on the GPUs. Offloading can reduce GPU memory use; higher throughput may require more GPUs.
 
 **Published weights** shows file size when we can’t estimate the cache. It isn’t a GPU memory requirement and may exclude other components of an image or video model. Follow **View weight files** to inspect the checkpoint revision. Measured host RAM is separate from GPU memory.
 
-Copy the page URL to share your setup. The link records the model and changes to the engine, precision, context, concurrency, machine, cloud-init and SGLang settings. For example, [GLM-5.3 with high throughput and four-way DP attention](https://hotaisle.xyz/will-it-fit?model=sglang-glm-5-3&strategy=high-throughput&dp=4) opens with those settings applied. Pasted SGLang Cookbook configurations are shareable. Private model IDs and arbitrary pasted URLs aren’t included.
+Copy the page URL to share your setup. The link records the model and changes to the engine, precision, context, concurrency, machine, cloud-init and SGLang settings. For example, [GLM-5.2 FP8 with SGLang](https://hotaisle.xyz/will-it-fit?model=sglang-glm-5-2-fp8&strategy=high-throughput) opens with **High-Throughput** selected. Pasted SGLang Cookbook configurations are shareable. Private model IDs and arbitrary pasted URLs aren’t included.
 
 Search for **tested** to find configurations that ran the full checkpoint on Hot Aisle hardware. The label names the engine version or patched build we ran with those weights and settings. Throughput belongs to that build. If the launch command now uses a different version, the calculator calls it out separately. A test does not certify other configurations, VM provisioning, accuracy or peak throughput.
+
+Choose a model guide to update the calculator in place. Switch configurations to see other engines, launch settings or a memory estimate for the same checkpoint. **Current recipe** means the command you can copy from **Overview**, not necessarily the latest passing experiment.
+
+**History** compares runs of the same workload. Choose a metric and the number of requests per batch. Each dot is one reading on a shared scale. Include earlier runs to see more than the latest reading for each configuration. Power and energy only appear for runs that recorded them. Differences are relative to the run marked **Reference**, normally the current recipe. For a single configuration, the time chart compares each batch with its previous measurement. Times use your browser’s locale and time zone.
+
+The original Step 3.5 Flash vLLM recipes expected safetensors and stopped before launch. Both GGUF variants ran with llama.cpp build `b13741` on bare metal. It offloaded all 46 layers and answered both arithmetic and general-knowledge prompts. The 64 slots share 131,072 context tokens; that is not a separate allowance for every request.
+
+| GGUF guide                                                     | MI300X GPUs | Disk for weights | 1 request | 16 concurrent | 64 concurrent |
+| -------------------------------------------------------------- | ----------: | ---------------: | --------: | ------------: | ------------: |
+| [Q4_K_S](https://hotaisle.xyz/will-it-fit/step-3-5-flash-int4) |           1 |           112 GB |    102.63 |        167.99 |        161.49 |
+| [Q8_0](https://hotaisle.xyz/will-it-fit/step-3-5-flash-int8)   |           2 |           210 GB |     89.56 |        175.91 |        178.68 |
+
+Rates are aggregate output tokens per second including prefill, measured independently with 512 input and 128 output tokens per request. Each rate is the median of three batches after a warmup. Run the commands manually over SSH with curl 7.82+ and Docker, not cloud-init or omp. Allow additional disk space for the ROCm image.
 
 [WorldFlow BF16](https://hotaisle.xyz/will-it-fit/worldflow) renders video rather than serving chat requests. One MI300X running ROCm 10.2.0 and PyTorch 2.15.0 rendered a five-second clip (768 × 448, 24 fps) in 3 minutes 23 seconds including model loading, excluding image build and downloads. Review the [license and setup requirements](https://github.com/hotaisle/cloud-init-templates/tree/master/worldflow-bf16) and allow 160 GB of free disk space. Cloud-init renders the first sample automatically. Use the guide’s SSH and `scp` commands to render and retrieve your own video.
 
@@ -71,20 +92,28 @@ We verified text generation, image understanding and retrieval from a 7,964-toke
 
 For [Hy4.1-flash throughput](https://github.com/hotaisle/cloud-init-templates/tree/master/hy4-flash-bf16#what-we-tested), we used shorter text prompts of 38–40 tokens and generated 128 tokens per request. Across three warm runs on the VM, median throughput was **41.13 output tokens/s** for one request and **130.40 output tokens/s** for four concurrent requests combined.
 
-Review the commands before running them. Recipes imported directly from vLLM don’t include cloud-init files. Run `bun run generate:vllm` to refresh the available models, release dates and Hugging Face memory data. After adding support for a cache layout, run `bun run scripts/generate_model_releases.ts --rebuild-layouts` to re-evaluate unchanged revisions, including pinned checkpoints.
+Review the commands before running them. Live vLLM imports don’t include cloud-init files. For manual-only tasks such as embeddings, reranking and transcription, run the command over SSH and use the task’s API, not chat completions. These recipes don’t offer cloud-init or omp setup.
 
-Allow several minutes for the first response, even after `/v1/models` lists the checkpoint. On [Qwen3 Coder 30B A3B](https://hotaisle.xyz/will-it-fit/qwen3-coder-30b-a3b-instruct?model=sglang-qwen3-coder-30b-a3b-instruct), SGLang took 274 seconds to compile a ROCm kernel. A 180-second client timeout expired. The same recipe completed with a 600-second timeout.
+We withhold stock launch commands for `zai-org/GLM-5-FP8` on vLLM and for `zai-org/GLM-5.1-FP8` and `zai-org/GLM-5.3` on both vLLM and SGLang. The stock GPU kernel caused memory faults on MI300X. Tests with a different kernel configuration don’t validate those commands. GLM-5.3-Flash is a separate checkpoint.
 
-For DeepSeek R1 0528, the default SGLang Cookbook recipe uses port 30000. Choose **SGLang AITER** for the tested configuration on port 8000. It runs publisher code: review the pinned revision before starting it. Allow about 689 GB for weights in Docker storage or set `HF_CACHE` to a dedicated directory on a larger mounted disk. Run the Docker command over SSH on bare metal, then use the check command in a second SSH session. Most SGLang recipes use an [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu); LFM3 requires a source build instead.
+Run `bun run generate:vllm` to refresh the available models, release dates and Hugging Face memory data. After adding support for a cache layout, run `bun run scripts/generate_model_releases.ts --rebuild-layouts` to re-evaluate unchanged revisions, including pinned checkpoints.
+
+Use the ID returned by `/v1/models` in the `model` field of API requests. It can differ from the checkpoint in the launch command.
+
+Allow several minutes for the first response, even after the server lists the model. On [Qwen3 Coder 30B A3B](https://hotaisle.xyz/will-it-fit/qwen3-coder-30b-a3b-instruct?model=sglang-qwen3-coder-30b-a3b-instruct), SGLang took 274 seconds to compile a ROCm kernel. A 180-second client timeout expired. The same recipe completed with a 600-second timeout.
+
+For DeepSeek R1 0528, the default SGLang Cookbook recipe uses port 30000. Choose **SGLang AITER** for the tested configuration on port 8000. It runs publisher code: review the pinned revision before starting it. Allow about 689 GB for weights in Docker storage or set `HF_CACHE` to a dedicated directory on a larger mounted disk. Run the Docker command over SSH on bare metal, then use the check command in a second SSH session.
+
+Both LFM3 variants use a pinned SGLang [AMD ROCm image](https://docs.sglang.io/docs/hardware-platforms/amd_gpu). Review the model repository code before launching the container manually.
 
 - [vLLM Recipes](https://recipes.vllm.ai/browse?q=mi300x): paste a link to load current commands from the [vLLM Recipes API](https://recipes.vllm.ai/api). Example: [Inkling 2 Small MXFP8](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small-MXFP8?hardware=mi300x).
 - [SGLang Cookbook](https://docs.sglang.io/cookbook/browse/by-modality): search for `mi300x` and open a model before copying the URL. For [GLM-5.3-Flash](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3-Flash#mi300x-and-mi325x-deployment-measured-with-semianalysis-inferencex), use the four-GPU setup below the hardware selector, not the B300 settings.
 
-For [GLM-5.3](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=single&pdMode=unified&parsers=auto), GLM-5.2 and DeepSeek V4 Flash FP8, choose **Low-Latency**, **Balanced** or **High-Throughput**. DeepSeek R1 offers two optimized strategies and a **Standard** recipe with optional parallelism, speculative decoding and parsers. The patched AITER template offers only the two optimized strategies. We measured the low-latency configuration.
+For GLM-5.2 and DeepSeek V4 Flash FP8, choose **Low-Latency**, **Balanced** or **High-Throughput**. DeepSeek R1 offers two optimized strategies and a **Standard** recipe with optional parallelism, speculative decoding and parsers. The patched AITER template offers only the two optimized strategies. We measured the low-latency configuration.
 
 Open **SGLang Playground** for settings specific to the model and ROCm release. For example, GLM-5.3-Flash adjusts batch limits and HiCache with concurrency, MiniMax M3 offers Triton and AITER, and Qwen3 Coder Next lets you change the Mamba cache. Choosing another strategy above the Playground clears its edits from the command and URL. These are launch configurations, not memory guarantees. Separate prefill and decode workers require two machines on a private RDMA network, priced per worker.
 
-For one MI300X, try [GPT-OSS 120B](https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x) or [DeepSeek OCR](https://recipes.vllm.ai/deepseek-ai/DeepSeek-OCR?hardware=mi300x). Qwen3 Coder Next uses two GPUs in the menu’s BF16 configuration. Paste the [FP8 cookbook link](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3-Coder-Next#hw=mi300x&quantization=fp8) to run it on one. [DeepSeek V4.1 Flash](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x) uses four GPUs and keeps its Engram tables in host memory. For eight GPUs, [GLM-5.1 FP8](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.1#fp8-recommended) uses the ROCm command below the hardware selector.
+For one MI300X, try [GPT-OSS 120B](https://recipes.vllm.ai/openai/gpt-oss-120b?hardware=mi300x) or [DeepSeek OCR](https://recipes.vllm.ai/deepseek-ai/DeepSeek-OCR?hardware=mi300x). We also ran Qwen3 Coder Next with SGLang on one GPU in both [BF16](https://hotaisle.xyz/will-it-fit/qwen3-coder-next) and [FP8](https://hotaisle.xyz/will-it-fit/qwen3-coder-next-fp8). [DeepSeek V4.1 Flash](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=mi300x) uses four GPUs and keeps its Engram tables in host memory.
 
 vLLM recipe imports recognize underscore option names and use the final values for repeated GPU and port options. Abbreviated control options and external configuration files are rejected because their complete configuration cannot be checked here. Use the original guide for those configurations.
 

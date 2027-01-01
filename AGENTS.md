@@ -25,6 +25,11 @@ Agents must follow:
 - It is always ok to run `bun run`
 - If Jon or Clint is making a change and `gh` will be used, switch `gh` to the correct `jon-hotaisle` or `clint-hotaisle` user first.
 
+### Browser testing
+
+- Use Tern’s built-in browser for all website work, including local, preview, and production testing, screenshots, and interactive debugging. Use `tern browser` for automation and leave a visible Tern browser block open when the user asks to test.
+- Do not use Chrome, the Chrome relay, or a separate headless browser for these tasks. If Tern is unavailable, report the blocker instead of switching browsers.
+
 ### Embedded terminal dependencies
 
 - Keep `@wterm/dom` and `@wterm/ghostty` on the same exact version.

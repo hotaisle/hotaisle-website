@@ -1,0 +1,391 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-31T22:02:26.308Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "historical:94b3f12d739d2e16fa4c9c8cc5b4e517f9d923a18b08d420ef36dc3b7b10808d",
+			"recipeId": "wif:vllm-inclusionai-ring-1t-fp8-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/inclusionAI/Ring-1T-FP8?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "inclusionAI/Ring-1T-FP8",
+				"revision": "unresolved"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:latest"
+			}
+		},
+		{
+			"id": "historical:6725566781476e1fbe53225469a5b3054564a7f9223ddd824b486e92dc362d4f",
+			"recipeId": "wif:vllm-zai-org-glm-ga-default",
+			"kind": "historical",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-GA?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "zai-org/GLM-GA",
+				"revision": "unresolved"
+			},
+			"engine": {
+				"id": "vLLM",
+				"image": "vllm/vllm-openai-rocm:latest"
+			}
+		},
+		{
+			"id": "wif:pytorch-river-1-base@2026-12-31T22:02:26.308Z",
+			"recipeId": "wif:pytorch-river-1-base",
+			"kind": "catalog",
+			"source": "https://huggingface.co/riverai-org/River-1-Base",
+			"model": {
+				"checkpoint": "riverai-org/River-1-Base",
+				"revision": "ddbd2d063c14c2d8f905eba3088f02e3214776cc",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "PyTorch",
+				"version": "2.14.0+rocm10.1.0",
+				"image": "vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"(\nset -eu\numask 077\ndir=\"${RIVER_DIR:-$PWD/river-1-base}\"\nmkdir -p -- \"$dir/weights\"\ncurl -fsS --proto '=https' -o \"$dir/runner.py\" https://hotaisle.xyz/assets/will-it-fit/experiments/model/river.py\nprintf '%s  %s\\n' 9a197b83cc0a10a3d2bc84404817b36a40924226c22eb35a310e550504cf2256 \"$dir/runner.py\" | sha256sum --check --status\ndocker run --rm -i --user \"$(id -u):$(id -g)\" --cap-drop ALL \\\n  --security-opt=no-new-privileges -e HOME=/tmp -e HF_HOME=/weights/.cache/hf \\\n  -v \"$dir/weights:/weights\" --entrypoint python3 vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 -IB - <<'PY'\nfrom huggingface_hub import snapshot_download\nsnapshot_download('riverai-org/River-1-Base', revision='ddbd2d063c14c2d8f905eba3088f02e3214776cc', local_dir='/weights')\nPY\n)"
+				],
+				"settings": {
+					"port": null,
+					"spx": true,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				},
+				"setup": "(\nset -eu\ndir=\"${RIVER_DIR:-$PWD/river-1-base}\"\nprintf '%s  %s\\n' 9a197b83cc0a10a3d2bc84404817b36a40924226c22eb35a310e550504cf2256 \"$dir/runner.py\" | sha256sum --check --status\ndocker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=1g \\\n  --user \"$(id -u):$(id -g)\" --group-add \"$(stat -c %g /dev/kfd)\" \\\n  --group-add \"$(stat -c %g /dev/dri/renderD128)\" --device=/dev/kfd --device=/dev/dri \\\n  --cap-drop ALL --security-opt=no-new-privileges -e HOME=/tmp -e HF_HUB_OFFLINE=1 \\\n  -v \"$dir/weights:/weights:ro\" -v \"$dir/runner.py:/runner.py:ro\" \\\n  --entrypoint python3 vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 -IBu /runner.py \\\n  --prompt 'The capital of France is' --tokens 4\n)"
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "acquisition:95dac67cd88fb3fabfc9c87330e550f929e71d5e6eb24f316353f83bab05d083",
+			"revisionId": "wif:sglang-llama-3-3-70b-instruct@2026-12-27T22:41:48.022Z",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:30Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "config.json"
+			}
+		},
+		{
+			"id": "acquisition:88af07459375f1851d2338a3e9f06a7ccea7a6d04144e8e4a7cf9886b9cb119f",
+			"revisionId": "historical:f9b48273d6b3c75bc8c52141cc92591b9dab37cc43b15945bb6660c28adfeb19",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:29Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "config.json"
+			}
+		},
+		{
+			"id": "acquisition:0bf062c2f91993df630d332176d99a078f2ab18967ac402d788909521b341642",
+			"revisionId": "historical:0186577c1bd44fba9f17418d07e6387668021eb69091238bc6ac1ed9af379876",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:29Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "config.json"
+			}
+		},
+		{
+			"id": "acquisition:68c5c9edbefa75e6fd8f002531174346a7708be9639bba6f6a3515138d4c9cfa",
+			"revisionId": "historical:950741fc8bef8abacd4c9b0cc969cf75de7306ebca653cc75506da446c94f214",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:29Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "config.json"
+			}
+		},
+		{
+			"id": "acquisition:e2b24a76e1e46e9e015c9f73d4074ed76438fe4adc91465d6adcb26d782da89c",
+			"revisionId": "historical:ca081df4539cfc7b19602257f9d3e23791001ea3db640cbceba673fb36b99d00",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:29Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "audio_vae/config.json"
+			}
+		},
+		{
+			"id": "acquisition:e8742ccd87288e7a1e39ecd6fe33beb5eda2fc0c0da44041cd6eb6817e94ceb5",
+			"revisionId": "historical:73e8384932487b228fd7f1f374fa493a8a75dd710d78fd42e99f33363eeac755",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:30Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "config.json"
+			}
+		},
+		{
+			"id": "acquisition:5f4e39bf37c2c9785c8524288123a99fc62b41674a03357303a0b1c8fd2d50bf",
+			"revisionId": "historical:8e04487e1972992c051054a76d701e689daa67b9ed02bb1bc35c8bfaee3bd3c6",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "blocklist/custom/branding",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362"
+				}
+			}
+		},
+		{
+			"id": "acquisition:2f1004de99915d1e6fd3ecd47835edc0901ad45285eeae63f1c2c22e101c2111",
+			"revisionId": "historical:a67d6534c7d8cb055b0f70c87a3ae6fdc42ba3dd0593eadf0dcaf56a5e8b116e",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "blocklist/custom/branding",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362"
+				}
+			}
+		},
+		{
+			"id": "acquisition:466b187790db61117e3a4bf6e4b8b2ba64e3866788a014a87edf92e7d62be90a",
+			"revisionId": "historical:a315a5f1153e8308c2f6d52a4488a4da8a05d62d68761c9e4ffa4e09f46fafad",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "blocklist/custom/branding",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362"
+				}
+			}
+		},
+		{
+			"id": "acquisition:a2dcade1a65633326bdef825e47a159fd85b13b2a2655c63f24119f38f0659a4",
+			"revisionId": "historical:5fec71354653b682cd0778245f28cb8ba54934e959513471b737d511f8aa7859",
+			"workloadId": "wif:auxiliary-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "auxiliary-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "blocklist/custom/branding",
+				"auxiliary": {
+					"checkpoint": "nvidia/Cosmos-1.0-Guardrail",
+					"revision": "cf03c0395fac8c4de386c0bdab12cc4fc8d66362"
+				}
+			}
+		},
+		{
+			"id": "acquisition:5c44745fdf6f7dc42a30b26028f90c1c10d6c130f12b49a0c53f24a9e723ac66",
+			"revisionId": "historical:075fca9027bd47451c3d3f467bbc0862fe08c332f31dc05fbb9b851f3b8ccb4b",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "config.json"
+			}
+		},
+		{
+			"id": "acquisition:0df60708f1a11361fd047660c8ef6b1244797458f53f5a576360d2d375769fcc",
+			"revisionId": "historical:1dcc7d585a26473c71330707085ad876111b5486ce260805e7ab7e776ad20237",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "model.safetensors"
+			}
+		},
+		{
+			"id": "acquisition:21eb7b35c0be0f5f3d827d3aaa52e12147bb45abf10508fff28935387ba212ff",
+			"revisionId": "historical:59f623a8723986197284bedcb3f0ea16424d560eec09e7311089adb4456021d4",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:32Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "SD3.5L_plus_SD3.5M_upscaling_example_workflow.json"
+			}
+		},
+		{
+			"id": "acquisition:c187f10d106d33f0129180925e0ab53490109a548834deea6e1e95df7ec8e49a",
+			"revisionId": "historical:4fb48ef5f9c499b02bec70dbe8c6c0e7171c286929c59cb41dd8dfead018d457",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:31Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "SD3.5L_example_workflow.json"
+			}
+		},
+		{
+			"id": "acquisition:1c9107eccdd54bcaad263fab500df320a5d9413925546c91317653f9dff1c0b7",
+			"revisionId": "historical:fbf10adc43409036eb8eccf7407d55d2709191913f39c156773cf996f2cf30b3",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:32Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "GatedRepo",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 403,
+				"launched": false,
+				"authenticated": true,
+				"rejectedFile": "SD3.5L_Turbo_example_workflow.json"
+			}
+		},
+		{
+			"id": "acquisition:151660aba5f0c053744992e46489828269b7d541923460558ae39c5173f19e43",
+			"revisionId": "historical:94b3f12d739d2e16fa4c9c8cc5b4e517f9d923a18b08d420ef36dc3b7b10808d",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:30Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "RepoNotFound",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 404,
+				"authenticated": true,
+				"launched": false
+			}
+		},
+		{
+			"id": "acquisition:26587199dcc96ea9780907c8a0567c6364c54b3259c3db8edf2602050192a255",
+			"revisionId": "historical:6725566781476e1fbe53225469a5b3054564a7f9223ddd824b486e92dc362d4f",
+			"workloadId": "wif:checkpoint-prefetch:v1",
+			"testedAt": "2026-12-31T21:47:32Z",
+			"timeSource": "authenticated Hub request start (UTC)",
+			"system": {},
+			"status": "failed",
+			"reason": "RepoNotFound",
+			"metrics": [],
+			"evidence": {
+				"phase": "checkpoint-prefetch",
+				"httpStatus": 404,
+				"authenticated": true,
+				"launched": false
+			}
+		}
+	]
+}

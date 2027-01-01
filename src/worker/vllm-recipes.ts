@@ -1,6 +1,7 @@
 import { repositoryId } from '@/lib/fit-models.ts';
 import { checkModels, ENGINES } from '@/lib/model-fit.ts';
 import type { RecipeLink, ServingRecipe } from '@/lib/serving-recipes.ts';
+import { VLLM_ORIGIN } from '@/lib/serving-recipes.ts';
 import { isRecord, readBoundedJson } from '@/worker/form-request.ts';
 import type { HubFetch } from '@/worker/hugging-face.ts';
 import { ModelLookupError, requireAvailableModel } from '@/worker/hugging-face.ts';
@@ -20,7 +21,13 @@ const CONTINUATION = /\\\n/gu;
 const SPACES = /\s+/u;
 const MAX_BYTES = 131_072;
 const MAX_NODES = 64;
+const SERVED_NAMES = new Map([
+	['nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16', 'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B'],
+	['inclusionAI/Ring-1T-FP8', 'Ring-1T-FP8'],
+]);
+const SERVED_MODEL = '--served-model-name';
 const INSPECTED_OPTIONS = [
+	SERVED_MODEL,
 	'--trust-remote-code',
 	'--tensor-parallel-size',
 	'--pipeline-parallel-size',
@@ -30,6 +37,7 @@ const INSPECTED_OPTIONS = [
 	'--host',
 	'--headless',
 	'--config',
+	'--model-tag',
 ] as const;
 const { port: DEFAULT_PORT } = ENGINES.vllm;
 
@@ -47,8 +55,11 @@ function serveArgs(value: unknown): string[] {
 	requireRecipe(value.every((arg) => typeof arg === 'string' && PRINTABLE.test(arg)));
 	for (const arg of value.slice(3)) {
 		const name = optionName(arg);
-		// An external file can hide options from the warning and sizing checks.
-		requireRecipe(name !== '--config');
+		if (name.startsWith(SERVED_MODEL)) {
+			requireRecipe(arg === SERVED_MODEL);
+		}
+		// A config file or second model argument can override the inspected checkpoint.
+		requireRecipe(name !== '--config' && name !== '--model' && name !== '--model-tag');
 		// argparse accepts long-option abbreviations. Only full spellings can
 		// be checked consistently here as vLLM adds and changes other options.
 		if (name.startsWith('--')) {
@@ -144,10 +155,13 @@ function quote(value: string) {
 	return PLAIN.test(value) ? value : singleQuote(value);
 }
 
-function environment(env: unknown, docker: boolean) {
+function environment(env: unknown, docker: boolean, reviewed: boolean) {
 	requireRecipe(isRecord(env));
 	return Object.entries(env).map(([key, value]) => {
-		requireRecipe(ENV_NAME.test(key) && typeof value === 'string' && PRINTABLE.test(value));
+		const threads = reviewed && key === 'OMP_NUM_THREADS' && value === '4';
+		requireRecipe(
+			(threads || ENV_NAME.test(key)) && typeof value === 'string' && PRINTABLE.test(value)
+		);
 		if (!docker && value === '$IFACE_NAME') {
 			return `${key}="\${IFACE_NAME:?Set IFACE_NAME}"`;
 		}
@@ -208,6 +222,15 @@ function routerCommand(companions: unknown, head: string[], port: number) {
 	].join(LINE);
 }
 
+function launchNote(checkpoint: string, servedModelName?: string, directory?: string) {
+	if (servedModelName) {
+		return `Use ${servedModelName} as the model ID in API requests. Keep ${checkpoint} in the launch command.`;
+	}
+	if (directory) {
+		return `Download the model with \`hf download ${checkpoint} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`;
+	}
+}
+
 export function buildRecipe(
 	data: Record<string, unknown>,
 	source: string,
@@ -215,12 +238,37 @@ export function buildRecipe(
 ): ServingRecipe {
 	const { nodes, directory } = nodeCommands(data);
 	const [head] = nodes;
+	// The public launch policy checks the resolved checkpoint for the entire recipe.
+	requireRecipe(nodes.every((args) => args[2] === head[2]));
 	const port = numericFlag(head, ['--port', '-p'], DEFAULT_PORT);
 	const router = routerCommand(data.companions, head, port);
 	const checkPort = router ? DEFAULT_PORT : port;
 	const image = nodes.length === 1 && data.docker_image ? data.docker_image : '';
 	requireRecipe(typeof image === 'string' && (!image || IMAGE.test(image)));
-	const env = environment(data.env, !!image);
+	const gpus = gpuCount(head);
+	const servedModelName = SERVED_NAMES.get(head[2]);
+	if (servedModelName) {
+		// vLLM accepts multiple names. Keep one reviewed ID, never an arbitrary alias.
+		const index = head.indexOf(SERVED_MODEL);
+		const next = head[index + 2];
+		const page = new URL(source);
+		page.searchParams.sort();
+		requireRecipe(
+			page.href === `${VLLM_ORIGIN}/${head[2]}?hardware=mi300x&variant=default` &&
+				data.deploy_type === 'single_node' &&
+				image &&
+				!router &&
+				!head.includes('--omni') &&
+				gpus === 8 &&
+				index >= 3 &&
+				index === head.lastIndexOf(SERVED_MODEL) &&
+				head[index + 1] === servedModelName &&
+				(next === undefined || next.startsWith('--'))
+		);
+	} else {
+		requireRecipe(nodes.every((args) => !args.includes(SERVED_MODEL)));
+	}
+	const env = environment(data.env, !!image, !!container);
 	const docker = image ? dockerPrefix(image, port, env, 'vllm', container) : '';
 	let runtime: ServingRecipe['runtime'] = 'vLLM';
 	if (image) {
@@ -232,14 +280,13 @@ export function buildRecipe(
 		engine: 'vLLM',
 		source,
 		checkpoint: head[2],
+		...(servedModelName && { servedModelName }),
 		commands: nodes.map((args) => launch(args, env, docker, directory)),
-		note: directory
-			? `Download the model with \`hf download ${head[2]} --local-dir ./${directory}\`. Start the server from the same working directory. See the original recipe for the ROCm setup.`
-			: undefined,
+		note: launchNote(head[2], servedModelName, directory),
 		routerCommand: router,
 		port: checkPort,
 		checkCommand: checkModels(checkPort),
-		gpus: gpuCount(head),
+		gpus,
 		runtime,
 		trustRemoteCode: nodes.some((args) =>
 			args.some((arg) => optionName(arg) === '--trust-remote-code')

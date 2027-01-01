@@ -5,7 +5,7 @@
 	#fit-model-search,
 	#fit-settings,
 	#fit-workload,
-	#fit-lookup,
+	#fit-import,
 	#fit-cloud-init,
 	#fit-node-picker,
 	#fit-configuration {
@@ -17,8 +17,8 @@
 html[data-fit-restore="model"] #will-it-fit h1:has(#fit-heading),
 html[data-fit-restore]
 	[data-fit-calculator]:not([data-ready])
-	:is(#fit-model-search, #fit-configuration, #fit-lookup),
-html[data-fit-restore] :is(#fit-options, #fit-result),
+	:is(#fit-model-search, #fit-configuration, #fit-import),
+html[data-fit-restore] :is(#fit-options, #fit-result, [data-fit-license]),
 #fit-options[inert],
 #fit-output[inert] > :not(#fit-loading) {
 	visibility: hidden;
@@ -28,11 +28,440 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 	display: none;
 }
 
+#fit-tabs:not([hidden]) + #fit-output {
+	margin-block-start: 0;
+}
+
+:is(#fit-result, #fit-history)
+	summary:not(:where(.benchmark-values > summary)) {
+	min-block-size: 3rem;
+	padding-block: 0.75rem;
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.5;
+	cursor: pointer;
+	border-block-start: 1px solid var(--border);
+}
+
+#fit-history .text-muted-foreground {
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.fit-trend {
+	--inset: clamp(0.5rem, 2cqi, 1rem);
+	border: 1px solid var(--border);
+}
+
+.fit-trend > header {
+	padding: 0.875rem var(--inset);
+	background: var(--muted);
+}
+
+.fit-trend > ol {
+	padding: 1rem var(--inset) 0;
+}
+
+.fit-run {
+	position: relative;
+	padding-block-end: 1.25rem;
+	padding-inline-start: 1.5rem;
+}
+
+.fit-run::before,
+.fit-run::after {
+	position: absolute;
+	inset-block-start: 0.75rem;
+	content: "";
+}
+
+.fit-run::before {
+	inset-block-end: -0.75rem;
+	inset-inline-start: 0.3125rem;
+	border-inline-start: 1px solid var(--border);
+}
+
+li:is(:last-child, :has(+ li > h3)) > .fit-run::before {
+	inset-block-end: 1.25rem;
+}
+
+.fit-run::after {
+	inset-inline-start: 0;
+	inline-size: 0.6875rem;
+	block-size: 0.6875rem;
+	background: var(--card);
+	border: 2px solid var(--muted-foreground);
+	border-radius: 50%;
+	transform: translateY(-50%);
+}
+
+.fit-run-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: 0.25rem 1rem;
+	align-items: baseline;
+	padding: 0.75rem 1rem;
+	margin-block-start: 0.5rem;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted-foreground);
+	background: var(--muted);
+	border: none;
+}
+
+.fit-run-metrics > span {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.5rem;
+	align-items: center;
+}
+
+.fit-run-metrics > span:first-child,
+.fit-run-metrics strong {
+	font-weight: 600;
+	color: var(--foreground);
+}
+
+@container (inline-size < 54rem) {
+	.fit-run-metrics {
+		grid-template-columns: 1fr;
+	}
+
+	.fit-run-metrics > span:not(:first-child) {
+		justify-content: space-between;
+	}
+}
+
 :where(#fit-model-options:not([hidden])) + p {
 	display: none;
 }
 
-#fit-model-options [role="option"] {
+.fit-comparison {
+	--inset: clamp(0.75rem, 2cqi, 1rem);
+	--columns: minmax(14rem, 30%) minmax(0, 1fr) 9rem;
+	--hover: color-mix(in srgb, var(--hot-orange-contrast) 8%, var(--card));
+	container-type: inline-size;
+	font-variant-numeric: tabular-nums;
+	border: 1px solid var(--border);
+
+	&[data-energy] {
+		--columns: minmax(14rem, 28%) minmax(0, 1fr) 9rem 6rem 6rem;
+	}
+
+	&:not([data-energy])
+		:is(.fit-plot-head, .fit-plot-point)
+		> :nth-child(n + 4),
+	&[data-single] :is(.fit-dot-track, .fit-dot-axis) {
+		display: none;
+	}
+
+	> header,
+	.fit-plot-heading {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.625rem 1rem;
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--inset);
+
+		p {
+			flex-basis: 100%;
+		}
+	}
+
+	> header {
+		background: var(--muted);
+	}
+
+	> header > div {
+		flex: 1 1 23rem;
+	}
+
+	legend,
+	h4 {
+		font-weight: 600;
+	}
+
+	h4 {
+		font-size: 1rem;
+	}
+
+	fieldset > div {
+		display: flex;
+		margin-block-start: 0.375rem;
+	}
+
+	label:where(:not([hidden])) {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		justify-content: center;
+		min-block-size: 2.75rem;
+		font-weight: 500;
+		accent-color: var(--hot-orange-contrast);
+		cursor: pointer;
+	}
+
+	fieldset label {
+		position: relative;
+		flex: auto;
+		min-inline-size: 3rem;
+		padding-inline: 0.875rem;
+		background: var(--card);
+		border: 1px solid var(--border);
+	}
+
+	fieldset label + label {
+		margin-inline-start: -1px;
+	}
+
+	.fit-plot-heading label {
+		min-block-size: 44px;
+		padding-inline: 0.5rem;
+		margin-inline: -0.5rem;
+	}
+
+	fieldset label:has(:checked) {
+		z-index: 1;
+		font-weight: 600;
+		color: var(--hot-orange-contrast);
+		background: var(--hover);
+		border-color: currentColor;
+	}
+
+	fieldset label:has(:focus-visible) {
+		z-index: 2;
+		outline: 2px solid var(--foreground);
+		outline-offset: 2px;
+	}
+
+	fieldset label:is(:hover, :active) {
+		background: color-mix(
+			in srgb,
+			var(--hot-orange-contrast) 15%,
+			var(--card)
+		);
+	}
+
+	.fit-plot-heading label:hover {
+		background: var(--muted);
+	}
+
+	li {
+		padding: 0.875rem var(--inset);
+		border-block-start: 1px solid var(--border);
+	}
+
+	li > details {
+		margin-block-end: -0.75rem;
+	}
+
+	.fit-plot-head,
+	.fit-plot-point {
+		display: grid;
+		grid-template-columns: var(--columns);
+		column-gap: 1rem;
+		align-items: center;
+		text-align: end;
+	}
+
+	.fit-plot-head {
+		padding: 0 var(--inset) 0.5rem;
+		color: var(--muted-foreground);
+	}
+
+	.fit-plot-head > :first-child,
+	.fit-plot-point > :first-child {
+		text-align: start;
+	}
+
+	.fit-plot-point > :first-child {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		align-items: baseline;
+		overflow-wrap: anywhere;
+	}
+
+	.fit-plot-point time {
+		flex-basis: 100%;
+	}
+
+	.fit-reading {
+		display: grid;
+		gap: 0.125rem;
+	}
+
+	.fit-reading > :first-child,
+	.fit-difference {
+		color: var(--muted-foreground);
+	}
+
+	.fit-difference:empty {
+		display: none;
+	}
+
+	@container (inline-size >= 54rem) {
+		.fit-reading > :first-child {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+
+	.fit-dot-axis,
+	.fit-dot-track {
+		display: grid;
+		grid-template-columns: repeat(5, 0);
+		justify-content: space-between;
+		margin-inline: 1rem;
+	}
+
+	.fit-dot-axis span {
+		justify-self: center;
+		white-space: nowrap;
+	}
+
+	.fit-dot-track {
+		position: relative;
+		align-self: stretch;
+		min-block-size: 1.25rem;
+		margin-block: -0.25rem;
+		background:
+			linear-gradient(var(--border) 0 0) center / 100% 1px no-repeat,
+			linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 /
+			25% 100%;
+		border-inline-end: 1px solid var(--border);
+	}
+
+	&[data-reference] .fit-dot-track::before {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: var(--reference);
+		content: "";
+		border-inline-start: 1px dashed var(--hot-orange-contrast);
+	}
+
+	.fit-dot-track::after {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: var(--position);
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+		outline: 2px solid var(--card);
+		content: "";
+		background: var(--accent-foreground);
+		border-radius: 50%;
+		translate: -50% -50%;
+	}
+
+	[data-baseline] .fit-dot-track::after {
+		background: var(--hot-orange-contrast);
+		border-radius: 1px;
+		rotate: 45deg;
+	}
+
+	[data-baseline] .fit-difference {
+		font-weight: 500;
+		color: var(--hot-orange-contrast);
+	}
+
+	&[data-single] :is(.fit-plot-head, .fit-plot-point) {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	&[data-single][data-energy] :is(.fit-plot-head, .fit-plot-point) {
+		grid-template-columns: minmax(0, 1fr) 9rem 6rem 6rem;
+	}
+}
+
+#fit-history .fit-comparison li > details > summary {
+	inline-size: fit-content;
+	min-block-size: 2.75rem;
+	padding-block: 0.625rem;
+	font-size: 0.875rem;
+	color: var(--hot-orange-contrast);
+	border: 0;
+}
+
+@container (inline-size < 65rem) {
+	.fit-dot-axis span:nth-child(even) {
+		visibility: hidden;
+	}
+}
+
+@container (inline-size < 54rem) {
+	.fit-comparison {
+		fieldset label {
+			padding-inline: 0.5rem;
+		}
+
+		.fit-plot-heading {
+			gap: 0.25rem;
+		}
+
+		.fit-plot-head > :not(.fit-dot-axis) {
+			display: none;
+		}
+
+		.fit-dot-axis,
+		.fit-dot-track {
+			grid-row: 3;
+			grid-column: 1 / -1;
+			margin-inline: 1.5rem;
+		}
+
+		.fit-dot-track {
+			margin-block: 0.5rem 0;
+		}
+
+		:is(.fit-plot-head, .fit-plot-point),
+		&[data-single][data-energy] :is(.fit-plot-head, .fit-plot-point) {
+			grid-template-columns: 1.4fr 1fr 1fr;
+			column-gap: 0.5rem;
+			align-items: start;
+		}
+
+		.fit-plot-point > :first-child {
+			grid-column: 1 / -1;
+			margin-block-end: 0.5rem;
+		}
+
+		.fit-plot-point > :nth-child(3) {
+			text-align: start;
+		}
+
+		&:not([data-energy]) .fit-reading {
+			display: flex;
+			flex-wrap: wrap;
+			grid-column: 1 / -1;
+			gap: 0.25rem 0.625rem;
+		}
+	}
+}
+
+@container (inline-size < 26rem) {
+	.fit-comparison .fit-plot-point > .fit-reading {
+		display: flex;
+		flex-wrap: wrap;
+		grid-column: 1 / -1;
+		gap: 0.125rem 0.5rem;
+		justify-content: space-between;
+	}
+
+	.fit-comparison .fit-dot-track {
+		grid-row: auto;
+		order: 1;
+	}
+}
+
+#fit-model-options [role="option"]:not([hidden]) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) fit-content(40%);
+	column-gap: 0.5rem;
+	align-items: center;
 	min-block-size: 44px;
 	padding: 0.25rem 0.75rem;
 	font-weight: 500;
@@ -45,8 +474,15 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 	border-block-start: 1px solid var(--border);
 }
 
-#fit-model-options [role="option"] span {
-	display: block;
+#fit-model-options [role="option"] > span {
+	display: flex;
+	grid-column: 1;
+	gap: 0.625rem;
+	align-items: center;
+}
+
+#fit-model-options small {
+	grid-column: 1;
 	font-size: 0.875rem;
 	font-weight: 400;
 	color: var(--muted-foreground);
@@ -64,24 +500,18 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 	box-shadow: inset 3px 0 var(--hot-orange-contrast);
 }
 
-#fit-model-options [aria-selected="true"] {
-	position: relative;
-	padding-inline-end: 2.25rem;
-}
-
-#fit-model-options [aria-selected="true"]::after {
-	position: absolute;
-	inset-inline-end: 1rem;
-	top: 50%;
-	width: 0.5rem;
-	height: 0.875rem;
+#fit-model-options [aria-selected="true"] > span::after {
+	flex: none;
+	inline-size: 0.5rem;
+	block-size: 0.875rem;
 	content: "";
 	border: solid var(--hot-orange-contrast);
 	border-width: 0 2px 2px 0;
-	transform: translateY(-65%) rotate(45deg);
+	transform: translateY(-0.125rem) rotate(45deg);
 }
 
 .fit-tested:not([hidden]),
+.fit-untested,
 .fit-tools:not([hidden]) {
 	display: inline-block;
 	max-width: 100%;
@@ -93,18 +523,27 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 	background: var(--accent);
 }
 
-:where(
-		.fit-guide:focus-visible,
-		#fit-model-options [data-active],
-		#fit-configuration input:focus-visible + span
-	)
-	.fit-tested[title]::after {
+.fit-guide > a:focus-visible .fit-tested[title]::after {
 	content: " · " attr(title);
 }
 
+.fit-untested,
 .fit-tools:not([hidden]) {
 	color: var(--foreground);
 	background: var(--muted);
+}
+
+#fit-model-options strong {
+	justify-self: end;
+	padding-block: 0.0625rem;
+}
+
+#fit-model-options .fit-tested {
+	grid-area: 1 / 2;
+}
+
+#fit-model-options .fit-tools {
+	grid-area: 2 / 2;
 }
 
 #fit-hardware strong {
@@ -125,14 +564,8 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 
 .fit-memory-bar,
 .fit-setting-heading,
-#fit-tested,
 .fit-command {
 	--interest-delay: 100ms 150ms;
-}
-
-#fit-tested:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
 }
 
 :is(.fit-memory-bar, .fit-command):has([aria-expanded="true"]) {
@@ -166,8 +599,7 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 	margin: 0;
 }
 
-:is(.fit-command, .fit-setting-heading) [popover],
-#fit-tested-date {
+:is(.fit-command, .fit-setting-heading) [popover] {
 	position: fixed;
 	width: min(22rem, 100vw - 2rem);
 	max-height: 40dvh;
@@ -184,12 +616,6 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 	box-shadow:
 		0 2px 6px rgb(0 0 0 / 0.2),
 		0 12px 28px rgb(0 0 0 / 0.24);
-}
-
-#fit-tested-date {
-	inline-size: fit-content;
-	max-inline-size: calc(100vw - 1rem);
-	padding: 0.375rem 0.625rem;
 }
 
 .fit-command [popover] p {
@@ -233,8 +659,7 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 		position-visibility: anchors-visible;
 	}
 
-	:is(.fit-memory-bar, .fit-setting-heading) [popover],
-	#fit-tested-date {
+	:is(.fit-memory-bar, .fit-setting-heading) [popover] {
 		inset: auto;
 		margin: 0 0.5rem;
 		position-area: block-start;
@@ -244,8 +669,7 @@ html:not([data-fit-restore]) #fit-output:not([inert]) #fit-loading {
 
 @supports not selector(:popover-open) {
 	:is(.fit-memory-bar, .fit-setting-heading, .fit-command)
-		[popover]:not(.\:popover-open),
-	#fit-tested-date:not(.\:popover-open) {
+		[popover]:not(.\:popover-open) {
 		display: none;
 	}
 }

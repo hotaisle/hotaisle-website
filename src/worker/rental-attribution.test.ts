@@ -5,6 +5,7 @@ import { METRICS_PATH } from '@/lib/site-counts.ts';
 import worker from '@/worker/index.ts';
 import { mailResolver } from '@/worker/mail-route-fixture.ts';
 import { handlePageCounts, handleRentalAttribution } from '@/worker/rental-attribution.ts';
+import { calculatorChoices } from '../../scripts/recipe_history_site.ts';
 
 const visitPattern = /^[a-f0-9]{32}$/u;
 const origin = 'https://hotaisle.xyz';
@@ -66,7 +67,7 @@ describe('anonymous calculator counts', () => {
 	test('resolves only public selections and enriches them from the deployed catalog', async () => {
 		const ids = new Set<string>();
 		await Promise.all(
-			MODEL_CHOICES.map(async ({ id, value, label, detail, checkpoint, testedAt }) => {
+			calculatorChoices.map(async ({ id, value, label, detail, checkpoint, testedAt }) => {
 				const { env, events } = capture();
 				const response = await handlePageCounts(
 					counter(`placement=site&recipe=${id}&action=search`, { DNT: '1' }),

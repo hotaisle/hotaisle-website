@@ -1,0 +1,626 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T09:10:06.352Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "experiment:dbcbc9f8dc93a80411701c89b8e15c737ce2f2959d3e7dcb6437b6fafeb9af3a",
+			"recipeId": "wif:sglang-glm-5-2-fp8",
+			"kind": "experiment",
+			"source": "https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.2#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=single&pdMode=unified",
+			"model": {
+				"checkpoint": "zai-org/GLM-5.2-FP8",
+				"revision": "f33c6dc501ee5a2c7e35155653b1b1abbc320951"
+			},
+			"engine": {
+				"id": "SGLang",
+				"version": "0.5.13.post1.dev20260616+g78b6a4fabf",
+				"image": "lmsysorg/sglang-rocm:v0.5.13.post1-rocm700-mi30x-20260616@sha256:eaeb1b1eac08c01b5898936a4d0a71a5311e00c2c889b32b7ea50b1acc2ddd19"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"python3",
+					"-m",
+					"sglang.launch_server",
+					"--model-path",
+					"zai-org/GLM-5.2-FP8",
+					"--revision",
+					"f33c6dc501ee5a2c7e35155653b1b1abbc320951",
+					"--tp",
+					"8",
+					"--dsa-prefill-backend",
+					"tilelang",
+					"--dsa-decode-backend",
+					"tilelang",
+					"--chunked-prefill-size",
+					"32768",
+					"--mem-fraction-static",
+					"0.85",
+					"--max-running-requests",
+					"80",
+					"--watchdog-timeout",
+					"1200",
+					"--cuda-graph-max-bs",
+					"128",
+					"--host",
+					"0.0.0.0",
+					"--port",
+					"30000"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"HF_HUB_DISABLE_TELEMETRY": "1",
+					"OMP_NUM_THREADS": "4",
+					"VLLM_NO_USAGE_STATS": "1"
+				},
+				"settings": {
+					"detached": true,
+					"customNetwork": true,
+					"securityOptions": ["no-new-privileges"],
+					"kfd": true,
+					"groups": ["video"],
+					"sharedMemory": "16g",
+					"ulimits": ["memlock=-1:-1"],
+					"mounts": [
+						{
+							"target": "/models/hub/models--zai-org--GLM-5.2-FP8",
+							"readOnly": true
+						}
+					],
+					"cache": {
+						"repository": "zai-org/GLM-5.2-FP8",
+						"checkpoint": "zai-org/GLM-5.2-FP8",
+						"revision": "f33c6dc501ee5a2c7e35155653b1b1abbc320951",
+						"files": 147,
+						"bytes": 755663662508,
+						"status": "verified"
+					}
+				}
+			}
+		},
+		{
+			"id": "experiment:9bd349e55cc8ff31a216d8e483ad6e28884be3d53d75f9b90b049a10bec4f1bf",
+			"recipeId": "wif:vllm-qwen3-coder-480b-a35b-instruct",
+			"kind": "experiment",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3-Coder-480B-A35B-Instruct?hardware=mi300x",
+			"model": {
+				"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+				"revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101",
+				"image": "docker.io/vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"Qwen/Qwen3-Coder-480B-A35B-Instruct",
+					"--revision",
+					"9d90cf8fca1bf7b7acca42d3fc9ae694a2194069",
+					"--tensor-parallel-size",
+					"8",
+					"--attention-backend",
+					"rocm_aiter_fa",
+					"--moe-backend",
+					"aiter",
+					"--enable-auto-tool-choice",
+					"--tool-call-parser",
+					"qwen3_coder",
+					"--host",
+					"0.0.0.0"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"HF_HUB_DISABLE_TELEMETRY": "1",
+					"OMP_NUM_THREADS": "4",
+					"VLLM_NO_USAGE_STATS": "1",
+					"VLLM_ROCM_USE_AITER": "1"
+				},
+				"settings": {
+					"detached": true,
+					"customNetwork": true,
+					"securityOptions": ["no-new-privileges"],
+					"kfd": true,
+					"groups": ["video"],
+					"sharedMemory": "16g",
+					"ulimits": ["memlock=-1:-1"],
+					"mounts": [
+						{
+							"target": "/models/hub/models--Qwen--Qwen3-Coder-480B-A35B-Instruct",
+							"readOnly": true
+						}
+					],
+					"cache": {
+						"repository": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+						"checkpoint": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+						"revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069",
+						"files": 249,
+						"bytes": 960327782110,
+						"status": "verified"
+					}
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "sweep:89c668f6176a10b8dcd58ec2fc2c80aaea40f6423dc96345cc83ef560b887caa",
+			"revisionId": "experiment:dbcbc9f8dc93a80411701c89b8e15c737ce2f2959d3e7dcb6437b6fafeb9af3a",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-28T08:48:57Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"os": "Ubuntu 26.04"
+				},
+				"hardware": {
+					"server": "Dell XE9680",
+					"cpu": "Intel Xeon Platinum 8470",
+					"sockets": 2,
+					"installedAccelerators": 8,
+					"partition": "SPX",
+					"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7]
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 47.8,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						47.81843590929009, 47.750337723312185, 47.80330128241573
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 426.35,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						278.3468967202331, 427.17526082004184, 426.34933751954
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 788.41,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						788.4066971005968, 790.5106134040889, 745.582934339176
+					]
+				}
+			],
+			"evidence": {
+				"attemptId": "0d4caf193457f9f1547eaed61d12d58427a659745e4a3dd7ba06ef2cf90e6377",
+				"sourceSha256": "2d5edd3bf36048c5f3ceb772ce9cf39f8e80744dde91bc6f3b8c831346c15e24",
+				"filesSha256": {
+					"state.json": "33380c87b19a1ca0472b9552d49731c6ba0a767345cb44b5c95b7b32040c5715",
+					"rates.jsonl": "a1e14a55aaf4b3049a764f86b01f0e196172843e4299cf7e5f74efd9e84c35e2",
+					"output.log": "8c5a570468aff5bc0fa473b323b2e67d8725f3e81b805b0fa8cb323d170a9521",
+					"responses.json": "470401d6d3be29e3094f632adb4c5244e535f22e486231f5a34761c63ebf9e65",
+					"job.json": "19128c2eecd3d138aad9b113add2f297b1de55c2c5f6bbb523b1fc0f59238e8b",
+					"prefix.jsonl": "52c033bf4847ae9305633fc78ce68fb0b98c8a4b920edcd00b2d9d98cb7ac3cf",
+					"launch.json": "3ce126d5fc928bfea393d091b4b1245122dd3720bdba78cb30b16db2b82e0427",
+					"engine.log": "c3c0176daae284f0b1ae8d29307b0fea809991ebbe6bfcd1631bf9a5e7af4f4c",
+					"prefix.json": "df7135499b797b4a501bcacd076ecc2c9b45e6db5e19b9e7a2b9f3519b9eb16b",
+					"chat-1.json": "08ee64d2694942bde0b542e0f61ab948ee34af7fbfb5eb16d14d7087c0f566e1"
+				},
+				"startedAt": "2026-12-28T08:37:43Z",
+				"finishedAt": "2026-12-28T08:50:43Z",
+				"readySeconds": 617.07,
+				"elapsedSeconds": 780.56,
+				"timestampField": "testedAt",
+				"reportedStatus": "passed",
+				"probe": {
+					"task": "chat",
+					"validated": true,
+					"prompts": ["What is 19 plus 23? Give just the number."],
+					"replies": [
+						{
+							"type": "arithmetic",
+							"ok": true,
+							"matched": "42",
+							"usage": {
+								"prompt_tokens": 25,
+								"completion_tokens": 91,
+								"total_tokens": 116,
+								"reasoning_tokens": 0
+							},
+							"finish": "stop",
+							"sampling": {
+								"max_tokens": 2048
+							}
+						}
+					]
+				},
+				"prefix": {
+					"kind": "glm-prefix",
+					"sharedIds": 257,
+					"repeats": 9,
+					"controls": [8, 17],
+					"seconds": 55.51,
+					"byUncachedTokens": {
+						"8": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"9": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"10": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"11": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"12": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"13": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"14": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"15": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"16": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						},
+						"17": {
+							"hits": 9,
+							"passed": 9,
+							"wrongAnswers": 0
+						}
+					},
+					"passed": true,
+					"reportedPass": true,
+					"helperSha256": "b37677eda4b4679952c38241f8e788317632a184613860d9ef47f899f42a4211",
+					"tokenizerSha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+					"warmCachedTokens": 0,
+					"cachedTokens": 257,
+					"errors": {},
+					"setupFailed": false,
+					"rawRows": 96,
+					"rawSha256": "52c033bf4847ae9305633fc78ce68fb0b98c8a4b920edcd00b2d9d98cb7ac3cf",
+					"summarySha256": "df7135499b797b4a501bcacd076ecc2c9b45e6db5e19b9e7a2b9f3519b9eb16b"
+				},
+				"throughput": {
+					"seed": 47,
+					"tokenIdRange": [1000, 29999],
+					"ignoreEos": true,
+					"concurrencies": [1, 16, 64],
+					"bursts": [
+						{
+							"concurrency": 1,
+							"burst": 0,
+							"output": 128,
+							"seconds": 21.939848470996367,
+							"rate": 5.8341332744030145
+						},
+						{
+							"concurrency": 1,
+							"burst": 1,
+							"output": 128,
+							"seconds": 2.6767918600016856,
+							"rate": 47.81843590929009
+						},
+						{
+							"concurrency": 1,
+							"burst": 2,
+							"output": 128,
+							"seconds": 2.680609312999877,
+							"rate": 47.750337723312185
+						},
+						{
+							"concurrency": 1,
+							"burst": 3,
+							"output": 128,
+							"seconds": 2.6776393379986985,
+							"rate": 47.80330128241573
+						},
+						{
+							"concurrency": 16,
+							"burst": 0,
+							"output": 2048,
+							"seconds": 9.507213545002742,
+							"rate": 215.41537805012135
+						},
+						{
+							"concurrency": 16,
+							"burst": 1,
+							"output": 2048,
+							"seconds": 7.3577252850009245,
+							"rate": 278.3468967202331
+						},
+						{
+							"concurrency": 16,
+							"burst": 2,
+							"output": 2048,
+							"seconds": 4.79428512800223,
+							"rate": 427.17526082004184
+						},
+						{
+							"concurrency": 16,
+							"burst": 3,
+							"output": 2048,
+							"seconds": 4.80357260999881,
+							"rate": 426.34933751954
+						},
+						{
+							"concurrency": 64,
+							"burst": 0,
+							"output": 8192,
+							"seconds": 13.223755187005736,
+							"rate": 619.4912023212463
+						},
+						{
+							"concurrency": 64,
+							"burst": 1,
+							"output": 8192,
+							"seconds": 10.390576374004013,
+							"rate": 788.4066971005968
+						},
+						{
+							"concurrency": 64,
+							"burst": 2,
+							"output": 8192,
+							"seconds": 10.362922218999302,
+							"rate": 790.5106134040889
+						},
+						{
+							"concurrency": 64,
+							"burst": 3,
+							"output": 8192,
+							"seconds": 10.987375948003319,
+							"rate": 745.582934339176
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "sweep:09a38007c1083b6a769f5b176e9177642e55467e7f8cddb6835cdc318e2c0071",
+			"revisionId": "experiment:9bd349e55cc8ff31a216d8e483ad6e28884be3d53d75f9b90b049a10bec4f1bf",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-28T09:02:10Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"os": "Ubuntu 26.04"
+				},
+				"hardware": {
+					"server": "Dell XE9680",
+					"cpu": "Intel Xeon Platinum 8470",
+					"sockets": 2,
+					"installedAccelerators": 8,
+					"partition": "SPX",
+					"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7]
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 109.08,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						109.08210349987263, 109.11179516552473,
+						109.0125714184246
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 718.2,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						753.0415881992354, 718.2010902792855, 649.5365063519905
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 1338.72,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						1366.4743991261505, 1338.7182188594848,
+						1335.515190845758
+					]
+				}
+			],
+			"evidence": {
+				"attemptId": "485e042edd06c01fb10a7aba6979337ea1531f5dd69ae39e22dfd73bdb37c930",
+				"sourceSha256": "406ea6427381f9979e15651e19735c24dcbfcb22e58a867aebc398b49af6058d",
+				"filesSha256": {
+					"state.json": "3564fe1bfc0dec31a49a8b7f3869db57e4a99ea5aa2a051608b2a92e5fe96d0c",
+					"rates.jsonl": "f782a60b92bcfb81e60b75b1f9f6d18827db75462f0c077fec45bd3f6b907b8c",
+					"output.log": "d93fa281e2448e939f296bedf6b8ebf7fafdac272d8eaebe106c88398122eac6",
+					"responses.json": "6d69bf8ca3988983ed25e148320c01f465e57b733db9834ee10d9b48dec9997a",
+					"job.json": "7d7a349e82dfee0ad91fd46f5a47e939f5a1b2af4fabc3ceab8f4a1984b6874b",
+					"launch.json": "fed2402adb37bffaf4de4471d9d8333fd4a94f84fd046cdcaa105f76193b9864",
+					"engine.log": "cf83b8e37bc25cea0467bbcb5ef432adc102bd4ad998f144fdf22f1ddb90d78c",
+					"chat-1.json": "21af0923b554d6d39a8d59b56a64192dc177505e2d9e0ae18c46909e2525167a"
+				},
+				"startedAt": "2026-12-28T08:50:44Z",
+				"finishedAt": "2026-12-28T09:02:58Z",
+				"readySeconds": 685.73,
+				"elapsedSeconds": 734.58,
+				"timestampField": "testedAt",
+				"reportedStatus": "passed",
+				"engineInitialization": {
+					"dtype": "torch.bfloat16",
+					"quantization": "None",
+					"kvCacheDtype": "auto"
+				},
+				"probe": {
+					"task": "chat",
+					"validated": true,
+					"prompts": ["What is 19 plus 23? Give just the number."],
+					"replies": [
+						{
+							"type": "arithmetic",
+							"ok": true,
+							"matched": "42",
+							"usage": {
+								"prompt_tokens": 23,
+								"completion_tokens": 3,
+								"total_tokens": 26
+							},
+							"finish": "stop",
+							"sampling": {
+								"max_tokens": 2048
+							}
+						}
+					]
+				},
+				"throughput": {
+					"seed": 47,
+					"tokenIdRange": [1000, 29999],
+					"ignoreEos": true,
+					"concurrencies": [1, 16, 64],
+					"bursts": [
+						{
+							"concurrency": 1,
+							"burst": 0,
+							"output": 128,
+							"seconds": 1.1768316199959372,
+							"rate": 108.76662202570823
+						},
+						{
+							"concurrency": 1,
+							"burst": 1,
+							"output": 128,
+							"seconds": 1.1734280500022578,
+							"rate": 109.08210349987263
+						},
+						{
+							"concurrency": 1,
+							"burst": 2,
+							"output": 128,
+							"seconds": 1.1731087349980953,
+							"rate": 109.11179516552473
+						},
+						{
+							"concurrency": 1,
+							"burst": 3,
+							"output": 128,
+							"seconds": 1.1741765039987513,
+							"rate": 109.0125714184246
+						},
+						{
+							"concurrency": 16,
+							"burst": 0,
+							"output": 2048,
+							"seconds": 3.297469926001213,
+							"rate": 621.0822375819438
+						},
+						{
+							"concurrency": 16,
+							"burst": 1,
+							"output": 2048,
+							"seconds": 2.7196373109982233,
+							"rate": 753.0415881992354
+						},
+						{
+							"concurrency": 16,
+							"burst": 2,
+							"output": 2048,
+							"seconds": 2.851569049002137,
+							"rate": 718.2010902792855
+						},
+						{
+							"concurrency": 16,
+							"burst": 3,
+							"output": 2048,
+							"seconds": 3.1530175440057064,
+							"rate": 649.5365063519905
+						},
+						{
+							"concurrency": 64,
+							"burst": 0,
+							"output": 8192,
+							"seconds": 5.934140702993318,
+							"rate": 1380.486309646781
+						},
+						{
+							"concurrency": 64,
+							"burst": 1,
+							"output": 8192,
+							"seconds": 5.994989737999276,
+							"rate": 1366.4743991261505
+						},
+						{
+							"concurrency": 64,
+							"burst": 2,
+							"output": 8192,
+							"seconds": 6.1192862579991925,
+							"rate": 1338.7182188594848
+						},
+						{
+							"concurrency": 64,
+							"burst": 3,
+							"output": 8192,
+							"seconds": 6.1339624259999255,
+							"rate": 1335.515190845758
+						}
+					]
+				}
+			}
+		}
+	]
+}

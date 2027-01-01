@@ -56,7 +56,7 @@ export function loadSglangRecipe({ id, page }: RecipeLink): ServingRecipe {
 				'This link selects different hardware. Choose an MI300X recipe from the model menu.'
 			);
 		}
-		note = `Your link selects ${hw.toUpperCase()}. These commands use SGLang’s separate MI300X setup for eight concurrent requests instead.`;
+		note = `Your link selects ${hw.toUpperCase()}. These commands use SGLang’s separate MI300X setup for eight concurrent requests instead. ${recipe.note}`;
 		profile = recipe;
 	} else {
 		profile = selectProfile(recipe, selection);
@@ -84,14 +84,13 @@ function buildSglangRecipe(profile: Profile, source: string, note = profile.note
 		checkpoint: profile.checkpoint,
 		gpus: profile.gpus,
 		note,
-		sourceSetup: profile.sourceSetup,
 		spx: profile.spx,
 		source,
 		commands:
 			profile.options.nodes === 'multi-2'
 				? [launchSglang(profile, 0), launchSglang(profile, 1)]
 				: [launchSglang(profile)],
-		runtime: profile.sourceSetup ? 'SGLang' : 'Docker',
+		runtime: 'Docker',
 		trustRemoteCode: profile.flags.includes(TRUST_REMOTE_CODE),
 		port,
 		checkCommand: checkModels(port),

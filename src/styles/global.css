@@ -171,6 +171,10 @@ h6 {
 	letter-spacing: 0;
 }
 
+:root [data-pointer-focus]:focus-visible,
+:root .peer[data-pointer-focus]:focus-visible + span {
+	outline: none;
+}
 /* Shared infrastructure briefing system for every route. */
 main {
 	background-color: var(--background);

@@ -1,0 +1,294 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T16:20:58.177Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "experiment:c2d1ba41783cc91459d80a6aa267a9db368154557249998e41e4f1c27445a8f2",
+			"recipeId": "wif:vllm-mistralai-mistral-large-4-1t-a52b-fp8",
+			"kind": "experiment",
+			"source": "https://recipes.vllm.ai/mistralai/Mistral-Large-4-1T-A52B?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "mistralai/Mistral-Large-4-1T-A52B",
+				"revision": "6c0166e17ab8a3d504ff1553804abec9fb0993dc"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.34.0+rocm100",
+				"image": "vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"argv": [
+					"vllm",
+					"serve",
+					"mistralai/Mistral-Large-4-1T-A52B",
+					"--tokenizer-mode",
+					"mistral",
+					"--config-format",
+					"mistral",
+					"--load-format",
+					"mistral",
+					"--max-model-len",
+					"262144",
+					"--max-num-batched-tokens",
+					"8192",
+					"--max-num-seqs",
+					"128",
+					"--tensor-parallel-size",
+					"8",
+					"--enable-auto-tool-choice",
+					"--tool-call-parser",
+					"mistral",
+					"--reasoning-parser",
+					"mistral",
+					"--speculative-config",
+					"{\"method\":\"dspark\",\"num_speculative_tokens\":3}",
+					"--host",
+					"0.0.0.0",
+					"--revision",
+					"6c0166e17ab8a3d504ff1553804abec9fb0993dc"
+				],
+				"environment": {
+					"HF_HOME": "/models",
+					"HF_HUB_OFFLINE": "1",
+					"HF_HUB_DISABLE_TELEMETRY": "1",
+					"OMP_NUM_THREADS": "4",
+					"VLLM_NO_USAGE_STATS": "1",
+					"VLLM_ENGINE_READY_TIMEOUT_S": "6000",
+					"VLLM_ROCM_USE_AITER": "1",
+					"VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA": "1",
+					"AITER_CUSTOM_AR_MAX_SIZE": "134217728"
+				},
+				"settings": {
+					"detached": true,
+					"customNetwork": true,
+					"securityOptions": ["no-new-privileges"],
+					"kfd": true,
+					"groups": ["video"],
+					"sharedMemory": "16g",
+					"ulimits": ["memlock=-1:-1"],
+					"mounts": [
+						{
+							"target": "/models/hub/models--mistralai--Mistral-Large-4-1T-A52B",
+							"readOnly": true
+						}
+					],
+					"cache": {
+						"repository": "mistralai/Mistral-Large-4-1T-A52B",
+						"checkpoint": "mistralai/Mistral-Large-4-1T-A52B",
+						"revision": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
+						"files": 63,
+						"bytes": 1060613073175,
+						"status": "verified"
+					}
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": [
+		{
+			"id": "sweep:1d0630fd8ce1a9f1bc187c483a9922cc339207d3b95b4bc4c4954d98b61d49e0",
+			"revisionId": "experiment:c2d1ba41783cc91459d80a6aa267a9db368154557249998e41e4f1c27445a8f2",
+			"workloadId": "random-512-in-128-out-v1",
+			"testedAt": "2026-12-28T15:53:27Z",
+			"timeSource": "measurement-log",
+			"system": {
+				"accelerator": {
+					"model": "MI300X",
+					"count": 8
+				},
+				"nodes": 1,
+				"bareMetal": true,
+				"software": {
+					"os": "Ubuntu 26.04"
+				},
+				"hardware": {
+					"server": "Dell XE9680",
+					"cpu": "Intel Xeon Platinum 8470",
+					"sockets": 2,
+					"installedAccelerators": 8,
+					"partition": "SPX",
+					"deviceOrdinals": [0, 1, 2, 3, 4, 5, 6, 7]
+				}
+			},
+			"status": "passed",
+			"metrics": [
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 93.96,
+					"concurrency": 1,
+					"statistic": "median",
+					"samples": [
+						93.95533748578497, 108.79495500891053, 89.74439453076663
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 565.23,
+					"concurrency": 16,
+					"statistic": "median",
+					"samples": [
+						565.2293572620671, 507.8800735419048, 668.4171827281676
+					]
+				},
+				{
+					"name": "outputThroughput",
+					"unit": "tokens/s",
+					"value": 988.19,
+					"concurrency": 64,
+					"statistic": "median",
+					"samples": [
+						988.1851659956797, 1083.3164024596067, 987.8292793393994
+					]
+				}
+			],
+			"evidence": {
+				"attemptId": "4410e5bf95843229c4e3809d6637bdad8245c1fe8e1da987fdd07f7967d95cc4",
+				"sourceSha256": "911627be7abff54f27b80b8ebdb3ece27592cded59426476fc89f95564f0f5b6",
+				"filesSha256": {
+					"state.json": "00c40fcdf6b7436d6b08a6bf2051a19fb44d17799d79464cecc99eb1b91cf10e",
+					"rates.jsonl": "5b1713b46941fe4638ed190174c224832356574630ea71006a4c86ab5401bbbf",
+					"output.log": "044822310d04dbc8c738d712e5116daea03981c8b6ac2e69bf76302614e5c7e7",
+					"responses.json": "e2d83585f28aa4d2f89fa3426849e8cede47ac8781f02e90ee3f4b103730213b",
+					"job.json": "01abd413b21703167f0f618939b12ae68a98b6f0be0ca6f501571c083b05860b",
+					"launch.json": "adfb0adb66c33f37611b2d6cea649ffc8cc777bc9f445607d61aaaaad79f285c",
+					"engine.log": "12adcc03020db6258aefbfadf58c8696690cefc7c7df695c7506d9493709f5b1",
+					"chat-1.json": "d2ae38051f334103d7ec8bb0d873f87f0d2062e955481747a19fd1b69a925323"
+				},
+				"startedAt": "2026-12-28T15:41:41Z",
+				"finishedAt": "2026-12-28T15:54:32Z",
+				"readySeconds": 701.88,
+				"elapsedSeconds": 771.39,
+				"timestampField": "testedAt",
+				"reportedStatus": "passed",
+				"engineInitialization": {
+					"dtype": "torch.bfloat16",
+					"quantization": "fp8",
+					"kvCacheDtype": "fp8"
+				},
+				"probe": {
+					"task": "chat",
+					"validated": true,
+					"prompts": ["What is 19 plus 23? Give just the number."],
+					"replies": [
+						{
+							"type": "arithmetic",
+							"ok": true,
+							"matched": "42",
+							"usage": {
+								"prompt_tokens": 28,
+								"completion_tokens": 21,
+								"total_tokens": 49,
+								"reasoning_tokens": 17
+							},
+							"finish": "stop",
+							"sampling": {
+								"max_tokens": 2048
+							}
+						}
+					]
+				},
+				"throughput": {
+					"seed": 47,
+					"tokenIdRange": [1000, 29999],
+					"ignoreEos": true,
+					"concurrencies": [1, 16, 64],
+					"bursts": [
+						{
+							"concurrency": 1,
+							"burst": 0,
+							"output": 128,
+							"seconds": 1.4838101510104025,
+							"rate": 86.26440512813464
+						},
+						{
+							"concurrency": 1,
+							"burst": 1,
+							"output": 128,
+							"seconds": 1.3623494250059593,
+							"rate": 93.95533748578497
+						},
+						{
+							"concurrency": 1,
+							"burst": 2,
+							"output": 128,
+							"seconds": 1.1765251430042554,
+							"rate": 108.79495500891053
+						},
+						{
+							"concurrency": 1,
+							"burst": 3,
+							"output": 128,
+							"seconds": 1.4262729239999317,
+							"rate": 89.74439453076663
+						},
+						{
+							"concurrency": 16,
+							"burst": 0,
+							"output": 2048,
+							"seconds": 5.840468997994321,
+							"rate": 350.6567710064559
+						},
+						{
+							"concurrency": 16,
+							"burst": 1,
+							"output": 2048,
+							"seconds": 3.623307907997514,
+							"rate": 565.2293572620671
+						},
+						{
+							"concurrency": 16,
+							"burst": 2,
+							"output": 2048,
+							"seconds": 4.032448026002385,
+							"rate": 507.8800735419048
+						},
+						{
+							"concurrency": 16,
+							"burst": 3,
+							"output": 2048,
+							"seconds": 3.063954747005482,
+							"rate": 668.4171827281676
+						},
+						{
+							"concurrency": 64,
+							"burst": 0,
+							"output": 8192,
+							"seconds": 9.405980754992925,
+							"rate": 870.9352287002592
+						},
+						{
+							"concurrency": 64,
+							"burst": 1,
+							"output": 8192,
+							"seconds": 8.289944315998582,
+							"rate": 988.1851659956797
+						},
+						{
+							"concurrency": 64,
+							"burst": 2,
+							"output": 8192,
+							"seconds": 7.56196433599689,
+							"rate": 1083.3164024596067
+						},
+						{
+							"concurrency": 64,
+							"burst": 3,
+							"output": 8192,
+							"seconds": 8.292930946001434,
+							"rate": 987.8292793393994
+						}
+					]
+				}
+			}
+		}
+	]
+}

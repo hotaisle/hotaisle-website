@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94 for inkling-dynamic.
+--- moe.py
++++ moe.py
+@@ -236,0 +237,3 @@
++        if (tuple(loaded_weight.shape) != (258, 6144) or tuple(param.shape) != (264, 6144)
++                or loaded_weight.dtype != torch.bfloat16 or param.dtype != torch.bfloat16):
++            raise ValueError('unexpected Inkling gate: expected 256 routed + 2 sink rows')
+@@ -408,0 +412,28 @@
++
++
++def _dynamic_layout(prefix, tp, rank, moe_tp, moe_rank, ep_size):
++    # Raw RedHatAI/Inkling-FP8-dynamic names -> shape and storage before kernel conversion.
++    parts = prefix.split('.')
++    if (len(parts) != 4 or parts[:2] != ['model', 'layers'] or parts[3] != 'mlp'
++            or not parts[2].isdecimal() or not 2 <= int(parts[2]) <= 65
++            or tp != 8 or not 0 <= rank < tp or (moe_tp, moe_rank, ep_size) != (tp, rank, 1)):
++        raise ValueError(f'unexpected Inkling TP8 layer or ownership: {prefix}')
++    bf, f32, fp8 = 'torch.bfloat16', 'torch.float32', 'torch.float8_e4m3fn'
++    dtype = bf if parts[2] == '2' else fp8
++    pending = {
++        'shared_experts.shared_w13_weight': ((2, 6144, 6144), bf, (2, 768, 6144), bf),
++        'shared_experts.shared_w2_weight': ((2, 6144, 3072), bf, (6144, 768), bf),
++        'experts.w13_weight': ((256, 6144, 6144), dtype, (256, 768, 6144), dtype),
++        'experts.w2_weight': ((256, 6144, 3072), dtype, (256, 6144, 384), dtype),
++    }
++    if dtype == fp8:
++        pending['experts.w13_weight_scale'] = ((256, 6144, 1), bf, (256, 768, 1), f32)
++        pending['experts.w2_weight_scale'] = ((256, 6144, 1), bf, (256, 6144, 1), f32)
++    return pending
++
++
++def _dynamic_check(pending, name, shape, dtype, dest_shape, dest_dtype):
++    observed = (tuple(shape), str(dtype), tuple(dest_shape), str(dest_dtype))
++    if pending.get(name) != observed:
++        raise ValueError(f'unexpected, repeated or incompatible Inkling tensor: {name} {observed}')
++    del pending[name]
+@@ -473,0 +505,9 @@
++        parallel = self.experts.routed_experts.moe_config.moe_parallel_config
++        self._dynamic_pending = _dynamic_layout(
++            prefix, get_tensor_model_parallel_world_size(), get_tensor_model_parallel_rank(),
++            parallel.tp_size, parallel.tp_rank, _inkling_moe_ep_size(),
++        )
++        self._dynamic_prefix = prefix
++        if (self._local_expert_slots() != {i: i for i in range(256)}
++                or get_current_vllm_config().lora_config is not None):
++            raise ValueError('unexpected Inkling expert placement or adapter')
+@@ -564,0 +605,7 @@
++        if name not in self._dynamic_pending:
++            raise ValueError(f'unexpected or repeated Inkling tensor: {name}')
++        if name.startswith('shared_experts.'):
++            dest = getattr(self.sink_experts, name.removeprefix('shared_experts.shared_'))
++        else:
++            dest = getattr(self.experts.routed_experts, name.removeprefix('experts.'))
++        _dynamic_check(self._dynamic_pending, name, weight.shape, weight.dtype, dest.shape, dest.dtype)
+@@ -611 +658,5 @@
+-        if key.endswith("_scale_2"):
++        if key == "w2_weight_scale":
++            # TP splits I, not H. Every rank needs all 256 x 6144 output scales;
++            # the last dimension is a singleton and the shapes above are exact.
++            param.data.copy_(weight)
++        elif key.endswith("_scale_2"):
+@@ -671,0 +723,4 @@
++        if self._dynamic_pending:
++            raise ValueError(f'missing {self._dynamic_prefix} tensors: {sorted(self._dynamic_pending)}')
++        if self._dynamic_prefix == 'model.layers.65.mlp' and get_tensor_model_parallel_rank() == 0:
++            print('HA_INKLARGE_TP8 layer=65 w2_channel=replicated strict=1', flush=True)

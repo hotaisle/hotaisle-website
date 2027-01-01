@@ -1,5 +1,6 @@
 import cookbook from '@/data/recipes/sglang.json';
-import { checkModels } from '@/lib/model-fit.ts';
+import { recipeBlocked } from '@/lib/fit-launch.ts';
+import { checkModels, ENGINES } from '@/lib/model-fit.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import { DEEPSEEK_TEMPLATE, parseRecipeURL } from '@/lib/serving-recipes.ts';
 import type { SglangServing } from '@/lib/sglang-disaggregation.ts';
@@ -125,7 +126,7 @@ export function playgroundBase(
 	original: ServingRecipe,
 	requested?: string | null
 ): PlaygroundBase | undefined {
-	if (original.engine !== 'SGLang') {
+	if (original.engine !== 'SGLang' || recipeBlocked(original)) {
 		return;
 	}
 	const template = original.source === DEEPSEEK_TEMPLATE && original.variant === 'AITER';
@@ -196,7 +197,7 @@ function parserFlags({ recipe, kind }: PlaygroundBase, settings: PlaygroundSetti
 }
 
 // Reuse the cookbook resolver for controls that also exist on the Deploy panel.
-function selectedFlags({ kind, profile, recipe }: PlaygroundBase, settings: PlaygroundSettings) {
+function selectedProfile({ kind, profile, recipe }: PlaygroundBase, settings: PlaygroundSettings) {
 	const options = new URLSearchParams(profile.options);
 	options.set('toolcall', settings.toolCall ? 'enabled' : 'disabled');
 	if (kind === 'coder') {
@@ -220,7 +221,7 @@ function selectedFlags({ kind, profile, recipe }: PlaygroundBase, settings: Play
 	if (!selected) {
 		throw new Error('Invalid SGLang cookbook selection');
 	}
-	return selected.flags;
+	return selected;
 }
 
 // The separate MI300X InferenceX setup uses twice the concurrency for both
@@ -282,13 +283,14 @@ function parallelFlags(base: PlaygroundBase, settings: PlaygroundSettings) {
 	return flags;
 }
 
-function playgroundFlags(base: PlaygroundBase, settings: PlaygroundSettings) {
+function playgroundProfile(base: PlaygroundBase, settings: PlaygroundSettings): SglangProfile {
+	const { profile } = base;
 	switch (base.kind) {
 		case 'flash':
-			return flashFlags(base.profile, settings.concurrency);
+			return { ...profile, flags: flashFlags(profile, settings.concurrency) };
 		case 'pipeline':
 		case 'parsers': {
-			const flags = base.profile.flags.filter(
+			const flags = profile.flags.filter(
 				(flag) =>
 					(settings.reasoning || !flag.startsWith(REASONING)) &&
 					(settings.toolCall || !flag.startsWith(TOOL_CALL))
@@ -299,27 +301,32 @@ function playgroundFlags(base: PlaygroundBase, settings: PlaygroundSettings) {
 					flags.push(`--ep ${settings.ep}`);
 				}
 			}
-			return flags;
+			return { ...profile, flags };
 		}
 		case 'tools':
 		case 'coder':
 		case 'r1':
-			return selectedFlags(base, settings);
+			return selectedProfile(base, settings);
 		default:
-			return parallelFlags(base, settings);
+			return {
+				...profile,
+				flags: parallelFlags(base, settings),
+				gpus: hasStrategies(base.recipe) ? settings.tp : profile.gpus,
+			};
 	}
 }
 
-function launchNote(base: PlaygroundBase, gpus: number, settings?: PlaygroundSettings) {
+function launchNote(base: PlaygroundBase, launch: SglangProfile, settings?: PlaygroundSettings) {
 	const { profile } = base;
-	const notes = [profile.note];
-	if (gpus < profile.gpus) {
+	const { gpus } = launch;
+	const notes = [launch.note];
+	if (hasStrategies(base.recipe) && gpus < profile.gpus) {
 		notes.push(
 			`TP ${gpus} uses fewer GPUs than the ${profile.gpus}-GPU recipe. This is not a fit estimate. The model may run out of memory at startup.`
 		);
 	}
 	if (base.kind === 'flash' && settings && settings.concurrency >= 24) {
-		notes.push('HiCache needs about 118–131 GiB of host RAM per GPU at this concurrency.');
+		notes.push('Allow extra host RAM for the HiCache copy of the KV cache.');
 	}
 	if (base.kind === 'coder' && settings?.mamba === 'v2') {
 		notes.push('Mamba V2 needs the FLA kernel backend and extra GPU memory for cached states.');
@@ -331,48 +338,51 @@ export function playgroundRecipe(
 	base: PlaygroundBase,
 	settings?: PlaygroundSettings
 ): ServingRecipe {
-	const { original, recipe, profile, source, strategy } = base;
+	const { original, recipe, source, strategy } = base;
 	const editedTemplate = original.variant === 'AITER' && strategy === 'high-throughput';
 	if (!settings && source === original.source && !editedTemplate) {
 		return original;
 	}
-	const serving = settings && sglangServing(settings, profile.checkpoint, base.kind === 'v4');
+	const launch = settings ? playgroundProfile(base, settings) : base.profile;
+	const serving =
+		settings && (settings.cache || settings.role !== 'off')
+			? sglangServing(settings, launch.checkpoint, base.kind === 'v4')
+			: undefined;
 	const role = serving?.role;
-	const flags = settings ? playgroundFlags(base, settings) : profile.flags;
-	let { env } = profile;
 	if (settings && 'attentionDP' in recipe) {
-		env = [
+		launch.env = [
 			...recipe.env,
 			...(settings.dp > 1 ? recipe.attentionDP.env : []),
 			...recipe.envSuffix,
 		];
 	}
 	if (serving) {
-		flags.push(...serving.flags);
+		launch.flags.push(...serving.flags);
 		if (serving.env.length) {
-			env = [...(env ?? []), ...serving.env];
+			launch.env = [...(launch.env ?? []), ...serving.env];
 		}
 	}
-	const launch = { ...profile, flags, env };
 	const commands = original.commands.map((_, rank) =>
 		launchSglang(launch, original.commands.length > 1 ? rank : undefined, serving)
 	);
-	const gpus = settings && hasStrategies(recipe) ? settings.tp : profile.gpus;
-	const notes = launchNote(base, gpus, settings);
+	const notes = launchNote(base, launch, settings);
+	const port = launch.port ?? ENGINES.sglang.port;
 	return {
 		...original,
 		commands,
-		gpus,
+		gpus: launch.gpus,
 		source,
 		benchmark: undefined,
+		launcher: undefined,
+		manualOnly: undefined,
 		launchVersion: sglangVersion(launch),
 		testedAt: undefined,
 		testedVersion: undefined,
 		example: undefined,
-		trustRemoteCode: flags.includes(TRUST_REMOTE_CODE),
+		trustRemoteCode: launch.flags.includes(TRUST_REMOTE_CODE),
 		note: [...notes, serving?.note].filter(Boolean).join(' '),
-		port: role?.port ?? original.port,
+		port: role?.port ?? port,
 		routerCommand: role?.routerCommand,
-		checkCommand: role ? checkModels(SGLANG_ROUTER_PORT) : original.checkCommand,
+		checkCommand: checkModels(role ? SGLANG_ROUTER_PORT : port),
 	};
 }

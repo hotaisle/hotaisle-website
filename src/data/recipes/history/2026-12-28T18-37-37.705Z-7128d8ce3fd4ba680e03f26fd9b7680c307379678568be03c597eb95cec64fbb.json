@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T18:37:37.705Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:vllm-deepseek-ai-deepseek-v3.2-exp-default@2026-12-28T18:37:37.705Z",
+			"recipeId": "wif:vllm-deepseek-ai-deepseek-v3.2-exp-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V3.2-Exp?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "deepseek-ai/DeepSeek-V3.2-Exp",
+				"revision": "194c67e12b1b0d6df0ef373ddcf215bc84027409",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e SAFETENSORS_FAST_GPU=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve deepseek-ai/DeepSeek-V3.2-Exp \\\n  --revision 194c67e12b1b0d6df0ef373ddcf215bc84027409 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 4 \\\n  --block-size 1 \\\n  --kv-cache-dtype bfloat16 \\\n  --max-num-batched-tokens 32768 \\\n  --tokenizer-mode deepseek_v32 \\\n  --tool-call-parser deepseek_v32 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser deepseek_v3 \\\n  --max-model-len 131072 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-minimaxai-minimax-m3-mxfp8@2026-12-28T18:37:37.705Z",
+			"recipeId": "wif:vllm-minimaxai-minimax-m3-mxfp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3?hardware=mi300x&variant=mxfp8",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M3-MXFP8",
+				"revision": "d2be410f483297907301ec94fdf0ca5385f9b169",
+				"precision": "MXFP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_MHA=0 \\\n  -e TORCH_BLAS_PREFER_HIPBLASLT=1 \\\n  -e NCCL_MIN_NCHANNELS=112 \\\n  -e GPU_MAX_HW_QUEUES=2 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1 \\\n  -e VLLM_MXFP8_EMULATION_DEQUANT_AT_LOAD=0 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve MiniMaxAI/MiniMax-M3-MXFP8 \\\n  --revision d2be410f483297907301ec94fdf0ca5385f9b169 \\\n  --block-size 128 \\\n  --attention_config.indexer_kv_dtype fp8 \\\n  --language-model-only \\\n  --async-scheduling \\\n  --max-num-batched-tokens 16384 \\\n  --tensor-parallel-size 4 \\\n  --attention-backend TRITON_ATTN \\\n  --tool-call-parser minimax_m3 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser minimax_m3 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-mistralai-mistral-large-3-675b-instruct-2512-default@2026-12-28T18:37:37.705Z",
+			"recipeId": "wif:vllm-mistralai-mistral-large-3-675b-instruct-2512-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/mistralai/Mistral-Large-3-675B-Instruct-2512?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+				"revision": "51330c9da67945183568346369a07be224e5e1b0",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 4
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e SAFETENSORS_FAST_GPU=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve mistralai/Mistral-Large-3-675B-Instruct-2512 \\\n  --revision 51330c9da67945183568346369a07be224e5e1b0 \\\n  --tokenizer_mode mistral \\\n  --config_format mistral \\\n  --load_format mistral \\\n  --tensor-parallel-size 4 \\\n  --no-enable-prefix-caching \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser mistral \\\n  --mm-encoder-tp-mode data \\\n  --max-model-len 212992 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}

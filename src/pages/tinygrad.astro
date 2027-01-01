@@ -1,0 +1,233 @@
+---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import CopyCommand from '@/components/CopyCommand.tsx';
+import schedule from '@/data/recipes/history/2026-12-29T01-56-11.711Z-ed32cf27d35a982b4b250083e788819cb2c77cea84a1f3ce9ccfb28587cc43ea.json';
+import result from '@/data/recipes/history/2026-12-29T05-20-03.298Z-f12c91da504ad35cae5170a2594f29cdffd0e95c80520e671d6a76d529def487.json';
+import widths from '@/data/recipes/history/2026-12-29T08-36-46.612Z-df3fd86a9930e12316b517eb2b2d86ff0fc64dc822c4fd3cf1a531f21aee02c7.json';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { ChartView, Reading } from '@/lib/fit-chart-data.ts';
+import { createPageMetadata } from '@/lib/metadata.ts';
+import {
+	MI300X_BARE_METAL_CENTS,
+	MI300X_BARE_METAL_PRICE,
+	MI300X_BARE_METAL_TERMS,
+	MI300X_MINIMUM_HOURS,
+	MI300X_VM_CENTS,
+} from '@/lib/pricing.ts';
+import '../styles/benchmark-table.css';
+
+const title = 'Train modded-NanoGPT with tinygrad';
+const metadata = createPageMetadata({
+	description: 'Compare ANVIL2 training time, throughput, validation loss and cost on 1, 2, 4 and 8 AMD MI300X GPUs. Reproduce the FineWeb10B benchmark with tinygrad.',
+	path: '/tinygrad',
+	title: `${title} on AMD MI300X | Hot Aisle`,
+});
+const [run] = result.runs;
+const [revision] = result.revisions;
+const [{ parameters }] = schedule.workloads;
+const trainingTokens = parameters.stages.reduce((sum, stage) => sum + stage.steps * stage.batchTokens, 0);
+const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const whole = (value: number) => Math.round(value).toLocaleString('en-US');
+const minutesPerHour = 60;
+const secondsPerHour = 3600;
+const serverMinimum = MI300X_MINIMUM_HOURS * minutesPerHour;
+const measurements = [...widths.runs, run];
+
+function measured(gpus: number, label: string, minimumMinutes: number, bareMetal = false) {
+	const attempt = measurements.find(({ status, system, workloadId }) =>
+		status === 'passed' && workloadId === run.workloadId &&
+		system.bareMetal === bareMetal && system.accelerator.count === gpus
+	);
+	if (!attempt) {
+		throw new Error(`No passing ANVIL2 measurement for ${label}`);
+	}
+	const metric = (key: string) => {
+		const entry = attempt.metrics.find(({ name }) => name === key);
+		if (!entry) {
+			throw new Error(`Missing ${key} for ${label}`);
+		}
+		return entry.value;
+	};
+	const training = metric('trainTime');
+	const command = metric('cliWallTime');
+	// The subset experiment still occupies the entire bare-metal allocation.
+	const hourly = bareMetal ? run.system.accelerator.count * MI300X_BARE_METAL_CENTS : gpus * MI300X_VM_CENTS;
+	return {
+		label, training, command, testedAt: attempt.testedAt,
+		trainer: metric('trainerWallTime'),
+		raw: metric('rawValidationLoss'),
+		canonical: metric('canonicalValidationLoss'),
+		throughput: whole(trainingTokens / training),
+		hourly: dollars(hourly),
+		commandCost: dollars(hourly * command / secondsPerHour),
+		minimum: dollars(hourly * minimumMinutes / minutesPerHour),
+		minimumMinutes,
+		duration: minimumMinutes < minutesPerHour ? `${minimumMinutes} min` : `${minimumMinutes / minutesPerHour} hr`,
+	};
+}
+
+// VM minimums are per offer, not per GPU.
+const one = measured(1, '1× VM', 1);
+const two = measured(2, '2× VM', minutesPerHour);
+const four = measured(4, '4× VM', 2 * minutesPerHour);
+const eight = measured(8, '8× server', serverMinimum, true);
+const rows = [one, two, four, measured(4, '4 of 8', serverMinimum, true), eight];
+type Result = typeof one;
+const numeric = (value: number, digits: number, suffix = '') => ({ value, text: `${value.toFixed(digits)}${suffix}` });
+const price = (text: string) => ({ value: Number(text.slice(1)), text });
+const view = (label: string, series: string[], values: (row: Result) => Reading[], note: (row: Result) => string): ChartView => ({
+	label, axis: 'MI300X allocation', series,
+	columns: rows.map((row) => ({ x: row.label, title: row.label, values: values(row), note: note(row) })),
+});
+const elapsed = (row: Result) => `${row.training.toFixed(2)} s training · ${(one.training / row.training).toFixed(2)}× versus one GPU`;
+const performanceCharts = [
+	view('Training tokens/s', ['Tokens/s'], (row) => [{ value: trainingTokens / row.training, text: row.throughput }], elapsed),
+	view('Elapsed time (s)', ['Training', 'Trainer', 'Python'], (row) => [row.training, row.trainer, row.command].map((time) => numeric(time, 2, ' s')), (row) => `${row.throughput} tokens/s`),
+	view('Training speedup', ['Versus one GPU'], (row) => [numeric(one.training / row.training, 2, '×')], (row) => `${row.training.toFixed(2)} s training · ${row.throughput} tokens/s`),
+];
+const costNote = (row: Result) => `${row.hourly}/hour · ${row.minimum} minimum (${row.duration})`;
+const costCharts = [
+	view('Python command (USD)', ['Command'], (row) => [price(row.commandCost)], costNote),
+	view('Minimum charge (USD)', ['Minimum'], (row) => [price(row.minimum)], (row) => `${row.duration} at ${row.hourly}/hour · ${row.commandCost} command`),
+	view('Hourly rate (USD)', ['Per hour'], (row) => [price(row.hourly)], (row) => `${row.minimum} minimum (${row.duration}) · ${row.commandCost} command`),
+];
+const runner = '/assets/tinygrad/anvil2-a9129bd8.sh';
+const runnerUrl = `https://hotaisle.xyz${runner}`;
+const download = `curl -fSL ${runnerUrl} -o train.sh`;
+const digest = createHash('sha256').update(readFileSync(resolve('public', runner.slice(1)))).digest('hex');
+const verify = `echo '${digest}  train.sh' | sha256sum -c -`;
+const prompt = `Use the Hot Aisle CLI (hotaisle skill). Confirm team and minimum charge with me. Reserve one 8× MI300X bare-metal server. SSH in, download ${runnerUrl} as train.sh and run bash train.sh only if SHA-256 matches ${digest}. Report results and ask before release.`;
+---
+
+<BaseLayout metadata={metadata}>
+	<article class="@container mx-auto max-w-3xl px-5 py-12 leading-relaxed wrap-anywhere lg:px-8 lg:py-16 [&_a]:underline [&_a]:underline-offset-4">
+		<h1 class="text-4xl font-semibold text-balance sm:text-5xl">{title}</h1>
+		<p class="mt-5 text-lg">
+			Train an 11-layer ANVIL2 language model from scratch on 1, 2, 4 or 8 AMD MI300X GPUs.
+			The goal is a canonical validation loss of {parameters.canonicalLossTarget.toFixed(4)} or less
+			after {parameters.steps.toLocaleString('en-US')} steps on FineWeb10B.
+		</p>
+		<h2 class="mt-8 text-2xl font-semibold" id="performance">Training performance</h2>
+		<p class="mt-3">All five configurations met the target. Each trained on {whole(trainingTokens)} tokens and evaluated {whole(parameters.validationTokens)} validation tokens. We tested three VM sizes and an eight-GPU bare-metal server, once with four GPUs active and once with all eight.</p>
+		<div class="mt-4" data-benchmark={JSON.stringify(performanceCharts)} data-values-key="training-values">
+			<div class="benchmark-table" role="region" aria-labelledby="performance" tabindex="0">
+				<table>
+					<caption class="sr-only">Training time, total throughput and speedup versus one MI300X</caption>
+					<thead>
+						<tr><th scope="col">MI300X</th><th scope="col">Training</th><th scope="col">Tokens/s</th><th scope="col">Speedup</th></tr>
+					</thead>
+					<tbody>
+						{rows.map(({ label, training, throughput }) => (
+							<tr>
+								<th scope="row">{label}</th>
+								<td>{training.toFixed(2)} s</td>
+								<td>{throughput}</td>
+								<td>{(one.training / training).toFixed(2)}×</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<p class="mt-3">Eight GPUs trained {(one.training / eight.training).toFixed(2)}× faster than one. Including startup, warmup and evaluation, the full Python command was {(one.command / eight.command).toFixed(2)}× faster. The single-GPU run used a different memory strategy, so the difference isn’t from GPU count alone.</p>
+		<details class="mt-4" id="fit-validation">
+			<summary class="cursor-pointer font-semibold" id="validation">Wall times and validation loss</summary>
+			<p class="mt-3">Training excludes warmup and validation. Trainer time includes both. Python time also includes startup and initialization. Loss is in nats per token; the canonical score applies the GPT-2 vocabulary mask.</p>
+			<div class="benchmark-table mt-3" role="region" aria-labelledby="validation" tabindex="0">
+				<table>
+					<caption class="sr-only">Elapsed times and FineWeb validation losses</caption>
+					<thead>
+						<tr><th scope="col">MI300X</th><th scope="col">Trainer</th><th scope="col">Python</th><th scope="col">Raw</th><th scope="col">Canonical</th><th scope="col">Measured</th></tr>
+					</thead>
+					<tbody>
+						{rows.map(({ label, trainer, command, raw, canonical, testedAt }) => (
+							<tr>
+								<th scope="row">{label}</th>
+								<td>{trainer.toFixed(2)} s</td>
+								<td>{command.toFixed(2)} s</td>
+								<td>{raw.toFixed(4)}</td>
+								<td>{canonical.toFixed(4)}</td>
+								<td><time datetime={testedAt}>{testedAt}</time></td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			<p class="text-muted-foreground mt-3 text-sm">{run.evidence.testsPassed} upstream tests passed; tinygrad skipped {run.evidence.testsSkipped} mixed-precision cases on gfx942. We excluded two earlier one-GPU attempts that stopped during initialization and warmup.</p>
+		</details>
+		<h2 class="mt-8 text-2xl font-semibold" id="cost">Rental cost</h2>
+		<p class="mt-3">The 2× VM had the lowest cost for the Python command alone ({two.commandCost}). For a single run on a new rental, the 1× VM has a much shorter minimum: one minute instead of an hour.</p>
+		<div class="mt-4" data-benchmark={JSON.stringify(costCharts)} data-values-key="cost-values">
+			<div class="benchmark-table" role="region" aria-labelledby="cost" tabindex="0">
+				<table>
+					<caption class="sr-only">Hourly allocation rate, estimated cost of the successful Python command and minimum rental charge</caption>
+					<thead>
+						<tr><th scope="col">MI300X</th><th scope="col">Per hour</th><th scope="col">Command</th><th scope="col">Minimum</th></tr>
+					</thead>
+					<tbody>
+						{rows.map(({ label, hourly, commandCost, minimum, minimumMinutes, duration }) => (
+							<tr>
+								<th scope="row">{label}</th>
+								<td>{hourly}</td>
+								<td>{commandCost}</td>
+								<td>{minimum} <time class="text-muted-foreground block sm:inline" datetime={`PT${minimumMinutes}M`}>({duration})</time></td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<p class="text-muted-foreground mt-3 text-sm">Estimates, not invoices. We prorated the full allocation rate over each successful Python command. Rentals also cover setup, downloads, tests, retries and idle time, subject to the offer’s minimum. Using four GPUs on an eight-GPU server still costs the full server rate.</p>
+		<h2 class="mt-10 text-2xl font-semibold">Run the benchmark</h2>
+		<p class="mt-3">{MI300X_BARE_METAL_PRICE} · <strong>{MI300X_BARE_METAL_TERMS}</strong></p>
+		<h3 class="mt-6 mb-3 text-lg font-semibold">AI prompt</h3>
+		<CopyCommand command={prompt} />
+		<h3 class="mt-6 text-lg font-semibold">Run manually</h3>
+		<p class="mt-3">For the fastest training run, choose the <strong>8 × MI300X bare-metal server</strong> in Hot Aisle Console and hold to reserve it. For a smaller run, choose a VM with 1, 2 or 4 GPUs. Once it’s ready, copy the SSH command from Console and run it in your terminal.</p>
+		<a class="bg-foreground text-background focus-visible:outline-hot-orange-contrast mt-4 inline-flex min-h-12 items-center justify-center px-5 py-3 text-center font-semibold no-underline! hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2" href="https://console.hotaisle.app" rel="noopener" target="_blank">
+			Open Hot Aisle Console<span class="sr-only"> (opens in a new tab)</span>
+		</a>
+		<p class="my-4">On the idle server, use a non-root account with Docker access. In a writable directory, <a href={runner} download="train.sh">download the runner</a> with:</p>
+		<CopyCommand command={download} />
+		<p class="my-4">Verify the SHA-256 checksum. Continue only if this prints <code>train.sh: OK</code>.</p>
+		<CopyCommand command={verify} />
+		<p class="my-4">Review <code>train.sh</code> and <a href={revision.source}>tinygrad PR #45</a>, then run:</p>
+		<CopyCommand command="bash train.sh" />
+		<p class="mt-4">The default is eight GPUs. For a smaller run, pass the GPU count: <code>bash train.sh 1</code>, <code>bash train.sh 2</code> or <code>bash train.sh 4</code>.</p>
+		<p class="mt-4">Look for <code>FINAL RESULT</code> and <code>Canonical validation target met.</code> The runner checks the GPT-2 mask and final loss, not just the trainer’s exit code. It prints the directory containing <code>run.log</code>, the data and caches. Keep the log before removing that directory.</p>
+		<details class="border-border mt-6 border-y py-4" id="fit-requirements">
+			<summary class="cursor-pointer font-semibold">Requirements, source and runtime</summary>
+			<p class="mt-3">Use an idle x86-64 Linux VM or server with enough MI300X GPUs, KFD and GPU render devices, Docker, Bash 4 or newer, curl, tar, GNU sed and GNU coreutils. Allow space for the Python image, compiler, 2 GB of data and working files.</p>
+			<p class="mt-3">The runner verifies tinygrad commit <code>{revision.engine.commit}</code>, nine training shards and one validation shard from <a href={`https://huggingface.co/datasets/${parameters.dataset}/tree/${parameters.revision}`}>{parameters.dataset}</a>. All sizes use seed {parameters.seed} and the same six-stage schedule.</p>
+			<p class="mt-3">Below eight GPUs, the runner adapts the trainer to accumulate more microbatches per update, keeping the global batch sizes unchanged. On one GPU it uses local buffers and frees inactive compiled graphs between stages to fit in memory.</p>
+			<p class="mt-3">The runner installs NumPy, tiktoken and AMD’s ROCm SDK Core in a slim Python image. Tinygrad uses the SDK to compile GPU and CPU kernels at runtime. The runner caches the GPT-2 tokenizer before enabling the GPUs. Tests and training run offline with read-only source code.</p>
+		</details>
+		<p class="mt-6">For inference instead of training, <a href="/will-it-fit">choose a model in Will It Fit</a>.</p>
+	</article>
+</BaseLayout>
+<script>
+	import { measurementDate } from '@/lib/fit-history.ts';
+	import { showChart } from '@/scripts/fit-charts.ts';
+	import { rememberDisclosure } from '@/scripts/fit-url.ts';
+
+	const charts = new AbortController();
+	for (const section of document.querySelectorAll<HTMLDetailsElement>('article details[id^="fit-"]')) {
+		rememberDisclosure(section, section.id.slice(4), charts.signal);
+	}
+	for (const target of document.querySelectorAll<HTMLElement>('article [data-benchmark]')) {
+		if (target.dataset.benchmark) {
+			showChart(target, JSON.parse(target.dataset.benchmark), charts.signal);
+		}
+	}
+	window.addEventListener('pagehide', (event) => {
+		if (!event.persisted) {
+			charts.abort();
+		}
+	});
+
+	for (const date of document.querySelectorAll<HTMLTimeElement>('#fit-validation time')) {
+		date.textContent = measurementDate(date.dateTime);
+	}
+</script>

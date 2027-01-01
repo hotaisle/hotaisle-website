@@ -1,0 +1,308 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright contributors to the vLLM project
+# Hot Aisle changes to vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94 for inkling-small.
+--- moe.py
++++ moe.py
+@@ -9,9 +9,6 @@
+-`InklingSinkExperts` -- replicated across EP ranks (every token
+-activates every sink) and always bf16 (the checkpoint excludes every
+-`shared_experts` from quantization).
+-
+-MXFP4 routed experts reuse vLLM's Quark OCP MXFP4 fused-MoE method; excluded
+-(bf16) layers fall back to the unquantized method. The checkpoint's fused
+-stacked tensors (interleaved gate/up rows, `.scale` / `.scale2` /
+-`.input_amax` aux tensors) are translated to the standard per-expert loads
+-in `InklingMoE.load_expert_weight`.
++`InklingSinkExperts` (every token activates every sink).
++
++Modified from vLLM 770a0d5eab903ce8c34f7fd24334cb190dabae94 only for
++RedHatAI/Inkling-Small-FP8-dynamic at e30c9a3e7e17e39722aa1bba29dcab3b79fa9194.
++Both routed and sink experts have interleaved gate/up rows, FP8 weights
++and per-output-channel scales. The router itself is not quantized.
+@@ -22 +18,0 @@
+-import math
+@@ -35 +30,0 @@
+-    get_tensor_model_parallel_rank,
+@@ -46,0 +42,2 @@
++from .mlp import InklingDenseMLP
++
+@@ -57 +53,0 @@
+-_MXFP4_INPUT_SCALE_DENOMINATOR = torch.finfo(torch.float8_e4m3fn).max * 6.0
+@@ -282,66 +278 @@
+-    """Shared "sink" experts with per-token gammas, in bf16.
+-
+-    Replicated across EP ranks (every token activates every sink, so
+-    EP-sharding them would hotspot the owning rank) and TP-sharded on the
+-    intermediate dim so the output remains a TP-partial sum like the routed
+-    output. The sinks are always bf16 (the checkpoint excludes every
+-    `shared_experts` from quantization): the experts concatenate into two
+-    plain dense GEMMs with the fused sink epilogue between them.
+-    """
+-
+-    def __init__(
+-        self, n_experts: int, d_model: int, d_mlp: int, *, prefix: str = ""
+-    ) -> None:
+-        super().__init__()
+-        self.n_experts = n_experts
+-        tp_size = get_tensor_model_parallel_world_size()
+-        self.tp_rank = get_tensor_model_parallel_rank()
+-        intermediate_pp = d_mlp // tp_size
+-        self.w13_weight = Parameter(
+-            torch.empty(n_experts, 2 * intermediate_pp, d_model),
+-            requires_grad=False,
+-        )
+-        self.w2_weight = Parameter(
+-            torch.empty(d_model, n_experts * intermediate_pp),
+-            requires_grad=False,
+-        )
+-        self._unit: torch.Tensor | None = None
+-
+-    def load_weight(self, key: str, weight: torch.Tensor) -> list[str]:
+-        """Load one checkpoint sink tensor (stacked over the S experts)."""
+-        if key == "w13_weight":
+-            if weight.shape != self.w13_weight.shape:
+-                shard = self.w13_weight.shape[1]
+-                weight = weight.narrow(1, self.tp_rank * shard, shard)
+-            self.w13_weight.data.copy_(weight)
+-            return [key]
+-
+-        assert key == "w2_weight"
+-        shard = self.w2_weight.shape[1] // self.n_experts
+-        shard_start = 0 if weight.shape[2] == shard else self.tp_rank * shard
+-        for expert_idx, expert_weight in enumerate(weight):
+-            local_weight = expert_weight.narrow(1, shard_start, shard)
+-            start = expert_idx * shard
+-            self.w2_weight.data[:, start : start + shard].copy_(local_weight)
+-        return [key]
+-
+-    def forward(self, x: torch.Tensor, gammas: torch.Tensor) -> torch.Tensor:
+-        """`sum_e gammas[:, e] * MLP_e(x)` (TP-partial along d_mlp)."""
+-        from .ops import sink_silu_mul_epilogue
+-
+-        # One GEMM over the experts' stacked w13 (a view), fused epilogue,
+-        # then one GEMM whose K-reduction over the K-concatenated w2 performs
+-        # the expert sum.
+-        if self._unit is None or self._unit.device != x.device:
+-            self._unit = torch.ones(
+-                self.n_experts, dtype=torch.float32, device=x.device
+-            )
+-        raw = x @ self.w13_weight.view(-1, x.shape[-1]).T  # (T, S*2F)
+-        h = sink_silu_mul_epilogue(
+-            raw, self._unit, gammas, self._unit, self.n_experts, x.dtype
+-        )
+-        return h @ self.w2_weight.T  # (T, D)
+-
+-
+-class InklingSinkExpertsLinear(nn.Module):
+-    """LoRA-capable implementation of the Inkling sink experts."""
++    """TP-local dense experts, each with its own channel-scaled down projection."""
+@@ -355 +286,2 @@
+-        prefix: str = "",
++        quant_config: QuantizationConfig,
++        prefix: str,
+@@ -358,31 +290,15 @@
+-        from vllm.model_executor.layers.linear import (
+-            MergedColumnParallelLinear,
+-            RowParallelLinear,
+-        )
+-
+-        self.n_experts = n_experts
+-        self.d_mlp = d_mlp
+-        total = n_experts * d_mlp
+-        self.w13 = MergedColumnParallelLinear(
+-            input_size=d_model,
+-            output_sizes=[total, total],
+-            bias=False,
+-            prefix=f"{prefix}.w13",
+-        )
+-        self.w2 = RowParallelLinear(
+-            input_size=total,
+-            output_size=d_model,
+-            bias=False,
+-            reduce_results=False,
+-            prefix=f"{prefix}.w2",
+-        )
+-        self._w2_input_pp = self.w2.input_size_per_partition
+-        self._col_expert: torch.Tensor | None = None
+-
+-    def _gamma_expand(self, gammas: torch.Tensor) -> torch.Tensor:
+-        if self._col_expert is None or self._col_expert.device != gammas.device:
+-            local = self._w2_input_pp
+-            start = get_tensor_model_parallel_rank() * local
+-            cols = torch.arange(start, start + local, device=gammas.device)
+-            self._col_expert = (cols // self.d_mlp).long()
+-        return gammas[:, self._col_expert]
++        # vLLM's native dense MLP uses the checkpoint's interleaved layout.
++        # Keeping w2 separate preserves S distinct [H, 1] scales; concatenating
++        # their K dimensions as in the BF16 implementation would lose them.
++        self.experts = nn.ModuleList(
++            InklingDenseMLP(
++                hidden_size=d_model,
++                intermediate_size=d_mlp,
++                quant_config=quant_config,
++                prefix=f"{prefix}.{i}",
++            )
++            for i in range(n_experts)
++        )
++        # The compressed-tensors linears apply the full channel scales. The
++        # epilogue needs only the original per-token sink gammas.
++        self.register_buffer("_unit", torch.ones(1, dtype=torch.float32), persistent=False)
+@@ -391,10 +307,12 @@
+-        if key == "w13_weight":
+-            d_model = weight.shape[-1]
+-            gate = weight[:, 0::2, :].reshape(-1, d_model).contiguous()
+-            up = weight[:, 1::2, :].reshape(-1, d_model).contiguous()
+-            self.w13.weight_loader(self.w13.weight, gate, 0)
+-            self.w13.weight_loader(self.w13.weight, up, 1)
+-            return ["w13.weight"]
+-        w = weight.permute(1, 0, 2).reshape(weight.shape[1], -1).contiguous()
+-        self.w2.weight_loader(self.w2.weight, w)
+-        return ["w2.weight"]
++        projection, field = {
++            "w13_weight": ("gate_up_proj", "weight"),
++            "w13_weight_scale": ("gate_up_proj", "weight_scale"),
++            "w2_weight": ("down_proj", "weight"),
++            "w2_weight_scale": ("down_proj", "weight_scale"),
++        }[key]
++        loaded = []
++        for i, (expert, tensor) in enumerate(zip(self.experts, weight.unbind(0), strict=True)):
++            param = getattr(getattr(expert, projection), field)
++            param.weight_loader(param, tensor)
++            loaded.append(f"experts.{i}.{projection}.{field}")
++        return loaded
+@@ -403,6 +321,11 @@
+-        gate_up, _ = self.w13(x)
+-        gate, up = gate_up.chunk(2, dim=-1)
+-        hidden_states = torch.nn.functional.silu(gate) * up
+-        hidden_states = (hidden_states * self._gamma_expand(gammas)).to(x.dtype)
+-        output, _ = self.w2(hidden_states)
+-        return output
++        from .ops import sink_silu_mul_epilogue
++
++        out = None
++        for i, expert in enumerate(self.experts):
++            raw, _ = expert.gate_up_proj(x)
++            h = sink_silu_mul_epilogue(
++                raw, self._unit, gammas[:, i : i + 1], self._unit, 1, x.dtype
++            )
++            partial, _ = expert.down_proj(h)
++            out = partial if out is None else out.add_(partial)
++        return out
+@@ -443,15 +366,7 @@
+-        # The released MXFP4 checkpoint keeps the first routed-expert layer
+-        # in bf16 and lists its two expert weights explicitly in Quark's
+-        # exclusion list.  FusedMoEFactory asks for a quant method at the module
+-        # prefix, so an exact weight exclusion would otherwise be missed and
+-        # the bf16 tensors would be loaded into MXFP4 parameters.
+-        routed_quant_config = quant_config
+-        if quant_config is not None:
+-            excluded = set(getattr(quant_config, "quant_config", {}).get("exclude", ()))
+-            expert_prefix = f"{prefix}.experts"
+-            routed_weights = {
+-                f"{expert_prefix}.w13_weight",
+-                f"{expert_prefix}.w2_weight",
+-            }
+-            if routed_weights <= excluded:
+-                routed_quant_config = None
++        if (
++            quant_config is None
++            or quant_config.get_name() != "compressed-tensors"
++            or get_current_vllm_config().lora_config is not None
++            or _inkling_moe_ep_size() != 1
++        ):
++            raise ValueError("Inkling FP8 overlay requires compressed-tensors TP without LoRA")
+@@ -465 +380 @@
+-            quant_config=routed_quant_config,
++            quant_config=quant_config,
+@@ -477,6 +392 @@
+-        sink_experts_cls = (
+-            InklingSinkExpertsLinear
+-            if get_current_vllm_config().lora_config is not None
+-            else InklingSinkExperts
+-        )
+-        self.sink_experts = sink_experts_cls(
++        self.sink_experts = InklingSinkExperts(
+@@ -485,0 +396 @@
++            quant_config=quant_config,
+@@ -574,30 +484,0 @@
+-        # original_shape is unused by the vLLM serving layout.
+-        if key.endswith(".original_shape"):
+-            return []
+-        if key.endswith(".input_amax"):
+-            projection = "w13" if key.startswith("w13") else "w2"
+-            amax = float(weight.max())
+-            assert math.isfinite(amax) and amax > 0, (
+-                f"bad {projection} input_amax: {amax}"
+-            )
+-            input_scale = getattr(experts, f"{projection}_input_scale")
+-            input_scale.data.fill_(amax / _MXFP4_INPUT_SCALE_DENOMINATOR)
+-            return [f"experts.routed_experts.{projection}_input_scale"]
+-
+-        # Quark's OCP MXFP4 converter stores block scales as a two-dimensional
+-        # tensor with the expert and projection-row dimensions flattened:
+-        #   w13: [E * 2I, H / 32], w2: [E * H, I / 32].
+-        # Restore the expert dimension before applying the EP/TP slicing used
+-        # for both packed weights and scales.
+-        if key.endswith("_weight_scale") and weight.ndim == 2:
+-            if weight.shape[0] % self.n_routed_experts != 0:
+-                raise ValueError(
+-                    f"cannot unflatten {name} with shape {tuple(weight.shape)} "
+-                    f"over {self.n_routed_experts} experts"
+-                )
+-            weight = weight.view(
+-                self.n_routed_experts,
+-                weight.shape[0] // self.n_routed_experts,
+-                weight.shape[1],
+-            )
+-
+@@ -605,3 +485,0 @@
+-        slots = self._local_expert_slots()
+-        gids = sorted(slots)
+-        lids = [slots[g] for g in gids]
+@@ -611,6 +489,7 @@
+-        if key.endswith("_scale_2"):
+-            # Per-expert scalars, vectorized over the local experts. The
+-            # fused w13 param carries one slot per gate/up half.
+-            vals = weight[gids].float().to(param.device)
+-            param.data[lids] = vals[:, None] if param.data.ndim == 2 else vals
+-        elif key.startswith("w13"):
++        if key == "w2_weight_scale":
++            # w2 partitions K, not the output channels. Replicate every
++            # [expert, H, 1] scale on every TP rank (as on NVIDIA, #48876).
++            if weight.shape != param.shape:
++                raise ValueError(f"cannot load {name}: {weight.shape} != {param.shape}")
++            param.data.copy_(weight)
++        elif key in ("w13_weight", "w13_weight_scale"):
+@@ -635,2 +514,2 @@
+-            for gid, lid in slots.items():
+-                slab = weight[gid].narrow(
++            for lid in range(self.n_routed_experts):
++                slab = weight[lid].narrow(
+@@ -646,0 +526,6 @@
++        elif key == "w2_weight":
++            shard = param.shape[2]
++            if weight.shape != (*param.shape[:2], tp_size * shard):
++                raise ValueError(f"cannot TP-shard {name}: {weight.shape} into {param.shape}")
++            for lid in range(self.n_routed_experts):
++                param.data[lid].copy_(weight[lid].narrow(1, tp_rank * shard, shard))
+@@ -648,19 +533 @@
+-            # w2: shard the packed intermediate (last) dim. AITER rounds the
+-            # destination intermediate width to 256, so derive the logical TP
+-            # slice from the checkpoint and leave the destination tail at its
+-            # initialized padding value (zero for weights, one for scales).
+-            if weight.shape[2] % tp_size != 0:
+-                raise ValueError(
+-                    f"cannot TP-shard {name} with shape {tuple(weight.shape)} "
+-                    f"over {tp_size} ranks"
+-                )
+-            shard = weight.shape[2] // tp_size
+-            if shard > param.shape[2]:
+-                raise ValueError(
+-                    f"checkpoint shard for {name} has width {shard}, but "
+-                    f"destination only has {param.shape[2]}"
+-                )
+-            for gid, lid in slots.items():
+-                param.data[lid, :, :shard].copy_(
+-                    weight[gid].narrow(1, tp_rank * shard, shard)
+-                )
++            raise ValueError(f"unknown Inkling expert tensor: {name}")

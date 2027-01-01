@@ -1,0 +1,381 @@
+{
+	"schemaVersion": 1,
+	"recordedAt": "2026-12-28T15:00:51.957Z",
+	"workloads": [],
+	"revisions": [
+		{
+			"id": "wif:vllm-reflection-beam-1.0-501b-a23b-bf16@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-reflection-beam-1.0-501b-a23b-bf16",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/reflection/Beam-1.0-501B-A23B?hardware=mi300x&variant=bf16",
+			"model": {
+				"checkpoint": "reflection/Beam-1.0-501B-A23B",
+				"revision": "26ffcbfd40e0167180348f80658bc36f33fe9b10",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve reflection/Beam-1.0-501B-A23B \\\n  --revision 26ffcbfd40e0167180348f80658bc36f33fe9b10 \\\n  --kv-cache-dtype auto \\\n  --tensor-parallel-size 8 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --moe-backend triton \\\n  --reasoning-parser beam \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser beam \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-tencent-hy4-preview-fp8@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-tencent-hy4-preview-fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/tencent/Hy4-preview?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "tencent/Hy4-preview-FP8",
+				"revision": "4215ec29de873a998e849cee902654490c7ff4d1",
+				"precision": "MXFP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve tencent/Hy4-preview-FP8 \\\n  --revision 4215ec29de873a998e849cee902654490c7ff4d1 \\\n  --tensor-parallel-size 8 \\\n  --max-model-len 262144 \\\n  --max-num-batched-tokens 8192 \\\n  --tool-call-parser hy_v4 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser hy_v4 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-internlm-intern-s2-397b-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-internlm-intern-s2-397b-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/internlm/Intern-S2-397B?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "internlm/Intern-S2-397B",
+				"revision": "85c1f58844e68836ec02245183cfa671de20977a",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_DEEP_GEMM_WARMUP=skip \\\n  -e VLLM_USE_DEEP_GEMM=0 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve internlm/Intern-S2-397B \\\n  --revision 85c1f58844e68836ec02245183cfa671de20977a \\\n  --trust-remote-code \\\n  --tensor-parallel-size 8 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --reasoning-parser qwen3 \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-ifm-jais-3-375b-a23b-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-ifm-jais-3-375b-a23b-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/IFM/Jais-3-375B-A23B?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "IFM/Jais-3-375B-A23B",
+				"revision": "f51d0a4dd93ed0d5cbb9ed58749aa519bd091bc9",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e NCCL_MIN_NCHANNELS=112 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve IFM/Jais-3-375B-A23B \\\n  --revision f51d0a4dd93ed0d5cbb9ed58749aa519bd091bc9 \\\n  --trust-remote-code \\\n  --chat-template-content-format string \\\n  --dtype bfloat16 \\\n  --tensor-parallel-size 8 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --reasoning-parser k2_horizon \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser k2_horizon \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-ifm-k2-horizon-375b-a23b-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-ifm-k2-horizon-375b-a23b-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/IFM/K2-Horizon-375B-A23B?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "IFM/K2-Horizon-375B-A23B",
+				"revision": "4e365bf667895ab23ed4a052b63c0a4fde474bef",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e NCCL_MIN_NCHANNELS=112 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve IFM/K2-Horizon-375B-A23B \\\n  --revision 4e365bf667895ab23ed4a052b63c0a4fde474bef \\\n  --trust-remote-code \\\n  --chat-template-content-format string \\\n  --dtype bfloat16 \\\n  --tensor-parallel-size 8 \\\n  --attention-backend ROCM_AITER_UNIFIED_ATTN \\\n  --reasoning-parser k2_horizon \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser k2_horizon \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-moonshotai-kimi-k2-instruct-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-moonshotai-kimi-k2-instruct-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/moonshotai/Kimi-K2-Instruct?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "moonshotai/Kimi-K2-Instruct",
+				"revision": "fd1984e2b7a3350dbf7305fe73a4ede25c14de50",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e SAFETENSORS_FAST_GPU=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve moonshotai/Kimi-K2-Instruct \\\n  --revision fd1984e2b7a3350dbf7305fe73a4ede25c14de50 \\\n  --trust-remote-code \\\n  --tokenizer-mode auto \\\n  --tensor-parallel-size 8 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser kimi_k2 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-moonshotai-kimi-k2-thinking-fp8@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-moonshotai-kimi-k2-thinking-fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/moonshotai/Kimi-K2-Thinking?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "RedHatAI/Kimi-K2-Thinking-FP8-Block",
+				"revision": "d6cda7b9a25fb8330b02e68b05160fbda8028df7",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e SAFETENSORS_FAST_GPU=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve RedHatAI/Kimi-K2-Thinking-FP8-Block \\\n  --revision d6cda7b9a25fb8330b02e68b05160fbda8028df7 \\\n  --trust-remote-code \\\n  --kv-cache-dtype fp8 \\\n  --tensor-parallel-size 8 \\\n  --no-enable-prefix-caching \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser kimi_k2 \\\n  --reasoning-parser kimi_k2 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-moonshotai-kimi-k2.6-fp8@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-moonshotai-kimi-k2.6-fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/moonshotai/Kimi-K2.6?hardware=mi300x&variant=fp8",
+			"model": {
+				"checkpoint": "RedHatAI/Kimi-K2.6-FP8-BLOCK",
+				"revision": "317300b0ef4ec429ad7296b46e4278ab1922dd08",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve RedHatAI/Kimi-K2.6-FP8-BLOCK \\\n  --revision 317300b0ef4ec429ad7296b46e4278ab1922dd08 \\\n  --trust-remote-code \\\n  --kv-cache-dtype fp8 \\\n  --tensor-parallel-size 8 \\\n  --tool-call-parser kimi_k2 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser kimi_k2 \\\n  --speculative-config '{\"model\":\"lightseekorg/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3,\"revision\":\"d49b3f0329cc0dfc4d09c66e6c51266e1674ef02\"}' \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-minimaxai-minimax-m3-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-minimaxai-minimax-m3-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "MiniMaxAI/MiniMax-M3",
+				"revision": "8f11016727d9e05be3ca12d45ce8ad88ccb2bafe",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \\\n  -e VLLM_ROCM_USE_AITER_MOE=1 \\\n  -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve MiniMaxAI/MiniMax-M3 \\\n  --revision 8f11016727d9e05be3ca12d45ce8ad88ccb2bafe \\\n  --block-size 128 \\\n  --tensor-parallel-size 8 \\\n  --attention-backend TRITON_ATTN \\\n  --tool-call-parser minimax_m3 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser minimax_m3 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-qwen-qwen3.5-397b-a17b-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-qwen-qwen3.5-397b-a17b-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/Qwen/Qwen3.5-397B-A17B?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "Qwen/Qwen3.5-397B-A17B",
+				"revision": "8472618112abcbd45acbcdc58436aff4233c23f7",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_DEEP_GEMM_WARMUP=skip \\\n  -e VLLM_USE_DEEP_GEMM=0 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_ENGINE_READY_TIMEOUT_S=3600 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve Qwen/Qwen3.5-397B-A17B \\\n  --revision 8472618112abcbd45acbcdc58436aff4233c23f7 \\\n  --trust-remote-code \\\n  --tensor-parallel-size 8 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --reasoning-parser qwen3 \\\n  --mm-encoder-tp-mode data \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": true,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-zai-org-glm-5.2-redhat_fp8@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-zai-org-glm-5.2-redhat_fp8",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/zai-org/GLM-5.2?hardware=mi300x&variant=redhat_fp8",
+			"model": {
+				"checkpoint": "RedHatAI/GLM-5.2-FP8",
+				"revision": "9c879cf44c79afaedfb128f9b808203734d020d1",
+				"precision": "FP8"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0rc1.dev901+g145e89dc1.rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  -e VLLM_ROCM_USE_AITER=1 \\\n  -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:bffd5d4f9db492e9f024ad5344f41d580f63835116264de3b5322c76d60d70be serve RedHatAI/GLM-5.2-FP8 \\\n  --revision 9c879cf44c79afaedfb128f9b808203734d020d1 \\\n  --kv-cache-dtype fp8_e4m3 \\\n  --tensor-parallel-size 8 \\\n  --linear-backend aiter \\\n  --moe-backend aiter \\\n  --tool-call-parser glm47 \\\n  --enable-auto-tool-choice \\\n  --reasoning-parser glm47 \\\n  --enable-prefix-caching \\\n  --enable-prompt-tokens-details \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		},
+		{
+			"id": "wif:vllm-arcee-ai-trinity-large-thinking-default@2026-12-28T15:00:51.957Z",
+			"recipeId": "wif:vllm-arcee-ai-trinity-large-thinking-default",
+			"kind": "catalog",
+			"source": "https://recipes.vllm.ai/arcee-ai/Trinity-Large-Thinking?hardware=mi300x&variant=default",
+			"model": {
+				"checkpoint": "arcee-ai/Trinity-Large-Thinking",
+				"revision": "6d0ca02131d134c9a94d8964ed57b6d088e9e655",
+				"precision": "BF16"
+			},
+			"engine": {
+				"id": "vLLM",
+				"version": "0.36.0+rocm101"
+			},
+			"accelerator": {
+				"model": "MI300X",
+				"count": 8
+			},
+			"launch": {
+				"runtime": "Docker",
+				"commands": [
+					"docker run --rm --device=/dev/kfd --device=/dev/dri --group-add video \\\n  --shm-size=16g -p 127.0.0.1:8000:8000 \\\n  -v \"${HF_CACHE:-hotaisle-models}:/models\" -e HF_HOME=/models \\\n  --entrypoint vllm vllm/vllm-openai-rocm@sha256:84d624a56f77ef63dbe36063550838b510e7e7f088a00643669f1b4b56a044f1 serve arcee-ai/Trinity-Large-Thinking \\\n  --revision 6d0ca02131d134c9a94d8964ed57b6d088e9e655 \\\n  --dtype bfloat16 \\\n  --tensor-parallel-size 8 \\\n  --enable-auto-tool-choice \\\n  --tool-call-parser qwen3_coder \\\n  --reasoning-parser deepseek_r1 \\\n  --host 0.0.0.0"
+				],
+				"settings": {
+					"port": 8000,
+					"spx": false,
+					"trustRemoteCode": false,
+					"routerCommand": null
+				}
+			}
+		}
+	],
+	"retired": [],
+	"runs": []
+}
