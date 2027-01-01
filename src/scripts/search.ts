@@ -107,8 +107,10 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 	const scoreSearchResult = (
 		result: SearchResult,
 		normalizedQuery: string,
-		queryTerms: string[]
+		queryTerms: string[],
+		modelQuery: string
 	) => {
+		const searchText = normalizeSearchText(result.searchText ?? '');
 		const weightedFields = [
 			{
 				exactScore: TITLE_EXACT_SCORE,
@@ -123,7 +125,7 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 			{
 				exactScore: SEARCH_TEXT_EXACT_SCORE,
 				termScore: SEARCH_TEXT_TERM_SCORE,
-				value: normalizeSearchText(result.searchText ?? ''),
+				value: searchText,
 			},
 			{
 				exactScore: 0,
@@ -131,7 +133,11 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 				value: normalizeSearchText(`${result.type} ${result.category}`),
 			},
 		] as const;
-		let score = 0;
+		// An exact checkpoint must outrank forks and GGUFs that share its prefix.
+		const exactModel =
+			result.type === 'Model' &&
+			(searchText === modelQuery || searchText.endsWith(`/${modelQuery}`));
+		let score = exactModel ? TITLE_EXACT_SCORE : 0;
 
 		for (const { exactScore, termScore, value } of weightedFields) {
 			score += value.includes(normalizedQuery) ? exactScore : 0;
@@ -150,10 +156,11 @@ export function initializeSearchScript({ searchIndexUrl }: SearchScriptConfig): 
 		}
 
 		const queryTerms = normalizedQuery.split(' ').filter(Boolean);
+		const modelQuery = normalizedQuery.replaceAll('-', ' ');
 		const scoredResults: ScoredSearchResult[] = [];
 
 		for (const result of searchData) {
-			const score = scoreSearchResult(result, normalizedQuery, queryTerms);
+			const score = scoreSearchResult(result, normalizedQuery, queryTerms, modelQuery);
 			if (score <= 0) {
 				continue;
 			}

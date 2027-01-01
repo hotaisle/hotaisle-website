@@ -38,6 +38,15 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 	},
 	{
 		category: 'Page',
+		description:
+			'Compare ANVIL2 training speed, validation loss and rental costs on 1, 2, 4 and 8 AMD MI300X GPUs.',
+		searchText: 'FineWeb10B GPT-2 ROCm NanoGPT speedrun',
+		title: 'Train modded-NanoGPT with tinygrad',
+		type: 'Guide',
+		url: '/tinygrad',
+	},
+	{
+		category: 'Page',
 		...recipePage(),
 		searchText: 'sovereign inference demos recipes',
 		type: 'Guide',
@@ -184,10 +193,11 @@ export function findSearchResults(
 	}
 
 	const queryTerms = normalizedQuery.split(' ').filter(Boolean);
+	const modelQuery = normalizedQuery.replaceAll('-', ' ');
 	const scoredResults: ScoredSearchResult[] = [];
 
 	for (const result of results) {
-		const score = scoreSearchResult(result, normalizedQuery, queryTerms);
+		const score = scoreSearchResult(result, normalizedQuery, queryTerms, modelQuery);
 		if (score <= 0) {
 			continue;
 		}
@@ -207,8 +217,10 @@ export function findSearchResults(
 function scoreSearchResult(
 	result: SearchResult,
 	normalizedQuery: string,
-	queryTerms: string[]
+	queryTerms: string[],
+	modelQuery: string
 ): number {
+	const searchText = normalizeSearchText(result.searchText ?? '');
 	const weightedFields = [
 		{
 			exactScore: TITLE_EXACT_SCORE,
@@ -223,7 +235,7 @@ function scoreSearchResult(
 		{
 			exactScore: SEARCH_TEXT_EXACT_SCORE,
 			termScore: SEARCH_TEXT_TERM_SCORE,
-			value: normalizeSearchText(result.searchText ?? ''),
+			value: searchText,
 		},
 		{
 			exactScore: 0,
@@ -231,7 +243,11 @@ function scoreSearchResult(
 			value: normalizeSearchText(`${result.type} ${result.category}`),
 		},
 	] as const;
-	let score = 0;
+	// An exact checkpoint must outrank forks and GGUFs that share its prefix.
+	const exactModel =
+		result.type === 'Model' &&
+		(searchText === modelQuery || searchText.endsWith(`/${modelQuery}`));
+	let score = exactModel ? TITLE_EXACT_SCORE : 0;
 
 	for (const { exactScore, termScore, value } of weightedFields) {
 		score += value.includes(normalizedQuery) ? exactScore : 0;

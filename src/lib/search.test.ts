@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { MODEL_PAGES, MODEL_SEARCH_PAGES } from '@/lib/fit-catalog.ts';
 import type { SearchResult } from '@/lib/search.ts';
-import { findSearchResults } from '@/lib/search.ts';
+import { findSearchResults, STATIC_SEARCH_PAGES } from '@/lib/search.ts';
 
 const SEARCH_RESULTS: SearchResult[] = [
 	{
@@ -37,9 +37,23 @@ const SEARCH_RESULTS: SearchResult[] = [
 ];
 
 describe('findSearchResults', () => {
+	it.each(['tinygrad', 'ANVIL2', 'NanoGPT'])('finds the training guide for %s', (query) => {
+		expect(findSearchResults(STATIC_SEARCH_PAGES, query)[0]).toMatchObject({
+			type: 'Guide',
+			url: '/tinygrad',
+		});
+	});
+
 	it.each([
 		['openai/gpt-oss-120b', '/will-it-fit/gpt-oss-120b'],
+		['stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S', '/will-it-fit/step-3-5-flash-int4'],
+		['stepfun-ai/Step-3.5-Flash-GGUF-Q8_0', '/will-it-fit/step-3-5-flash-int8'],
 		['Qwen4 35B A3B', '/will-it-fit/qwen4-35b-a3b'],
+		[
+			'OpenUncensored/Qwen4-35B-A3B-Uncensored',
+			'/will-it-fit/openuncensored-qwen4-35b-a3b-uncensored',
+		],
+		['Qwen4 35B A3B Uncensored', '/will-it-fit/openuncensored-qwen4-35b-a3b-uncensored'],
 		['MiniMax-H3-Image DLO', '/will-it-fit?model=vllm-minimaxai-minimax-h3-image-dlo'],
 		['Qwen3 Coder Next FP8', '/will-it-fit/qwen3-coder-next-fp8'],
 		['zai-org/GLM-5.2-FP8', '/will-it-fit/glm-5-2-fp8'],

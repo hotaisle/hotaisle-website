@@ -1,4 +1,5 @@
 import { initializeDemoModels } from '@/scripts/demo-models.ts';
+import { setupTabs } from '@/scripts/tabs.ts';
 
 export function initializeDemoMethods(doc: Document) {
 	const site = doc.defaultView;
@@ -26,20 +27,12 @@ export function initializeDemoMethods(doc: Document) {
 		return `?${params}`;
 	};
 
+	const selectTab = setupTabs(methods, 'until-found');
 	const syncMethod = () => {
 		const { search } = site.location;
 		const id = new URLSearchParams(search).get('tab');
 		const current = methods.find(({ panel }) => panel.id === id) ?? methods[0];
-		for (const method of methods) {
-			const selected = method === current;
-			method.tab.setAttribute('aria-selected', String(selected));
-			method.tab.tabIndex = selected ? 0 : -1;
-			if (selected) {
-				method.panel.removeAttribute('hidden');
-			} else {
-				method.panel.setAttribute('hidden', 'until-found');
-			}
-		}
+		selectTab(current.tab);
 		for (const link of links) {
 			if (link.search !== search) {
 				link.search = search;
@@ -48,19 +41,11 @@ export function initializeDemoMethods(doc: Document) {
 		return current.tab;
 	};
 
-	for (const [index, { tab, panel }] of methods.entries()) {
+	for (const { tab, panel } of methods) {
 		tab.addEventListener('click', () => {
 			if (tab.getAttribute('aria-selected') !== 'true') {
 				site.history.pushState(site.history.state, '', tabQuery(panel.id));
 				syncMethod();
-			}
-		});
-		// Move focus without adding history entries until Enter or Space activates a tab.
-		tab.addEventListener('keydown', (event) => {
-			const next = nextTab(index, event.key, methods.length);
-			if (next !== undefined) {
-				event.preventDefault();
-				methods[next].tab.focus();
 			}
 		});
 		panel.addEventListener('beforematch', () => {
@@ -77,19 +62,4 @@ export function initializeDemoMethods(doc: Document) {
 			selected.focus({ preventScroll: true });
 		}
 	});
-}
-
-function nextTab(index: number, key: string, count: number) {
-	switch (key) {
-		case 'ArrowLeft':
-			return (index + count - 1) % count;
-		case 'ArrowRight':
-			return (index + 1) % count;
-		case 'Home':
-			return 0;
-		case 'End':
-			return count - 1;
-		default:
-			return;
-	}
 }

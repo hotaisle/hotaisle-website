@@ -18,12 +18,12 @@ export function testedDate(utc: string) {
 	return `Tested on ${LOCAL_DATE.format(Date.parse(utc))}`;
 }
 
-function appendBadge(detail: HTMLElement, className: string, text: string) {
-	const badge = detail.ownerDocument.createElement('strong');
+function appendBadge(option: HTMLElement, className: string, text: string, title: string) {
+	const badge = option.ownerDocument.createElement('strong');
 	badge.className = className;
 	badge.textContent = text;
-	detail.append(' ', badge);
-	return badge;
+	badge.title = title;
+	option.append(badge);
 }
 
 function createOption(list: HTMLElement, choice: ModelChoice, select: () => void) {
@@ -31,25 +31,44 @@ function createOption(list: HTMLElement, choice: ModelChoice, select: () => void
 	const option = doc.createElement('div');
 	option.id = optionId(choice);
 	option.setAttribute('role', 'option');
-	option.textContent = choice.label;
-	const detail = doc.createElement('span');
+	const name = doc.createElement('span');
+	name.textContent = choice.label;
+	const detail = doc.createElement('small');
 	const [publisher] = choice.checkpoint.split('/');
 	detail.textContent = `${publisher} · ${choice.detail}`;
-	if (choice.testedVersion && choice.testedAt) {
-		const badge = appendBadge(detail, 'fit-tested', `Tested: ${choice.testedVersion}`);
-		badge.title = testedDate(choice.testedAt);
+	option.append(name, detail);
+
+	const tested =
+		choice.testedVersion && choice.testedAt
+			? `${testedDate(choice.testedAt)} · ${choice.testedVersion}`
+			: '';
+	const tools = choice.tools ? TOOL_LABELS[choice.tools] : '';
+	if (tested) {
+		appendBadge(option, 'fit-tested', 'Tested', tested);
 	}
-	if (choice.tools) {
-		appendBadge(detail, 'fit-tools', TOOL_LABELS[choice.tools]);
+	if (tools) {
+		appendBadge(
+			option,
+			'fit-tools',
+			choice.tools === 'omp' ? 'Tools with omp' : 'Tools',
+			tools
+		);
 	}
-	option.append(detail);
+	if (tested || tools) {
+		option.setAttribute(
+			'aria-description',
+			tested && tools ? `${tested}. ${tools}` : tested || tools
+		);
+	}
 	option.addEventListener('click', select);
 	list.append(option);
 	return {
 		family: modelFamily(choice),
 		option,
 		tested: !!choice.testedVersion,
-		text: modelSearchText(`${choice.checkpoint} ${option.textContent}`),
+		text: modelSearchText(
+			`${choice.checkpoint} ${choice.repository ?? ''} ${option.textContent} ${choice.testedVersion ?? ''} ${tools}`
+		),
 	};
 }
 

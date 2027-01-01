@@ -5,6 +5,7 @@ import { sleep, spawnSync, YAML } from 'bun';
 import { DOMRect, Window } from 'happy-dom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ModelDirectory } from '@/components/ModelDirectory.tsx';
 import { ModelFit } from '@/components/ModelFit.tsx';
 import images from '@/data/recipes/images.json';
 import sglang from '@/data/recipes/sglang.json';
@@ -12,16 +13,20 @@ import vllm from '@/data/recipes/vllm.json';
 import type { ModelPage } from '@/lib/fit-catalog.ts';
 import { MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
-import { MODEL_CHOICES } from '@/lib/fit-directory.ts';
+import type { ModelChoice } from '@/lib/fit-directory.ts';
+import { groupDirectory, MODEL_CHOICES, MODEL_DIRECTORY } from '@/lib/fit-directory.ts';
+import type { ThroughputUpdate } from '@/lib/fit-history.ts';
 import type { FitModel } from '@/lib/fit-models.ts';
 import { FIT_MODELS, MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit, mi300xRental } from '@/lib/model-fit.ts';
+import { PENANCE_ALIAS, PENANCE_BASE, PENANCE_MODEL, PENANCE_SHA256 } from '@/lib/penance.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
 	DEEPSEEK_MODEL,
 	DEEPSEEK_TEMPLATE,
 	QWEN3_MODEL,
 	QWEN3_TEMPLATE,
+	recipePrompt,
 	SGLANG_ROOT,
 	VLLM_ORIGIN,
 	vllmExample,
@@ -40,9 +45,50 @@ import type { HubFetch } from '@/worker/hugging-face.ts';
 import type { ModelFitBindings } from '@/worker/model-fit.ts';
 import { handleModelFit } from '@/worker/model-fit.ts';
 import { ModelFitLimiter } from '@/worker/model-fit-limiter.ts';
+import { buildRecipe } from '@/worker/vllm-recipes.ts';
+import {
+	experimentalRecipes,
+	historicalRecipes,
+	histories,
+} from '../../scripts/recipe_history_site.ts';
 
 const ORIGIN = 'https://hotaisle.xyz';
+const RENDER_TIME = /^\d+\.\d{2} s$/u;
+const SAMPLED_MEMORY = /^\d+\.\d{2} GiB$/u;
 const CUSTOM = 'Qwen/Qwen3-4B';
+const LIVE_MODEL = 'mindlab-research/Macaron-V1-Coding-Venti';
+const LIVE_URL = `${VLLM_ORIGIN}/${LIVE_MODEL}?hardware=mi300x&variant=default`;
+const R1 = {
+	standard: {
+		id: 'sglang-deepseek-r1-0528',
+		engine: 'SGLang',
+		selection: `${SGLANG_ROOT}DeepSeek/DeepSeek-R1`,
+		version: '1.0.1',
+		gpus: 4,
+		port: 30_000,
+		boot: 'DeepSeek/DeepSeek-R1',
+	},
+	aiter: {
+		id: 'sglang-deepseek-r1-0528-aiter',
+		engine: 'SGLang',
+		selection: DEEPSEEK_TEMPLATE,
+		version: '17c0bb6bf (patched)',
+		gpus: 8,
+		port: 8000,
+		boot: null,
+	},
+	vllm: {
+		id: 'vllm-deepseek-ai-deepseek-r1-r1_0528',
+		engine: 'vLLM',
+		selection: `${VLLM_ORIGIN}/deepseek-ai/DeepSeek-R1?hardware=mi300x&variant=r1_0528`,
+		version: '0.36.0+rocm101',
+		gpus: 4,
+		port: 8000,
+		boot: 'deepseek-ai/DeepSeek-R1-0528-r1_0528',
+	},
+};
+const APPROVAL_BEFORE_RENTAL = /approval.*team.*hourly rate.*minimum charge.*rent/u;
+const MI300X_COUNT = /\d+ × MI300X/u;
 const INKLING = 'thinkingmachines/Inkling-2-Small-MXFP8';
 const RECIPE_URL = `https://recipes.vllm.ai/${INKLING}?hardware=mi300x`;
 const SPECULATION =
@@ -73,6 +119,7 @@ const RECIPE = {
 };
 const SHA = '1cfa9a7208912126459214e8b04321603b3df60c';
 const LAUNCH_OPTION = /(?<!\S)(?:--?[A-Za-z][\w.-]*|[A-Z][A-Z0-9_]*(?==))/gu;
+const SERVED_MODEL_OPTION = /--served-model-name (?<name>\S+)/u;
 const PINNED_MODEL = /--revision [0-9a-f]{40}\s/u;
 const PINNED_CONTAINER = /--entrypoint \S+ \S+@sha256:[0-9a-f]{64}\s/u;
 const META = {
@@ -232,6 +279,94 @@ const hub: HubFetch = (url, options) => {
 };
 
 describe('Model fit Worker', () => {
+	test('resolves only a complete, pinned OpenUncensored GGUF model', async () => {
+		const repo = 'OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF';
+		const revision = '81a0b3d826fcfb27cdc3a04ee91df94218a451d7';
+		const url = `https://huggingface.co/${repo}/blob/${revision}/`;
+		const lookup = (model: string) =>
+			handleModelFit(request({ model, supportsWeightsOnly: true }), lookupBindings(), hub);
+		const file = 'Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf';
+		expect(await (await lookup(url + file)).json()).toEqual({
+			model: { id: `${repo}-Q4_K_M`, revision, weightBytes: 36_007_915_296 },
+		});
+		expect((await lookup(`${url}mtp-${file}`)).status).toBe(400);
+		const ambiguous = await lookup(repo.toLowerCase());
+		expect(ambiguous.status).toBe(422);
+		expect(await ambiguous.text()).toContain('Q4_K_M, Q6_K or Q8_0');
+		const unavailable = [repo, `${url}mtp-${file}`, `${url}mmproj-${file}`];
+		const results = await Promise.all(
+			unavailable.map((recipe) => handleModelFit(request({ recipe }), lookupBindings(), hub))
+		);
+		for (const response of results) {
+			expect(response.status).toBe(422);
+		}
+	});
+
+	test.each(['Q4_K_M', 'Q6_K', 'Q8_0'])(
+		'serves only the selected OpenUncensored GGUF file for %s',
+		async (precision) => {
+			const repo = 'OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF';
+			const revision = '81a0b3d826fcfb27cdc3a04ee91df94218a451d7';
+			const file = `Qwen4-35B-A3B-Uncensored-${precision}.gguf`;
+			const source = `https://huggingface.co/${repo}/blob/${revision}/${file}`;
+			const response = await handleModelFit(
+				request({ recipe: source }),
+				lookupBindings(),
+				hub
+			);
+			const { recipe }: { recipe: ServingRecipe } = await response.json();
+			expect(recipe).toMatchObject({
+				checkpoint: `${repo}-${precision}`,
+				servedModelName: repo,
+				engine: 'llama.cpp',
+				manualOnly: true,
+				precision,
+				source,
+				gpus: 1,
+				trustRemoteCode: false,
+			});
+			expect(recipe.example).toBeUndefined();
+			expect(recipe.commands[0]).toContain(source.replace('/blob/', '/resolve/'));
+			expect(recipe.commands[0]).toContain(`--model /models/${file}`);
+			expect(recipe.commands[0]).toContain(`--alias ${repo}`);
+			expect(recipe.checkCommand).toContain(repo);
+		}
+	);
+
+	test('keeps an OpenUncensored launch separate from base weights, adapters and live links', async () => {
+		const checkpoint = 'OpenUncensored/Inkling-2-Mini-Uncensored';
+		const source = `https://huggingface.co/${checkpoint}`;
+		const lookup = (url: string) =>
+			handleModelFit(request({ recipe: url }), lookupBindings(), hub);
+		const response = await lookup(checkpoint.toLowerCase());
+		const { recipe }: { recipe: ServingRecipe } = await response.json();
+		expect(recipe).toMatchObject({
+			checkpoint,
+			engine: 'vLLM',
+			gpus: 1,
+			precision: 'NVFP4 / MXFP8',
+			source,
+			trustRemoteCode: false,
+		});
+		expect(recipe.commands[0]).toContain(`serve ${checkpoint}`);
+		expect(recipe.commands[0]).toContain('--revision 8ffa938590c1e3f9c9a395d111a0f24742624293');
+		expect(recipe.commands[0]).toContain('-e OMP_NUM_THREADS=4');
+		expect(recipe.commands[0]).not.toContain('--trust-remote-code');
+		expect((await lookup(`${source}-LoRA`)).status).toBe(422);
+		expect((await lookup(`${VLLM_ORIGIN}/${checkpoint}?hardware=mi300x`)).status).toBe(422);
+	});
+
+	test('rejects a standalone lookup for the adapter even when its base is known', async () => {
+		const model = 'openuncensored/qwen4-35b-a3b-uncensored-lora';
+		const result = await handleModelFit(
+			request({ model, supportsWeightsOnly: true }),
+			lookupBindings(),
+			hub
+		);
+		expect(result.status).toBe(422);
+		expect(await result.text()).toContain('LoRA adapter requires Qwen/Qwen4-35B-A3B');
+	});
+
 	test('does not follow a redirect from the model registry', async () => {
 		const env = lookupBindings();
 		const urls: string[] = [];
@@ -250,6 +385,80 @@ describe('Model fit Worker', () => {
 		async (body) => {
 			const response = await handleModelFit(request(body), lookupBindings(), hub);
 			expect(response.status).toBe(400);
+		}
+	);
+
+	test.each([
+		['int4', 'Q4_K_S', '00012', '0'],
+		['int8', 'Q8_0', '00022', '0,1'],
+	])(
+		'serves the pinned Step %s GGUF without offering a stock vLLM launch',
+		async (variant, quant, count, devices) => {
+			const id = 'stepfun-ai/Step-3.5-Flash';
+			const repository = `${id}-GGUF-${quant}`;
+			const alias = `${id}-${variant.toUpperCase()}`;
+			const source = `https://huggingface.co/${repository}`;
+			const supported = [
+				source,
+				repository,
+				`${source}/`,
+				alias,
+				`https://huggingface.co/${alias}`,
+			];
+			await Promise.all(
+				supported.map(async (recipe) => {
+					const response = await handleModelFit(
+						request({ recipe }),
+						lookupBindings(),
+						hub
+					);
+					expect(response.status).toBe(200);
+					const result: { recipe: ServingRecipe } = await response.json();
+					const launch = result.recipe;
+					expect(launch).toMatchObject({
+						engine: 'llama.cpp',
+						checkpoint: alias,
+						servedModelName: repository,
+						precision: quant,
+						source,
+						manualOnly: true,
+						testedVersion: launch.launchVersion,
+					});
+					expect(launch.benchmark?.bareMetal).toBe(true);
+					expect(launch.example).toBeUndefined();
+					expect(launch.commands).toHaveLength(1);
+					const [command] = launch.commands;
+					expect(command).toContain(`${source}/resolve/${launch.memory?.revision}/`);
+					expect(command).toContain(`ROCR_VISIBLE_DEVICES=${devices} `);
+					expect(command).toContain(
+						`--model /models/step3p5_flash_${quant}-00001-of-${count}.gguf`
+					);
+					expect(command).toContain(`--alias ${repository}`);
+					expect(command).toContain('--gpu-layers all --fit off --split-mode layer');
+					expect(command).toContain('-p 127.0.0.1:8080:8080');
+					expect(command).toMatch(PINNED_CONTAINER);
+					expect(launch.checkCommand).toContain('/v1/chat/completions');
+					expect(launch.checkCommand).toContain(`"model":"${repository}"`);
+				})
+			);
+			const blocked = [
+				`${VLLM_ORIGIN}/${id}?variant=${variant}`,
+				`${VLLM_ORIGIN}/${alias}`,
+				`${VLLM_ORIGIN}/${repository}`,
+			];
+			await Promise.all(
+				blocked.map(async (recipe) => {
+					const response = await handleModelFit(
+						request({ recipe }),
+						lookupBindings(),
+						hub
+					);
+					expect(response.status).toBe(422);
+					expect(await response.json()).toEqual({
+						error: expect.stringContaining('GGUF'),
+					});
+				})
+			);
 		}
 	);
 
@@ -529,7 +738,40 @@ function modelChoice(value: string) {
 	return choice;
 }
 
-function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: ModelPage) {
+// A newer compatible measurement supersedes the published number, but a
+// different launch belongs in history, never in the selected server's table.
+function measurement(id: string, concurrency: number) {
+	const historical = historicalRecipes.get(id)?.run;
+	const current = histories
+		.find(({ selection }) => selection === id)
+		?.events.find((event) =>
+			historical ? event.at === historical.testedAt : event.status === 'current'
+		);
+	const rate = current?.throughput?.find(([count]) => count === concurrency)?.[1];
+	const date = current?.measuredAt ?? historical?.testedAt;
+	if (!(date && rate)) {
+		throw new Error(`No current ${concurrency}-request measurement for ${id}`);
+	}
+	return { date, rate, host: current?.bareMetal ? 'bare metal' : 'a virtual machine' };
+}
+
+function configuration(doc: Document, value: string) {
+	for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="configuration"]')) {
+		if (input.value === value) {
+			return input;
+		}
+	}
+	throw new Error(`Missing configuration for ${value}`);
+}
+
+function page(
+	hubFetch: HubFetch = hub,
+	standalone = true,
+	suffix = '',
+	guide?: ModelPage,
+	directory = '',
+	retest?: { value: string; result: ThroughputUpdate }
+) {
 	const path = guide?.url ?? '/will-it-fit';
 	const site = new Window({ url: standalone ? `${ORIGIN}${path}${suffix}` : `${ORIGIN}/` });
 	const actions: Record<string, string>[] = [];
@@ -560,12 +802,34 @@ function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: 
 				return Promise.resolve(new Response(null, { status: 204 }));
 			}
 			calls.push(url);
+			if (url.startsWith('/recipe-launch/') && url.endsWith('.json')) {
+				const launch = experimentalRecipes.get(
+					url.slice('/recipe-launch/'.length, -'.json'.length)
+				);
+				return Promise.resolve(
+					launch ? Response.json(launch.recipe) : new Response(null, { status: 404 })
+				);
+			}
 			const lookup = new Request(url, init);
 			lookup.headers.set('Origin', ORIGIN);
 			return handleModelFit(lookup, env, hubFetch);
 		},
 	});
-	doc.body.innerHTML = renderToStaticMarkup(createElement(ModelFit, { standalone, guide }));
+	doc.body.innerHTML =
+		renderToStaticMarkup(createElement(ModelFit, { standalone, guide })) + directory;
+	if (retest) {
+		const search = doc.querySelector<HTMLInputElement>('#fit-model');
+		if (!search?.dataset.choices) {
+			throw new Error('Missing model picker');
+		}
+		const choices: ModelChoice[] = JSON.parse(search.dataset.choices);
+		const selected = choices.find(({ value }) => value === retest.value);
+		if (!selected?.testedAt) {
+			throw new Error('Missing tested model');
+		}
+		selected.benchmarks = { retest: retest.result };
+		search.dataset.choices = JSON.stringify(choices);
+	}
 	initializeModelFit(doc);
 	initializeModelFit(doc);
 	const field = (id: string) => {
@@ -595,18 +859,21 @@ function page(hubFetch: HubFetch = hub, standalone = true, suffix = '', guide?: 
 			new site.Event('submit', { cancelable: true }) as unknown as Event
 		);
 	const settled = () => {
-		const node = site.document.querySelector('#fit-lookup-status');
+		const node = site.document.querySelector('#fit-output');
 		if (!node) {
-			throw new Error('missing lookup status');
+			throw new Error('Missing model fit output');
+		}
+		if (node.getAttribute('aria-busy') !== 'true') {
+			return Promise.resolve();
 		}
 		const { promise, resolve } = Promise.withResolvers<void>();
 		const observer = new site.MutationObserver(() => {
-			if (!node.textContent?.endsWith('…')) {
+			if (node.getAttribute('aria-busy') !== 'true') {
 				observer.disconnect();
 				resolve();
 			}
 		});
-		observer.observe(node, { childList: true });
+		observer.observe(node, { attributes: true, attributeFilter: ['aria-busy'] });
 		return promise;
 	};
 	return {
@@ -713,6 +980,32 @@ describe('Will it fit? parameter help placement', () => {
 			expect(top).toBeGreaterThan(0);
 			expect(top + hint.height).toBeLessThan(phone.clientHeight);
 			expect(top > flag.bottom || top + hint.height < flag.top).toBe(true);
+		}
+	});
+});
+
+describe('InferenceX benchmarks', () => {
+	test('changes the reference and copy command together without changing the serving command', async () => {
+		const { site, field, change, settled } = page(
+			undefined,
+			true,
+			'?model=inferencex-dsr1-tp8'
+		);
+		try {
+			await settled();
+			expect(field('replay').hidden).toBe(false);
+			const server = field('serve').textContent;
+			const source = field('replay-source').getAttribute('href');
+			expect(field('client-copy').dataset.copyCommandText).toContain('CONC=4\n');
+			change('replay-point', '16', 'change');
+			expect(field('client-copy').dataset.copyCommandText).toContain('CONC=16\n');
+			expect(field('replay-source').getAttribute('href')).not.toBe(source);
+			expect(field('serve').textContent).toBe(server);
+			expect(field('replay-rate').textContent).toContain('output tokens/s per GPU');
+			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(field('recipe').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
 		}
 	});
 });
@@ -942,7 +1235,291 @@ describe('Will it fit? command parameters', () => {
 	});
 });
 
+describe('Will it fit? in-page guide selection', () => {
+	const entries = MODEL_DIRECTORY.entries.filter(({ checkpoint }) =>
+		[DEEPSEEK_MODEL, 'stepfun-ai/Step-3.5-Flash-INT4'].includes(checkpoint)
+	);
+	const directory = renderToStaticMarkup(createElement(ModelDirectory, groupDirectory(entries)));
+
+	test('selects filtered and blocked configurations without leaving the calculator', async () => {
+		const { doc, field, site, settled } = page(
+			undefined,
+			true,
+			'?utm_source=guide#models',
+			undefined,
+			directory
+		);
+		try {
+			const search = doc.querySelector<HTMLInputElement>('#model-directory-search');
+			if (!search) {
+				throw new Error('Missing model directory search');
+			}
+			search.value = 'DeepSeek AITER';
+			search.dispatchEvent(new site.Event('input') as unknown as Event);
+			const card = doc.querySelector<HTMLElement>(
+				`[data-model-families] [data-checkpoint="${DEEPSEEK_MODEL}"] h4`
+			);
+			expect(card?.closest('a')?.search).toBe(`?model=${R1.aiter.id}`);
+			card?.closest('a')?.click();
+			await settled();
+			expect(site.location.pathname).toBe('/will-it-fit');
+			expect(site.location.hash).toBe('');
+			expect(site.location.search).toBe(`?utm_source=guide&model=${R1.aiter.id}`);
+			expect(doc.activeElement).toBe(field('workspace'));
+			expect(search.value).toBe('DeepSeek AITER');
+			expect(field('tested').textContent).toContain(R1.aiter.version);
+			const blocked = 'vllm-stepfun-ai-step-3.5-flash-int4';
+			search.value = 'Step 3.5 Flash INT4 vLLM';
+			search.dispatchEvent(new site.Event('input') as unknown as Event);
+			doc.querySelector(`[data-model-choice="${blocked}"]`)?.closest('a')?.click();
+			expect(site.location.search).toContain(`model=${blocked}`);
+			expect(field('tabs').hidden).toBe(false);
+			expect(field('history').hidden).toBe(true);
+			expect(field('recipe').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('keeps native modified links and defaults to the first configuration on a card', async () => {
+		const { doc, field, site, settled } = page(
+			undefined,
+			true,
+			'#models',
+			undefined,
+			directory
+		);
+		try {
+			const link = doc.querySelector<HTMLAnchorElement>(
+				`[data-checkpoint="${DEEPSEEK_MODEL}"] a`
+			);
+			const first =
+				link?.parentElement?.querySelector<HTMLElement>('[data-model-choice]')?.dataset
+					.modelChoice;
+			if (!(link && first)) {
+				throw new Error('Missing DeepSeek guide');
+			}
+			const { href } = link;
+			const intercepted: boolean[] = [];
+			doc.addEventListener('click', (event) => {
+				intercepted.push(event.defaultPrevented);
+				event.preventDefault();
+			});
+			for (const init of [
+				{ metaKey: true },
+				{ ctrlKey: true },
+				{ shiftKey: true },
+				{ altKey: true },
+				{ button: 1 },
+			]) {
+				link.dispatchEvent(
+					new site.MouseEvent('click', {
+						...init,
+						cancelable: true,
+						bubbles: true,
+					}) as unknown as Event
+				);
+			}
+			expect(intercepted).toEqual([false, false, false, false, false]);
+			expect(link.href).toBe(href);
+			expect(site.location.hash).toBe('#models');
+			link.click();
+			if (field('output').getAttribute('aria-busy') === 'true') {
+				await settled();
+			}
+			expect(intercepted).toContain(true);
+			expect(new URL(site.location.href).searchParams.get('model')).toBe(first);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
+
+describe('Will it fit? checkpoint configurations', () => {
+	test('offers an approval-first compute prompt on the server-rendered R1 guide', async () => {
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === DEEPSEEK_MODEL);
+		const site = new Window({ url: ORIGIN });
+		try {
+			const doc = site.document as unknown as Document;
+			doc.body.innerHTML = renderToStaticMarkup(
+				createElement(ModelFit, { guide, standalone: true })
+			);
+			const prompt = doc.querySelector('#fit-prompt')?.textContent;
+			expect(doc.querySelector<HTMLElement>('#fit-ai-prompt')?.hidden).toBe(false);
+			expect(prompt).toContain('Hot Aisle CLI');
+			expect(prompt).toMatch(APPROVAL_BEFORE_RENTAL);
+			expect(prompt).toContain('one VM with 4 × MI300X');
+			expect(prompt).toContain(`${DEEPSEEK_MODEL} (SGLang`);
+			expect(prompt).toContain('Verify SSH');
+			expect(
+				doc.querySelector<HTMLButtonElement>('#fit-prompt-copy')?.dataset.copyCommandText
+			).toBe(prompt);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test.each([true, false])(
+		'switches between two SGLang variants and vLLM without losing focus (standalone: %s)',
+		async (standalone) => {
+			const { doc, site, field, change, settled } = page(undefined, standalone);
+			try {
+				change('model', R1.standard.selection, 'change');
+				await settled();
+				expect(configuration(doc, R1.standard.selection).checked).toBe(true);
+				const aiter = configuration(doc, R1.aiter.selection);
+				const label = aiter.closest('label');
+				expect(label?.textContent).toContain('SGLang AITER');
+				expect(label?.querySelector('.fit-tested')?.getAttribute('data-tested-at')).toBe(
+					modelChoice(R1.aiter.selection).testedAt
+				);
+				aiter.focus();
+				aiter.click();
+				await settled();
+				expect(doc.activeElement).toBe(aiter);
+				expect(field('tested').textContent).toContain(R1.aiter.version);
+				expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+				expect(site.location.search).toBe(`?model=${R1.aiter.id}`);
+
+				configuration(doc, R1.vllm.selection).click();
+				await settled();
+				expect(field('name').textContent).toBe(DEEPSEEK_MODEL);
+				expect(field('tested').textContent).toContain(`vLLM ${R1.vllm.version}`);
+				expect(field('repo').value).toBe(R1.vllm.selection);
+				expect(cloudInitURL(field).searchParams.get('recipe')).toBe(R1.vllm.boot);
+				expect(site.location.search).toBe(`?model=${R1.vllm.id}`);
+				change('repo', 'private/replacement');
+				expect(field('configuration').hidden).toBe(true);
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+
+	test('does not show the tested default on a shared SGLang override', async () => {
+		const model = 'Qwen/Qwen3-Coder-30B-A3B-Instruct';
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === model);
+		const source = `${SGLANG_ROOT}Qwen/Qwen3-Coder#modelSize=30b&quantization=bf16`;
+		const query = `?source=guide&model=${modelChoice(source).id}&tool-call=on#models`;
+		const { doc, site, field } = page(undefined, true, query, guide);
+		try {
+			const sglangOption = configuration(doc, source);
+			const label = sglangOption.closest('label');
+			expect(sglangOption.checked).toBe(true);
+			expect(label?.textContent).toContain('Untested');
+			expect(label?.querySelector('.fit-tested')).toBeNull();
+			expect(field('serve').textContent).toContain('--tool-call-parser qwen3_coder');
+			expect(field('cloud-init').hidden).toBe(true);
+			expect(field('configuration').querySelector('[value*="quantization=fp8"]')).toBeNull();
+
+			configuration(doc, model).click();
+			expect(field('command').textContent).toContain(model);
+			expect(site.location.search).not.toContain('tool-call');
+			expect(label?.querySelector('.fit-tested')).not.toBeNull();
+			sglangOption.click();
+			expect(field('serve').textContent).not.toContain('--tool-call-parser');
+			expect(field('tested').hidden).toBe(false);
+			expect(label?.textContent).not.toContain('Untested');
+			expect(guide?.url).toBe(site.location.pathname);
+			expect(site.location.hash).toBe('#models');
+			expect(site.location.search).toContain('source=guide');
+			field('tool-call').click();
+			expect(label?.querySelector('.fit-tested')).toBeNull();
+			expect(field('tested').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('keeps the pinned alternative available during and after a failed pasted live lookup', async () => {
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === LIVE_MODEL);
+		const pinned = `${VLLM_ORIGIN}/${LIVE_MODEL}?hardware=mi300x&variant=fp8`;
+		const { doc, field, site, change, submit, settled } = page(
+			() => Promise.resolve(new Response(null, { status: 503 })),
+			true,
+			'',
+			guide
+		);
+		try {
+			change('repo', `${VLLM_ORIGIN}/${LIVE_MODEL}?variant=default`);
+			submit();
+			const live = configuration(doc, LIVE_URL);
+			const reviewed = configuration(doc, pinned);
+			expect(live.checked).toBe(true);
+			expect(live.closest('label')?.textContent).toContain('Live');
+			expect(live.closest('label')?.querySelector('.fit-tested')).toBeNull();
+			expect(reviewed.closest('[inert], [hidden]')).toBeNull();
+			await settled();
+			expect(field('result').hidden).toBe(true);
+			expect(field('configuration').hidden).toBe(false);
+			expect(field('name').textContent).toBe(LIVE_MODEL);
+			reviewed.click();
+			expect(field('lookup-status').textContent).toBe('');
+			expect(field('serve').textContent).toContain('--quantization fp8_per_channel');
+			expect(field('tested').hidden).toBe(false);
+			expect(site.location.search).toBe(`?model=${modelChoice(pinned).id}`);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('keeps an unavailable vLLM link separate from its manual llama.cpp alternative', async () => {
+		const checkpoint = 'stepfun-ai/Step-3.5-Flash-INT4';
+		const guide = MODEL_PAGES.find((entry) => entry.checkpoint === checkpoint);
+		const live = `${VLLM_ORIGIN}/stepfun-ai/Step-3.5-Flash?hardware=mi300x&variant=int4`;
+		const manual = MODEL_CHOICES.find(({ id }) => id === 'llama-cpp-step-3-5-flash-int4');
+		if (!(guide && manual)) {
+			throw new Error(`Missing manual launch for ${checkpoint}`);
+		}
+		const query = `?model=${modelChoice(live).id}&omp=1`;
+		const { doc, site, field } = page(undefined, true, query, guide);
+		try {
+			const blocked = configuration(doc, live);
+			const alternative = configuration(doc, manual.value);
+			expect(blocked.checked).toBe(true);
+			expect(blocked.closest('label')?.textContent).toContain('Launch unavailable');
+			expect(field('lookup-status').textContent).toContain('GGUF');
+			expect(field('lookup-status').textContent).not.toContain('GPU memory fault');
+			expect(field('result').hidden).toBe(true);
+			expect(alternative.closest('label')?.textContent).toContain('Manual launch');
+			expect(field('configuration').querySelector('[value*="variant=int8"]')).toBeNull();
+			alternative.click();
+			expect(field('lookup-status').textContent).toBe('');
+			expect(field('name').textContent).toBe(checkpoint);
+			expect(field('title').textContent).toContain('llama.cpp');
+			expect(field('cloud-init').hidden).toBe(true);
+			expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+			expect(site.location.search).toBe(`?model=${manual.id}`);
+			blocked.click();
+			expect(field('serve-copy').dataset.copyCommandText).toBeFalsy();
+			expect(field('tested').hidden).toBe(true);
+			expect(field('lookup-status').textContent).not.toBe('');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+});
+
 describe('Will it fit? model search', () => {
+	test.each([
+		['Q4_K_S', 'int4'],
+		['Q8_0', 'int8'],
+	])('finds only the measured %s recipe by its Hugging Face ID', async (quant, variant) => {
+		const { field, change, site } = page();
+		try {
+			field('model').focus();
+			change('model', `stepfun-ai/Step-3.5-Flash-GGUF-${quant}`);
+			const matches = field('model-options').querySelectorAll(
+				'[role="option"]:not([hidden])'
+			);
+			expect(Array.from(matches, (item) => item.id)).toEqual([
+				`fit-option-llama-cpp-step-3-5-flash-${variant}`,
+			]);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('keeps the selected label ready to replace without filtering the list by it', async () => {
 		const { field, site } = page();
 		try {
@@ -1126,9 +1703,10 @@ describe('Will it fit? model search', () => {
 			expect(input.value).toBe(selected);
 			input.focus();
 			expect(input.value).toBe(DEEPSEEK_MODEL);
-			expect(input.getAttribute('aria-activedescendant')).toBe(
-				'fit-option-sglang-deepseek-r1-0528'
-			);
+			const list = field('model-options');
+			const firstVisible = list.querySelector('[role="option"]:not([hidden])');
+			expect(firstVisible?.id).toBeTruthy();
+			expect(input.getAttribute('aria-activedescendant')).toBe(firstVisible?.id ?? null);
 			change('model', '');
 			input.blur();
 			input.focus();
@@ -1196,31 +1774,50 @@ describe('Will it fit? model search', () => {
 			expect(input.getAttribute('aria-activedescendant')).toBe(firstTested.id);
 			expect(list.querySelector('[aria-selected="true"]')).toBe(selected);
 			change('model', DEEPSEEK_MODEL);
-			const [optimized, standard] = list.querySelectorAll('[role="option"]:not([hidden])');
-			expect(optimized.id).toBe('fit-option-sglang-deepseek-r1-0528-aiter');
-			expect(optimized.textContent).toContain('Tested: 17c0bb6bf (patched)');
-			const date = new Date('2026-12-27T02:59:12Z').toLocaleDateString(undefined, {
-				dateStyle: 'long',
-			});
-			expect(optimized.querySelector('.fit-tested')?.getAttribute('title')).toBe(
-				`Tested on ${date}`
-			);
-			expect(standard.querySelector('.fit-tested')).toBeNull();
-			expect(standard.id).toBe('fit-option-sglang-deepseek-r1-0528');
-			expect(standard.hasAttribute('data-family-start')).toBe(false);
+			const configurations = Object.values(R1);
+			for (const { id, selection, version } of configurations) {
+				const { testedAt } = modelChoice(selection);
+				if (!testedAt) {
+					throw new Error(`Missing published test date for ${id}`);
+				}
+				const option = field(`option-${id}`);
+				expect(option.hidden).toBe(false);
+				expect(option.hasAttribute('data-family-start')).toBe(false);
+				const badge = option.querySelector('.fit-tested');
+				const local = new Date(testedAt).toLocaleDateString(undefined, {
+					dateStyle: 'long',
+				});
+				const details = `Tested on ${local} · ${version}`;
+				expect(badge?.textContent).toBe('Tested');
+				expect(option.textContent).not.toContain(version);
+				expect(badge?.getAttribute('title')).toBe(details);
+				expect(option.getAttribute('aria-description')).toContain(details);
+			}
 			sort.focus();
 			sort.click();
 			expect(field('model-popup').hidden).toBe(false);
 			expect(input.ownerDocument.activeElement).toBe(input);
 			expect(input.value).toBe(DEEPSEEK_MODEL);
 			expect(list.firstElementChild).toBe(original[0]);
-			expect(input.getAttribute('aria-activedescendant')).toBe(standard.id);
+			const firstVisible = list.querySelector('[role="option"]:not([hidden])');
+			expect(firstVisible?.id).toBeTruthy();
+			expect(input.getAttribute('aria-activedescendant')).toBe(firstVisible?.id ?? null);
 			expect(site.location.search).toBe('');
 			input.blur();
 			sort.click();
 			expect(field('model-popup').hidden).toBe(true);
 			input.focus();
 			expect(list.firstElementChild).toBe(firstTested);
+			for (const { id, engine, version } of configurations) {
+				change('model', `${DEEPSEEK_MODEL} ${engine} ${version}`);
+				for (const recipe of configurations) {
+					expect(field(`option-${recipe.id}`).hidden).toBe(recipe.id !== id);
+				}
+			}
+			change('model', LIVE_MODEL);
+			const untested = field(`option-${modelChoice(LIVE_URL).id}`);
+			expect(untested.hidden).toBe(false);
+			expect(untested.querySelector('.fit-tested')).toBeNull();
 			expect(calls).toHaveLength(0);
 		} finally {
 			await site.happyDOM.close();
@@ -1312,9 +1909,9 @@ describe('Will it fit? model links', () => {
 				expect(field('rent').hidden).toBe(true);
 				expect(field('rent-link').hasAttribute('href')).toBe(false);
 				expect(field('serve-copy').closest('[inert]')).toBe(output);
-				expect(field('context').closest('[inert]')).toBe(field('options'));
+				expect(field('context').closest('[inert]')).not.toBeNull();
 				expect(field('model').closest('[inert]')).toBeNull();
-				expect(field('lookup-status').textContent).toContain('Loading');
+				expect(field('lookup-status').textContent).toBe('');
 				if (action === 'complete') {
 					await settled();
 					expect(field('name').textContent).toBe(QWEN3_MODEL);
@@ -1347,8 +1944,7 @@ describe('Will it fit? model links', () => {
 		const { promise, resolve } = Promise.withResolvers<Response>();
 		const { field, change, site, settled, calls } = page(() => promise);
 		try {
-			const live = `${VLLM_ORIGIN}/Qwen/Qwen3.8-27B?hardware=mi300x&variant=default`;
-			change('model', live, 'change');
+			change('model', LIVE_URL, 'change');
 			change('model', QWEN3_TEMPLATE, 'change');
 			await settled();
 			expect(calls).toHaveLength(2);
@@ -1371,13 +1967,26 @@ describe('Will it fit? model links', () => {
 		let link: string;
 		let total: string | null;
 		try {
+			expect(field('import').hasAttribute('open')).toBe(false);
+			expect(field('sizing').hasAttribute('open')).toBe(true);
+			expect(field('sizing-toggle').hidden).toBe(true);
+			expect(field('rental').hidden).toBe(true);
 			change('model', QWEN3_TEMPLATE, 'change');
 			await settled();
+			expect(field('recipe').hasAttribute('open')).toBe(false);
+			expect(field('rental').hidden).toBe(false);
+			expect(field('sizing').contains(field('workload'))).toBe(true);
+			expect(field('sizing').hasAttribute('open')).toBe(false);
+			expect(field('sizing').firstElementChild).toBe(field('sizing-toggle'));
+			expect(field('sizing-toggle').hidden).toBe(false);
+			field('sizing-toggle').click();
+			expect(field('sizing').hasAttribute('open')).toBe(true);
 			expect(field('workload').hidden).toBe(false);
 			expect(field('memory').hidden).toBe(false);
 			expect(field('memory-summary').textContent).toContain('1 × MI300X');
 			expect(field('weight-files').getAttribute('href')).toContain(`${QWEN3_MODEL}/tree/`);
 			const initial = field('total').textContent;
+			const measured = field('throughput-16').textContent;
 			const launch = field('serve').textContent;
 			const boot = cloudInitURL(field).href;
 			change('context', '32768');
@@ -1389,7 +1998,16 @@ describe('Will it fit? model links', () => {
 			expect(field('benchmark').hidden).toBe(false);
 			expect(field('serve').textContent).toBe(launch);
 			expect(cloudInitURL(field).href).toBe(boot);
+			expect(field('throughput-16').textContent).toBe(measured);
+			await site.happyDOM.waitUntilComplete();
 			link = site.location.search;
+			expect(link).toContain('open=sizing');
+			field('sizing-toggle').click();
+			await site.happyDOM.waitUntilComplete();
+			expect(field('sizing').hasAttribute('open')).toBe(false);
+			expect(site.location.search).toContain('closed=sizing');
+			expect(site.location.search).not.toContain('open=sizing');
+			expect(field('sequences').value).toBe('128');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -1397,23 +2015,42 @@ describe('Will it fit? model links', () => {
 		const restored = page(undefined, true, link);
 		try {
 			await restored.settled();
+			expect(restored.field('sizing').hasAttribute('open')).toBe(true);
 			expect(restored.field('total').textContent).toBe(total);
 			expect(restored.field('count').textContent).toBe('128');
 			restored.change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(restored.field('recipe-memory').hidden).toBe(true);
-			expect(restored.field('workload-note').hidden).toBe(true);
+			expect(restored.field('options').contains(restored.field('workload'))).toBe(true);
+			expect(restored.field('sizing-toggle').hidden).toBe(true);
+			expect(restored.field('sizing').hasAttribute('open')).toBe(true);
+			expect(restored.field('rental').hidden).toBe(true);
 			expect(restored.field('model-notes').hidden).toBe(false);
 		} finally {
 			await restored.site.happyDOM.close();
 		}
 	});
 
-	test.each(MODEL_PAGES)('opens $slug on its own checkpoint without a lookup', async (guide) => {
+	test.each(
+		MODEL_PAGES.flatMap((guide) =>
+			(guide.recipes.length ? guide.recipes : [undefined]).map((target) => ({
+				guide,
+				target,
+				slug: guide.slug,
+				selection: target?.selection ?? guide.checkpoint,
+			}))
+		)
+	)('opens $slug on $selection without a lookup', async ({ guide, target }) => {
 		const { field, doc, calls, site, change } = page(undefined, true, '', guide);
 		try {
 			const { checkpoint, estimate, recipes } = guide;
-			expect(field('name').textContent).toBe(checkpoint);
-			expect(field('name').getAttribute('href')).toBe(`https://huggingface.co/${checkpoint}`);
+			const repository =
+				target?.recipe.engine === 'llama.cpp' ? target.recipe.servedModelName : checkpoint;
+			const label =
+				target?.recipe.engine === 'llama.cpp' && target.recipe.source.includes('/blob/')
+					? `${repository} · ${target.recipe.precision}`
+					: checkpoint;
+			expect(field('name').textContent).toBe(label);
+			expect(field('name').getAttribute('href')).toBe(`https://huggingface.co/${repository}`);
 			expect(field('model').value).toBe(
 				modelChoice(estimate ? checkpoint : recipes[0].selection).label
 			);
@@ -1427,7 +2064,10 @@ describe('Will it fit? model links', () => {
 				change('sequences', '32');
 				expect(field('total').textContent).not.toBe(total);
 			}
-			for (const { recipe, selection } of recipes) {
+			if (target) {
+				const { selection } = target;
+				const approved = experimentalRecipes.get(modelChoice(selection).id);
+				const recipe = approved?.recipe ?? target.recipe;
 				if (selection !== field('repo').value) {
 					const option = Array.from(
 						doc.querySelectorAll<HTMLInputElement>('input[name="configuration"]')
@@ -1438,9 +2078,22 @@ describe('Will it fit? model links', () => {
 				expect(field('recipe').hidden).toBe(false);
 				expect(field('serve').textContent).toBe(recipe.commands[0]);
 				expect(field('verify').textContent).toBe(recipe.checkCommand);
-				expectParameterHelp(field('serve'));
-				expectParameterHelp(field('verify'));
-				if (new URL(selection).hash) {
+				if (approved) {
+					expect(field('launcher').getAttribute('href')).toBe(
+						`/recipe-launch/${modelChoice(selection).id}.sh`
+					);
+					expect(field('serve').textContent).toContain('sha256sum --check');
+					expect(field('model').dataset.recipes).not.toContain(target.recipe.commands[0]);
+				} else {
+					await waitForReference(site);
+					expectParameterHelp(field('serve'));
+					expectParameterHelp(field('verify'));
+				}
+				if (recipe.manualOnly) {
+					expect(recipe.example).toBeUndefined();
+					expect(field('tools').hidden).toBe(true);
+				}
+				if (recipe.manualOnly || new URL(selection).hash) {
 					expect(field('cloud-init').hidden).toBe(true);
 				}
 				if (recipe.commands.length > 1) {
@@ -1465,8 +2118,12 @@ describe('Will it fit? model links', () => {
 			change('sequences', '8');
 			change('model', guide.recipes[0].selection, 'change');
 			expect(field('settings').hidden).toBe(true);
+			expect(field('ai-prompt').hidden).toBe(false);
 			change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(field('heading').textContent).toBe('Qwen3-8B');
+			expect(field('ai-prompt').hidden).toBe(true);
+			expect(field('prompt').textContent).toBe('');
+			expect(field('prompt-copy').dataset.copyCommandText).toBeUndefined();
 			expect(field('configuration').hidden).toBe(true);
 			expect(field('command').textContent).toContain('Qwen/Qwen3-8B');
 			change('model', guide.checkpoint, 'change');
@@ -1570,9 +2227,11 @@ describe('Will it fit? model links', () => {
 	);
 
 	test('replaces the model without losing the page anchor or other query parameters', async () => {
-		const { site, change } = page(undefined, true, '?model=custom&source=guide#models');
+		const { site, change, field } = page(undefined, true, '?model=custom&source=guide#models');
 		try {
+			expect(field('import').hasAttribute('open')).toBe(true);
 			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(field('import').hasAttribute('open')).toBe(false);
 			expect(site.location.search).toBe('?model=qwen3-8b&source=guide');
 			expect(site.location.hash).toBe('#models');
 		} finally {
@@ -1680,11 +2339,18 @@ describe('Will it fit? model links', () => {
 		const { site, field, change, settled } = page(undefined, true, query);
 		try {
 			await settled();
+			expect(field('node-picker').hidden).toBe(false);
+			for (const action of ['recipe', 'cloud-init']) {
+				expect(field('node-picker').compareDocumentPosition(field(action))).toBe(
+					site.Node.DOCUMENT_POSITION_FOLLOWING
+				);
+			}
 			expect(field('node').value).toBe('1');
 			expect(field('serve-copy').dataset.copyCommandText).toContain('--node-rank 1');
 			expect(field('serve-label').textContent).toContain('Worker 1');
 			expect(field('sequences').value).toBe('8');
 			change('model', 'Qwen/Qwen3-8B', 'change');
+			expect(field('node-picker').hidden).toBe(true);
 			const settings = new URLSearchParams(site.location.search);
 			expect(settings.get('model')).toBe('qwen3-8b');
 			expect(settings.has('node')).toBe(false);
@@ -2449,7 +3115,15 @@ async function bootFile(field: FitField) {
 	expect(file.path).toBe('/usr/local/bin/hotaisle-fit');
 	const script = file.content;
 	expect(spawnSync(['bash', '-n', '-c', script]).exitCode).toBe(0);
-	expect(script).toContain(field('name').textContent ?? '');
+	const checkpoint = field('name').textContent;
+	if (checkpoint === PENANCE_MODEL) {
+		expect(script).toContain(`vllm serve ${PENANCE_BASE}`);
+		expect(script).toContain('--lora-split-k-reduction kernel');
+		expect(script).toContain(`--lora-modules ${PENANCE_ALIAS}=/tmp/penance/adapter`);
+		expect(script).toContain(PENANCE_SHA256);
+	} else {
+		expect(script).toContain(checkpoint ?? '');
+	}
 	expect(script).not.toContain('--privileged');
 	expect(script).toMatch(PINNED_MODEL);
 	if (script.includes('"$runtime" run')) {
@@ -2481,7 +3155,8 @@ describe('Will it fit? cloud-init', () => {
 			change('model', 'tool calling');
 			const qwen = field('option-qwen3-8b');
 			expect(qwen.hidden).toBe(false);
-			expect(qwen.textContent).toContain('Tool calling with omp');
+			expect(qwen.querySelector('.fit-tools')?.textContent).toBe('Tools with omp');
+			expect(qwen.getAttribute('aria-description')).toContain('Tool calling with omp');
 			expect(field('option-deepseek-r1-distill-llama-70b').hidden).toBe(true);
 			qwen.click();
 			expect(field('tools').textContent).toBe('Tool calling with omp');
@@ -2530,6 +3205,71 @@ describe('Will it fit? cloud-init', () => {
 			recipe.searchParams.delete('omp');
 			expect(cloudInitURL(field).href).toBe(recipe.href);
 			expect((await bootFile(field)).automatic).toBe(false);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('switches from a chat server with omp to manual tasks and back without stale links', async () => {
+		const { site, field, change, settled } = page();
+		const select = async (url: string) => {
+			change('model', url, 'change');
+			await settled();
+		};
+		try {
+			await select(QWEN3_TEMPLATE);
+			field('cloud-omp').click();
+			expect(cloudInitURL(field).searchParams.get('omp')).toBe('1');
+			expect(field('tools').hidden).toBe(false);
+			expect(field('benchmark').hidden).toBe(false);
+			await select(
+				`${VLLM_ORIGIN}/Qwen/Qwen3-Embedding-0.6B?hardware=mi300x&variant=default_generic`
+			);
+			expect(field('title').textContent).toContain('Embeddings');
+			expect(field('recipe-note').textContent).toContain('/v1/embeddings');
+			expect(field('serve-copy').dataset.copyCommandText).toContain('--runner pooling');
+			expect(field('benchmark').hidden).toBe(true);
+			expect(field('tools').hidden).toBe(true);
+			expect(field('cloud-init').hidden).toBe(true);
+			expect(field('cloud-view').hasAttribute('href')).toBe(false);
+			expect(field('cloud-download').hasAttribute('href')).toBe(false);
+			expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+			expect(field('cloud-start').textContent).toBe('');
+			expect(field('cloud-omp-option').hidden).toBe(true);
+			expect(field('cloud-omp').checked).toBe(false);
+			expect(new URLSearchParams(site.location.search).has('omp')).toBe(false);
+			await select(
+				`${VLLM_ORIGIN}/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16?hardware=mi300x&variant=base_bf16`
+			);
+			expect(field('recipe-note').textContent).toContain('/v1/completions');
+			const completion = field('serve-copy').dataset.copyCommandText;
+			expect(completion).toContain('--enable-auto-tool-choice');
+			expect(completion).toContain('--tool-call-parser qwen3_coder');
+			expect(field('tools').hidden).toBe(true);
+			expect(field('cloud-init').hidden).toBe(true);
+			await select(`${VLLM_ORIGIN}/Qwen/Qwen3Guard-Gen-8B?hardware=mi300x`);
+			expect(field('title').textContent).toContain('Safety classification');
+			expect(field('cloud-init').hidden).toBe(true);
+			await select(`${VLLM_ORIGIN}/deepseek-ai/DeepSeek-OCR?hardware=mi300x`);
+			expect(field('title').textContent).toContain('OCR');
+			expect(field('cloud-init').hidden).toBe(true);
+			expect(field('serve-copy').dataset.copyCommandText).not.toContain(
+				'vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor'
+			);
+			await select(
+				`${VLLM_ORIGIN}/mistralai/Voxtral-Mini-4B-Realtime-2602?hardware=mi300x&variant=default`
+			);
+			expect(field('recipe-note').textContent).toContain('/v1/realtime');
+			expect(field('serve-copy').dataset.copyCommandText).toContain('soundfile-0.13.1');
+			await select(QWEN3_TEMPLATE);
+			const restored = cloudInitURL(field);
+			expect(restored.searchParams.get('recipe')).toBe(QWEN3_MODEL);
+			expect(restored.searchParams.has('omp')).toBe(false);
+			expect(field('cloud-omp-option').hidden).toBe(false);
+			expect(field('cloud-omp').checked).toBe(false);
+			expect(field('tools').hidden).toBe(false);
+			expect(field('benchmark').hidden).toBe(false);
+			expect(field('serve-copy').dataset.copyCommandText).not.toContain('soundfile');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -2602,13 +3342,46 @@ describe('Will it fit? cloud-init', () => {
 	});
 
 	test.each([
-		...Object.entries(vllm.recipes).map(([id, recipe]) => vllmExample(id, recipe).url),
-		...Object.keys(sglang.recipes).map((id) => `${SGLANG_ROOT}${id}`),
-	])('provisions the menu recipe %s', async (url) => {
+		...Object.entries(vllm.recipes).map(([id, recipe]) => ({
+			url: vllmExample(id, recipe).url,
+			manual: 'chatTested' in recipe && !recipe.chatTested,
+		})),
+		...Object.keys(sglang.recipes).map((id) => ({ url: `${SGLANG_ROOT}${id}`, manual: false })),
+	])('offers the supported launch for $url', async ({ url, manual }) => {
 		const { site, field, change, settled } = page();
 		try {
 			change('model', url, 'change');
 			await settled();
+			const experiment = experimentalRecipes.get(modelChoice(url).id);
+			if (experiment) {
+				expect(field('recipe').hidden).toBe(false);
+				expect(field('serve-copy').dataset.copyCommandText).toContain(
+					experiment.recipe.launcher
+				);
+				expect(field('tested').hidden).toBe(false);
+				expect(field('cloud-view').hasAttribute('href')).toBe(false);
+				expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+				expect(field('tools').hidden).toBe(true);
+				return;
+			}
+			if (manual) {
+				expect(field('tested').hidden).toBe(false);
+				expect(field('benchmark').hidden).toBe(true);
+				expect(field('recipe-note').hidden).toBe(false);
+				expect(field('recipe').hidden).toBe(false);
+				expect(field('serve-copy').dataset.copyCommandText).toMatch(PINNED_MODEL);
+				expect(field('verify-copy').dataset.copyCommandText).toContain(
+					'localhost:8000/v1/models'
+				);
+				expect(field('cloud-init').hidden).toBe(true);
+				expect(field('cloud-omp-option').hidden).toBe(true);
+				expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+				expect(field('tools').hidden).toBe(true);
+				expect(
+					field(`option-${modelChoice(url).id}`).querySelector('.fit-tools')
+				).toBeNull();
+				return;
+			}
 			if (
 				field('terms').textContent?.includes('Bare metal') ||
 				!field('node-picker').hidden
@@ -2619,21 +3392,16 @@ describe('Will it fit? cloud-init', () => {
 				return;
 			}
 			const { script, automatic } = await bootFile(field);
-			if (url.endsWith('/LFM3')) {
+			const port = url.startsWith(SGLANG_ROOT) ? 30_000 : 8000;
+			expect(script).toContain(`-p 127.0.0.1:${port}:${port}`);
+			if (script.includes('--trust-remote-code')) {
 				expect(automatic).toBe(false);
-				expect(script).toContain('python3 -m sglang.launch_server');
-				expect(script).toContain('--host 127.0.0.1');
+				expect(field('cloud-start').textContent).toContain('Review the code');
+				expect(field('cloud-start').querySelector('code')?.textContent).toBe(
+					'sudo hotaisle-fit'
+				);
 			} else {
-				const port = url.startsWith(SGLANG_ROOT) ? 30_000 : 8000;
-				expect(script).toContain(`-p 127.0.0.1:${port}:${port}`);
-				if (script.includes('--trust-remote-code')) {
-					expect(field('cloud-start').textContent).toContain('Review the code');
-					expect(field('cloud-start').querySelector('code')?.textContent).toBe(
-						'sudo hotaisle-fit'
-					);
-				} else {
-					expect(automatic).toBe(!url.endsWith('/Llama3.3-70B'));
-				}
+				expect(automatic).toBe(field('recipe-gated').hasAttribute('hidden'));
 			}
 		} finally {
 			await site.happyDOM.close();
@@ -2670,12 +3438,114 @@ async function loadCookbookRecipe(recipe: string) {
 	return result.recipe;
 }
 
+const GLM52 = `${COOKBOOK}GLM/GLM-5.2`;
 const GLM53 = `${COOKBOOK}GLM/GLM-5.3`;
 const GLM53_BALANCED = `${GLM53}#hw=mi300x&variant=default&quant=fp8&strategy=balanced&nodes=single&pdMode=unified&parsers=auto`;
 
+describe('MI300X launch safety', () => {
+	test.each(
+		[
+			GLM53,
+			GLM53_BALANCED,
+			GLM53_BALANCED.replace('parsers=auto', 'parsers=off'),
+			`${GLM53}#hw=mi300x&strategy=low-latency`,
+			`${COOKBOOK}GLM/GLM-5.1`,
+			`${COOKBOOK}GLM/GLM-5.1#fp8-recommended`,
+			'https://recipes.vllm.ai/zai-org/GLM-5?hardware=mi300x&variant=fp8',
+			'https://recipes.vllm.ai/zai-org/GLM-5.1?hardware=mi300x&variant=fp8',
+			'https://recipes.vllm.ai/zai-org/GLM-5.3?hardware=mi300x&variant=default',
+		].flatMap((recipe) =>
+			(recipe.includes('#') ? [false] : [false, true]).map((example) => ({ recipe, example }))
+		)
+	)('refuses stock commands for $recipe, example: $example', async ({ recipe, example }) => {
+		const response = await handleModelFit(request({ recipe, example }), lookupBindings(), hub);
+		expect(response.status).toBe(422);
+		expect(await response.json()).toEqual({
+			error: expect.stringContaining('GPU memory fault'),
+		});
+	});
+
+	test.each(['zai-org/GLM-5-FP8', 'ZAI-ORG/glm-5.1-fp8', 'zai-org/GLM-5.3'])(
+		'rejects a different live URL that resolves to %s',
+		async (checkpoint) => {
+			const data = { ...RECIPE, argv: ['vllm', 'serve', checkpoint] };
+			const response = await handleModelFit(
+				request({ recipe: RECIPE_URL }),
+				lookupBindings(),
+				() => Promise.resolve(Response.json(data))
+			);
+			expect(response.status).toBe(422);
+			expect(await response.json()).toEqual({
+				error: expect.stringContaining('GPU memory fault'),
+			});
+		}
+	);
+
+	test.each([
+		['GLM-5.3', 'bf16', 'GLM-5.3-BF16'],
+		['GLM-5.3-Flash', 'default', 'GLM-5.3-Flash'],
+		['GLM-5.1', 'bf16', 'GLM-5.1'],
+	])('retains unrelated %s %s selections', async (name, variant, model) => {
+		const checkpoint = `zai-org/${model}`;
+		const id = `zai-org/${name}`;
+		const recipe = `https://recipes.vllm.ai/${id}?hardware=mi300x&variant=${variant}`;
+		const data = {
+			...RECIPE,
+			hf_id: id,
+			selection: { ...RECIPE.selection, variant },
+			argv: ['vllm', 'serve', checkpoint],
+		};
+		const response = await handleModelFit(request({ recipe }), lookupBindings(), () =>
+			Promise.resolve(Response.json(data))
+		);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ recipe: { checkpoint } });
+	});
+
+	test('clears previous copy controls after a pasted cookbook refusal', async () => {
+		const { site, field, change, submit, settled } = page();
+		try {
+			change('model', GLM52, 'change');
+			await settled();
+			expect(field('serve-copy').dataset.copyCommandText).toContain('zai-org/GLM-5.2-FP8');
+			change('repo', GLM53_BALANCED);
+			submit();
+			await settled();
+			expect(field('lookup-status').textContent).toContain('GPU memory fault');
+			expect(field('serve-copy').dataset.copyCommandText).toBeFalsy();
+			expect(field('verify-copy').dataset.copyCommandText).toBeFalsy();
+			expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+			expect(field('sglang-options').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test.each([`${COOKBOOK}GLM/GLM-5.1`, GLM53])(
+		'does not restore tool or boot controls through share settings for %s',
+		async (url) => {
+			const query = `?model=${modelChoice(url).id}&tp=8&strategy=balanced&tool-call=on&reasoning=off&omp=1`;
+			const { site, calls, field, settled } = page(undefined, true, query);
+			try {
+				await settled();
+				const { id } = modelChoice(url);
+				expect(calls).toEqual([`/recipe-launch/${id}.json`]);
+				expect(field('serve-copy').dataset.copyCommandText).toContain(
+					`/recipe-launch/${id}.sh`
+				);
+				expect(field('sglang-options').hidden).toBe(true);
+				expect(field('tested').hidden).toBe(false);
+				expect(field('tools').hidden).toBe(true);
+				expect(field('cloud-download').hasAttribute('href')).toBe(false);
+			} finally {
+				await site.happyDOM.close();
+			}
+		}
+	);
+});
+
 describe('MI300X SGLang strategy and Playground', () => {
 	test.each([
-		[GLM53, '--cuda-graph-max-bs-decode 256'],
 		[`${COOKBOOK}GLM/GLM-5.2`, '--cuda-graph-max-bs 256'],
 		[`${COOKBOOK}DeepSeek/DeepSeek-V4`, '--attn-dp-size 8'],
 	])(
@@ -2724,11 +3594,11 @@ describe('MI300X SGLang strategy and Playground', () => {
 		['high-throughput', '--max-running-requests 256'],
 		['bogus', '--max-running-requests 80'],
 	])('restores only supported strategies on model guides: %s', async (strategy, flag) => {
-		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === 'zai-org/GLM-5.3');
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === 'zai-org/GLM-5.2-FP8');
 		const { site, field, calls } = page(
 			undefined,
 			true,
-			`?model=${modelChoice(GLM53).id}&strategy=${strategy}`,
+			`?model=${modelChoice(GLM52).id}&strategy=${strategy}`,
 			guide
 		);
 		try {
@@ -2740,13 +3610,13 @@ describe('MI300X SGLang strategy and Playground', () => {
 		}
 	});
 
-	test.each(['auto', 'off'])(
-		'preserves pasted parser settings (%s) across strategy changes and limits parallelism',
-		async (parsers) => {
+	test.each([true, false])(
+		'shares parser edits (reasoning: %s) and resets them on strategy changes',
+		async (reasoning) => {
 			const { site, doc, field, change, submit, settled } = page();
 			try {
 				initializeCopyCommandScript(doc);
-				change('repo', GLM53_BALANCED.replace('parsers=auto', `parsers=${parsers}`));
+				change('repo', `${GLM52}#strategy=balanced`);
 				submit();
 				await settled();
 				const command = field('serve').textContent;
@@ -2756,11 +3626,16 @@ describe('MI300X SGLang strategy and Playground', () => {
 				expect(field('cp-note').hidden).toBe(true);
 				expect(field('speculation').hidden).toBe(true);
 				expect(field('moe').closest('label')?.hidden).toBe(true);
-				expect(field('reasoning').checked).toBe(parsers === 'auto');
-				expect(field('tool-call').checked).toBe(parsers === 'auto');
-				field(parsers === 'auto' ? 'reasoning' : 'tool-call').click();
-				expect(field('serve').textContent).not.toContain('--reasoning-parser');
-				expect(field('serve').textContent).toContain('--tool-call-parser auto');
+				expect(field('reasoning').checked).toBe(false);
+				expect(field('tool-call').checked).toBe(false);
+				if (reasoning) {
+					field('reasoning').click();
+				}
+				field('tool-call').click();
+				expect(field('serve').textContent?.includes('--reasoning-parser glm45')).toBe(
+					reasoning
+				);
+				expect(field('serve').textContent).toContain('--tool-call-parser glm47');
 				expect(field('tools').hidden).toBe(false);
 				change('dp', '8', 'change');
 				change('ep', '4', 'change');
@@ -2770,8 +3645,8 @@ describe('MI300X SGLang strategy and Playground', () => {
 				expect(field('serve').textContent).not.toContain('--dp-size 8');
 				expect(field('recipe-note').textContent).toContain('run out of memory');
 				expect(field('cloud-init').hidden).toBe(true);
-				change('dp', '2', 'change');
-				expect(field('serve').textContent).toContain('--dp-size 2');
+				change('dp', '4', 'change');
+				expect(field('serve').textContent).toContain('--dp-size 4');
 				expect(field('serve').textContent).toContain('--enable-dp-attention');
 				expect(field('serve').textContent).not.toContain('deepep');
 				const shared = page(undefined, true, site.location.search);
@@ -2781,7 +3656,7 @@ describe('MI300X SGLang strategy and Playground', () => {
 					expect(shared.field('playground').hasAttribute('open')).toBe(true);
 					expect(shared.field('ep').value).toBe('4');
 					expect(shared.field('tp').value).toBe('4');
-					expect(shared.field('dp').value).toBe('2');
+					expect(shared.field('dp').value).toBe('4');
 				} finally {
 					await shared.site.happyDOM.close();
 				}
@@ -2790,10 +3665,10 @@ describe('MI300X SGLang strategy and Playground', () => {
 				await waitForReference(site);
 				expectParameterHelp(field('serve'));
 				field('low-latency').click();
-				expect(field('repo').value).toContain(`parsers=${parsers}`);
+				expect(field('repo').value).toContain('strategy=low-latency');
 				expect(site.location.search).toContain('strategy=low-latency');
 				expect(new URLSearchParams(site.location.search).has('tp')).toBe(false);
-				expect(field('tools').hidden).toBe(parsers === 'off');
+				expect(field('tools').hidden).toBe(true);
 				field('balanced').click();
 				expect(field('serve').textContent).toBe(command);
 			} finally {
@@ -2823,6 +3698,9 @@ describe('MI300X SGLang strategy and Playground', () => {
 			expect(field('router').textContent).toContain('DECODE_IP');
 			expect(field('verify').textContent).toContain('localhost:8000');
 			expect(field('terms').textContent).toContain('Per worker');
+			expect(field('prompt').textContent).toContain(
+				'2 bare-metal servers with 8 × MI300X in SPX mode each on private RDMA'
+			);
 			change('role', 'decode', 'change');
 			change('transfer', 'nixl', 'change');
 			field('cache-enabled').click();
@@ -2869,7 +3747,10 @@ describe('MI300X SGLang strategy and Playground', () => {
 			change('model', `${COOKBOOK}DeepSeek/DeepSeek-V4`, 'change');
 			await settled();
 			const original = field('serve').textContent;
-			expect(field('dp').value).toBe('8');
+			expect(field('tp').value).toBe('2');
+			expect(field('dp').value).toBe('2');
+			expect(original).toContain('--tp 2');
+			change('tp', '8', 'change');
 			change('cp', '8', 'change');
 			expect(field('dp').disabled).toBe(true);
 			change('speculative', 'mtp-112', 'change');
@@ -2939,7 +3820,6 @@ describe('MI300X cookbook-specific settings', () => {
 			'--enable-hierarchical-cache',
 			'--cuda-graph-max-bs-decode 16',
 		],
-		['GLM/GLM-5.1', 'reasoning=off', '--speculative-num-steps 3', '--reasoning-parser'],
 		[
 			'MiniMax/MiniMax-M3',
 			'moe=aiter&dp=4&ep=2',
@@ -2979,9 +3859,14 @@ describe('MI300X cookbook-specific settings', () => {
 				expect(field('playground').hasAttribute('open')).toBe(true);
 				await waitForReference(site);
 				expectParameterHelp(field('serve'));
+				const published = experimentalRecipes.get(modelChoice(url).id);
+				if (published) {
+					expect(field('launcher').hidden).toBe(true);
+					expect(field('cookbook-note').textContent).toContain('upstream 8-GPU recipe');
+				}
 				change('model', url, 'change');
 				await settled();
-				const original = await loadCookbookRecipe(url);
+				const original = published?.recipe ?? (await loadCookbookRecipe(url));
 				expect(field('serve').textContent).toBe(original.commands[0]);
 				expect(field('benchmark').hidden).toBe(!original.benchmark);
 				expect(field('tested').textContent).toBe(
@@ -2989,7 +3874,10 @@ describe('MI300X cookbook-specific settings', () => {
 						? `Tested on Hot Aisle with SGLang ${original.testedVersion}`
 						: ''
 				);
-				expect(field('launch-change').hidden).toBe(!original.testedVersion);
+				expect(field('launch-change').hidden).toBe(
+					!(original.testedVersion && original.launchVersion) ||
+						original.testedVersion === original.launchVersion
+				);
 				expect(site.location.search).toBe(`?model=${modelChoice(url).id}`);
 			} finally {
 				await site.happyDOM.close();
@@ -3038,9 +3926,22 @@ describe('MI300X cookbook-specific settings', () => {
 		try {
 			await settled();
 			const original = field('serve').textContent;
+			const badge = field('tested').textContent;
+			const { rate } = measurement(R1.standard.id, 16);
+			expect(original).toContain('--tp 4');
+			expect(field('title').textContent).toContain('4 × MI300X');
+			expect(badge).toContain('Tested on Hot Aisle with SGLang');
+			expect(field('throughput-16').textContent).toBe(rate);
+			expect(field('cloud-init').hidden).toBe(false);
 			expect(field('standard').checked).toBe(true);
 			expect(field('balanced').closest('label')?.hidden).toBe(true);
 			change('dp', '8', 'change');
+			expect(field('serve').textContent).toContain('--tp 8');
+			expect(field('title').textContent).toContain('8 × MI300X');
+			expect(field('tested').hidden).toBe(true);
+			expect(field('tested-date').hasAttribute('datetime')).toBe(false);
+			expect(field('benchmark').hidden).toBe(true);
+			expect(field('cloud-init').hidden).toBe(true);
 			change('ep', '8', 'change');
 			change('speculative', 'mtp-314', 'change');
 			field('reasoning').click();
@@ -3080,7 +3981,33 @@ describe('MI300X cookbook-specific settings', () => {
 			}
 			field('standard').click();
 			expect(field('serve').textContent).toBe(original);
+			expect(field('title').textContent).toContain('4 × MI300X');
+			expect(field('tested').textContent).toBe(badge);
+			expect(field('benchmark').hidden).toBe(false);
+			expect(field('throughput-16').textContent).toBe(rate);
+			expect(field('cloud-init').hidden).toBe(false);
 			expect(field('playground').hidden).toBe(false);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('returns a pasted R1 feature profile to plain TP4 without a manual TP warning', async () => {
+		const { site, field, change, submit, settled } = page();
+		try {
+			change('repo', `${COOKBOOK}DeepSeek/DeepSeek-R1#strategy=tp,ep&thinking=enabled`);
+			submit();
+			await settled();
+			expect(field('ep').value).toBe('8');
+			change('ep', 'auto', 'change');
+			expect(field('serve').textContent).toContain('--tp 8');
+			expect(field('title').textContent).toContain('8 × MI300X');
+			field('reasoning').click();
+			expect(field('serve').textContent).toContain('--tp 4');
+			expect(field('title').textContent).toContain('4 × MI300X');
+			expect(field('recipe-note').textContent).not.toContain('run out of memory');
+			expect(field('tested').hidden).toBe(true);
+			expect(field('cloud-init').hidden).toBe(true);
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -3108,10 +4035,14 @@ describe('MI300X cookbook-specific settings', () => {
 			expect(field('serve').textContent).toContain('--cuda-graph-max-bs-decode 128');
 			expect(field('benchmark').hidden).toBe(false);
 			expect(field('tested').textContent).toContain('SGLang 17c0bb6bf (patched)');
-			expect(date.getAttribute('datetime')).toBe('2026-12-27T02:59:12Z');
-			expect(field('tested').getAttribute('aria-describedby')).toBe(date.id);
+			const measured = measurement(modelChoice(DEEPSEEK_TEMPLATE).id, 1);
+			expect(date.getAttribute('datetime')).toBe(measured.date);
+			expect(date.hasAttribute('popover')).toBe(false);
 			expect(date.textContent).toBe(
-				`Tested on ${new Date('2026-12-27T02:59:12Z').toLocaleDateString(undefined, { dateStyle: 'long' })}`
+				new Date(measured.date).toLocaleString(undefined, {
+					dateStyle: 'short',
+					timeStyle: 'medium',
+				})
 			);
 			field('high-throughput').click();
 			expect(date.hasAttribute('datetime')).toBe(false);
@@ -3136,14 +4067,17 @@ describe('MI300X cookbook-specific settings', () => {
 		try {
 			await settled();
 			expect(field('sglang-options').hidden).toBe(true);
-			expect(field('serve').textContent).toBe((await loadCookbookRecipe(url)).commands[0]);
+			const original =
+				experimentalRecipes.get(modelChoice(url).id)?.recipe ??
+				(await loadCookbookRecipe(url));
+			expect(field('serve').textContent).toBe(original.commands[0]);
 		} finally {
 			await site.happyDOM.close();
 		}
 	});
 
 	test('discards incompatible, duplicate and unsafe overrides while retaining unrelated URL state', async () => {
-		const { id } = modelChoice(GLM53);
+		const { id } = modelChoice(GLM52);
 		const { site, field, settled } = page(
 			undefined,
 			true,
@@ -3152,7 +4086,7 @@ describe('MI300X cookbook-specific settings', () => {
 		try {
 			await settled();
 			expect(field('serve').textContent).toBe(
-				(await loadCookbookRecipe(`${GLM53}#strategy=low-latency`)).commands[0]
+				(await loadCookbookRecipe(`${GLM52}#strategy=low-latency`)).commands[0]
 			);
 			expect(Object.fromEntries(new URLSearchParams(site.location.search))).toEqual({
 				model: id,
@@ -3172,6 +4106,7 @@ describe('MI300X SGLang recipes', () => {
 		const { site, field, change, settled } = page();
 		const llama = `${SGLANG_ROOT}Meta/Llama3.3-70B`;
 		const fp8 = `${llama}#quantization=fp8`;
+		const { rate } = measurement(modelChoice(fp8).id, 16);
 		const selectRecipe = async (url: string) => {
 			change('model', url, 'change');
 			await settled();
@@ -3180,10 +4115,16 @@ describe('MI300X SGLang recipes', () => {
 		try {
 			await selectRecipe(fp8);
 			expect(field('recipe-gated').hidden).toBe(true);
+			expect(field('throughput-16').textContent).toBe(rate);
 			await selectRecipe(llama);
 			expect(field('recipe-gated').hidden).toBe(false);
+			expect(field('tested').hidden).toBe(true);
+			expect(field('benchmark').hidden).toBe(true);
 			await selectRecipe(fp8);
 			expect(field('recipe-gated').hidden).toBe(true);
+			expect(field('tested').hidden).toBe(false);
+			expect(field('benchmark').hidden).toBe(false);
+			expect(field('throughput-16').textContent).toBe(rate);
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -3205,7 +4146,7 @@ describe('MI300X SGLang recipes', () => {
 			expect(command).toMatch(PINNED_CONTAINER);
 			expect(command).toContain('-m sglang.launch_server');
 			expect(command).toContain('--model-path deepseek-ai/DeepSeek-R1-0528');
-			expect(command).toContain('--tp 8');
+			expect(command).toContain('--tp 4');
 			expect(command).toContain('--host 0.0.0.0 --port 30000');
 			expectParameterHelp(field('serve'));
 			field('serve-copy').click();
@@ -3268,13 +4209,15 @@ describe('MI300X SGLang recipes', () => {
 			change('repo', B300_FLASH);
 			submit();
 			await settled();
-			expect(field('title').textContent).toContain('SGLang recipe: 4 × MI300X');
-			expect(field('demo').hidden).toBe(false);
+			expect(field('title').textContent).toContain('SGLang recipe: 2 × MI300X');
+			expect(field('intro').contains(field('demo'))).toBe(true);
+			expect(field('intro').hidden).toBe(false);
 			expect(field('demo').getAttribute('href')).toBe('/private-inference');
-			expect(field('title').querySelector('strong')?.textContent).toBe('4');
-			expect(field('rate').textContent).toBe('$11.96/hr');
+			expect(field('title').querySelector('strong')?.textContent).toBe('2');
+			expect(field('rate').textContent).toBe('$5.98/hr');
 			expect(field('recipe-note').hidden).toBe(false);
 			expect(field('recipe-note').textContent).toContain('Your link selects B300');
+			expect(field('recipe-note').textContent).toContain('1,048,576 to 32,768 tokens');
 			expect(field('source').getAttribute('href')).toStartWith(
 				`${COOKBOOK}GLM/GLM-5.3-Flash#mi300x-`
 			);
@@ -3283,7 +4226,11 @@ describe('MI300X SGLang recipes', () => {
 			expect(command).toContain('rocm10-mi30x@sha256:');
 			expect(command).toContain('sglang.launch_server');
 			expect(command).toContain('--model-path zai-org/GLM-5.3-Flash');
-			expect(command).toContain('--tp-size 4');
+			expect(command).toContain('--tp-size 2');
+			expect(command).toContain('--context-length 32768');
+			expect(command).toContain('--mem-fraction-static 0.91');
+			expect(command).toContain('--chunked-prefill-size 2048');
+			expect(command).toContain('--max-prefill-tokens 2048');
 			expect(command).toContain('--dsa-decode-backend tilelang');
 			expect(command).not.toContain('trtllm');
 			change('model', RECIPE_URL, 'change');
@@ -3296,25 +4243,32 @@ describe('MI300X SGLang recipes', () => {
 		}
 	});
 
+	test.each(['1.7b', 'vl'])(
+		'requires consent for LFM3 %s with unified attention',
+		async (variant) => {
+			const recipe = await loadCookbookRecipe(`${COOKBOOK}LiquidAI/LFM3#variant=${variant}`);
+			const [command] = recipe.commands;
+			expect(recipe.trustRemoteCode).toBe(true);
+			expect(command).toContain('--trust-remote-code');
+			expect(command).toContain(`--entrypoint python3 ${images.sglang}`);
+			expect(command).toContain('-e SGLANG_USE_AITER=1');
+			expect(command).toContain('-e SGLANG_USE_AITER_UNIFIED_ATTN=1');
+			expect(command).toContain('--attention-backend aiter');
+			expect(command).toContain('--host 0.0.0.0 --port 30000');
+		}
+	);
+
 	for (const [link, checkpoint, gpus, flag] of [
-		['GLM/GLM-5.3-Flash', 'zai-org/GLM-5.3-Flash', 4, '--ep-size 4'],
+		['GLM/GLM-5.3-Flash', 'zai-org/GLM-5.3-Flash', 2, '--ep-size 2'],
 		['GLM/GLM-5.2', 'zai-org/GLM-5.2-FP8', 8, '--cuda-graph-max-bs 128'],
-		['GLM/GLM-5.3', 'zai-org/GLM-5.3', 8, '--cuda-graph-max-bs-decode 128'],
-		[
-			'GLM/GLM-5.3#hw=mi300x&strategy=low-latency',
-			'zai-org/GLM-5.3',
-			8,
-			'--chunked-prefill-size 131072',
-		],
 		[
 			'GLM/GLM-5.2#strategy=high-throughput&hw=mi300x',
 			'zai-org/GLM-5.2-FP8',
 			8,
 			'--max-running-requests 256',
 		],
-		['GLM/GLM-5.1#fp8-recommended', 'zai-org/GLM-5.1-FP8', 8, '--disable-custom-all-reduce'],
-		['DeepSeek/DeepSeek-R1#hw=mi300x', 'deepseek-ai/DeepSeek-R1-0528', 8, '--tp 8'],
-		['DeepSeek/DeepSeek-V4', 'sgl-project/DeepSeek-V4-Flash-FP8', 8, '--attn-dp-size 8'],
+		['DeepSeek/DeepSeek-R1#hw=mi300x', DEEPSEEK_MODEL, 4, '--tp 4'],
+		['DeepSeek/DeepSeek-V4', 'sgl-project/DeepSeek-V4-Flash-FP8', 2, '--attn-dp-size 2'],
 		['MiniMax/MiniMax-M3', 'MiniMaxAI/MiniMax-M3-MXFP8', 8, '--quantization mxfp8'],
 		[
 			'Meta/Llama3.3-70B#hardware=mi300x&quantization=fp8',
@@ -3328,14 +4282,15 @@ describe('MI300X SGLang recipes', () => {
 			1,
 			'--tp 1',
 		],
-		['Qwen/Qwen3-Coder-Next', 'Qwen/Qwen3-Coder-Next', 2, '--tp 2'],
+		['Qwen/Qwen3-Coder-Next', 'Qwen/Qwen3-Coder-Next', 1, '--tp 1'],
 		[
 			'Qwen/Qwen3-Coder-Next#hw=mi300x&quantization=fp8',
 			'Qwen/Qwen3-Coder-Next-FP8',
 			1,
 			'--attention-backend triton',
 		],
-		['Qwen/Qwen2.5-VL#modelsize=32b', 'Qwen/Qwen2.5-VL-32B-Instruct', 2, '--tp 2'],
+		['Qwen/Qwen2.5-VL', 'Qwen/Qwen2.5-VL-72B-Instruct', 1, '--mem-fraction-static 0.90'],
+		['Qwen/Qwen2.5-VL#modelsize=32b', 'Qwen/Qwen2.5-VL-32B-Instruct', 1, '--tp 1'],
 		['LiquidAI/LFM3#variant=vl', 'LiquidAI/LFM3-VL-2B', 1, '--attention-backend aiter'],
 		['InclusionAI/Ling-3.1-flash', 'inclusionAI/Ling-3.1-flash', 8, '--ep 8'],
 		['Qwen/Qwen3.8', 'Qwen/Qwen3.8-2.4T-A95B-FP8', 16, '--pp-size 2'],
@@ -3383,99 +4338,81 @@ describe('MI300X SGLang recipes', () => {
 	}
 });
 
-describe('Measured single-MI300X VM recipes', () => {
+describe('Measured MI300X recipes', () => {
 	test.each([
-		[
-			'vllm-qwen3-8-27b-fp8',
-			'Qwen/Qwen3.8-27B-FP8',
-			'vLLM 0.36.0rc1.dev666+gc389fd6fa',
-			['86.87', '762.92', '1,355.75'],
-		],
-		[
-			'vllm-qwen3-6-35b-a3b-fp8',
-			'Qwen/Qwen3.6-35B-A3B-FP8',
-			'vLLM 0.35.0',
-			['193.13', '1,524.16', '3,271.74'],
-		],
-		[
-			'vllm-gpt-oss-20b',
-			'openai/gpt-oss-20b',
-			'vLLM 0.35.0',
-			['337.89', '1,828.45', '3,402.54'],
-		],
-		['vllm-qwen3-6-27b', 'Qwen/Qwen3.6-27B', 'vLLM 0.31.0', ['65.38', '557.97', '1,085.95']],
-		[
-			'vllm-gpt-oss-120b',
-			'openai/gpt-oss-120b',
-			'vLLM 0.35.0',
-			['228.58', '970.46', '1,438.11'],
-		],
-		[
-			'sglang-qwen3-coder-next-fp8',
-			'Qwen/Qwen3-Coder-Next-FP8',
-			'SGLang 0.5.22',
-			['154.02', '1,248.73', '2,290.01'],
-		],
+		['vllm-qwen3-8-27b-fp8', 'Qwen/Qwen3.8-27B-FP8', 'vLLM 0.36.0rc1.dev666+gc389fd6fa'],
+		['vllm-qwen3-6-35b-a3b-fp8', 'Qwen/Qwen3.6-35B-A3B-FP8', 'vLLM 0.35.0'],
+		['vllm-gpt-oss-20b', 'openai/gpt-oss-20b', 'vLLM 0.35.0'],
+		['vllm-qwen3-6-27b', 'Qwen/Qwen3.6-27B', 'vLLM 0.31.0'],
+		['vllm-gpt-oss-120b', 'openai/gpt-oss-120b', 'vLLM 0.35.0'],
+		['sglang-qwen3-coder-next-fp8', 'Qwen/Qwen3-Coder-Next-FP8', 'SGLang 0.5.22'],
 		[
 			'sglang-qwen3-coder-30b-a3b-instruct',
 			'Qwen/Qwen3-Coder-30B-A3B-Instruct',
 			'SGLang 0.5.22',
-			['75.83', '1,028.98', '2,119.98'],
 		],
 		[
 			'vllm-ministral-3-14b-instruct-2512',
 			'mistralai/Ministral-3-14B-Instruct-2512',
 			'vLLM 0.35.0',
-			['158.01', '1,602.82', '3,501.35'],
 		],
-		[
-			'sglang-qwen2-5-vl-7b-instruct',
-			'Qwen/Qwen2.5-VL-7B-Instruct',
-			'SGLang 0.5.22',
-			['177.83', '2,016.21', '4,047.07'],
-		],
-		[
-			'sglang-qwen2-5-vl-3b-instruct',
-			'Qwen/Qwen2.5-VL-3B-Instruct',
-			'SGLang 0.5.22',
-			['253.16', '2,994.76', '6,629.15'],
-		],
-	] satisfies [string, string, string, string[]][])(
-		'restores the measured configuration from ?model=%s',
-		async (id, model, build, rates) => {
-			const { site, field, settled } = page(undefined, true, `?model=${id}`);
-			try {
-				await settled();
-				expect(field('name').textContent).toBe(model);
-				const sglangRecipe = id.startsWith('sglang-');
-				const image = sglangRecipe ? images.sglang : images.vllm;
-				const version = sglangRecipe
-					? image.split(':v')[1].split('-')[0]
-					: images.vllmVersion;
-				expect(field('serve').textContent).toContain(image);
-				expect(field('tested').hidden).toBe(false);
-				expect(field('tested').textContent).toContain(build);
-				expect(field('launch-change').hidden).toBe(false);
-				expect(field('launch-change').textContent).toContain(version);
-				expect(field('benchmark-build').textContent).toBe(build);
-				expect(field('benchmark').hidden).toBe(false);
-				expect(field('benchmark-method').textContent).toContain(
-					'on a virtual machine. Each'
-				);
-				expect([1, 16, 64].map((n) => field(`throughput-${n}`).textContent)).toEqual(rates);
-			} finally {
-				await site.happyDOM.close();
-			}
+		['sglang-qwen2-5-vl-7b-instruct', 'Qwen/Qwen2.5-VL-7B-Instruct', 'SGLang 0.5.22'],
+		['sglang-qwen2-5-vl-3b-instruct', 'Qwen/Qwen2.5-VL-3B-Instruct', 'SGLang 0.5.22'],
+	] as const)('restores the measured configuration from ?model=%s', async (id, model, build) => {
+		const { site, field, settled } = page(undefined, true, `?model=${id}`);
+		try {
+			await settled();
+			expect(field('name').textContent).toBe(model);
+			const sglangRecipe = id.startsWith('sglang-');
+			const image = sglangRecipe ? images.sglang : images.vllm;
+			const version = sglangRecipe ? image.split(':v')[1].split('-')[0] : images.vllmVersion;
+			expect(field('serve').textContent).toContain(image);
+			expect(field('tested').hidden).toBe(false);
+			expect(field('tested').textContent).toContain(build);
+			expect(field('launch-change').hidden).toBe(false);
+			expect(field('launch-change').textContent).toContain(version);
+			expect(field('benchmark-build').textContent).toBe(build);
+			expect(field('benchmark').hidden).toBe(false);
+			expect(field('benchmark-host').textContent).toBe(measurement(id, 1).host);
+			expect(field('tested-launch').hidden).toBe(false);
+			expect(field('tested-serve-label').textContent).toContain(build);
+			expect(field('tested-serve-copy').dataset.copyCommandText).toContain(
+				`/recipe-launch/${id}.sh`
+			);
+			expect(field('serve-label').textContent).toContain(`${version} · Untested`);
+			expect([1, 16, 64].map((n) => field(`throughput-${n}`).textContent)).toEqual(
+				[1, 16, 64].map((n) => measurement(id, n).rate)
+			);
+		} finally {
+			await site.happyDOM.close();
 		}
-	);
+	});
+
+	test.each([
+		['Qwen3-Coder-Next#quantization=bf16', 1, 1025.09],
+		['Qwen3-Coder#modelSize=30b&quantization=fp8', 1, 1055.62],
+		['Qwen3-Coder#modelSize=480b&quantization=bf16', 8, 523.95],
+		['Qwen3-Coder#modelSize=480b&quantization=fp8', 4, 361.71],
+		['Qwen2.5-VL#modelsize=32b&quantization=bf16', 1, 520.31],
+		['Qwen2.5-VL#modelsize=72b&quantization=bf16', 1, 244.96],
+	] as const)('loads the measured SGLang profile for %s', async (variant, gpus, rate) => {
+		const recipe = await loadCookbookRecipe(`${COOKBOOK}Qwen/${variant}`);
+		expect(recipe.gpus).toBe(gpus);
+		expect(recipe.testedVersion).toBe('1.0.1');
+		expect(recipe.benchmark).toMatchObject({
+			bareMetal: true,
+			outputTokensPerSecond: { 16: rate },
+		});
+	});
 
 	test.each([
 		'Qwen3-Coder-Next#quantization=fp8&toolcall=disabled',
 		'Qwen3-Coder-Next#quantization=fp8&mambaCache=v2',
-		'Qwen3-Coder-Next#quantization=bf16',
+		'Qwen3-Coder-Next#quantization=bf16&toolcall=disabled',
 		'Qwen3-Coder#modelSize=30b&quantization=bf16&toolcall=enabled',
-		'Qwen3-Coder#modelSize=30b&quantization=fp8',
-		'Qwen2.5-VL#modelsize=32b&quantization=bf16',
+		'Qwen3-Coder#modelSize=30b&quantization=fp8&toolcall=enabled',
+		'Qwen3-Coder#modelSize=480b&quantization=bf16&toolcall=enabled',
+		'Qwen3-Coder#modelSize=480b&quantization=fp8&toolcall=enabled',
 	])('does not transfer measurements to %s', async (variant) => {
 		const recipe = await loadCookbookRecipe(`${COOKBOOK}Qwen/${variant}`);
 		expect(recipe.testedAt).toBeUndefined();
@@ -3483,7 +4420,55 @@ describe('Measured single-MI300X VM recipes', () => {
 		expect(recipe.benchmark).toBeUndefined();
 	});
 
-	test('switches between VM and bare-metal results without reusing the host or rates', async () => {
+	test('shows energy only with the matching rate and clears it between models', async () => {
+		const { site, field, change, settled } = page(undefined, true, '', undefined, '', {
+			value: QWEN3_TEMPLATE,
+			result: {
+				at: '2026-12-30T19:45:28Z',
+				bareMetal: false,
+				throughput: [
+					[1, '120.00'],
+					[16, '512.00'],
+					[64, '888.00'],
+				],
+				energy: { 16: { watts: '768', joulesPerToken: '1.5' } },
+			},
+		});
+		try {
+			change('model', QWEN3_TEMPLATE, 'change');
+			await settled();
+			expect(field('benchmark-host').textContent).toBe('a virtual machine');
+			expect(field('power-heading').hidden).toBeFalse();
+			expect(field('energy-heading').hidden).toBeFalse();
+			expect(field('energy-method').textContent).toContain('median output rate');
+			const body = field('benchmark-rates');
+			expect(
+				Array.from(body.querySelectorAll('tr'), (row) =>
+					Array.from(row.children, (cell) => cell.textContent)
+				)
+			).toEqual([
+				['1', '120.00', '—', '—'],
+				['16', '512.00', '768', '1.5'],
+				['64', '888.00', '—', '—'],
+			]);
+			change('model', HY_SOURCE, 'change');
+			expect(field('benchmark').hidden).toBeTrue();
+			expect(field('benchmark-context').textContent).toBe('');
+			expect(body.childElementCount).toBe(0);
+			await settled();
+			expect(field('power-heading').hidden).toBeTrue();
+			expect(field('energy-heading').hidden).toBeTrue();
+			expect(field('energy-method').textContent).toBe('');
+			expect(body.querySelectorAll('td')).toHaveLength(2);
+			expect(field('throughput-4').textContent).toBe(
+				measurement(modelChoice(HY_SOURCE).id, 4).rate
+			);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('switches between builds without reusing the alternate command, host or rates', async () => {
 		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === QWEN3_MODEL);
 		const { site, field, change, settled } = page(undefined, true, '', guide);
 		try {
@@ -3491,25 +4476,41 @@ describe('Measured single-MI300X VM recipes', () => {
 			change('model', `${VLLM_ORIGIN}/openai/gpt-oss-20b?hardware=mi300x`, 'change');
 			expect(field('benchmark').hidden).toBe(true);
 			await settled();
-			expect(field('benchmark-host').textContent).toBe('a virtual machine');
-			expect(field('throughput-1').textContent).toBe('337.89');
+			const earlier = measurement('vllm-gpt-oss-20b', 1);
+			expect(field('benchmark-host').textContent).toBe(earlier.host);
+			expect(field('throughput-1').textContent).toBe(earlier.rate);
+			expect(field('tested-launch').hidden).toBeFalse();
 			expect(field('launch-change').hidden).toBe(false);
 			expect(field('benchmark-build').textContent).toBe('vLLM 0.35.0');
 			change('model', HY_SOURCE, 'change');
 			await settled();
+			expect(field('tested-launch').hidden).toBeTrue();
+			expect(field('tested-serve-copy').dataset.copyCommandText).toBe('');
+			expect(field('tested-script').hasAttribute('href')).toBeFalse();
 			const benchmark = field('benchmark');
 			expect(benchmark.querySelectorAll('tbody tr')).toHaveLength(2);
-			expect(field('throughput-4').textContent).toBe('130.40');
+			expect(field('throughput-4').textContent).toBe(
+				measurement(modelChoice(HY_SOURCE).id, 4).rate
+			);
 			expect(field('benchmark-method').textContent).toContain('38–40 input tokens');
+			expect(field('benchmark-context').textContent).toBe(
+				'38–40 input tokens + 128 output tokens = 166–168 tokens per request'
+			);
 			change('model', QWEN3_TEMPLATE, 'change');
 			expect(benchmark.querySelector('#fit-throughput-4')).toBeNull();
-			expect(field('throughput-16').textContent).toBe('1,563.96');
-			expect(field('throughput-64').textContent).toBe('3,310.30');
+			for (const count of [1, 16, 64]) {
+				expect(field(`throughput-${count}`).textContent).toBe(
+					measurement(modelChoice(QWEN3_TEMPLATE).id, count).rate
+				);
+			}
 			expect(field('benchmark-method').textContent).toContain('512 random input tokens');
+			expect(field('benchmark-context').textContent).toBe(
+				'512 input tokens + 128 output tokens = 640 tokens per request'
+			);
+			expect(field('benchmark-method').textContent).toContain('requests sent together');
 			expect(field('benchmark-host').textContent).toBe('bare metal');
 			expect(field('launch-change').textContent).toBe('');
 			expect(field('benchmark-build').textContent).toBe('vLLM 0.36.0rc1.dev217+g124544149');
-			expect(field('throughput-1').textContent).toBe('225.42');
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -3531,11 +4532,24 @@ describe('Tested MI300X templates', () => {
 				expect(field('tested').textContent).toContain('PyTorch 2.15.0');
 				expect(field('cloud-omp-option').hidden).toBe(true);
 				expect(field('recipe-memory').hidden).toBe(true);
-				expect(field('demo').hidden).toBe(true);
+				expect(field('demo').closest('[hidden]')).toBe(field('intro'));
 				expect(field('title').textContent).toContain('1 × MI300X');
 				expect(field('settings').hidden).toBe(true);
 				expect(field('sample').hidden).toBe(false);
 				expect(field('sample').querySelector('video')?.poster).toContain('worldflow.webp');
+				const result = field('validation');
+				expect(result.hidden).toBeFalse();
+				const facts = new Map(
+					Array.from(
+						result.querySelectorAll('dt'),
+						(label) =>
+							[label.textContent, label.nextElementSibling?.textContent] as const
+					)
+				);
+				expect(facts.get('Format')).toBe('H.264');
+				expect(facts.get('Frame rate')).toBe('24 fps');
+				expect(facts.get('Render including load')).toMatch(RENDER_TIME);
+				expect(facts.get('Sampled GPU memory')).toMatch(SAMPLED_MEMORY);
 				expect(field('serve-copy').dataset.copyCommandText).toContain('--output coast');
 				expect(field('verify-copy').dataset.copyCommandText).toContain(
 					'outputs/coast/rgb.mp4'
@@ -3548,9 +4562,11 @@ describe('Tested MI300X templates', () => {
 				);
 				change('model', 'Qwen/Qwen3-8B', 'change');
 				expect(field('sample').hidden).toBe(true);
+				expect(result.hidden).toBeTrue();
+				expect(result.textContent).toBe('');
 				expect(field('video-intro').hidden).toBe(true);
 				expect(field('cloud-omp-option').hidden).toBe(false);
-				expect(field('demo').hidden).toBe(false);
+				expect(field('demo').closest('[hidden]')).toBeNull();
 				expect(field('settings').hidden).toBe(false);
 				expect(field('cloud-start').textContent).toContain('journalctl -fu hotaisle-fit');
 			} finally {
@@ -3566,14 +4582,12 @@ describe('Tested MI300X templates', () => {
 				source: QWEN3_TEMPLATE,
 				gpus: 1,
 				build: 'vLLM 0.36.0rc1.dev217+g124544149',
-				rates: ['225.42', '1,563.96', '3,310.30'],
 			},
 			{
 				model: DEEPSEEK_MODEL,
 				source: DEEPSEEK_TEMPLATE,
 				gpus: 8,
 				build: 'SGLang 17c0bb6bf (patched)',
-				rates: ['112.31', '875.48', '1,701.99'],
 			},
 		].flatMap((entry) =>
 			[entry.model, `https://huggingface.co/${entry.model}`, entry.source].map((input) => ({
@@ -3583,7 +4597,7 @@ describe('Tested MI300X templates', () => {
 		)
 	)(
 		'loads the hardware-tested configuration for $input',
-		async ({ model, source, gpus, input, build, rates }) => {
+		async ({ model, source, gpus, input, build }) => {
 			const { site, field, change, submit, settled } = page();
 			try {
 				change('repo', input);
@@ -3598,14 +4612,14 @@ describe('Tested MI300X templates', () => {
 				expect(field('benchmark-method').textContent).toContain(build);
 				expect(field('tested').textContent).toContain(build);
 				expect(field('launch-change').hidden).toBe(true);
-				const rows = benchmark.querySelectorAll('tbody tr');
+				const rows = field('benchmark-rates').querySelectorAll('tr');
 				expect(Array.from(rows, (row) => row.querySelector('th')?.textContent)).toEqual([
 					'1',
 					'16',
 					'64',
 				]);
 				expect(Array.from(rows, (row) => row.querySelector('td')?.textContent)).toEqual(
-					rates
+					[1, 16, 64].map((count) => measurement(modelChoice(source).id, count).rate)
 				);
 				expect(field('title').textContent).toContain(`${gpus} × MI300X`);
 				expect(mi300xRental(gpus)).toEqual({
@@ -3653,7 +4667,9 @@ describe('Tested MI300X templates', () => {
 		try {
 			const benchmark = field('benchmark');
 			expect(benchmark.hidden).toBe(false);
-			expect(field('throughput-64').textContent).toBe('3,310.30');
+			expect(field('throughput-64').textContent).toBe(
+				measurement(modelChoice(QWEN3_TEMPLATE).id, 64).rate
+			);
 			change('model', 'Qwen/Qwen3-8B', 'change');
 			expect(benchmark.hidden).toBe(true);
 			change('model', QWEN3_TEMPLATE, 'change');
@@ -3673,18 +4689,16 @@ describe('Tested MI300X templates', () => {
 		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === 'zai-org/GLM-5.4-FP8');
 		const { field, site } = page(undefined, true, '?model=sglang-glm-5-4-fp8', guide);
 		try {
-			for (const [engine, rates, port, patch] of [
-				[
-					'SGLang',
-					['36.64', '352.32', '693.75'],
-					30_000,
-					'TRITON_DUAL_BANK_FUSED_MAX_ROWS',
-				],
-				['vLLM', ['45.25', '455.27', '978.86'], 8000, '_*.abi3.so'],
-			] satisfies [string, string[], number, string][]) {
+			for (const [engine, port, patch] of [
+				['SGLang', 30_000, 'TRITON_DUAL_BANK_FUSED_MAX_ROWS'],
+				['vLLM', 8000, '_*.abi3.so'],
+			] as const) {
+				const id = `${engine.toLowerCase()}-glm-5-4-fp8`;
+				const rates = [1, 16, 64].map((count) => measurement(id, count).rate);
 				if (engine === 'vLLM') {
-					field('vLLM-option').click();
+					field('vllm-glm-5-4-fp8-option').click();
 				}
+				expect(field('model').value).toBe('GLM-5.4-FP8');
 				expect(field('tested').textContent).toContain(engine);
 				expect(field('title').textContent).toContain('8 × MI300X');
 				expect(field('benchmark').hidden).toBe(false);
@@ -3701,52 +4715,127 @@ describe('Tested MI300X templates', () => {
 		}
 	});
 
-	test('only marks the AITER choice tested when switching DeepSeek servers', async () => {
+	test('switches R1 measurements, commands and boot files with the selected server', async () => {
 		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === DEEPSEEK_MODEL);
 		const { field, site, doc } = page(undefined, true, '', guide);
 		try {
-			const standard = field('SGLang-option');
-			const optimized = field('SGLang-AITER-option');
-			expect(standard.checked).toBe(true);
-			expect(doc.querySelector(`label[for="${optimized.id}"]`)?.textContent).toContain(
-				'SGLang AITER'
-			);
-			expect(field('tested').hidden).toBe(true);
-			expect(field('benchmark').hidden).toBe(true);
+			initializeCopyCommandScript(doc);
+			expect(configuration(doc, R1.standard.selection).checked).toBe(true);
 			const original = field('serve').textContent;
-			optimized.click();
-			expect(field('tested').hidden).toBe(false);
-			expect(field('benchmark').hidden).toBe(false);
-			expect(field('throughput-16').textContent).toBe('875.48');
-			expect(field('source').getAttribute('href')).toBe(DEEPSEEK_TEMPLATE);
-			expect(field('serve').textContent).toContain('--port 8000');
-			expect(field('verify').textContent).toContain('localhost:8000/');
-			expect(field('cloud-init').hidden).toBe(true);
-			standard.click();
-			expect(field('tested').hidden).toBe(true);
-			expect(field('benchmark').hidden).toBe(true);
+			field('prompt-copy').click();
+			expect(await site.navigator.clipboard.readText()).toBe(field('prompt').textContent);
+			expect(field('prompt-copy').textContent).toBe('Copied');
+			for (const recipe of [R1.standard, R1.aiter, R1.vllm, R1.standard]) {
+				const { engine, selection, version, gpus, port, boot } = recipe;
+				const { date, rate } = measurement(recipe.id, 16);
+				const option = configuration(doc, selection);
+				if (!option.checked) {
+					option.click();
+					expect(field('prompt-copy').textContent).toBe('Copy');
+				}
+				const label = recipe === R1.aiter ? 'SGLang AITER' : engine;
+				expect(option.closest('label')?.textContent).toContain(label);
+				const prompt = field('prompt').textContent;
+				expect(prompt).toContain(`${DEEPSEEK_MODEL} (${label}`);
+				const machine = gpus === 8 ? 'bare-metal server' : 'VM';
+				expect(prompt).toContain(`one ${machine} with ${gpus} × MI300X`);
+				expect(field('prompt-copy').dataset.copyCommandText).toBe(prompt);
+				expect(field('name').textContent).toBe(DEEPSEEK_MODEL);
+				expect(field('title').textContent).toContain(`${gpus} × MI300X`);
+				expect(field('tested').hidden).toBe(false);
+				expect(field('tested').textContent).toContain(`${engine} ${version}`);
+				expect(field('tested-date').getAttribute('datetime')).toBe(date);
+				expect(field('benchmark').hidden).toBe(false);
+				expect(field('benchmark-build').textContent).toBe(`${engine} ${version}`);
+				expect(field('throughput-16').textContent).toBe(rate);
+				expect(field('tested-date').textContent).toBe(
+					new Date(date).toLocaleString(undefined, {
+						dateStyle: 'short',
+						timeStyle: 'medium',
+					})
+				);
+				expect(field('tabs').hidden).toBe(false);
+				expect(field('history').hidden).toBe(true);
+				expect(field('source').getAttribute('href') ?? '').toStartWith(selection);
+				const command = field('serve').textContent;
+				const tp = engine === 'vLLM' ? '--tensor-parallel-size' : '--tp';
+				expect(command).toContain(`${tp} ${gpus}`);
+				expect(command).toContain(`-p 127.0.0.1:${port}:${port}`);
+				expect(field('serve-copy').dataset.copyCommandText).toBe(command);
+				expect(field('verify').textContent).toContain(`localhost:${port}/`);
+				if (boot) {
+					expect(cloudInitURL(field).searchParams.get('recipe')).toBe(boot);
+				} else {
+					expect(field('cloud-init').hidden).toBe(true);
+					expect(field('cloud-copy').dataset.copyCommandText).toBeUndefined();
+				}
+			}
 			expect(field('serve').textContent).toBe(original);
-			expect(field('serve-copy').dataset.copyCommandText).toBe(original);
-			expect(field('verify').textContent).toContain('localhost:30000/');
-			expect(field('source').getAttribute('href')).toStartWith(SGLANG_ROOT);
 		} finally {
 			await site.happyDOM.close();
 		}
 	});
 });
 
+describe('Nemotron Ultra API identity', () => {
+	const checkpoint = 'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16';
+	const served = 'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B';
+	const source = `${VLLM_ORIGIN}/${checkpoint}?hardware=mi300x&variant=default`;
+	const name = '--served-model-name';
+	const stock = ['--trust-remote-code', '--tensor-parallel-size', '8'];
+	function launch(options: string[], url = source, model = checkpoint) {
+		return buildRecipe(
+			{
+				deploy_type: 'single_node',
+				node_count: 1,
+				docker_image: 'vllm/vllm-openai-rocm:latest',
+				env: {},
+				argv: ['vllm', 'serve', model, ...options, ...stock],
+			},
+			url
+		);
+	}
+
+	test('keeps the BF16 checkpoint in live and pinned launches but shows the API ID', () => {
+		for (const pin of [[], ['--revision', '77df655d5e9f8362164ed14dd8b48f8bce657498']]) {
+			const recipe = launch([...pin, name, served]);
+			expect(recipe.checkpoint).toBe(checkpoint);
+			expect(recipe.servedModelName).toBe(served);
+			expect(recipe.commands[0]).toContain(`serve ${checkpoint}`);
+			expect(recipe.commands[0].match(SERVED_MODEL_OPTION)?.groups?.name).toBe(served);
+			expect(recipe.note).toContain(`${served} as the model ID`);
+		}
+	});
+
+	test('rejects missing, ambiguous and unreviewed server names', () => {
+		for (const options of [
+			[],
+			[name, checkpoint],
+			[name, served, checkpoint],
+			[name, served, name, served],
+			[name, served, '--trust-remote-code', '--served_model_name=other'],
+			[name, served, '--trust-remote-code', '--served-model', 'other'],
+		]) {
+			expect(() => launch(options)).toThrow('original vLLM guide');
+		}
+		expect(() => launch([name, served], LIVE_URL)).toThrow('original vLLM guide');
+		expect(() => launch([name, served], source, INKLING)).toThrow('original vLLM guide');
+		expect(() => launch([name, 'MiniMax-H3'], RECIPE_URL, 'MiniMaxAI/MiniMax-H3')).toThrow();
+	});
+});
+
 describe('MI300X vLLM recipes', () => {
 	test.each([
-		['vllm-inclusionai-ling-3.3-flash-default', 'inclusionAI/Ling-3.3-flash', 2048, '1,206.76'],
-		['vllm-primeintellect-intellect-4-default', 'PrimeIntellect/INTELLECT-4', 8192, '400.02'],
+		['vllm-inclusionai-ling-3.3-flash-default', 'inclusionAI/Ling-3.3-flash', 2048],
+		['vllm-primeintellect-intellect-4-default', 'PrimeIntellect/INTELLECT-4', 8192],
 	] as const)(
 		'restores the measured release from the previous %s link',
-		async (id, name, context, rate) => {
+		async (id, name, context) => {
 			const { site, field, settled } = page(undefined, true, `?model=${id}`);
 			try {
 				await settled();
 				expect(field('name').textContent).toBe(name);
-				expect(field('throughput-64').textContent).toBe(rate);
+				expect(field('throughput-64').textContent).toBe(measurement(id, 64).rate);
 				expect(field('serve').textContent).toContain(`--max-model-len ${context}`);
 				expect(field('trust').hidden).toBe(name !== 'inclusionAI/Ling-3.3-flash');
 				expectParameterHelp(field('serve'));
@@ -3767,15 +4856,33 @@ describe('MI300X vLLM recipes', () => {
 			await settled();
 			expect(field('name').textContent).toBe('deepseek-ai/DeepSeek-V4.1-Flash-1214');
 			expect(field('source').getAttribute('href')).toBe(`${upstream}&variant=fp8_1214`);
-			expect(field('throughput-64').textContent).toBe('458.16');
+			expect(field('throughput-64').textContent).toBe(
+				measurement(modelChoice(`${upstream}&variant=fp8_1214`).id, 64).rate
+			);
 			expect(field('serve').textContent).toContain(
 				'--revision 1589ebaad349c28fa53ee02584ff0b48c1728522'
 			);
 			change('model', upstream, 'change');
 			await settled();
 			expect(field('name').textContent).toBe('deepseek-ai/DeepSeek-V4.1-Flash-1017');
-			expect(field('benchmark').hidden).toBe(true);
-			expect(field('tested').hidden).toBe(true);
+			expect(field('source').getAttribute('href')).toBe(upstream);
+			expect(field('tested').textContent).toContain('0.34.1rc1.dev254+gde7cf7f8c.rocm100');
+			expect(field('benchmark').hidden).toBe(false);
+			expect(field('throughput-64').textContent).toBe(
+				measurement(modelChoice(upstream).id, 64).rate
+			);
+			expect(field('serve').textContent).toContain(
+				'--revision 08c8657f02291e11b6f6b63e0e16014f8e748518'
+			);
+			change('model', `${upstream}&variant=fp8`, 'change');
+			await settled();
+			expect(field('name').textContent).toBe('deepseek-ai/DeepSeek-V4.1-Flash');
+			expect(field('throughput-64').textContent).toBe(
+				measurement(modelChoice(`${upstream}&variant=fp8`).id, 64).rate
+			);
+			expect(field('serve').textContent).toContain(
+				'--revision 314113f8a7dadb388215396ba5fbee2c610a04d6'
+			);
 		} finally {
 			await site.happyDOM.close();
 		}
@@ -3796,19 +4903,21 @@ describe('MI300X vLLM recipes', () => {
 				);
 				const benchmark = field('benchmark');
 				expect(benchmark.hidden).toBe(false);
-				const rows = benchmark.querySelectorAll('tbody tr');
+				const rows = field('benchmark-rates').querySelectorAll('tr');
 				expect(
 					Array.from(rows, (row) => [
 						row.querySelector('th')?.textContent,
 						row.querySelector('td')?.textContent,
 					])
-				).toEqual([
-					['1', '41.13'],
-					['4', '130.40'],
-				]);
+				).toEqual(
+					[1, 4].map((count) => [
+						String(count),
+						measurement(modelChoice(HY_SOURCE).id, count).rate,
+					])
+				);
 				const method = field('benchmark-method').textContent;
 				expect(method).toContain(
-					'vLLM 0.36.0rc1.dev217+g124544149 (patched) on a virtual machine'
+					`vLLM 0.36.0rc1.dev217+g124544149 (patched) on ${measurement(modelChoice(HY_SOURCE).id, 1).host}`
 				);
 				expect(method).toContain('38–40 input tokens and generated 128 tokens');
 				expect(method).toContain('median of three warm runs');
@@ -3823,6 +4932,8 @@ describe('MI300X vLLM recipes', () => {
 				expect(field('memory-summary').textContent).toBe('Published weights: 440.5 GB');
 				expect(field('memory-explanation').textContent).toContain('not GPU memory');
 				expect(field('measured-memory').textContent).toContain('151 GiB of host RAM');
+				expect(field('sizing-toggle').hidden).toBe(true);
+				expect(field('sizing').hasAttribute('open')).toBe(true);
 				expect(field('memory').hidden).toBe(true);
 				expect(field('workload').hidden).toBe(true);
 				expect(field('estimate').hidden).toBe(true);
@@ -3899,7 +5010,9 @@ describe('MI300X vLLM recipes', () => {
 			await settled();
 			expect(field('tested').hidden).toBe(false);
 			expect(field('benchmark').hidden).toBe(false);
-			expect(field('throughput-64').textContent).toBe('2,397.68');
+			expect(field('throughput-64').textContent).toBe(
+				measurement(modelChoice(url).id, 64).rate
+			);
 			expect(field('tested').textContent).toContain('vLLM 0.36.0rc1.dev879+g20a55dfe0');
 			expect(field('source').getAttribute('href')).toBe(url);
 			expect(field('title').textContent).toContain('1 × MI300X');
@@ -3921,9 +5034,99 @@ describe('MI300X vLLM recipes', () => {
 		}
 	});
 
+	test.each([
+		[
+			'sglang-deepseek-v4-flash-fp8',
+			'sgl-project/DeepSeek-V4-Flash-FP8',
+			2,
+			'--tp 2',
+			'--attn-dp-size 2',
+		],
+		['sglang-glm-5-3-flash', 'zai-org/GLM-5.3-Flash', 2, '--tp-size 2', '--ep-size 2'],
+		[
+			'vllm-inkling-2-small-mxfp8',
+			INKLING,
+			4,
+			'--tensor-parallel-size 4',
+			'--max-num-batched-tokens 4096',
+		],
+		['vllm-glm-4-7', 'zai-org/GLM-4.7', 4, '--tensor-parallel-size 4', '--max-model-len auto'],
+		[
+			'vllm-zai-org-glm-4.7-fp8',
+			'zai-org/GLM-4.7-FP8',
+			2,
+			'--tensor-parallel-size 2',
+			'--max-model-len auto',
+		],
+	] as const)('restores the measured minimum width for %s', async (id, model, gpus, tp, flag) => {
+		const { rate } = measurement(id, 16);
+		const { site, field, settled } = page(undefined, true, `?model=${id}`);
+		try {
+			await settled();
+			expect(field('name').textContent).toBe(model);
+			expect(field('title').textContent).toContain(`${gpus} × MI300X`);
+			expect(field('throughput-16').textContent).toBe(rate);
+			expect(field('launch-change').hidden).toBe(true);
+			const { script } = await bootFile(field);
+			for (const command of [field('serve-copy').dataset.copyCommandText, script]) {
+				expect(command).toContain(tp);
+				expect(command).toContain(flag);
+				if (model === INKLING) {
+					expect(command).toContain('--allowed-media-domains offline.invalid');
+					expect(command).toContain(SPECULATION);
+				}
+			}
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('reloads the former live Qwen3.8-27B link and keeps BF16 and FP8 pins separate', async () => {
+		const model = 'Qwen/Qwen3.8-27B';
+		const upstream = `${VLLM_ORIGIN}/${model}?hardware=mi300x`;
+		const bf16Id = 'vllm-qwen-qwen3.8-27b-default';
+		const fp8Id = 'vllm-qwen3-8-27b-fp8';
+		const query = `?model=${bf16Id}`;
+		const { rate: bf16Rate } = measurement(bf16Id, 16);
+		const { site, field, change, settled } = page(undefined, true, query);
+		try {
+			await settled();
+			const bf16 = field('serve-copy').dataset.copyCommandText;
+			expect(field('name').textContent).toBe(model);
+			expect(field('source').getAttribute('href')).toBe(`${upstream}&variant=default`);
+			expect(field('benchmark-build').textContent).toBe('vLLM 0.36.0+rocm101');
+			expect(field('throughput-16').textContent).toBe(bf16Rate);
+			expect(field('launch-change').hidden).toBe(true);
+			expect(bf16).toContain('--revision 37561816e66b5b9153b1b64c10968c18c1e6f4a0');
+			expect(bf16).not.toContain('--kv-cache-dtype fp8');
+			expect(cloudInitURL(field).searchParams.get('recipe')).toBe(`${model}-default`);
+			change('model', `${upstream}&variant=fp8`, 'change');
+			await settled();
+			expect(site.location.search).toBe(`?model=${fp8Id}`);
+			expect(field('name').textContent).toBe(`${model}-FP8`);
+			expect(field('benchmark-build').textContent).toBe('vLLM 0.36.0rc1.dev666+gc389fd6fa');
+			expect(field('throughput-16').textContent).toBe(measurement(fp8Id, 16).rate);
+			expect(field('launch-change').hidden).toBe(false);
+			expect(field('serve-copy').dataset.copyCommandText).toContain('--kv-cache-dtype fp8');
+			expect(field('serve').textContent).toContain(
+				'--revision c3a462cc3d38cf351f3b26cbd763469eeb74ef81'
+			);
+			expect(cloudInitURL(field).searchParams.get('recipe')).toBe(model);
+			change('model', `${upstream}&variant=default`, 'change');
+			await settled();
+			expect(site.location.search).toBe(query);
+			expect(field('serve-copy').dataset.copyCommandText).toBe(bf16);
+			expect(field('throughput-16').textContent).toBe(bf16Rate);
+			expect(field('launch-change').hidden).toBe(true);
+			expect(cloudInitURL(field).searchParams.get('recipe')).toBe(`${model}-default`);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('a live variant of a reviewed recipe reloads without using the pinned FP8 boot file', async () => {
-		const id = 'Qwen/Qwen3.8-27B';
-		const url = `${VLLM_ORIGIN}/${id}?hardware=mi300x&variant=default`;
+		const id = LIVE_MODEL;
+		const url = LIVE_URL;
 		const fetchRecipe = () =>
 			Promise.resolve(
 				Response.json({
@@ -3939,6 +5142,7 @@ describe('MI300X vLLM recipes', () => {
 			original.change('model', url, 'change');
 			await original.settled();
 			query = original.site.location.search;
+			expect(query).toBe('?model=vllm-mindlab-research-macaron-v1-coding-venti-default');
 			expect(original.field('name').textContent).toBe(id);
 		} finally {
 			await original.site.happyDOM.close();
@@ -3947,9 +5151,11 @@ describe('MI300X vLLM recipes', () => {
 		try {
 			await settled();
 			expect(field('repo').value).toBe(url);
-			expect(field('model').value).toContain('Qwen3.8-27B');
+			expect(field('model').value).toBe(modelChoice(url).label);
+			expect(field('tested').hidden).toBe(true);
+			expect(field('benchmark').hidden).toBe(true);
 			expect(field('name').textContent).toBe(id);
-			expect(field('serve').textContent).not.toContain(`${id}-FP8`);
+			expect(field('serve').textContent).not.toContain('--quantization fp8_per_channel');
 			expect(field('cloud-init').hidden).toBe(true);
 		} finally {
 			await site.happyDOM.close();
@@ -3957,8 +5163,8 @@ describe('MI300X vLLM recipes', () => {
 	});
 
 	test('links to the source instead of serving a substituted variant', async () => {
-		const id = 'Qwen/Qwen3.8-27B';
-		const url = `${VLLM_ORIGIN}/${id}?hardware=mi300x&variant=default`;
+		const id = LIVE_MODEL;
+		const url = LIVE_URL;
 		const { site, field, change, settled } = page(() =>
 			Promise.resolve(
 				Response.json({
@@ -4130,11 +5336,39 @@ describe('MI300X vLLM recipes', () => {
 			const router = field('router-copy').dataset.copyCommandText;
 			expect(router).toContain('--host 127.0.0.1 --port 8000');
 			expect(router).toContain('--intra-node-data-parallel-size 8');
+			expect(field('prompt').textContent).toContain('one bare-metal server with 8 × MI300X');
 			expect(router).toContain('--worker-urls http://127.0.0.1:8100');
 			expect(field('verify').textContent).toContain('localhost:8000/v1/models');
 		} finally {
 			await site.happyDOM.close();
 		}
+	});
+
+	test('rejects a worker serving a different checkpoint from the inspected head', async () => {
+		const args = [
+			'--tensor-parallel-size',
+			'16',
+			'--nnodes',
+			'2',
+			'--master-addr',
+			'$HEAD_IP',
+			'--node-rank',
+		];
+		const data = {
+			...RECIPE,
+			argv: undefined,
+			deploy_type: 'multi_node',
+			node_count: 2,
+			head_argv: ['vllm', 'serve', INKLING, ...args, '0'],
+			worker_argvs: [['vllm', 'serve', 'zai-org/GLM-5.3', ...args, '1', '--headless']],
+		};
+		const response = await handleModelFit(
+			request({ recipe: `${RECIPE_URL}&strategy=multi_node_tp&nodes=2` }),
+			lookupBindings(),
+			() => Promise.resolve(Response.json(data))
+		);
+		expect(response.status).toBe(422);
+		expect(await response.json()).not.toHaveProperty('recipe');
 	});
 
 	test('keeps head and worker commands separate instead of quoting one machine', async () => {
@@ -4170,6 +5404,9 @@ describe('MI300X vLLM recipes', () => {
 			expect(field('rate').textContent).toBe('');
 			expect(field('terms').textContent).toContain('2 machines');
 			expect(field('serve').textContent).toContain('--node-rank 0');
+			expect(field('prompt').textContent).toContain(
+				'2 bare-metal servers with 8 × MI300X each'
+			);
 			change('node', '1', 'change');
 			expect(field('serve-label').textContent).toContain('Worker 1');
 			const command = field('serve').textContent;
@@ -4266,9 +5503,13 @@ describe('MI300X vLLM recipes', () => {
 		{ argv: ['vllm', 'serve', INKLING, '--config', 'unreviewed.yaml'] },
 		{ argv: ['vllm', 'serve', INKLING, '--config=unreviewed.yaml'] },
 		{ argv: ['vllm', 'serve', INKLING, '--confi', 'unreviewed.yaml'] },
+		{ argv: ['vllm', 'serve', INKLING, '--model', 'zai-org/GLM-5.3'] },
+		{ argv: ['vllm', 'serve', INKLING, '--model_tag=zai-org/GLM-5.3'] },
+		{ argv: ['vllm', 'serve', INKLING, '--model-t', 'zai-org/GLM-5.3'] },
 		{ docker_image: 'example.com/other/image' },
 		{ companions: [{ command: 'start-another-service' }] },
 		{ env: { LD_PRELOAD: 'unexpected' } },
+		{ env: { OMP_NUM_THREADS: '4' } },
 	])('withholds mismatched or unsafe commands %#', async (fields) => {
 		const response = await handleModelFit(
 			request({ recipe: RECIPE_URL }),
@@ -4390,7 +5631,10 @@ describe('MI300X vLLM recipes', () => {
 					})
 				)
 		);
-		const result = await response.json();
+		const result = (await response.json()) as { recipe: ServingRecipe };
+		const prompt = recipePrompt(result.recipe);
+		expect(prompt).toContain('Confirm the MI300X count');
+		expect(prompt).not.toMatch(MI300X_COUNT);
 		expect(result).toMatchObject({
 			recipe: {
 				gpus: null,
@@ -4591,6 +5835,114 @@ describe('Model fit page to Worker', () => {
 		}
 	});
 
+	test('opens the reviewed tokenizer guide from a shared OpenUncensored weights link', async () => {
+		const id = 'openuncensored-qwen4-35b-a3b-uncensored';
+		const { site, field, settled } = page(hub, true, `?model=${id}&source=guide#models`);
+		try {
+			await settled();
+			expect(site.location.search).toBe(`?model=vllm-${id}&source=guide`);
+			expect(site.location.hash).toBe('#models');
+			expect(field('name').textContent).toBe('OpenUncensored/Qwen4-35B-A3B-Uncensored');
+			expect(field('weights-only').hidden).toBe(true);
+			expect(field('trust').hidden).toBe(false);
+			expect(field('recipe-note').textContent).toContain('tokenization_qwen4.py');
+			expect(field('serve-copy').dataset.copyCommandText).toBe(field('serve').textContent);
+			expect((await bootFile(field)).automatic).toBe(false);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('keeps the OpenUncensored Ergo terms and pinned draft distinct from its adapter', async () => {
+		const id = 'OpenUncensored/Ergo-Uncensored';
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === id);
+		const { site, field, doc, change } = page(hub, true, '', guide);
+		try {
+			const license = doc.querySelector('[data-fit-license]:not([hidden])');
+			expect(license?.textContent).toContain('$20 million');
+			expect(license?.querySelector('a')?.href).toBe(
+				`https://huggingface.co/${id}/blob/973074caa17ce970cc78d5881e13b7ab9cb1d90d/LICENSE.md`
+			);
+			expect(field('serve').textContent).toContain(`serve ${id}`);
+			expect(field('serve').textContent).toContain('"model":"Amazon-FMR/Ergo-dspark"');
+			expect(field('serve').textContent).toContain(
+				'"revision":"dd6ea892381880c614a3b6167efb37ebd6dc781f"'
+			);
+			change('model', `${id}-LoRA`, 'change');
+			expect(field('lookup-status').textContent).toContain(
+				'LoRA adapter requires Amazon-FMR/Ergo'
+			);
+			expect(field('recipe').hidden).toBe(true);
+			expect(field('tested').hidden).toBe(true);
+			expect(field('cloud-init').hidden).toBe(true);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('keeps OpenUncensored loading failures separate from the Ling launch', async () => {
+		const guide = MODEL_PAGES.find(
+			({ checkpoint }) => checkpoint === 'OpenUncensored/Ling-3.2-flash-Uncensored'
+		);
+		const { site, field, change, settled } = page(hub, true, '', guide);
+		try {
+			expect(field('title').textContent).toContain('8 × MI300X');
+			expect(field('serve').textContent).toContain('--max-model-len 2048');
+			expect(field('serve').textContent).toContain('--language-model-only');
+			expect(field('serve').textContent).not.toContain('--trust-remote-code');
+			const checkWeights = async (name: string, reason: string) => {
+				change('model', `OpenUncensored/${name}-Uncensored`, 'change');
+				await settled();
+				expect(field('terms').textContent).toContain(reason);
+				expect(field('weights-only').hidden).toBe(false);
+				expect(field('recipe').hidden).toBe(true);
+				expect(field('tested').hidden).toBe(true);
+				expect(field('benchmark').hidden).toBe(true);
+				expect(field('cloud-init').hidden).toBe(true);
+				expect(field('ai-prompt').hidden).toBe(true);
+				expect(field('prompt-copy').dataset.copyCommandText).toBeUndefined();
+			};
+			await checkWeights('GLM-5.4', 'glm_loop');
+			await checkWeights('NemoChonk-Nano-95B-A7B', 'mistral5 quantization on ROCm');
+			await checkWeights('Realtime1-Mini-Thinker', 'compatibility: unverified');
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
+	test('switches from a tested recipe to licensed weights and a base-dependent adapter', async () => {
+		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === QWEN3_MODEL);
+		const id = 'OpenUncensored/Realtime1-Mini-Thinker-Uncensored';
+		const { site, doc, field, change, settled } = page(hub, true, '', guide);
+		try {
+			change('model', id, 'change');
+			await settled();
+			expect(field('name').textContent).toBe(id);
+			expect(field('title').textContent).toContain('72.3 GB of model weights');
+			expect(field('weights-only').hidden).toBe(false);
+			expect(field('tested').hidden).toBe(true);
+			expect(field('benchmark').hidden).toBe(true);
+			expect(field('recipe').hidden).toBe(true);
+			expect(field('cloud-init').hidden).toBe(true);
+			const warning = doc.querySelector('[data-fit-license]:not([hidden])');
+			expect(warning?.textContent).toContain(
+				'Hosted services require a separate written license'
+			);
+			expect(warning?.querySelector('a')?.href).toBe(
+				`https://huggingface.co/${id}/blob/444356875b8261a845aed813533c179a0ffe3f34/LICENSE`
+			);
+			change('model', 'OpenUncensored/Qwen4-35B-A3B-Uncensored-LoRA', 'change');
+			expect(field('result').hidden).toBe(true);
+			expect(field('lookup-status').textContent).toContain('LoRA adapter requires Qwen/');
+			expect(warning?.hasAttribute('hidden')).toBe(true);
+			expect(site.location.search).toContain(
+				'model=openuncensored-qwen4-35b-a3b-uncensored-lora'
+			);
+		} finally {
+			await site.happyDOM.close();
+		}
+	});
+
 	test('shows only weights for an unreviewed publisher of the same vision model', async () => {
 		const id = 'other/Hy4.1-flash';
 		const guide = MODEL_PAGES.find(({ checkpoint }) => checkpoint === QWEN3_MODEL);
@@ -4737,6 +6089,7 @@ describe('Model fit page to Worker', () => {
 			await settled();
 			expect(field('lookup-status').textContent).toContain('complete set of safetensors');
 			expect(field('repo').getAttribute('aria-describedby')).toContain('fit-lookup-status');
+			expect(field('import').hasAttribute('open')).toBe(true);
 			expect(field('repo').getAttribute('aria-invalid')).toBe('true');
 			expect(field('result').hidden).toBe(true);
 			change('repo', CUSTOM);

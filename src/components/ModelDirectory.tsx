@@ -1,6 +1,8 @@
 import '@/styles/model-directory.css';
 import { FitBadges } from '@/components/FitBadges.tsx';
-import type { groupDirectory, ModelDirectoryEntry } from '@/lib/fit-directory.ts';
+import { RecipeCoverage } from '@/components/RecipeCoverage.tsx';
+import type { groupDirectory, ModelChoice, ModelDirectoryEntry } from '@/lib/fit-directory.ts';
+import type { coverage as recipeCoverage } from '../../scripts/recipe_history_site.ts';
 
 const MODEL_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-4';
 const DIRECTORY_FIELD =
@@ -12,16 +14,34 @@ interface ModelLinksProps {
 	recent?: boolean;
 }
 
+function GuideChoice({ choice, href }: { choice: ModelChoice; href?: string }) {
+	const { id, detail, repository, testedAt, testedVersion, tools } = choice;
+	const content = (
+		<>
+			<span>
+				{detail}
+				<FitBadges tools={tools} />
+			</span>
+			<FitBadges testedAt={testedAt} testedVersion={testedVersion} />
+		</>
+	);
+	return href ? (
+		<a data-model-choice={id} data-repository={repository} href={href}>
+			{content}
+		</a>
+	) : (
+		<div data-model-choice={id} data-repository={repository}>
+			{content}
+		</div>
+	);
+}
+
 function ModelLinks({ entries, recent = false }: ModelLinksProps) {
 	return (
 		<ul className={MODEL_GRID}>
 			{entries.map(({ checkpoint, name, url, choices, released }) => (
-				<li data-checkpoint={checkpoint} key={url}>
-					<a
-						className="fit-guide"
-						data-guide={choices.length > 1 ? url : undefined}
-						href={url}
-					>
+				<li className="fit-guide" data-checkpoint={checkpoint} key={url}>
+					<a data-guide={choices.length > 1 ? url : undefined} href={url}>
 						<h4>{name}</h4>
 						<small>
 							<span>{checkpoint.slice(0, checkpoint.indexOf('/'))}</span>
@@ -31,23 +51,27 @@ function ModelLinks({ entries, recent = false }: ModelLinksProps) {
 								</time>
 							) : null}
 						</small>
-						{choices.map(({ id, detail, testedAt, testedVersion, tools }) => (
-							<div data-model-choice={id} key={id}>
-								<span>
-									{detail}
-									<FitBadges tools={tools} />
-								</span>
-								<FitBadges testedAt={testedAt} testedVersion={testedVersion} />
-							</div>
-						))}
+						{choices.length === 1 && <GuideChoice choice={choices[0]} />}
 					</a>
+					{choices.length > 1 &&
+						choices.map((choice, index) => (
+							<GuideChoice
+								choice={choice}
+								href={index === 0 ? url : `${url}?model=${choice.id}`}
+								key={choice.id}
+							/>
+						))}
 				</li>
 			))}
 		</ul>
 	);
 }
 
-export function ModelDirectory({ entries, families }: ReturnType<typeof groupDirectory>) {
+export function ModelDirectory({
+	entries,
+	families,
+	coverage,
+}: ReturnType<typeof groupDirectory> & { coverage?: typeof recipeCoverage }) {
 	const featured = entries.filter((entry) => entry.featured);
 	return (
 		<nav
@@ -61,14 +85,14 @@ export function ModelDirectory({ entries, families }: ReturnType<typeof groupDir
 						MI300X model guides
 					</h2>
 					<p className="text-muted-foreground mt-3 font-sans">
-						Browse {entries.length} guides and recipes.
+						Browse {entries.length} models and adapters.
 					</p>
 				</div>
 				<search aria-labelledby="models" inert>
 					<div className="flex flex-wrap items-end gap-4">
 						<div className="min-w-0 flex-[1_1_18rem]">
 							<label className="font-medium" htmlFor="model-directory-search">
-								Search guides and recipes
+								Search models, recipes and adapters
 							</label>
 							<input
 								autoCapitalize="none"
@@ -92,6 +116,7 @@ export function ModelDirectory({ entries, families }: ReturnType<typeof groupDir
 					</div>
 				</search>
 			</div>
+			{coverage ? <RecipeCoverage counts={coverage} /> : null}
 			{featured.length > 0 ? (
 				<section className="mt-8" data-recent-models>
 					<h3 className="mb-4 text-2xl font-semibold">Recent releases</h3>

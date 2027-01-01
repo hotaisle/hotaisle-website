@@ -1,16 +1,21 @@
 import type { ModelChoice } from '@/lib/fit-directory.ts';
 import { TOOL_LABELS } from '@/lib/fit-tools.ts';
 
-export type FitBadgeProps = Pick<ModelChoice, 'testedAt' | 'testedVersion' | 'tools'>;
+type FitBadgeProps = Pick<ModelChoice, 'testedAt' | 'testedVersion' | 'tools'>;
 
-export function FitBadges({ testedAt, testedVersion, tools }: FitBadgeProps) {
+export function FitBadges({
+	testedAt,
+	testedVersion,
+	tools,
+	compact,
+}: FitBadgeProps & { compact?: boolean }) {
 	return (
 		<>
 			{!!testedVersion && (
 				<>
 					{' '}
 					<strong className="fit-tested" data-tested-at={testedAt}>
-						Tested: {testedVersion}
+						{compact ? 'Tested' : `Tested: ${testedVersion}`}
 					</strong>
 				</>
 			)}
