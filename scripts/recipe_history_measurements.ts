@@ -6,6 +6,7 @@ import type { HistoryIndex, RecipeRevision, RecipeRun } from './recipe_history_s
 import { fingerprint } from './recipe_history_store.ts';
 
 interface Measurements {
+	command?: string;
 	current?: RecipeRun;
 	latest?: RecipeRun;
 	promotedTo?: string;
@@ -28,7 +29,7 @@ function publication(history: HistoryIndex, id: string, recipe: ServingRecipe) {
 	}
 	const published = history.runs.get(`sweep:${fingerprint(test)}`);
 	if (published) {
-		return { published, promotedTo: test.command ? current.id : undefined };
+		return { published, command: test.command };
 	}
 }
 
@@ -94,9 +95,8 @@ function matchesConfiguration(current: RecipeRevision, config: RecipeRevision, r
 	);
 }
 
-// Older sweep receipts have no rendered command. The append-only index preserves
-// publication order: bind the receipt once, to the first compatible catalog snapshot.
-// Later snapshots (even with the same build and weights) need their own measurement.
+// Bind the receipt once in publication order. Even an identical command can have
+// different host settings on a later snapshot, which needs its own measurement.
 function bindPromotions(history: HistoryIndex, results: Map<string, Measurements>) {
 	for (const catalog of history.revisions.values()) {
 		if (catalog.kind !== 'catalog') {
@@ -104,6 +104,10 @@ function bindPromotions(history: HistoryIndex, results: Map<string, Measurements
 		}
 		const record = results.get(catalog.recipeId);
 		if (!record?.published || record.promotedTo) {
+			continue;
+		}
+		const commands = catalog.launch?.commands;
+		if (record.command && (commands?.length !== 1 || commands[0] !== record.command)) {
 			continue;
 		}
 		const config = history.revisions.get(record.published.revisionId);

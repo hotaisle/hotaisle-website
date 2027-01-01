@@ -80,17 +80,28 @@ describe('published recipe histories', () => {
 		expect(run?.throughput).toBeDefined();
 	});
 
-	test.each(['command', 'settings'])(
-		'does not transfer a promoted sweep or retest after changing only the launch %s',
-		(change) => {
-			const id = 'vllm-ifm-jais-3-0.9b-default';
+	test.each([
+		[
+			'command',
+			'vllm-ifm-jais-3-0.9b-default',
+			['2026-12-30T19:39:52Z', '2026-12-27T19:43:46Z'],
+		],
+		[
+			'settings',
+			'vllm-ifm-jais-3-0.9b-default',
+			['2026-12-30T19:39:52Z', '2026-12-27T19:43:46Z'],
+		],
+		['settings', 'llama-cpp-openuncensored-qwen4-35b-a3b-q6-k', ['2026-12-29T07:27:20Z']],
+	] as const)(
+		'does not transfer a promoted sweep or retest after changing only the launch %s for %s',
+		(change, id, dates) => {
 			const choice = MODEL_CHOICES.find((item) => item.id === id);
 			const recordedAt = '2026-12-31T00:00:00.000Z';
 			const original = archive.filter((batch) => batch.recordedAt < recordedAt);
 			const catalog = indexHistory(original).current.get(`wif:${id}`);
 			const command = catalog?.launch?.commands?.[0];
 			if (!(choice && catalog?.launch && command)) {
-				throw new Error('Missing Jais catalog launch');
+				throw new Error(`Missing catalog launch for ${id}`);
 			}
 			const launch = { ...catalog.launch };
 			if (change === 'command') {
@@ -115,10 +126,7 @@ describe('published recipe histories', () => {
 			expect(current?.throughput).toBeUndefined();
 			expect(current?.validation).toBeUndefined();
 			const passed = events.filter((event) => event.status === 'passed' && event.throughput);
-			expect(passed.map(({ at }) => at)).toEqual([
-				'2026-12-30T19:39:52Z',
-				'2026-12-27T19:43:46Z',
-			]);
+			expect(passed.map(({ at }) => at)).toEqual([...dates]);
 		}
 	);
 
@@ -925,6 +933,13 @@ describe('GPU energy matched to throughput', () => {
 });
 
 describe('controlled public summaries', () => {
+	test('does not replace a recorded aggregate with a partial batch median', () => {
+		const partial = { ...B.metrics[0], value: 75, samples: [1, 2] };
+		const history = project([A, { ...B, metrics: [partial, B.metrics[1]] }]);
+		const experiment = history.events.find(({ kind }) => kind === 'experiment');
+		expect(experiment?.throughput).toContainEqual([1, '75.00']);
+	});
+
 	test('reports matched medians and ties by load, not the saved aggregate or internal metadata', () => {
 		const misleading = { ...B.metrics[0], value: 1 };
 		const history = project([A, { ...B, metrics: [misleading, B.metrics[1]] }]);

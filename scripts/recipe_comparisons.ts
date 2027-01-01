@@ -153,8 +153,13 @@ function environment({ system, comparison }: RecipeRun) {
 	}
 }
 
-export function sampleMedian({ statistic, samples }: RecipeRun['metrics'][number]) {
-	if (statistic !== 'median' || !samples?.length || samples.some((value) => value <= 0)) {
+export function sampleMedian({ statistic, samples }: RecipeRun['metrics'][number], count: number) {
+	if (
+		statistic !== 'median' ||
+		!samples?.length ||
+		samples.length !== count ||
+		samples.some((value) => value <= 0)
+	) {
 		return;
 	}
 	const sorted = samples.toSorted((a, b) => a - b);
@@ -173,10 +178,10 @@ function measuredMedian(
 		(entry) => entry.concurrency === concurrency && entry.name === metric.name
 	);
 	const [point] = matches;
-	if (matches.length !== 1 || point.unit !== metric.unit || point.samples?.length !== count) {
+	if (matches.length !== 1 || point.unit !== metric.unit) {
 		return;
 	}
-	return sampleMedian(point);
+	return sampleMedian(point, count);
 }
 
 function rankPoint(
