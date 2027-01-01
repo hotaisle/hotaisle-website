@@ -463,7 +463,7 @@ export function metricLabel({ name, unit }: { name: string; unit: string }) {
 	return metric?.unit === unit ? metric.label : undefined;
 }
 
-function addMeasurements(event: HistoryEvent, run: RecipeRun, count: number) {
+function addMeasurements(event: HistoryEvent, run: RecipeRun, count: unknown) {
 	let metricIndex = 0;
 	for (const point of run.metrics) {
 		const label = metricLabel(point);
@@ -682,7 +682,7 @@ function runEvent(config: RecipeRevision, run: RecipeRun, workload: RecipeWorklo
 	}
 	addContext(event, config, run.evidence);
 	event.validation = validationResult(run.evidence, TASKS);
-	addMeasurements(event, run, Number(workload.parameters.measuredBatches));
+	addMeasurements(event, run, workload.parameters.measuredBatches);
 	if (event.throughput) {
 		event.bareMetal = run.system.bareMetal;
 		event.energy = measuredEnergy(run, workload);

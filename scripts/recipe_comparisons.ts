@@ -153,7 +153,7 @@ function environment({ system, comparison }: RecipeRun) {
 	}
 }
 
-export function sampleMedian({ statistic, samples }: RecipeRun['metrics'][number], count: number) {
+export function sampleMedian({ statistic, samples }: RecipeRun['metrics'][number], count: unknown) {
 	if (
 		statistic !== 'median' ||
 		!samples?.length ||
@@ -172,7 +172,7 @@ function measuredMedian(
 	run: RecipeRun,
 	metric: RecipeComparison['metric'],
 	concurrency: number,
-	count: number
+	count: unknown
 ) {
 	const matches = run.metrics.filter(
 		(entry) => entry.concurrency === concurrency && entry.name === metric.name
@@ -199,7 +199,7 @@ function rankPoint(
 		median: number;
 	}[] = [];
 	for (const run of runs) {
-		const median = measuredMedian(run, group.metric, concurrency, Number(count));
+		const median = measuredMedian(run, group.metric, concurrency, count);
 		const { id: runId, revisionId, testedAt } = run;
 		const recipeId = history.revisions.get(revisionId)?.recipeId;
 		if (median === undefined || !recipeId) {

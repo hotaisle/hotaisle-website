@@ -933,6 +933,27 @@ describe('GPU energy matched to throughput', () => {
 });
 
 describe('controlled public summaries', () => {
+	const invalidCounts: RecipeBatch['workloads'][number]['parameters'][] = [
+		{ measuredBatches: true },
+		{ measuredBatches: [1] },
+		{ measuredBatches: { toString: 0 } },
+	];
+	test.each(invalidCounts)(
+		'keeps the recorded rate when the workload count is not numeric: %j',
+		(parameters) => {
+			const workloads = [{ ...BATCH.workloads[0], parameters }];
+			const runs = [
+				{ ...A, comparison: undefined, metrics: [{ ...A.metrics[0], samples: [1] }] },
+			];
+			const [history] = projectHistories(
+				[{ ...BATCH, comparisons: [], workloads, runs }],
+				[CHOICE]
+			);
+			const current = history.events.find(({ status }) => status === 'current');
+			expect(current?.throughput).toContainEqual([1, '100.00']);
+		}
+	);
+
 	test('does not replace a recorded aggregate with a partial batch median', () => {
 		const partial = { ...B.metrics[0], value: 75, samples: [1, 2] };
 		const history = project([A, { ...B, metrics: [partial, B.metrics[1]] }]);
