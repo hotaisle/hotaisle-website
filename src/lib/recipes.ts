@@ -9,7 +9,19 @@ const TRAINING_PAGE = /^\/tinygrad(?:\/(?:1|2|4|4-of-8))?$/u;
 const DEMO_PAGE = /^\/(?:private-inference|recipes)(?<model>\/[\w-]+)?$/u;
 const DEMO_YAML = /^\/(?:private-inference|recipes)\/(?<file>[\w-]+\.yaml)\/?(?=\?|$)/u;
 const PAGE_SUFFIX = /(?:\/index\.html|\.html|\/)$/u;
-const DISCLOSURES = ['import', 'memory-method', 'sizing', 'playground', 'cloud-init'];
+const DISCLOSURES = new Set([
+	'ai-prompt',
+	'cloud-init',
+	'import',
+	'launch-commands',
+	'memory-method',
+	'playground',
+	'recipe',
+	'recipe-gated',
+	'replay',
+	'sizing',
+	'throughput-method',
+]);
 const COUNT = /^\d+$/u;
 
 export function recipesDemo(slug: string) {
@@ -68,7 +80,8 @@ export function homepageRecipesUrl({ hash, search }: Pick<Location, 'hash' | 'se
 	const params = new URLSearchParams(search);
 	if (
 		params.has('model') ||
-		params.getAll('open').some((key) => DISCLOSURES.includes(key)) ||
+		params.getAll('open').some((key) => DISCLOSURES.has(key)) ||
+		params.getAll('closed').some((key) => DISCLOSURES.has(key)) ||
 		params.get('engine') === 'sglang' ||
 		params.get('precision') === 'fp8' ||
 		params.get('omp') === '1' ||

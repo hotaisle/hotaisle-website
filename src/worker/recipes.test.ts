@@ -79,6 +79,9 @@ describe('Recipes migration', () => {
 		['#serving-recipes', '#serving-recipes'],
 		['#models', '#models'],
 		['?open=import', '?open=import'],
+		['?open=launch-commands', '?open=launch-commands'],
+		['?closed=sizing', '?closed=sizing'],
+		['?open=ai-prompt&open=recipe', '?open=ai-prompt&open=recipe'],
 		['?open=other&open=memory-method', '?open=other&open=memory-method'],
 		['?sequences=4&engine=sglang', '?sequences=4&engine=sglang'],
 		[`${SETTINGS}#fit-cloud-init`, `${SETTINGS}#fit-cloud-init`],
@@ -86,10 +89,13 @@ describe('Recipes migration', () => {
 		expect(homepageRecipesUrl(new URL(`/${suffix}`, SITE))).toBe(`${RECIPES}${target}`);
 	});
 
-	test.each(['', '#contact', '?utm_source=example#pricing', '?context=marketing'])(
-		'%s stays on the homepage',
-		(suffix) => {
-			expect(homepageRecipesUrl(new URL(`/${suffix}`, SITE))).toBeUndefined();
-		}
-	);
+	test.each([
+		'',
+		'#contact',
+		'?utm_source=example#pricing',
+		'?context=marketing',
+		'?open=contact',
+	])('%s stays on the homepage', (suffix) => {
+		expect(homepageRecipesUrl(new URL(`/${suffix}`, SITE))).toBeUndefined();
+	});
 });
