@@ -37,8 +37,9 @@ const REVISION = /^[a-f0-9]{40}$/u;
 const digest = (body: string | Buffer) => createHash('sha256').update(body).digest('hex');
 
 function fetchVerified(path: string, sha: string, destination: string) {
-	return `curl --fail --silent --show-error --proto '=https' -o "${destination}" ${quote(ORIGIN + path)}
-printf '%s  %s\\n' ${sha} "${destination}" | sha256sum --check --status`;
+	// A caller can use the copied subshell in a conditional, disabling errexit.
+	return `curl --fail --silent --show-error --proto '=https' -o "${destination}" ${quote(ORIGIN + path)} || exit 1
+printf '%s  %s\\n' ${sha} "${destination}" | sha256sum --check --status || exit 1`;
 }
 
 export function asset(path: string) {
@@ -134,17 +135,20 @@ image=${quote(engine.image)}
 mkdir -p -- "\${HF_CACHE:-$PWD}"
 root=$(cd -- "\${HF_CACHE:-$PWD}" && pwd -P)
 work=$(mktemp -d "$root/hotaisle-setup.XXXXXXXX")
-cache=$(mktemp -d "$root/hotaisle-weights.XXXXXXXX")
-snapshot="$cache/hub/models--\${model//\\//--}/snapshots/$revision"
+cache=
 network="hotaisle-\${work##*.}"
 network_id=
 server=
 cleanup() {
-  if [[ -n \${server:-} ]]; then docker rm --force --volumes "$server" >/dev/null; fi
-  if [[ -n \${network_id:-} ]]; then docker network rm "$network_id" >/dev/null; fi
-  rm -rf -- "$work" "$cache"
+  local status=$?
+  if [[ -n $server ]]; then docker rm --force --volumes "$server" >/dev/null || status=1; fi
+  if [[ -n $network_id ]]; then docker network rm "$network_id" >/dev/null || status=1; fi
+  rm -rf -- "$work" "$cache" || status=1
+  exit "$status"
 }
 trap cleanup EXIT
+cache=$(mktemp -d "$root/hotaisle-weights.XXXXXXXX")
+snapshot="$cache/hub/models--\${model//\\//--}/snapshots/$revision"
 cd "$work"
 docker pull "$image"
 ${DOWNLOAD}
@@ -163,10 +167,10 @@ exit "$(docker wait "$server")"
 	const path = `/recipe-launch/${selection}.sh`;
 	const command = `(
 set -eu
-launcher=$(mktemp)
+launcher=$(mktemp) || exit 1
 trap 'rm -f -- "$launcher"' EXIT
 ${fetchVerified(path, digest(script), '$launcher')}
-bash "$launcher"
+HF_CACHE="\${HF_CACHE:-$PWD}" bash "$launcher"
 )`;
 	const check =
 		setup.check ??

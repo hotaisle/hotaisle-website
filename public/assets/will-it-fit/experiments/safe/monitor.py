@@ -1,5 +1,6 @@
 """Keep the audited vLLM GLM-5.3 startup and MoE dispatch checks active while serving."""
 
+import csv
 import json
 import re
 import signal
@@ -10,22 +11,35 @@ from pathlib import Path
 
 ANSI = re.compile(r'\x1b\[[0-9;]*m')
 ROUTING_KEY = re.compile(
-    r"for \('gfx942', 304, \d+, 6144, 256, 257, 9, <ActivationType.Silu: 0>, "
+    r"\[fused_moe\] using 1stage [^(]*\(kernelName1='([^']+)', kernelName2=nan\) "
+    r"for \('gfx942', 304, (\d+), 6144, 256, 257, 9, <ActivationType.Silu: 0>, "
     r"'torch.bfloat16', 'torch.float8_e4m3fnuz', 'torch.float8_e4m3fnuz', 'QuantType.per_1x128', True, False\)"
 )
+
+
+def dispatch_table():
+    # guard.py verifies this table's digest and the unique row for each token count.
+    columns = ('gfx', 'cu_num', 'model_dim', 'inter_dim', 'expert', 'topk')
+    with Path(__file__).with_name('flat.csv').open(newline='') as stream:
+        return {
+            row['token']: row['kernelName1']
+            for row in csv.DictReader(stream)
+            if tuple(row[k] for k in columns) == ('gfx942', '304', '6144', '256', '257', '9')
+        }
 
 
 def audit(lines, pins):
     pending = set(pins['required']) | {pins['kv']}
     forbidden = re.compile(pins['forbid'], re.I)
     shards = re.compile(pins['shards'])
-    keys = {k.split(' for ')[1]: k for k in pins['keys']}
+    kernels = dispatch_table()
     loaded = False
     ready = False
     for raw in lines:
         line = ANSI.sub('', raw)
         if '[fused_moe] using ' in line:
-            if not ROUTING_KEY.search(line) or any(key in line and choice not in line for key, choice in keys.items()):
+            dispatch = ROUTING_KEY.search(line)
+            if not dispatch or kernels.get(dispatch[2]) != dispatch[1]:
                 raise SystemExit('Unexpected GLM-5.3 MoE routing or kernel')
         if not ready or '[fused_moe]' in line:
             if forbidden.search(line):
