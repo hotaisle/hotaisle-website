@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { MODEL_PAGES, MODEL_SEARCH_PAGES } from '@/lib/fit-catalog.ts';
 import type { SearchResult } from '@/lib/search.ts';
 import { STATIC_SEARCH_PAGES } from '@/lib/search.ts';
-import { findSearchResults } from '@/scripts/search.ts';
+import { findSearchResults } from '@/lib/search-ranking.ts';
 
 const SEARCH_RESULTS: SearchResult[] = [
 	{
