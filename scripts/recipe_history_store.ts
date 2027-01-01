@@ -184,8 +184,13 @@ function applyCatalogChanges(entry: RecipeBatch, current: Map<string, RecipeRevi
 	}
 }
 
-const IMAGE_DIGEST = /@sha256:[\da-f]{64}\b/u;
+const IMAGE_DIGEST = /^(?:[^\s@]+@)?sha256:[\da-f]{64}$/u;
+const COMMAND_DIGEST = /@sha256:[\da-f]{64}(?=$|[\s'";&|)])/u;
 const FLOATING_REVISION = /^(?:main|master|latest|nightly|head)$/iu;
+
+function fixedRevision(value: string | undefined) {
+	return value !== undefined && !FLOATING_REVISION.test(value);
+}
 
 // Require the same weights and GPU budget. Engine, cache and launch options
 // are the variables being compared, not part of the grouping key.
@@ -199,14 +204,16 @@ export function comparisonKey({
 	if (
 		!(gpu && spec) ||
 		kind === 'historical' ||
-		FLOATING_REVISION.test(model.revision) ||
+		!fixedRevision(model.revision) ||
 		spec.settings?.syntheticAcceptanceLength !== undefined
 	) {
 		return;
 	}
 	const pinned = engine.image
 		? IMAGE_DIGEST.test(engine.image)
-		: engine.commit || engine.version || spec.commands?.some((line) => IMAGE_DIGEST.test(line));
+		: fixedRevision(engine.commit) ||
+			fixedRevision(engine.version) ||
+			spec.commands?.some((line) => COMMAND_DIGEST.test(line));
 	if (pinned) {
 		return fingerprint([model.checkpoint, model.revision, model.format, model.artifacts, gpu]);
 	}

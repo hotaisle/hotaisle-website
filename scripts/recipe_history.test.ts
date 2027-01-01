@@ -165,6 +165,7 @@ describe('recipe history', () => {
 		const history = indexHistory([{ ...changes, workloads: start.workloads }]);
 		const [row] = report(history);
 		expect(row.config.launch).toBeUndefined();
+		expect(row.config.model.precision).toBeUndefined();
 		expect(row.config.engine.version).toBe('b0');
 		expect(row.config.model.revision).toBe('weights-0');
 		expect(row.run.metrics[0]).toMatchObject({ concurrency: 8, value: 190 });
@@ -183,14 +184,28 @@ describe('recipe history', () => {
 			...catalog[0],
 			launch: { runtime: 'native', argv: ['llama-server', '-c', '4096'] },
 		};
+		const retest = {
+			...published,
+			testedAt: '2026-01-04T01:02:03Z',
+			precision: 'Q8_0',
+			command: 'cd /models && \\\n  llama-server -m small-Q8_0.gguf',
+		};
 		const update = pendingSnapshot(history, {
 			catalog: [config],
-			results: [published, { ...published, testedAt: '2026-01-04T01:02:03Z' }],
+			results: [published, retest, retest],
 		});
 		expect(update.revisions.find((item) => item.kind === 'catalog')?.launch).toEqual(
 			config.launch
 		);
-		expect(update.runs.map(({ testedAt }) => testedAt)).toEqual(['2026-01-04T01:02:03Z']);
+		expect(update.runs.map(({ testedAt }) => testedAt)).toEqual([retest.testedAt]);
+		const observed = update.revisions.find((item) => item.id === update.runs[0].revisionId);
+		expect(observed?.launch?.commands).toEqual([retest.command]);
+		expect(observed?.model.precision).toBe(retest.precision);
+		const saved = indexHistory([{ ...update, workloads: start.workloads }]);
+		expect(pendingSnapshot(saved, { catalog: [config], results: [retest] })).toMatchObject({
+			revisions: [],
+			runs: [],
+		});
 	});
 
 	test('overlapping checks and a sweep capture one revision and one copy of each run', async () => {

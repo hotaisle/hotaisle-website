@@ -4,6 +4,7 @@ import io
 import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -198,13 +199,17 @@ class Scheduler(unittest.TestCase):
             return {'samples': [counts], 'failedScrapes': 0}
 
         with TemporaryDirectory() as root, patch.object(client, 'complete', complete), \
-                patch.object(client, 'sample_scheduler', scrape), patch.object(client, 'LOADS', (8,)):
+                patch.object(client, 'sample_scheduler', scrape), patch.object(client, 'LOADS', (8,)), \
+                patch.object(client, 'datetime') as clock:
+            clock.now.side_effect = [datetime(2026, 1, 1, 0, minute, tzinfo=timezone.utc) for minute in (1, 2)]
             folder = Path(root) / 'trial'
             with self.assertRaises(ValueError):
                 client.benchmark('offline', MODEL, folder, engine='vllm', bare_metal=True, scheduler_model=' ')
             client.benchmark('offline', MODEL, folder, engine='vllm', bare_metal=True, scheduler_model=snapshot)
             latency = json.loads((folder / 'latency.json').read_text())
             rates = json.loads((folder / 'measure.json').read_text())
+        self.assertEqual(rates['testedAt'], '2026-01-01T00:01:00Z')
+        self.assertEqual(latency['testedAt'], '2026-01-01T00:02:00Z')
         self.assertEqual((rates['model'], latency['model'], latency['schedulerModel']), (MODEL, MODEL, snapshot))
         stats = latency['points'][0]['scheduler']
         self.assertEqual((stats['peakRunning'], stats['peakQueued'], stats['scrapes']), (3, 5, 3))

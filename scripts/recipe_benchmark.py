@@ -375,7 +375,8 @@ def benchmark(endpoint: str, model: str, folder: Path, *, engine: str, bare_meta
     if scheduler_model is not None:
         latency['schedulerModel'] = scheduler_model
     with (folder / 'latency.json').open('x') as out:
-        json.dump({'workload': 'streaming-512-in-128-out-v1', 'model': model, 'engine': engine,
+        json.dump({'testedAt': datetime.now(timezone.utc).strftime('%FT%TZ'),
+                   'workload': 'streaming-512-in-128-out-v1', 'model': model, 'engine': engine,
                    'inputTokens': INPUT, 'outputTokens': OUTPUT, 'warmupBatches': 1,
                    'measuredBatches': MEASURED, 'percentiles': 'nearest-rank',
                    'schedulerPollMs': POLL_SECONDS * 1000, **latency}, out, indent=2, allow_nan=False)

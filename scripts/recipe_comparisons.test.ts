@@ -136,7 +136,10 @@ describe('recipe comparison definitions', () => {
 		['revision', { model: { ...MODEL, revision: 'weights-2' } }],
 		['precision', { model: { ...MODEL, precision: 'FP4' } }],
 		['GPU budget', { accelerator: { ...GPU, count: 4 } }],
-		['mutable image', { engine: { id: 'zml', image: 'test:latest' } }],
+		['floating version', { engine: { id: 'zml', version: 'nightly' } }],
+		['floating commit', { engine: { id: 'zml', commit: 'HEAD' } }],
+		['mutable image', { engine: { id: 'zml', version: '2', image: 'test:latest' } }],
+		['invalid digest', { engine: { id: 'zml', image: `test@sha256:${'a'.repeat(64)}-bad` } }],
 		[
 			'simulated acceptance',
 			{
@@ -150,6 +153,21 @@ describe('recipe comparison definitions', () => {
 	] as const)('rejects an incompatible or unpinned %s', (_, change) => {
 		const revisions = [LEFT, { ...RIGHT, ...change }];
 		expect(() => indexHistory([{ ...BATCH, revisions }])).toThrow(COMPARISON_ERROR);
+	});
+
+	test('accepts a nightly build pinned by image or launch digest', () => {
+		const digest = `sha256:${'a'.repeat(64)}`;
+		const image = `test:nightly@${digest}`;
+		const engine = { id: 'zml', version: 'nightly' };
+		for (const candidate of [
+			{ engine: { ...engine, image } },
+			{ engine: { ...engine, image: digest } },
+			{ engine, launch: { runtime: 'Docker', commands: [`docker run ${image} serve`] } },
+		]) {
+			const revisions = [LEFT, { ...RIGHT, ...candidate }];
+			const history = indexHistory([{ ...BATCH, revisions }]);
+			expect(history.comparisons.get(GROUP.id)?.revisionIds).toEqual([LEFT.id, RIGHT.id]);
+		}
 	});
 
 	test('rejects duplicate candidates, unknown workload and runs attributed to another group', () => {

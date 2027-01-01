@@ -144,7 +144,7 @@ const sweep = z.strictObject({
 });
 
 function importResult(row: z.infer<typeof sweep>, id: string, recipeId: string) {
-	const { benchmark, render, checkpoint, revision, engine, testedVersion, source } = row;
+	const { benchmark, render, checkpoint, revision, engine, testedVersion, source, command } = row;
 	const accelerator = { model: row.gpu, count: row.gpus };
 	// The old publication feed identifies the tested build, not necessarily the
 	// launch served today. Never backfill missing arguments from the live recipe.
@@ -153,9 +153,10 @@ function importResult(row: z.infer<typeof sweep>, id: string, recipeId: string) 
 		recipeId,
 		kind: 'historical',
 		source,
-		model: { checkpoint, revision },
+		model: { checkpoint, revision, precision: row.precision },
 		engine: { id: engine, version: testedVersion },
 		accelerator,
+		launch: command === undefined ? undefined : { runtime: 'unknown', commands: [command] },
 	};
 	const metrics: RecipeRun['metrics'] = [];
 	if (benchmark) {
@@ -259,6 +260,7 @@ export function pendingSnapshot(
 			throw new Error(`Missing recipe for test result: ${row.source}`);
 		}
 		const { config, run } = importResult(row, id, recipeId);
+		recordedIds.add(id);
 		revisions.push(config);
 		runs.push(run);
 	}
