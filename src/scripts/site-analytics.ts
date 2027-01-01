@@ -1,4 +1,3 @@
-import type { FitEvent } from '@/lib/fit-analytics.ts';
 import type { ContactPlacement, InvestorIntent } from '@/lib/inquiry.ts';
 import type { ConsolePlacement } from '@/lib/navigation.ts';
 
@@ -10,7 +9,6 @@ type AnalyticsWindow = Window & {
 };
 
 type SiteEvent =
-	| FitEvent
 	| { name: 'contact_submit_click' | 'contact_inquiry_submit'; placement: ContactPlacement }
 	| {
 			name: 'investor_cta_click' | 'investor_email_click' | 'investor_inquiry_submit';

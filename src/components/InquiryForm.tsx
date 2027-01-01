@@ -1,13 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { AppLink } from '@/components/AppLink.tsx';
 import type { ContactPlacement } from '@/lib/inquiry.ts';
-import {
-	CONTACT_TOPICS,
-	INQUIRY_LIMITS,
-	INQUIRY_PATHS,
-	INVESTOR_INTENTS,
-	isFeedbackPlacement,
-} from '@/lib/inquiry.ts';
+import { CONTACT_TOPICS, INQUIRY_LIMITS, INQUIRY_PATHS, INVESTOR_INTENTS } from '@/lib/inquiry.ts';
 
 const CONTROL =
 	'bg-background text-foreground border-border focus-visible:outline-hot-orange-contrast disabled:text-muted-foreground mt-2 w-full rounded-md border px-4 py-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2';
@@ -46,17 +40,8 @@ function InquiryChoices({ investor }: { investor: boolean }) {
 	);
 }
 
-export function InquiryEmailHelp() {
-	return (
-		<span className="block" id="inquiry-email-help">
-			A real person at Hot Aisle replies to every inquiry. We won’t send you spam.
-		</span>
-	);
-}
-
 export function InquiryForm({ kind, placement }: InquiryFormProps) {
 	const investor = kind === 'investor';
-	const feedback = isFeedbackPlacement(placement);
 	return (
 		<form
 			action={INQUIRY_PATHS[kind]}
@@ -69,11 +54,7 @@ export function InquiryForm({ kind, placement }: InquiryFormProps) {
 		>
 			<fieldset className="disabled:text-muted-foreground grid min-w-0 gap-5 font-medium sm:grid-cols-2">
 				<legend className="sr-only">Inquiry details</legend>
-				{feedback ? (
-					<input name="topic" type="hidden" value={placement} />
-				) : (
-					<InquiryChoices investor={investor} />
-				)}
+				<InquiryChoices investor={investor} />
 				<label htmlFor="inquiry-name">
 					Your name
 					<input
@@ -102,19 +83,17 @@ export function InquiryForm({ kind, placement }: InquiryFormProps) {
 						type="email"
 					/>
 				</label>
-				{!feedback && (
-					<label className="sm:col-span-2" htmlFor="inquiry-organization">
-						{investor ? 'Firm' : 'Company'} (optional)
-						<input
-							autoComplete="organization"
-							className={CONTROL}
-							id="inquiry-organization"
-							maxLength={INQUIRY_LIMITS.organization}
-							name={investor ? 'firm' : 'company'}
-							type="text"
-						/>
-					</label>
-				)}
+				<label className="sm:col-span-2" htmlFor="inquiry-organization">
+					{investor ? 'Firm' : 'Company'} (optional)
+					<input
+						autoComplete="organization"
+						className={CONTROL}
+						id="inquiry-organization"
+						maxLength={INQUIRY_LIMITS.organization}
+						name={investor ? 'firm' : 'company'}
+						type="text"
+					/>
+				</label>
 				<label className="sm:col-span-2" htmlFor="inquiry-message">
 					{investor ? 'What would you like to discuss? (optional)' : 'Your message'}
 					<textarea
@@ -138,7 +117,9 @@ export function InquiryForm({ kind, placement }: InquiryFormProps) {
 				</label>
 			</fieldset>
 			<p className="text-muted-foreground my-5 text-sm leading-6">
-				{!feedback && <InquiryEmailHelp />}
+				<span className="block" id="inquiry-email-help">
+					A real person at Hot Aisle replies to every inquiry. We won’t send you spam.
+				</span>
 				Hot Aisle will use these details to respond to your inquiry. Please leave out
 				confidential information.{' '}
 				<AppLink className="underline underline-offset-4" href="/policies/privacy-policy">

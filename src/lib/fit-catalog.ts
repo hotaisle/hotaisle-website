@@ -6,6 +6,7 @@ import { FIT_MODELS } from '@/lib/fit-models.ts';
 import { DEFAULT_FIT_SETTINGS, estimateFit } from '@/lib/model-fit.ts';
 import { adapterNotice, OPEN_UNCENSORED } from '@/lib/open-uncensored.ts';
 import { PENANCE_BASE, PENANCE_MODEL } from '@/lib/penance.ts';
+import { recipesModel, recipesSelection } from '@/lib/recipes.ts';
 import type { SearchResult } from '@/lib/search.ts';
 import type { ServingRecipe } from '@/lib/serving-recipes.ts';
 import {
@@ -149,7 +150,7 @@ function modelPage({ checkpoint, preset, recipes }: ModelEntry) {
 		recipes,
 		slug,
 		title: `${name} on AMD MI300X`,
-		url: `/will-it-fit/${slug}`,
+		url: recipesModel(slug),
 	};
 }
 
@@ -201,7 +202,7 @@ export const MODEL_LOOKUPS = OPEN_UNCENSORED.filter(
 			? `LoRA adapter for ${adapterBase} · ${license}`
 			: `${precision} · Published weights only · ${license}`,
 		id,
-		url: `/will-it-fit?model=${id}`,
+		url: recipesSelection(id),
 	};
 });
 
@@ -265,6 +266,6 @@ for (const { checkpoint, label, model } of LIVE_VLLM_RECIPES) {
 		searchText: title.replaceAll('-', ' '),
 		title,
 		type: 'Model',
-		url: `/will-it-fit?model=${model}`,
+		url: recipesSelection(model),
 	});
 }

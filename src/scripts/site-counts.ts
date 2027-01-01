@@ -1,4 +1,5 @@
 import type { FitCounter, FitPlacement, RecipeCounter } from '@/lib/fit-analytics.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 import type { SiteCounter } from '@/lib/site-counts.ts';
 import { METRICS_PATH, SITE_ORIGINS } from '@/lib/site-counts.ts';
 
@@ -207,7 +208,7 @@ export function initializeSiteCounts(doc: Document) {
 			countOnActivation(doc, 'main a[href="/quick-start"]', () =>
 				countPage(site, 'pricing_view', 'pricing_quick_start')
 			);
-			countOnActivation(doc, 'main a[href="/will-it-fit"]', () =>
+			countOnActivation(doc, `main a[href="${RECIPES_SITE.href}"]`, () =>
 				countPage(site, 'pricing_view', 'pricing_fit')
 			);
 			break;

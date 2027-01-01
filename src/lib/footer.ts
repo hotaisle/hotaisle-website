@@ -1,4 +1,4 @@
-import { PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
+import { PRIVATE_INFERENCE, RECIPES_SITE } from '@/lib/recipes.ts';
 
 export const SITE_BASE_URL = 'https://hotaisle.xyz' as const;
 export const LIGHTHOUSE_INDEX_URL = '/lighthouse' as const;
@@ -19,7 +19,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 		heading: 'Get Started',
 		links: [
 			{ href: '/quick-start', label: 'Quick Start' },
-			{ href: '/will-it-fit', label: 'Will It Fit?' },
+			RECIPES_SITE,
 			PRIVATE_INFERENCE,
 			{ href: '/docs/api', label: 'API Docs' },
 			{ href: '/llms.txt', label: 'AI agent tools' },

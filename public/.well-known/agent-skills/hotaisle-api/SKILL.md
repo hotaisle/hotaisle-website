@@ -12,6 +12,8 @@ description: Find MI300X model guides and recipes. Explain how to pay with USDC 
 
 ## Plan without credentials
 
+Browse [Recipes](https://recipes.hotaisle.app/) for MI300X model guides, memory estimates, launch commands and benchmark history.
+
 Connect to `https://hotaisle.xyz/api/mcp` over Streamable HTTP, or use WebMCP on the site. Search with `hotaisle_search_models`, then use `hotaisle_estimate_fit` for configurable models or `hotaisle_get_recipe` for a listed recipe. See [tool examples](https://hotaisle.xyz/llms.txt).
 
 Never send private prompts or credentials to these tools. Review the pinned cloud-init file and confirm team-specific offers locally. Get approval before renting or deleting compute.
@@ -22,7 +24,7 @@ Hot Aisle accepts both USDC and USDT through Stripe Checkout for one-time purcha
 
 ## Contact Hot Aisle
 
-No sign-in needed. Draft a short `message` and choose `topic`: `partnerships` for partnership inquiries, `investment` for general interest in investing, `lead` to lead the round, or `introduction` to introduce a potential lead. Other topics are `compute`, `support`, `will_it_fit`, `recipes` and `other`.
+No sign-in needed. Draft a short `message` and choose `topic`: `partnerships` for partnership inquiries, `investment` for general interest in investing, `lead` to lead the round, or `introduction` to introduce a potential lead. Other topics are `compute`, `support`, `will_it_fit` (Recipes feedback), `recipes` (private inference demos) and `other`.
 
 In WebMCP, use `hotaisle_contact_team` with only `topic` to open the right form if needed. Call `hotaisle_fill_inquiry` there with the topic, draft and known details. Leave missing fields for the user to complete. Let the user review, edit and send the form.
 

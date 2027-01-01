@@ -34,7 +34,6 @@
 	"dependencies": {
 		"@astrojs/react": "^7.1.13",
 		"@astrojs/sitemap": "^3.7.8",
-		"@oddbird/popover-polyfill": "^0.7.3",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tanstack/charts": "1.7.2",
 		"@wterm/core": "0.6.2",
@@ -42,7 +41,6 @@
 		"@wterm/ghostty": "0.6.2",
 		"astro": "^7.5.8",
 		"gray-matter": "^4.0.3",
-		"interestfor": "^1.0.14",
 		"lucide-react": "^1.98.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",

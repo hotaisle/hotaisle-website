@@ -30,7 +30,11 @@ function scoreSearchResult(
 		{
 			exactScore: TITLE_EXACT_SCORE,
 			termScore: TITLE_TERM_SCORE,
-			value: normalizeSearchText(result.title),
+			value: normalizeSearchText(
+				result.type === 'Tool' && result.alias
+					? `${result.title} ${result.alias}`
+					: result.title
+			),
 		},
 		{
 			exactScore: DESCRIPTION_EXACT_SCORE,

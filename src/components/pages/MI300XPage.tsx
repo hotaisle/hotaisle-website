@@ -1,6 +1,7 @@
 import { AppLink } from '@/components/AppLink.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 
 const MI300X_METRICS = [
 	{ label: 'HBM3 memory', value: '192 GB' },
@@ -105,9 +106,9 @@ export default function MI300XPage() {
 								</AppLink>
 								<AppLink
 									className="border-border text-foreground hover:bg-muted border px-5 py-3 font-medium transition-colors"
-									href="/will-it-fit"
+									href={RECIPES_SITE.href}
 								>
-									Will It Fit?
+									{RECIPES_SITE.label}
 								</AppLink>
 							</div>
 						</div>

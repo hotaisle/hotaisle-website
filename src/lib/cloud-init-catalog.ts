@@ -1,6 +1,6 @@
 import { fitSelectionId, MODEL_PAGES } from '@/lib/fit-catalog.ts';
 import { FIT_MODELS } from '@/lib/fit-models.ts';
-import { RECIPES, recipePath } from '@/lib/inference-recipes.ts';
+import { RECIPES } from '@/lib/inference-recipes.ts';
 import { ENGINES } from '@/lib/model-fit.ts';
 import { recipeMetrics } from '@/lib/recipe-metrics.ts';
 
@@ -43,7 +43,7 @@ export function cloudInitCatalog() {
 		}
 	}
 	for (const demo of RECIPES) {
-		files.set(`${recipePath(demo)}.yaml`, {
+		files.set(`/private-inference/${demo.slug}.yaml`, {
 			recipe: `demo-${demo.slug}`,
 			model: demo.model,
 			engine: 'vLLM',

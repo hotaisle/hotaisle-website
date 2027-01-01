@@ -12,8 +12,8 @@ import { VideoPreview } from '@/components/VideoPreview.tsx';
 import { CONSOLE_WALKTHROUGH } from '@/lib/console-walkthrough.ts';
 import { createPageMetadata } from '@/lib/metadata.ts';
 import { MI300X_BARE_METAL_PRICE, MI300X_BARE_METAL_TERMS } from '@/lib/pricing.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 
-const MODEL_FIT_PATH = '/will-it-fit';
 const CONSOLE_SCREENSHOT = {
 	alt: 'Hot Aisle web console showing a running MI300X machine, its SSH command, GPU usage, and a server illustration',
 	dark: '/assets/quickstart/hotaisle-console-dark.jpg',
@@ -45,9 +45,9 @@ const NEXT_STEP_RESOURCES = [
 	{
 		description:
 			'See how many MI300X GPUs your model needs and how much they’ll cost per hour.',
-		href: MODEL_FIT_PATH,
+		href: RECIPES_SITE.href,
 		label: 'Open GPU memory calculator',
-		title: 'Will it fit?',
+		title: RECIPES_SITE.label,
 	},
 	{
 		description:
@@ -86,7 +86,7 @@ const NEXT_STEP_RESOURCES = [
 	{
 		description:
 			'Compare training time and cost on 1, 2, 4 and 8 MI300X GPUs, then train modded-NanoGPT from scratch.',
-		href: '/tinygrad',
+		href: `${RECIPES_SITE.href}training/tinygrad`,
 		label: 'Run the training benchmark',
 		title: 'tinygrad training',
 	},
@@ -173,7 +173,7 @@ export default function QuickStartPage() {
 									className="grid gap-3 sm:grid-cols-2"
 									data-quick-start="general"
 								>
-									<InferenceLinks modelFitHref={MODEL_FIT_PATH} />
+									<InferenceLinks />
 								</div>
 							</div>
 						</div>

@@ -53,7 +53,7 @@ Somehow I’ve talked an inference engineer into running a 24-hour service. Mayb
 
 Why can’t Ben rent the GPU from Hot Aisle and license Priya’s software for exactly as long as he needs it?
 
-We can already handle the installation. Priya puts the setup instructions in a [cloud-init file](https://hotaisle.xyz/recipes/qwen3-coder) and sends Ben a link.
+We can already handle the installation. Priya puts the setup instructions in a [cloud-init file](https://recipes.hotaisle.app/private-inference/qwen3-coder.yaml?sha256=fcbd8685d57063b2bf0e6d77fca423eeb9e66980c5a4503e6b2d1d7e4900ae35) and sends Ben a link.
 
 Ben pastes that link into our console when he rents a GPU. His virtual machine installs Priya’s software and starts Qwen on first boot. Now Ben runs his own inference endpoint.
 
@@ -113,7 +113,7 @@ There’s one catch. My customer sent that email to me. I want to run Ben’s ag
 
 That’s where sovereign inference with verifiable zero data retention comes in.
 
-Our [demo recipes](https://hotaisle.xyz/recipes) let me check that the container running the model has no outside network connection. I’d also want to verify that neither the model server nor Ben’s agent kept a copy of the email.
+Our [demo recipes](https://recipes.hotaisle.app/private-inference) let me check that the container running the model has no outside network connection. I’d also want to verify that neither the model server nor Ben’s agent kept a copy of the email.
 
 As far as billing goes, all Ben needs to know is that I owe him for five minutes.
 

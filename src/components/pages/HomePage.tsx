@@ -1,8 +1,8 @@
 import { AppLink } from '@/components/AppLink.tsx';
 import { InferenceLinks } from '@/components/InferenceLinks.tsx';
-import { ModelFit } from '@/components/ModelFit.tsx';
 import { VideoPreview } from '@/components/VideoPreview.tsx';
 import { createPageMetadata } from '@/lib/metadata.ts';
+import { RECIPES_SITE } from '@/lib/recipes.ts';
 import { fingerprintPublicAsset } from '@/lib/versioned-public-asset.ts';
 
 const NIGHT_SHIFT_VIDEO_URL = fingerprintPublicAsset('/assets/home/the-night-shift-v3.mp4');
@@ -115,7 +115,7 @@ export default function Home() {
 							>
 								Talk to an engineer
 							</AppLink>
-							<InferenceLinks modelFitHref="#will-it-fit" />
+							<InferenceLinks />
 						</div>
 					</div>
 
@@ -191,7 +191,24 @@ export default function Home() {
 				</div>
 			</section>
 
-			<ModelFit />
+			<section className="border-border border-b">
+				<div className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:grid-cols-[1fr_auto] sm:items-center lg:px-8">
+					<div className="max-w-3xl">
+						<h2 className="text-4xl font-semibold">
+							How many GPUs does your model need?
+						</h2>
+						<p className="text-muted-foreground mt-4 text-lg leading-8">
+							Compare MI300X memory, hourly rates and benchmark results by model.
+						</p>
+					</div>
+					<AppLink
+						className="bg-foreground text-background inline-flex min-h-12 items-center justify-center px-5 py-3 font-medium transition-opacity hover:opacity-80"
+						href={RECIPES_SITE.href}
+					>
+						Open Recipes
+					</AppLink>
+				</div>
+			</section>
 
 			<section className="border-border bg-muted/70 border-b">
 				<div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">

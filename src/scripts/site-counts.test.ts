@@ -34,7 +34,7 @@ describe('anonymous website activity', () => {
 	test.each([
 		{
 			path: '/pricing/',
-			markup: '<main><a href="/will-it-fit"></a><a href="/quick-start"></a></main>',
+			markup: '<main><a href="https://recipes.hotaisle.app/"></a><a href="/quick-start"></a></main>',
 			expected: ['pricing_view', 'pricing_fit', 'pricing_quick_start'],
 		},
 		{

@@ -2,8 +2,8 @@ import { ArrowRight } from 'lucide-react';
 import { AppLink, SECONDARY_LINK } from '@/components/AppLink.tsx';
 import { InvestorInquiry } from '@/components/InvestorInquiry.tsx';
 import { OptimizedImage } from '@/components/OptimizedImage.tsx';
-import { PRIVATE_INFERENCE } from '@/lib/inference-recipes.ts';
 import { createPageMetadata } from '@/lib/metadata.ts';
+import { PRIVATE_INFERENCE } from '@/lib/recipes.ts';
 
 const EXPANSION_STORY = '/blog/case-for-small-distributed-on-demand-ai-compute';
 const CUSTOMER_MAP = '/assets/investors/customer-footprint.svg';

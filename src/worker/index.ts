@@ -2,6 +2,7 @@ import { CLOUD_INIT_PATH } from '@/lib/fit-cloud-init.ts';
 import { MODEL_LOOKUP_PATH } from '@/lib/fit-models.ts';
 import { INQUIRY_PATHS } from '@/lib/inquiry.ts';
 import { parseMachineStatusEvent } from '@/lib/machine-status.ts';
+import { legacyDemoYamlPath, legacyRecipesUrl } from '@/lib/recipes.ts';
 import { METRICS_PATH, SITE_ORIGINS } from '@/lib/site-counts.ts';
 import { countCloudInit } from '@/worker/cloud-init-counts.ts';
 import { handleFitCloudInit } from '@/worker/fit-cloud-init.ts';
@@ -50,6 +51,10 @@ interface ExecutionContextLike {
 const worker = {
 	async fetch(request: Request, env?: Env, _ctx?: ExecutionContextLike): Promise<Response> {
 		const requestUrl = new URL(request.url);
+		const destination = legacyRecipesUrl(requestUrl);
+		if (destination) {
+			return Response.redirect(destination, 301);
+		}
 
 		const countInquiry = (investor: boolean) => {
 			if (SITE_ORIGINS.includes(requestUrl.origin)) {
@@ -107,7 +112,13 @@ const worker = {
 			});
 		}
 
-		const asset = await env.ASSETS.fetch(request);
+		const path = legacyDemoYamlPath(requestUrl.pathname);
+		let assetRequest = request;
+		if (path !== requestUrl.pathname) {
+			requestUrl.pathname = path;
+			assetRequest = new Request(requestUrl, request);
+		}
+		const asset = await env.ASSETS.fetch(assetRequest);
 		if (requestUrl.pathname.endsWith('.yaml')) {
 			_ctx?.waitUntil(countCloudInit(request, requestUrl, asset, env));
 		}

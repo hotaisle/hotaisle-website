@@ -38,29 +38,63 @@ const SEARCH_RESULTS: SearchResult[] = [
 ];
 
 describe('findSearchResults', () => {
+	it.each(['Recipes', 'will it fit', 'Will it fit?', 'will-it-fit'])(
+		'finds Recipes for %s',
+		(query) => {
+			const pages = [...STATIC_SEARCH_PAGES, ...MODEL_SEARCH_PAGES];
+			expect(findSearchResults(pages, query)[0].url).toBe('https://recipes.hotaisle.app/');
+		}
+	);
+
+	it.each([
+		['private inference', ''],
+		['qwen3 private inference', '/qwen3'],
+		['qwen3-coder private inference', '/qwen3-coder'],
+		['deepseek-r1 private inference', '/deepseek-r1'],
+	])('finds the private demo guide for %s', (query, path) => {
+		expect(findSearchResults(STATIC_SEARCH_PAGES, query)[0].url).toBe(
+			`https://recipes.hotaisle.app/private-inference${path}`
+		);
+	});
+
 	it.each(['tinygrad', 'ANVIL2', 'NanoGPT'])('finds the training guide for %s', (query) => {
 		expect(findSearchResults(STATIC_SEARCH_PAGES, query)[0]).toMatchObject({
 			type: 'Guide',
-			url: '/tinygrad',
+			url: 'https://recipes.hotaisle.app/training/tinygrad',
 		});
 	});
 
 	it.each([
-		['openai/gpt-oss-120b', '/will-it-fit/gpt-oss-120b'],
-		['Step-3.5-Flash-INT4', '/will-it-fit/step-3-5-flash-int4'],
-		['Step-3.5-Flash-INT8', '/will-it-fit/step-3-5-flash-int8'],
-		['stepfun-ai/Step-3.5-Flash-INT4', '/will-it-fit/step-3-5-flash-int4'],
-		['stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S', '/will-it-fit/step-3-5-flash-int4'],
-		['stepfun-ai/Step-3.5-Flash-GGUF-Q8_0', '/will-it-fit/step-3-5-flash-int8'],
-		['Qwen4 35B A3B', '/will-it-fit/qwen4-35b-a3b'],
+		['openai/gpt-oss-120b', 'https://recipes.hotaisle.app/models/gpt-oss-120b'],
+		['Step-3.5-Flash-INT4', 'https://recipes.hotaisle.app/models/step-3-5-flash-int4'],
+		['Step-3.5-Flash-INT8', 'https://recipes.hotaisle.app/models/step-3-5-flash-int8'],
+		[
+			'stepfun-ai/Step-3.5-Flash-INT4',
+			'https://recipes.hotaisle.app/models/step-3-5-flash-int4',
+		],
+		[
+			'stepfun-ai/Step-3.5-Flash-GGUF-Q4_K_S',
+			'https://recipes.hotaisle.app/models/step-3-5-flash-int4',
+		],
+		[
+			'stepfun-ai/Step-3.5-Flash-GGUF-Q8_0',
+			'https://recipes.hotaisle.app/models/step-3-5-flash-int8',
+		],
+		['Qwen4 35B A3B', 'https://recipes.hotaisle.app/models/qwen4-35b-a3b'],
 		[
 			'OpenUncensored/Qwen4-35B-A3B-Uncensored',
-			'/will-it-fit/openuncensored-qwen4-35b-a3b-uncensored',
+			'https://recipes.hotaisle.app/models/openuncensored-qwen4-35b-a3b-uncensored',
 		],
-		['Qwen4 35B A3B Uncensored', '/will-it-fit/openuncensored-qwen4-35b-a3b-uncensored'],
-		['MiniMax-H3-Image DLO', '/will-it-fit?model=vllm-minimaxai-minimax-h3-image-dlo'],
-		['Qwen3 Coder Next FP8', '/will-it-fit/qwen3-coder-next-fp8'],
-		['zai-org/GLM-5.2-FP8', '/will-it-fit/glm-5-2-fp8'],
+		[
+			'Qwen4 35B A3B Uncensored',
+			'https://recipes.hotaisle.app/models/openuncensored-qwen4-35b-a3b-uncensored',
+		],
+		[
+			'MiniMax-H3-Image DLO',
+			'https://recipes.hotaisle.app/?model=vllm-minimaxai-minimax-h3-image-dlo',
+		],
+		['Qwen3 Coder Next FP8', 'https://recipes.hotaisle.app/models/qwen3-coder-next-fp8'],
+		['zai-org/GLM-5.2-FP8', 'https://recipes.hotaisle.app/models/glm-5-2-fp8'],
 	])('finds the model guide for %s', (query, url) => {
 		expect(findSearchResults(MODEL_SEARCH_PAGES, query)[0]).toMatchObject({
 			category: 'Recipe',

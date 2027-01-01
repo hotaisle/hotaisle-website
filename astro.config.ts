@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import type { Connect } from 'vite';
+import { legacyDemoYamlPath, legacyRecipesUrl, RECIPES_SITE } from '@/lib/recipes.ts';
 import { publishSitemap, SITE_URL } from './scripts/sitemap.ts';
 import { wtermSourceMaps } from './scripts/vite_wterm_sourcemaps.ts';
 
@@ -15,8 +16,8 @@ const DEV_SERVER_PORT = 4174;
 const DEV_WORKER_PORT = 4175;
 const HISTORY_DIR = path.resolve(import.meta.dirname, 'src/data/recipes/history');
 const RECIPE_SITE = path.resolve(import.meta.dirname, 'scripts/recipe_history_site.ts');
-const LEGACY_PAGE =
-	/^\/(?:(?<benchmarks>benchmarks-and-analysis)|recipes(?<model>\/[^/?]+)?)\/?(?<query>\?.*)?$/u;
+const LEGACY_PAGE = /^\/(?:private-inference|recipes|tinygrad|will-it-fit)\b/u;
+const LEGACY_BENCHMARKS = /^\/benchmarks-and-analysis\/?(?<query>\?.*)?$/u;
 const hasLocalTlsCertificate = existsSync(LOCAL_TLS_CERT_PATH) && existsSync(LOCAL_TLS_KEY_PATH);
 const localHttpsOptions = hasLocalTlsCertificate
 	? {
@@ -25,17 +26,26 @@ const localHttpsOptions = hasLocalTlsCertificate
 		}
 	: undefined;
 
-// Mirror public/_redirects in Astro dev, which doesn't serve Cloudflare rules.
+// Mirror the Worker and public/_redirects before Astro rejects trailing slashes.
 const redirectLegacyPages: Connect.NextHandleFunction = (request, response, next) => {
-	const parts = request.url?.match(LEGACY_PAGE)?.groups;
-	if (!parts) {
-		next();
+	const url = request.url ?? '';
+	const benchmarks = LEGACY_BENCHMARKS.exec(url);
+	if (benchmarks) {
+		const location = `${RECIPES_SITE.href}${benchmarks.groups?.query ?? ''}`;
+		response.writeHead(301, { Location: location });
+		response.end();
 		return;
 	}
-	const { benchmarks, model = '', query = '' } = parts;
-	const destination = benchmarks ? '/will-it-fit' : `/private-inference${model}`;
-	response.writeHead(301, { Location: `${destination}${query}` });
-	response.end();
+	if (LEGACY_PAGE.test(url)) {
+		const location = legacyRecipesUrl(new URL(url, SITE_URL));
+		if (location) {
+			response.writeHead(301, { Location: location });
+			response.end();
+			return;
+		}
+		request.url = legacyDemoYamlPath(url);
+	}
+	next();
 };
 
 export default defineConfig({

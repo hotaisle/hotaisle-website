@@ -1,5 +1,3 @@
-const SEPARATORS = /[^a-z0-9]+/gu;
-const WORD_BREAK = /\s+/u;
 const MODEL_PREFIX = /^(?:NVIDIA-|vllm-)/u;
 const GENERATION = /^(?:Qwen|LFM|Hy|Ling-|Llama-|GLM-|Kimi-K|MiniMax-[HM]|DeepSeek-[RV])\d+/u;
 const COMPOUND_NAME =
@@ -24,33 +22,4 @@ export function modelFamily({ checkpoint }: { checkpoint: string }) {
 		COMPOUND_NAME.exec(name)?.[0] ??
 		name.split(NAME_SEPARATOR, 1)[0];
 	return FAMILY_LABELS[family] ?? family;
-}
-
-// Hub IDs, friendly recipe names and search queries use different punctuation.
-export function modelSearchText(value: string) {
-	return value.toLowerCase().replace(SEPARATORS, '');
-}
-
-export function modelSearchTerms(query: string) {
-	return query.split(WORD_BREAK).map(modelSearchText).filter(Boolean);
-}
-
-export function matchesModel(text: string, terms: readonly string[]) {
-	return terms.every((term) => text.includes(term));
-}
-
-// Keep keyboard, screen reader and visual order identical without replacing links or options.
-export function orderModels(list: HTMLElement, ...groups: Iterable<Element>[]) {
-	let next = list.firstElementChild;
-	for (const group of groups) {
-		for (const item of group) {
-			if (item === next) {
-				next = next.nextElementSibling;
-			} else if (list.moveBefore) {
-				list.moveBefore(item, next);
-			} else {
-				list.insertBefore(item, next);
-			}
-		}
-	}
 }

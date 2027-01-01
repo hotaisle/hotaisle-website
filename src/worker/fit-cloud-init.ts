@@ -286,7 +286,7 @@ export function handleFitCloudInit(request: Request, params: URLSearchParams): R
 		});
 	}
 	if (!launch || (omp && (launch.port === null || !supportsCloudInit(launch.gpus)))) {
-		return new Response('Choose a Will it fit? example with a valid launch configuration.', {
+		return new Response('Choose a Recipes example with a valid launch configuration.', {
 			status: 400,
 		});
 	}

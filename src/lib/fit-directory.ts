@@ -7,6 +7,7 @@ import { modelFamily } from '@/lib/fit-search.ts';
 import type { ToolCalling } from '@/lib/fit-tools.ts';
 import { presetTools, recipeTools } from '@/lib/fit-tools.ts';
 import { PENANCE_BASE, PENANCE_MODEL } from '@/lib/penance.ts';
+import { recipesSelection } from '@/lib/recipes.ts';
 import { recipeName } from '@/lib/serving-recipes.ts';
 import { SGLANG_EXAMPLES } from '@/lib/sglang-examples.ts';
 import { GGUF_UNAVAILABLE, ggufVariant } from '@/lib/step-gguf.ts';
@@ -18,7 +19,7 @@ const BY_NAME = new Intl.Collator('en', { numeric: true });
 const SGLANG_LABELS = new Map(SGLANG_EXAMPLES.map(({ url, label }) => [url, label]));
 const VLLM_DETAIL = 'vLLM';
 
-export interface ModelDirectoryEntry {
+interface ModelDirectoryEntry {
 	checkpoint: string;
 	choices: readonly ModelChoice[];
 	featured: boolean;
@@ -166,7 +167,7 @@ function buildDirectory() {
 			live: true,
 			name: choice.label,
 			released: RELEASES[choice.checkpoint] ?? '',
-			url: `/will-it-fit?model=${choice.id}`,
+			url: recipesSelection(choice.id),
 		});
 	}
 	entries.sort(
@@ -189,7 +190,7 @@ function buildDirectory() {
 	return entries;
 }
 
-export function groupDirectory(entries: readonly ModelDirectoryEntry[]) {
+function groupDirectory(entries: readonly ModelDirectoryEntry[]) {
 	const groups = Map.groupBy(entries, modelFamily);
 	for (const models of groups.values()) {
 		models.sort(

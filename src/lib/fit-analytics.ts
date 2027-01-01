@@ -64,38 +64,4 @@ export const FIT_COUNTERS = [
 	'cloud_download',
 ] as const;
 export type FitCounter = (typeof FIT_COUNTERS)[number];
-export const FIT_GPU_COUNTS = ['1', '2', '4', '8'] as const;
-type FitGpuCount = (typeof FIT_GPU_COUNTS)[number];
-
-export type FitAction = (typeof FIT_ACTIONS)[number];
 export type FitPlacement = 'homepage' | 'standalone';
-export type FitSelection = 'preset' | 'hugging_face' | 'recipe';
-export type FitEvent = { placement: FitPlacement } & (
-	| { name: 'model_fit_select'; selection_type: FitSelection }
-	| {
-			name: 'model_fit_lookup';
-			lookup_type: 'hugging_face' | 'recipe' | 'unknown';
-			lookup_status: 'started' | 'success' | 'invalid' | 'error' | 'rate_limited';
-	  }
-	| {
-			name: 'model_fit_result';
-			engine: 'vllm' | 'sglang';
-			fit_result: 'fits' | 'no_fit';
-			gpu_count: FitGpuCount | 'none';
-	  }
-	| {
-			name: 'model_fit_rent_click';
-			result_type: 'estimate' | 'recipe';
-			gpu_count: FitGpuCount;
-	  }
-	| {
-			name:
-				| 'model_fit_view'
-				| 'model_fit_start'
-				| 'model_fit_launch_copy'
-				| 'model_fit_cloud_copy'
-				| 'model_fit_cloud_download'
-				| 'model_fit_quick_start_click'
-				| 'model_fit_console_click';
-	  }
-);
