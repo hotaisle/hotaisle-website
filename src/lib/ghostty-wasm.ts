@@ -1,4 +1,4 @@
 export const GHOSTTY_WASM_SHA256 =
-	'1fa4e703c3a909764715661f2df3caf8e978c30a6d33b081e147f72dc0f9e3a2';
+	'daa368f79430dabde1cf5ad0ce7107b4cb8f91e887f021a0d49f54f0c2a40314';
 export const GHOSTTY_WASM_PATH =
 	`/assets/terminal/ghostty-vt.wasm?v=${GHOSTTY_WASM_SHA256}` as const;

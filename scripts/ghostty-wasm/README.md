@@ -1,6 +1,6 @@
 # Ghostty WASM
 
-`public/assets/terminal/ghostty-vt.wasm` is copied from `@wterm/ghostty` 0.6.1.
+`public/assets/terminal/ghostty-vt.wasm` is copied from `@wterm/ghostty` 0.6.2.
 This version retains the upstream fix for Ghostty style leakage across screens.
 
 The fix initializes cells without a style ID to Ghostty's default style:
@@ -15,7 +15,7 @@ into otherwise unstyled cells after alternate-screen and TUI redraws.
 The expected SHA-256 is:
 
 ```text
-1fa4e703c3a909764715661f2df3caf8e978c30a6d33b081e147f72dc0f9e3a2
+daa368f79430dabde1cf5ad0ce7107b4cb8f91e887f021a0d49f54f0c2a40314
 ```
 
 `src/lib/ghostty-wasm.ts` uses this hash as the public URL's cache key. Update the
