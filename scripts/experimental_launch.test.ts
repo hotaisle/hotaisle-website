@@ -14,6 +14,8 @@ startup = [*pins['required'], pins['kv'], 'Loading safetensors checkpoint shards
 # The reviewed 32- and 64-token launches share a kernel; 128 uses a different one.
 line = next(line for line in startup if '304, 32, 6144' in line)
 dispatch = line.replace('304, 32, 6144', f'304, {sys.argv[1]}, 6144')
+if sys.argv[2] == 'plain':
+    dispatch = dispatch.replace('xbf16 ', '')
 for log in audit([*startup, dispatch], pins):
     print(log)
 `;
@@ -32,12 +34,17 @@ describe('reviewed MI300X launcher safeguards', () => {
 		expect(result.stdout.trim()).toBe('rejected');
 	});
 
-	test.each([64, 128, 65])('checks the kernel for a %d-token dispatch after startup', (count) => {
-		const result = spawnSync('python3', ['-B', '-c', audit, String(count)], {
+	test.each([
+		[64, 'xbf16'],
+		[64, 'plain'],
+		[128, 'xbf16'],
+		[65, 'xbf16'],
+	] as const)('checks the kernel for a %d-token %s dispatch after startup', (count, mode) => {
+		const result = spawnSync('python3', ['-B', '-c', audit, String(count), mode], {
 			cwd: safe,
 			encoding: 'utf8',
 		});
-		if (count === 64) {
+		if (count === 64 && mode === 'xbf16') {
 			expect(result.status, result.stderr).toBe(0);
 			expect(result.stdout).toContain('304, 64, 6144');
 		} else {
