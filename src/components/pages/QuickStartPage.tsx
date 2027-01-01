@@ -86,7 +86,7 @@ const NEXT_STEP_RESOURCES = [
 	{
 		description:
 			'Compare training time and cost on 1, 2, 4 and 8 MI300X GPUs, then train modded-NanoGPT from scratch.',
-		href: `${RECIPES_SITE.href}tinygrad`,
+		href: `${RECIPES_SITE.href}training/tinygrad`,
 		label: 'Run the training benchmark',
 		title: 'tinygrad training',
 	},

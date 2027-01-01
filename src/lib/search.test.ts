@@ -60,7 +60,7 @@ describe('findSearchResults', () => {
 	it.each(['tinygrad', 'ANVIL2', 'NanoGPT'])('finds the training guide for %s', (query) => {
 		expect(findSearchResults(STATIC_SEARCH_PAGES, query)[0]).toMatchObject({
 			type: 'Guide',
-			url: 'https://recipes.hotaisle.app/tinygrad',
+			url: 'https://recipes.hotaisle.app/training/tinygrad',
 		});
 	});
 

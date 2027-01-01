@@ -32,7 +32,7 @@ export const STATIC_SEARCH_PAGES: SearchResult[] = [
 		searchText: 'FineWeb10B GPT-2 ROCm NanoGPT speedrun',
 		title: 'Train modded-NanoGPT with tinygrad',
 		type: 'Guide',
-		url: `${RECIPES_SITE.href}tinygrad`,
+		url: `${RECIPES_SITE.href}training/tinygrad`,
 	},
 	{
 		category: 'Page',

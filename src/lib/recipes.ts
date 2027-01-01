@@ -5,6 +5,7 @@ export const PRIVATE_INFERENCE = {
 } as const;
 
 const LEGACY_PAGE = /^\/will-it-fit(?:\/(?<slug>[^/]+))?$/u;
+const TRAINING_PAGE = /^\/tinygrad(?:\/(?:1|2|4|4-of-8))?$/u;
 const DEMO_PAGE = /^\/(?:private-inference|recipes)(?<model>\/[\w-]+)?$/u;
 const DEMO_YAML = /^\/(?:private-inference|recipes)\/(?<file>[\w-]+\.yaml)\/?(?=\?|$)/u;
 const PAGE_SUFFIX = /(?:\/index\.html|\.html|\/)$/u;
@@ -33,8 +34,8 @@ export function legacyRecipesUrl(url: URL) {
 	const path = url.pathname.replace(PAGE_SUFFIX, '');
 	// URL.search alone cannot distinguish a trailing "?" from an absent query.
 	const search = url.search || (url.href.endsWith('?') ? '?' : '');
-	if (path === '/tinygrad') {
-		return `${RECIPES_SITE.href}tinygrad${search}`;
+	if (TRAINING_PAGE.test(path)) {
+		return `${RECIPES_SITE.href}training${path}${search}`;
 	}
 	const demo = DEMO_PAGE.exec(path);
 	if (demo) {
