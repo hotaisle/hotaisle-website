@@ -20,6 +20,8 @@ export function BlogList({ posts }: { posts: BlogPost[] }) {
 		<div className="ha-inset-dividers ha-inset-dividers-md-2 ha-inset-dividers-xl-3 border-border bg-border grid grid-cols-1 gap-y-px border wrap-anywhere md:grid-cols-2 xl:grid-cols-3">
 			{posts.map((post) => {
 				const isGuestPost = post.tags.includes(GUEST_TAG);
+				const cover = post.thumbnail?.light ?? post.coverImage;
+				const coverDark = post.thumbnail ? post.thumbnail.dark : post.coverImageDark;
 
 				return (
 					<AppLink
@@ -28,22 +30,22 @@ export function BlogList({ posts }: { posts: BlogPost[] }) {
 						key={post.slug}
 					>
 						<div className="border-border relative aspect-16/10 w-full overflow-hidden border-b bg-white dark:bg-black">
-							{post.coverImage ? (
+							{cover ? (
 								<>
 									<OptimizedImage
 										alt={post.title}
-										className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${post.coverImageDark ? 'dark:hidden' : ''}`}
+										className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${coverDark ? 'dark:hidden' : ''}`}
 										height={450}
-										src={post.coverImage}
+										src={cover}
 										width={720}
 									/>
-									{post.coverImageDark ? (
+									{coverDark ? (
 										<OptimizedImage
 											alt=""
 											aria-hidden="true"
 											className="hidden h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 dark:block"
 											height={450}
-											src={post.coverImageDark}
+											src={coverDark}
 											width={720}
 										/>
 									) : null}

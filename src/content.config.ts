@@ -31,6 +31,7 @@ const blog = defineCollection({
 		metaKeywords: z.string().optional(),
 		metaTitle: z.string().optional(),
 		tags: z.array(z.string()),
+		thumbnail: z.object({ dark: z.string().optional(), light: z.string() }).optional(),
 		title: z.string(),
 		videoCaptions: z.string().optional(),
 		videoPoster: z.string().optional(),
