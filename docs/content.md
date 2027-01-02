@@ -24,6 +24,8 @@ Keep `lastModified` in the policy frontmatter as `YYYY-MM-DD`. Display it above 
 
 Edit blog images in `src/content/blog/assets/`, not `public/assets/blog/`. Development and builds mirror the source files to keep `/assets/blog/...` URLs stable.
 
+If a header loses detail at card size, add a 16:10 `thumbnail.png` or `thumbnail.jpg` beside it. Add `thumbnail-dark.png` or `thumbnail-dark.jpg` for a dark variant. These images appear only on the blog index, not in the article or its social preview.
+
 - `bun run generate:images` can update tracked AVIF and WebP files even when the JPEG source hasn't changed. Review and include matching variants in media releases. CI skips image encoding.
 - `bun run generate:mermaid` refreshes committed diagrams after changes to their source.
 - `bun run generate:social` requires Chrome. Run it after changing card copy, the logo, fonts or colors. Commit the PNG and matching WebP and AVIF files together.

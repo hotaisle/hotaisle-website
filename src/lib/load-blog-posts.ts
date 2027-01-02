@@ -46,6 +46,8 @@ const CAMEL_CASE_BOUNDARY_REGEX = /(?<before>[a-z0-9])(?<after>[A-Z])/gu;
 const IMAGE_EXTENSION_REGEX = /\.(?:avif|gif|jpe?g|png|svg|webp)(?:$|[?#])/iu;
 const BLOG_HEADER_FILE_NAMES = ['header.jpg', 'header.png'] as const;
 const BLOG_DARK_HEADER_FILE_NAMES = ['header-dark.jpg', 'header-dark.png'] as const;
+const BLOG_THUMBNAIL_FILE_NAMES = ['thumbnail.jpg', 'thumbnail.png'] as const;
+const BLOG_DARK_THUMBNAIL_FILE_NAMES = ['thumbnail-dark.jpg', 'thumbnail-dark.png'] as const;
 const BLOG_IMAGE_TAG_REGEX = /<img\b(?<before>[^>]*?)src="(?<src>[^"]+)"(?<after>[^>]*)>/gu;
 const CLASS_ATTRIBUTE_REGEX = /\sclass="(?<classes>[^"]*)"/u;
 const TITLE_ATTRIBUTE_REGEX = /\stitle="(?<title>[^"]*)"/u;
@@ -148,6 +150,7 @@ export interface GeneratedBlogPost {
 	metaTitle?: string;
 	slug: string;
 	tags: string[];
+	thumbnail?: { dark?: string; light: string };
 	title: string;
 	videoCaptions?: string;
 	videoPoster?: string;
@@ -959,6 +962,7 @@ export async function loadBlogPosts(): Promise<GeneratedBlogPost[]> {
 			}
 			const renderedMarkdown = await renderMarkdown(markdownWithRenderedMermaid);
 			const contentHtml = await enhanceRenderedHtml(renderedMarkdown);
+			const thumbnail = resolveBlogHeaderImage(post.slug, BLOG_THUMBNAIL_FILE_NAMES);
 			return {
 				author: post.author,
 				authorProfile: post.authorProfile,
@@ -973,6 +977,12 @@ export async function loadBlogPosts(): Promise<GeneratedBlogPost[]> {
 				metaTitle: post.metaTitle,
 				slug: post.slug,
 				tags: post.tags,
+				thumbnail: thumbnail
+					? {
+							dark: resolveBlogHeaderImage(post.slug, BLOG_DARK_THUMBNAIL_FILE_NAMES),
+							light: thumbnail,
+						}
+					: undefined,
 				title: post.title,
 				videoCaptions: post.videoCaptions,
 				videoPoster: post.videoPoster,
