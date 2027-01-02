@@ -47,6 +47,8 @@ Direct MCP: ask for missing \`name\` and reply \`email\`. Use the user’s own a
 
 ## Before renting
 
+See [current public MI300X pricing and minimum rental durations](https://hotaisle.xyz/pricing). MI355X is planned, not currently available to rent.
+
 Confirm the team’s offers with \`hotaisle --json offers\` before renting. Run \`hotaisle skill\` for the installed CLI's offline guide. Use \`--agent\` for Markdown or \`--json\` for structured results. Never ask for credentials in chat.
 
 ## [${PRIVATE_INFERENCE.label}](${PRIVATE_INFERENCE.href})

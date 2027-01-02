@@ -4,7 +4,9 @@ import { createPageMetadata } from '@/lib/metadata.ts';
 import {
 	MI300X_BARE_METAL_PRICE,
 	MI300X_BARE_METAL_TERMS,
+	MI300X_RENTAL_OFFERS,
 	MI300X_VM_PRICE,
+	rentalTerms,
 } from '@/lib/pricing.ts';
 import { RECIPES_SITE } from '@/lib/recipes.ts';
 
@@ -85,7 +87,8 @@ export default function PricingPage() {
 								{MI300X_VM_PRICE}
 							</p>
 							<p className="text-muted-foreground mt-2 text-sm">
-								1, 2, and 4x MI300X VMs, billed by the minute.
+								1, 2, and 4x MI300X VMs, available on-demand and billed by the
+								minute. See per-GPU and total hourly rates below.
 							</p>
 						</div>
 						<div className="border-border bg-card/90 rounded-lg border p-5 backdrop-blur-sm">
@@ -96,7 +99,7 @@ export default function PricingPage() {
 								{MI300X_BARE_METAL_PRICE}
 							</p>
 							<p className="text-muted-foreground mt-2 text-sm">
-								{MI300X_BARE_METAL_TERMS}
+								On-demand, billed by the minute. {MI300X_BARE_METAL_TERMS}
 							</p>
 						</div>
 					</div>
@@ -121,6 +124,8 @@ export default function PricingPage() {
 							</div>
 							<p className="text-foreground mb-3 font-bold">{MI300X_VM_PRICE}</p>
 							<p className="text-muted-foreground text-sm md:min-h-14">
+								{rentalTerms(MI300X_RENTAL_OFFERS[0])}
+								<br />
 								Ideal for experimentation and development.
 							</p>
 						</div>
@@ -167,7 +172,9 @@ export default function PricingPage() {
 							</div>
 							<p className="text-foreground mb-3 font-bold">{MI300X_VM_PRICE}</p>
 							<p className="text-muted-foreground text-sm md:min-h-14">
-								For model fine-tuning and medium workloads.
+								{rentalTerms(MI300X_RENTAL_OFFERS[1])}
+								<br />
+								{rentalTerms(MI300X_RENTAL_OFFERS[2])}
 							</p>
 						</div>
 						<ul className="mb-8 flex-1 space-y-4">
@@ -215,6 +222,8 @@ export default function PricingPage() {
 								{MI300X_BARE_METAL_PRICE}
 							</p>
 							<p className="text-muted-foreground text-sm md:min-h-14">
+								{rentalTerms(MI300X_RENTAL_OFFERS[3])}
+								<br />
 								{MI300X_BARE_METAL_TERMS}
 							</p>
 						</div>

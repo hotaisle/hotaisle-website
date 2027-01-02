@@ -1,3 +1,5 @@
+import { allocationHourlyPrice, MI300X_RENTAL_OFFERS, rentalTerms } from '@/lib/pricing.ts';
+
 const SITE_URL = 'https://hotaisle.xyz';
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -83,32 +85,33 @@ const schema = {
 			'@id': SERVICE_ID,
 			'@type': 'Service',
 			description:
-				'On-demand AMD MI300X and MI355X GPU infrastructure for isolated production inference workloads.',
+				'On-demand AMD MI300X GPU infrastructure for isolated production inference workloads.',
 			hasOfferCatalog: {
 				'@type': 'OfferCatalog',
-				itemListElement: [
-					{
-						'@type': 'Offer',
-						itemOffered: {
-							'@type': 'Service',
-							name: 'AMD MI300X Compute',
+				itemListElement: MI300X_RENTAL_OFFERS.map((offer) => ({
+					'@type': 'Offer',
+					description: `On-demand, billed by the minute. $${(offer.priceCents / 100).toFixed(2)}/GPU/hr. ${rentalTerms(offer)} for the entire allocation. Subject to capacity and team offers.`,
+					eligibleQuantity: {
+						'@type': 'QuantitativeValue',
+						minValue: offer.minimumMinutes,
+						unitCode: 'MIN',
+					},
+					itemOffered: {
+						'@type': 'Service',
+						name: `${offer.gpus}x AMD MI300X ${offer.type}`,
+					},
+					priceSpecification: {
+						'@type': 'UnitPriceSpecification',
+						price: allocationHourlyPrice(offer),
+						priceCurrency: 'USD',
+						referenceQuantity: {
+							'@type': 'QuantitativeValue',
+							unitCode: 'HUR',
+							value: 1,
 						},
 					},
-					{
-						'@type': 'Offer',
-						itemOffered: {
-							'@type': 'Service',
-							name: 'AMD MI355X Compute',
-						},
-					},
-					{
-						'@type': 'Offer',
-						itemOffered: {
-							'@type': 'Service',
-							name: 'AMD MI300X Bare Metal AI Clusters',
-						},
-					},
-				],
+					url: `${SITE_URL}/pricing`,
+				})),
 				name: 'Hot Aisle Compute Services',
 			},
 			name: 'AMD GPU Cloud Infrastructure for Production Inference',

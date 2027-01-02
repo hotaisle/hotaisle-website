@@ -4,7 +4,7 @@ import { createPageMetadata } from '@/lib/metadata.ts';
 export function generateMetadata() {
 	return createPageMetadata({
 		description:
-			'Plan AMD Instinct MI355X capacity for high-memory, isolated production inference deployments.',
+			'Planned AMD Instinct MI355X capacity for high-memory, isolated production inference deployments. Not currently available to rent.',
 		path: '/mi355x',
 		title: 'AMD MI355X',
 	});
