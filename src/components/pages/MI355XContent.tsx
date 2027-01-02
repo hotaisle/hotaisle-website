@@ -64,9 +64,10 @@ export default function MI355XContent() {
 								AMD Instinct MI355X
 							</h1>
 							<p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
-								The next step in high-memory AMD inference capacity. MI355X brings
-								liquid-cooled density and a larger memory envelope to full-scale,
-								sovereign serving deployments.
+								Planned capacity, not currently available to rent. We are still
+								raising capital to deploy MI355X, which brings liquid-cooled density
+								and a larger memory envelope to full-scale, sovereign serving
+								deployments.
 							</p>
 							<a
 								className="border-foreground bg-foreground text-background mt-8 inline-flex border px-5 py-3 font-medium transition-colors hover:opacity-85"
